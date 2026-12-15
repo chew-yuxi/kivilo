@@ -711,59 +711,99 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: kiviloScreenPadding,
             children: [
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: listing.published
-                          ? kivilo.greenSoft
-                          : kivilo.surface,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: Text(
-                      listing.published
-                          ? t.listingStatusPublished
-                          : t.listingStatusDraft,
-                      style: text.labelMedium?.copyWith(
-                        color: listing.published
-                            ? kivilo.green
-                            : kivilo.inkSecondary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  if (listing.published && listing.publicUrl != null)
-                    TextButton.icon(
-                      onPressed: () => _openExternal(listing.publicUrl!),
-                      icon: const Icon(Icons.visibility_outlined, size: 16),
-                      label: Text(t.listingPreview),
-                    ),
-                ],
-              ),
-              if (listing.published && listing.publicUrl != null) ...[
-                const SizedBox(height: 10),
-                FilledButton.icon(
-                  onPressed: () {
-                    final whatsappUrl =
-                        data.channels
-                            .where((c) => c.key == 'whatsapp')
-                            .firstOrNull
-                            ?.trackedUrl ??
-                        listing.publicUrl!;
-                    unawaited(_shareListingWhatsApp(data, whatsappUrl));
-                  },
-                  icon: const KiviloWhatsAppIcon(size: 18),
-                  label: Text(t.shareOnWhatsApp),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: kivilo.surface,
+                  borderRadius: BorderRadius.circular(16),
                 ),
-              ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: listing.published
+                                ? kivilo.greenSoft
+                                : kivilo.surfaceRaised,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: Text(
+                            listing.published
+                                ? t.listingStatusPublished
+                                : t.listingStatusDraft,
+                            style: text.labelMedium?.copyWith(
+                              color: listing.published
+                                  ? kivilo.green
+                                  : kivilo.inkSecondary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (listing.published && listing.publicUrl != null)
+                          TextButton.icon(
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(0, 40),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            onPressed: () => _openExternal(listing.publicUrl!),
+                            icon: const Icon(
+                              Icons.visibility_outlined,
+                              size: 16,
+                            ),
+                            label: Text(t.listingPreview),
+                          ),
+                      ],
+                    ),
+                    if (listing.published && listing.publicUrl != null) ...[
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: () {
+                          final whatsappUrl =
+                              data.channels
+                                  .where((c) => c.key == 'whatsapp')
+                                  .firstOrNull
+                                  ?.trackedUrl ??
+                              listing.publicUrl!;
+                          unawaited(_shareListingWhatsApp(data, whatsappUrl));
+                        },
+                        icon: const KiviloWhatsAppIcon(size: 18),
+                        label: Text(t.shareOnWhatsApp),
+                      ),
+                      for (final cobrokeUrl in [
+                        listing.cobrokeUrl ??
+                            data.channels
+                                .where((c) => c.key == 'cobroke')
+                                .firstOrNull
+                                ?.trackedUrl,
+                      ])
+                        if (cobrokeUrl != null) ...[
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            onPressed: () => _copy(
+                              cobrokeUrl,
+                              'Copied unbranded co-broke link',
+                            ),
+                            icon: const Icon(Icons.link_outlined, size: 16),
+                            label: const Text('Copy co-broke link (unbranded)'),
+                          ),
+                        ],
+                    ],
+                  ],
+                ),
+              ),
               if (listing.slug != null) ...[
                 const SizedBox(height: 16),
                 KiviloSectionHeading(title: t.listingAnalyticsHeading),
@@ -857,136 +897,223 @@ class _ListingBlastSectionState extends State<ListingBlastSection> {
                     ),
                   ),
                 ],
-                const SizedBox(height: kiviloSectionGap),
-                KiviloSectionHeading(
-                  title: t.listingPortalKitHeading,
-                  subtitle: t.listingPortalKitSubtitle,
-                ),
-                const SizedBox(height: 8),
-                if (!listing.published) ...[
-                  const KiviloNotice(
-                    tone: KiviloTone.warning,
-                    child: Text(
-                      'Publish this listing first so the tracked link works',
+                for (final shareChannels in [
+                  data.channels.where((c) => !c.isPortal).toList(),
+                ])
+                  if (shareChannels.isNotEmpty) ...[
+                    const SizedBox(height: kiviloSectionGap),
+                    const KiviloSectionHeading(
+                      title: 'Share links',
+                      subtitle:
+                          'Share your Kivilo page on WhatsApp, social posts, or with co-broke agents.',
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                Card(
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < data.channels.length; i++) ...[
-                        if (i > 0) const Divider(height: 1),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      data.channels[i].label,
-                                      style: text.titleSmall,
-                                    ),
-                                  ),
-                                  if (data.channels[i].portalUrl != null &&
-                                      data.channels[i].portalCta != null)
-                                    TextButton.icon(
-                                      onPressed: () => _openExternal(
-                                        data.channels[i].portalUrl!,
-                                      ),
-                                      icon: const Icon(
-                                        Icons.open_in_new,
-                                        size: 15,
-                                      ),
-                                      label: Text(data.channels[i].portalCta!),
-                                    ),
-                                ],
+                    const SizedBox(height: 8),
+                    if (!listing.published) ...[
+                      const KiviloNotice(
+                        tone: KiviloTone.warning,
+                        child: Text(
+                          'Publish this listing first so the tracked link works',
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    Card(
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < shareChannels.length; i++) ...[
+                            if (i > 0) const Divider(height: 1),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
                               ),
-                              if (listing.published) ...[
-                                const SizedBox(height: 6),
-                                Builder(
-                                  builder: (context) {
-                                    final channel = data.channels[i];
-                                    final copyActions = <Widget>[
-                                      if (channel.trackedUrl != null)
-                                        OutlinedButton.icon(
-                                          onPressed: () => _copy(
-                                            channel.trackedUrl!,
-                                            'Copied ${channel.label} tracked link',
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          shareChannels[i].label,
+                                          style: text.titleSmall,
+                                        ),
+                                      ),
+                                      if (shareChannels[i].portalUrl != null &&
+                                          shareChannels[i].portalCta != null)
+                                        TextButton.icon(
+                                          onPressed: () => _openExternal(
+                                            shareChannels[i].portalUrl!,
                                           ),
                                           icon: const Icon(
-                                            Icons.link_outlined,
-                                            size: 16,
+                                            Icons.open_in_new,
+                                            size: 15,
                                           ),
                                           label: Text(
-                                            t.listingCopyLink,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
+                                            shareChannels[i].portalCta!,
                                           ),
                                         ),
-                                      if (channel.portalCopy != null)
-                                        OutlinedButton.icon(
-                                          onPressed: () =>
-                                              _copyPortalText(data, channel),
-                                          icon: const KiviloCopyIcon(size: 16),
-                                          label: Text(
-                                            t.listingCopyText,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                    ];
-                                    final hasWhatsApp =
-                                        channel.key == 'whatsapp' &&
-                                        channel.trackedUrl != null;
-                                    if (copyActions.isEmpty && !hasWhatsApp) {
-                                      return const SizedBox.shrink();
-                                    }
-                                    return Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        if (copyActions.isNotEmpty)
-                                          KiviloButtonRow(
-                                            spacing: 8,
-                                            children: copyActions,
-                                          ),
-                                        if (copyActions.isNotEmpty &&
-                                            hasWhatsApp)
-                                          const SizedBox(height: 8),
-                                        if (hasWhatsApp)
-                                          OutlinedButton.icon(
-                                            onPressed: () =>
-                                                _shareListingWhatsApp(
-                                                  data,
-                                                  channel.trackedUrl!,
+                                    ],
+                                  ),
+                                  if (listing.published) ...[
+                                    const SizedBox(height: 6),
+                                    Builder(
+                                      builder: (context) {
+                                        final channel = shareChannels[i];
+                                        final copyActions = <Widget>[
+                                          if (channel.trackedUrl != null)
+                                            OutlinedButton.icon(
+                                              onPressed: () => _copy(
+                                                channel.trackedUrl!,
+                                                channel.key == 'cobroke'
+                                                    ? 'Copied unbranded co-broke link'
+                                                    : 'Copied ${channel.label} tracked link',
+                                              ),
+                                              icon: const Icon(
+                                                Icons.link_outlined,
+                                                size: 16,
+                                              ),
+                                              label: Text(
+                                                t.listingCopyLink,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          if (channel.portalCopy != null)
+                                            OutlinedButton.icon(
+                                              onPressed: () => _copyPortalText(
+                                                data,
+                                                channel,
+                                              ),
+                                              icon: const KiviloCopyIcon(
+                                                size: 16,
+                                              ),
+                                              label: Text(
+                                                t.listingCopyText,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                        ];
+                                        final hasWhatsApp =
+                                            channel.key == 'whatsapp' &&
+                                            channel.trackedUrl != null;
+                                        if (copyActions.isEmpty &&
+                                            !hasWhatsApp) {
+                                          return const SizedBox.shrink();
+                                        }
+                                        return Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: [
+                                            if (copyActions.isNotEmpty)
+                                              KiviloButtonRow(
+                                                spacing: 8,
+                                                children: copyActions,
+                                              ),
+                                            if (copyActions.isNotEmpty &&
+                                                hasWhatsApp)
+                                              const SizedBox(height: 8),
+                                            if (hasWhatsApp)
+                                              OutlinedButton.icon(
+                                                onPressed: () =>
+                                                    _shareListingWhatsApp(
+                                                      data,
+                                                      channel.trackedUrl!,
+                                                    ),
+                                                icon: const KiviloWhatsAppIcon(
+                                                  size: 16,
                                                 ),
-                                            icon: const KiviloWhatsAppIcon(
-                                              size: 16,
-                                            ),
-                                            label: Text(
-                                              t.whatsappLabel,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
+                                                label: Text(
+                                                  t.whatsappLabel,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                          ],
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                for (final portalChannels in [
+                  data.channels.where((c) => c.isPortal).toList(),
+                ])
+                  if (portalChannels.isNotEmpty) ...[
+                    const SizedBox(height: kiviloSectionGap),
+                    const KiviloSectionHeading(
+                      title: 'Portal copy kit',
+                      subtitle:
+                          'Clean description without external links so portals do not flag your listing.',
+                    ),
+                    const SizedBox(height: 8),
+                    Card(
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < portalChannels.length; i++) ...[
+                            if (i > 0) const Divider(height: 1),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          portalChannels[i].label,
+                                          style: text.titleSmall,
+                                        ),
+                                      ),
+                                      if (portalChannels[i].portalUrl != null &&
+                                          portalChannels[i].portalCta != null)
+                                        TextButton.icon(
+                                          onPressed: () => _openExternal(
+                                            portalChannels[i].portalUrl!,
                                           ),
-                                      ],
-                                    );
-                                  },
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
+                                          icon: const Icon(
+                                            Icons.open_in_new,
+                                            size: 15,
+                                          ),
+                                          label: Text(
+                                            portalChannels[i].portalCta!,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  if (portalChannels[i].portalCopy != null) ...[
+                                    const SizedBox(height: 6),
+                                    OutlinedButton.icon(
+                                      onPressed: () => _copyPortalText(
+                                        data,
+                                        portalChannels[i],
+                                      ),
+                                      icon: const KiviloCopyIcon(size: 16),
+                                      label: const Text(
+                                        'Copy clean text',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
               ],
               if (data.floorPlans.isNotEmpty || data.canEditFloorPlans) ...[
                 const SizedBox(height: kiviloSectionGap),
@@ -1370,7 +1497,7 @@ class _StatBox extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: highlight ? kivilo.roseBlush : kivilo.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1382,36 +1509,38 @@ class _StatBox extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: text.labelSmall?.copyWith(
               color: highlight ? kivilo.accent : kivilo.inkSecondary,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 2),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 6,
+            runSpacing: 2,
             children: [
-              Flexible(
-                flex: 0,
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.titleLarge?.copyWith(
-                    color: highlight ? kivilo.accent : kivilo.ink,
-                    fontWeight: FontWeight.w700,
-                  ),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.titleLarge?.copyWith(
+                  color: highlight ? kivilo.accent : kivilo.ink,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-              if (sub != null) ...[
-                const SizedBox(width: 6),
-                Flexible(
+              if (sub != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
                   child: Text(
                     sub!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text.labelSmall,
+                    style: text.labelSmall?.copyWith(
+                      color: kivilo.inkSecondary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
-              ],
             ],
           ),
         ],

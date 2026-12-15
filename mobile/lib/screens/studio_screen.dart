@@ -427,10 +427,13 @@ class _StudioScreenState extends State<StudioScreen> {
           bottomNavigationBar:
               (data == null || snapshot.hasError || campaigns.isEmpty)
               ? null
-              : Material(
-                  color: BottomNavigationBarTheme.of(context).backgroundColor,
-                  elevation:
-                      BottomNavigationBarTheme.of(context).elevation ?? 8,
+              : DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: kivilo.canvas,
+                    border: Border(
+                      top: BorderSide(color: kivilo.hairline),
+                    ),
+                  ),
                   child: KiviloActionFooter(
                     child: FilledButton.icon(
                       onPressed: () => _startCampaign(data),
@@ -463,15 +466,15 @@ class _StudioScreenState extends State<StudioScreen> {
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               Container(
-                                width: 34,
-                                height: 34,
+                                width: 32,
+                                height: 32,
                                 decoration: BoxDecoration(
                                   color: kivilo.roseBlush,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Center(
                                   child: MarketingIcon(
-                                    size: 20,
+                                    size: 18,
                                     color: kivilo.accent,
                                   ),
                                 ),
@@ -485,56 +488,67 @@ class _StudioScreenState extends State<StudioScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
-                          Material(
-                            color: data.stagingUsage.remaining > 0 ||
-                                    data.stagingUsage.unlimited
-                                ? kivilo.roseBlush
-                                : kivilo.amberSoft,
-                            borderRadius: BorderRadius.circular(10),
-                            clipBehavior: Clip.antiAlias,
-                            child: InkWell(
-                              onTap: canUpgradeBanner ? _openUpgrade : null,
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  minHeight: canUpgradeBanner ? 44 : 0,
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 8,
+                          const SizedBox(height: 6),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Material(
+                              color:
+                                  data.stagingUsage.remaining > 0 ||
+                                      data.stagingUsage.unlimited
+                                  ? kivilo.roseBlush
+                                  : kivilo.amberSoft,
+                              borderRadius: BorderRadius.circular(99),
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                onTap: canUpgradeBanner ? _openUpgrade : null,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: canUpgradeBanner ? 40 : 0,
                                   ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          _creditHeadline(data.stagingUsage),
-                                          style: text.labelMedium?.copyWith(
-                                            color: data.stagingUsage.remaining >
-                                                        0 ||
-                                                    data.stagingUsage.unlimited
-                                                ? kivilo.accent
-                                                : kivilo.amber,
-                                            fontWeight: FontWeight.w700,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 6,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            _creditHeadline(data.stagingUsage),
+                                            style: text.labelMedium?.copyWith(
+                                              color:
+                                                  data.stagingUsage.remaining >
+                                                          0 ||
+                                                      data
+                                                          .stagingUsage
+                                                          .unlimited
+                                                  ? kivilo.accent
+                                                  : kivilo.amber,
+                                              fontWeight: FontWeight.w700,
+                                              fontFeatures: const [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      if (canUpgradeBanner) ...[
-                                        const SizedBox(width: 6),
-                                        Icon(
-                                          Icons.chevron_right,
-                                          size: 18,
-                                          color: kivilo.amber,
-                                        ),
+                                        if (canUpgradeBanner) ...[
+                                          const SizedBox(width: 4),
+                                          Icon(
+                                            Icons.chevron_right,
+                                            size: 16,
+                                            color: kivilo.amber,
+                                          ),
+                                        ],
                                       ],
-                                    ],
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
                           if (_workspace.showPicker) ...[
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 12),
                             WorkspacePicker(
                               workspace: _workspace,
                               onChanged: (v) async => _workspace.select(v),
@@ -545,19 +559,19 @@ class _StudioScreenState extends State<StudioScreen> {
                               (totalStaged > 0 ||
                                   totalViews > 0 ||
                                   totalLeads > 0)) ...[
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 12),
                             _PerformanceStrip(
                               views: totalViews,
                               staged: totalStaged,
                               leads: totalLeads,
                             ),
                           ],
-                          const SizedBox(height: kiviloSectionGap),
+                          const SizedBox(height: 18),
                           if (campaigns.isNotEmpty) ...[
                             KiviloEyebrow(
                               'ACTIVE CAMPAIGNS (${campaigns.length})',
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 8),
                             for (final property in campaigns) ...[
                               _StudioCard(
                                 property: property,
@@ -750,14 +764,18 @@ class _PerformanceStrip extends StatelessWidget {
       ),
     );
     return Card(
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         child: Row(
           children: [
             metric('$views', 'Listing views'),
-            Container(width: 1, height: 28, color: kivilo.hairline),
+            Container(width: 1, height: 26, color: kivilo.hairline),
             metric('$staged', 'Staged photos'),
-            Container(width: 1, height: 28, color: kivilo.hairline),
+            Container(width: 1, height: 26, color: kivilo.hairline),
             metric('$leads', 'Enquiries'),
           ],
         ),
@@ -816,10 +834,53 @@ class _MarketingEmptyCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Stage rooms to true Singapore proportions in 10 seconds with walls locked, auto-write MRT and 1 km school copy, and publish a tracked landlord link.',
+              'Stage rooms to true proportions in 10 seconds with walls and windows locked, auto-write nearby transit and school copy, and share a tracked landlord link.',
               style: text.bodyMedium?.copyWith(
                 color: kivilo.inkSecondary,
                 height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: kivilo.surfaceRaised,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final step in const [
+                    ('01', 'Drop up to 30 room photos with free HDR polish'),
+                    ('02', 'Batch-stage with windows and room scale locked'),
+                    ('03', 'Copy portal text and track enquiries by channel'),
+                  ]) ...[
+                    if (step.$1 != '01') const SizedBox(height: 8),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          step.$1,
+                          style: text.labelSmall?.copyWith(
+                            color: kivilo.accent,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            step.$2,
+                            style: text.bodySmall?.copyWith(
+                              color: kivilo.ink,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
               ),
             ),
             const SizedBox(height: 16),
@@ -854,6 +915,18 @@ class _StudioCard extends StatelessWidget {
   final VoidCallback? onMore;
   final VoidCallback? onOpenListing;
 
+  String? _askingPriceBadge(StudioPropertyCard property) {
+    final price = property.listing?.askingPrice;
+    if (price == null || price <= 0) return null;
+    final prefix = property.currency == 'MYR' ? 'RM ' : 'S\$';
+    final formatted = price.toString().replaceAllMapped(
+      RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+      (m) => '${m[1]},',
+    );
+    final suffix = property.listing?.listingType == 'SALE' ? '' : '/mo';
+    return '$prefix$formatted$suffix';
+  }
+
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
@@ -861,35 +934,25 @@ class _StudioCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final listing = property.listing;
     final hasCover = property.coverUrl != null;
-    final metaChips = Wrap(
-      spacing: 8,
-      runSpacing: 6,
-      children: [
-        _MetaChip(
-          property.totalPhotos == 0
-              ? 'Add photos'
-              : '${property.totalPhotos} ${property.totalPhotos == 1 ? 'photo' : 'photos'}',
-          highlight: property.totalPhotos == 0,
-        ),
-        if (property.stagedCount > 0)
-          _MetaChip('${property.stagedCount} staged', highlight: true),
-        if (property.pendingStagingCount > 0)
-          _MetaChip(
-            'Staging ${property.pendingStagingCount} left',
-            highlight: true,
-          ),
-        if (listing != null)
-          _MetaChip(
-            '${listing.views} views, ${listing.enquiries} enquiries',
-          ),
-      ],
-    );
+    final priceBadge = _askingPriceBadge(property);
+    final photoLine = [
+      property.totalPhotos == 0
+          ? 'Add photos'
+          : '${property.totalPhotos} ${property.totalPhotos == 1 ? 'photo' : 'photos'}',
+      if (property.stagedCount > 0) '${property.stagedCount} staged',
+      if (property.pendingStagingCount > 0)
+        'Staging ${property.pendingStagingCount} left',
+    ].join(', ');
+    final statsLine = listing == null
+        ? null
+        : '${listing.views} views, ${listing.enquiries} enquiries';
     final listingAction = onOpenListing == null
         ? null
         : OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 44),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              minimumSize: const Size(0, 40),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             onPressed: onOpenListing,
             icon: const Icon(Icons.open_in_new, size: 15),
@@ -898,6 +961,32 @@ class _StudioCard extends StatelessWidget {
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
           );
+    final metricsSummary = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          photoLine,
+          style: text.labelMedium?.copyWith(
+            color: property.stagedCount > 0 || property.pendingStagingCount > 0
+                ? kivilo.accent
+                : kivilo.ink,
+            fontWeight: FontWeight.w700,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        if (statsLine != null) ...[
+          const SizedBox(height: 2),
+          Text(
+            statsLine,
+            style: text.bodySmall?.copyWith(
+              color: kivilo.inkSecondary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ],
+    );
     final coverWidth =
         (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context))
             .round()
@@ -905,7 +994,11 @@ class _StudioCard extends StatelessWidget {
 
     return RepaintBoundary(
       child: Card(
+        margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+        ),
         child: InkWell(
           onTap: onTap,
           child: hasCover
@@ -925,6 +1018,26 @@ class _StudioCard extends StatelessWidget {
                             ),
                             fit: BoxFit.cover,
                             frameBuilder: kiviloImageFadeFrameBuilder,
+                          ),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            top: 0,
+                            height: 64,
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Colors.black.withValues(alpha: 0.36),
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                           if (listing?.published == true)
                             Positioned(
@@ -947,27 +1060,101 @@ class _StudioCard extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                            )
+                          else if (property.pendingStagingCount > 0)
+                            Positioned(
+                              left: 10,
+                              top: 10,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: kivilo.ctaBg,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: Text(
+                                  'Staging ${property.pendingStagingCount} left',
+                                  style: text.labelSmall?.copyWith(
+                                    color: kivilo.ctaFg,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          if (priceBadge != null)
+                            Positioned(
+                              right: 10,
+                              top: 10,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.72),
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: Text(
+                                  priceBadge,
+                                  style: text.labelSmall?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ),
                         ],
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
-                                child: Text(
-                                  property.address,
-                                  style: text.titleMedium,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      property.address,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: text.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        height: 1.25,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      [
+                                        property.agencyName ?? t.workNoTeam,
+                                        property.hasTenancy
+                                            ? 'Active tenancy'
+                                            : 'Ready to lease',
+                                      ].join(', '),
+                                      style: text.bodySmall?.copyWith(
+                                        color: kivilo.inkSecondary,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                               if (onMore != null)
                                 IconButton(
                                   onPressed: onMore,
                                   tooltip: 'Campaign options',
+                                  constraints: const BoxConstraints(
+                                    minWidth: 44,
+                                    minHeight: 44,
+                                  ),
                                   icon: Icon(
                                     Icons.more_horiz,
                                     color: kivilo.inkSecondary,
@@ -975,25 +1162,21 @@ class _StudioCard extends StatelessWidget {
                                 ),
                             ],
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            [
-                              property.agencyName ?? t.workNoTeam,
-                              property.hasTenancy
-                                  ? 'Active tenancy'
-                                  : 'Ready to lease',
-                            ].join(', '),
-                            style: text.bodySmall,
-                          ),
                           const SizedBox(height: 10),
-                          metaChips,
-                          if (listingAction != null) ...[
-                            const SizedBox(height: 10),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: listingAction,
+                          Divider(height: 1, color: kivilo.hairline),
+                          const SizedBox(height: 10),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: Row(
+                              children: [
+                                Expanded(child: metricsSummary),
+                                if (listingAction != null) ...[
+                                  const SizedBox(width: 10),
+                                  listingAction,
+                                ],
+                              ],
                             ),
-                          ],
+                          ),
                         ],
                       ),
                     ),
@@ -1025,7 +1208,11 @@ class _StudioCard extends StatelessWidget {
                                 Expanded(
                                   child: Text(
                                     property.address,
-                                    style: text.titleMedium,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                                 if (listing?.published == true) ...[
@@ -1067,17 +1254,20 @@ class _StudioCard extends StatelessWidget {
                                     ? 'Active tenancy'
                                     : 'Ready to lease',
                               ].join(', '),
-                              style: text.bodySmall,
+                              style: text.bodySmall?.copyWith(
+                                color: kivilo.inkSecondary,
+                              ),
                             ),
                             const SizedBox(height: 8),
-                            metaChips,
-                            if (listingAction != null) ...[
-                              const SizedBox(height: 10),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: listingAction,
-                              ),
-                            ],
+                            Row(
+                              children: [
+                                Expanded(child: metricsSummary),
+                                if (listingAction != null) ...[
+                                  const SizedBox(width: 8),
+                                  listingAction,
+                                ],
+                              ],
+                            ),
                           ],
                         ),
                       ),
@@ -1086,32 +1276,6 @@ class _StudioCard extends StatelessWidget {
                     ],
                   ),
                 ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MetaChip extends StatelessWidget {
-  const _MetaChip(this.label, {this.highlight = false});
-
-  final String label;
-  final bool highlight;
-
-  @override
-  Widget build(BuildContext context) {
-    final kivilo = context.kivilo;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: highlight ? kivilo.roseBlush : kivilo.surfaceRaised,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: highlight ? kivilo.accent : kivilo.ink,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );

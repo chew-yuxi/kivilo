@@ -316,8 +316,15 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
   }
 
   Future<void> _openCampaignMenu() async {
+    final workspace = _loading.latest;
+    final allGroups = workspace == null
+        ? const <StudioPhotoGroup>[]
+        : buildStudioPhotoGroups(workspace.assets);
+    final stagedCount = allGroups
+        .where((g) => g.variants.any((v) => v.isStaged))
+        .length;
     final address =
-        _loading.latest?.propertyAddress ??
+        workspace?.propertyAddress ??
         widget.propertyAddress ??
         'this property';
     final selected = await showKiviloDrawer<String>(
@@ -340,19 +347,66 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                 Card(
                   color: kivilo.surface,
                   clipBehavior: Clip.antiAlias,
-                  child: ListTile(
-                    leading: Icon(Icons.delete_outline, color: kivilo.red),
-                    title: Text(
-                      'Delete marketing campaign',
-                      style: TextStyle(
-                        color: kivilo.red,
-                        fontWeight: FontWeight.w600,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_activeTab == 0) ...[
+                        ListTile(
+                          leading: Icon(
+                            Icons.camera_alt_outlined,
+                            color: kivilo.ink,
+                          ),
+                          title: const Text('Take photo'),
+                          subtitle: const Text(
+                            'Capture a room directly with your camera',
+                          ),
+                          onTap: () => Navigator.pop(drawerContext, 'camera'),
+                        ),
+                        if (stagedCount > 0) ...[
+                          const Divider(height: 1),
+                          ListTile(
+                            leading: Icon(
+                              Icons.compare_arrows_outlined,
+                              color: kivilo.ink,
+                            ),
+                            title: const Text('Review staged photos'),
+                            subtitle: const Text(
+                              'Compare before and after across rooms',
+                            ),
+                            onTap: () => Navigator.pop(drawerContext, 'review'),
+                          ),
+                        ],
+                        if (allGroups.isNotEmpty) ...[
+                          const Divider(height: 1),
+                          ListTile(
+                            leading: Icon(
+                              Icons.check_circle_outline,
+                              color: kivilo.ink,
+                            ),
+                            title: const Text('Select photos'),
+                            subtitle: const Text(
+                              'Pick specific shots to stage in a batch',
+                            ),
+                            onTap: () => Navigator.pop(drawerContext, 'select'),
+                          ),
+                        ],
+                        const Divider(height: 1),
+                      ],
+                      ListTile(
+                        leading: Icon(Icons.delete_outline, color: kivilo.red),
+                        title: Text(
+                          'Delete marketing campaign',
+                          style: TextStyle(
+                            color: kivilo.red,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: const Text(
+                          'Remove photos, staged copies, and tracked listing',
+                        ),
+                        onTap: () => Navigator.pop(drawerContext, 'delete'),
                       ),
-                    ),
-                    subtitle: const Text(
-                      'Remove photos, staged copies, and tracked listing',
-                    ),
-                    onTap: () => Navigator.pop(drawerContext, 'delete'),
+                    ],
                   ),
                 ),
               ],
@@ -361,7 +415,29 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
         );
       },
     );
-    if (selected != 'delete' || !mounted) return;
+    if (!mounted || selected == null) return;
+    if (selected == 'camera') {
+      if (!_uploading && !_savingAll) {
+        await _pickAndUpload(camera: true);
+      }
+      return;
+    }
+    if (selected == 'review') {
+      if (workspace != null && stagedCount > 0 && !_savingAll && !_uploading) {
+        await _openReviewScreen(workspace, allGroups);
+      }
+      return;
+    }
+    if (selected == 'select') {
+      if (allGroups.isNotEmpty) {
+        setState(() {
+          _selectMode = true;
+          _selectedIds.clear();
+        });
+      }
+      return;
+    }
+    if (selected != 'delete') return;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final confirmed = await showKiviloDrawer<bool>(
       context: context,
@@ -1193,10 +1269,13 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                   final allGroups = workspace == null
                       ? const <StudioPhotoGroup>[]
                       : buildStudioPhotoGroups(workspace.assets);
-                  return Material(
-                    color: BottomNavigationBarTheme.of(context).backgroundColor,
-                    elevation:
-                        BottomNavigationBarTheme.of(context).elevation ?? 8,
+                  return DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: kivilo.canvas,
+                      border: Border(
+                        top: BorderSide(color: kivilo.hairline),
+                      ),
+                    ),
                     child: KiviloActionFooter(
                       child: _selectMode
                           ? FilledButton.icon(
@@ -1302,7 +1381,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
       body: Column(
         children: [
           KiviloViewTabs(
-            labels: const ['Photos', 'Listing & blast'],
+            labels: const ['Photos', 'Listing'],
             selected: _activeTab,
             onChanged: (tab) => setState(() => _activeTab = tab),
           ),
@@ -1371,297 +1450,204 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                             physics: const AlwaysScrollableScrollPhysics(),
                             padding: kiviloScreenPadding,
                             children: [
-                              // Compact studio bar
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: kivilo.surface,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
+                              // Quiet gallery header row: status on left, Save all on right
+                              if (_selectMode)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: kivilo.surface,
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: Wrap(
+                                    alignment: WrapAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    spacing: 6,
+                                    runSpacing: 4,
+                                    children: [
+                                      Text(
+                                        '${_selectedIds.length} selected',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleSmall
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                              fontFeatures: const [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
+                                      ),
+                                      Wrap(
+                                        spacing: 2,
+                                        children: [
+                                          if (unstagedIds.isNotEmpty)
+                                            TextButton(
+                                              style: TextButton.styleFrom(
+                                                minimumSize: const Size(0, 40),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                    ),
+                                                tapTargetSize:
+                                                    MaterialTapTargetSize
+                                                        .shrinkWrap,
+                                              ),
+                                              onPressed: () => setState(() {
+                                                _selectedIds
+                                                  ..clear()
+                                                  ..addAll(
+                                                    unstagedIds.take(30),
+                                                  );
+                                              }),
+                                              child: Text(
+                                                'Unstaged (${unstagedIds.length})',
+                                                style: const TextStyle(
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ),
+                                          TextButton(
+                                            style: TextButton.styleFrom(
+                                              minimumSize: const Size(0, 40),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 10,
+                                                  ),
+                                              tapTargetSize:
+                                                  MaterialTapTargetSize
+                                                      .shrinkWrap,
+                                            ),
+                                            onPressed: () => setState(() {
+                                              _selectedIds
+                                                ..clear()
+                                                ..addAll(
+                                                  allGroups
+                                                      .take(30)
+                                                      .map(
+                                                        (g) => g.original.id,
+                                                      ),
+                                                );
+                                            }),
+                                            child: const Text(
+                                              'All',
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                          TextButton(
+                                            style: TextButton.styleFrom(
+                                              minimumSize: const Size(0, 40),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 10,
+                                                  ),
+                                              tapTargetSize:
+                                                  MaterialTapTargetSize
+                                                      .shrinkWrap,
+                                            ),
+                                            onPressed: () => setState(() {
+                                              _selectMode = false;
+                                              _selectedIds.clear();
+                                            }),
+                                            child: const Text(
+                                              'Done',
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              else
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    Icon(
-                                      Icons.photo_camera_outlined,
-                                      size: 18,
-                                      color: kivilo.accent,
-                                    ),
-                                    const SizedBox(width: 10),
                                     Expanded(
-                                      child: Wrap(
-                                        alignment: WrapAlignment.spaceBetween,
+                                      child: Column(
                                         crossAxisAlignment:
-                                            WrapCrossAlignment.center,
-                                        spacing: 6,
-                                        runSpacing: 6,
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            _selectMode
-                                                ? '${_selectedIds.length} selected'
-                                                : [
-                                                    '${allGroups.length} ${allGroups.length == 1 ? 'shot' : 'shots'}',
-                                                    if (stagedCount > 0)
-                                                      '$stagedCount staged',
-                                                    if (usage != null)
-                                                      _usageSummary(usage),
-                                                    'HDR free',
-                                                  ].join(', '),
+                                            [
+                                              '${allGroups.length} ${allGroups.length == 1 ? 'shot' : 'shots'}',
+                                              if (stagedCount > 0)
+                                                '$stagedCount staged',
+                                            ].join(', '),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleSmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                  fontFeatures: const [
+                                                    FontFeature.tabularFigures(),
+                                                  ],
+                                                ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            [
+                                              if (usage != null)
+                                                _usageSummary(usage),
+                                              'HDR free',
+                                            ].join(', '),
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .bodySmall
                                                 ?.copyWith(
+                                                  color: kivilo.inkSecondary,
                                                   fontFeatures: const [
                                                     FontFeature.tabularFigures(),
                                                   ],
-                                                  fontWeight: _selectMode
-                                                      ? FontWeight.w700
-                                                      : null,
                                                 ),
                                           ),
-                                          if (allGroups.isNotEmpty)
-                                            Wrap(
-                                              spacing: 2,
-                                              children: _selectMode
-                                                  ? [
-                                                      if (unstagedIds.isNotEmpty)
-                                                        TextButton(
-                                                          style: TextButton.styleFrom(
-                                                            minimumSize:
-                                                                const Size(0, 44),
-                                                            padding:
-                                                                const EdgeInsets.symmetric(
-                                                                  horizontal: 8,
-                                                                ),
-                                                            tapTargetSize:
-                                                                MaterialTapTargetSize
-                                                                    .shrinkWrap,
-                                                          ),
-                                                          onPressed: () =>
-                                                              setState(() {
-                                                                _selectedIds
-                                                                  ..clear()
-                                                                  ..addAll(
-                                                                    unstagedIds
-                                                                        .take(
-                                                                          30,
-                                                                        ),
-                                                                  );
-                                                              }),
-                                                          child: Text(
-                                                            'Unstaged (${unstagedIds.length})',
-                                                            style:
-                                                                const TextStyle(
-                                                                  fontSize: 13,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w600,
-                                                                ),
-                                                          ),
-                                                        ),
-                                                      TextButton(
-                                                        style: TextButton.styleFrom(
-                                                          minimumSize:
-                                                              const Size(0, 44),
-                                                          padding:
-                                                              const EdgeInsets.symmetric(
-                                                                horizontal: 8,
-                                                              ),
-                                                          tapTargetSize:
-                                                              MaterialTapTargetSize
-                                                                  .shrinkWrap,
-                                                        ),
-                                                        onPressed: () =>
-                                                            setState(() {
-                                                              _selectedIds
-                                                                ..clear()
-                                                                ..addAll(
-                                                                  allGroups
-                                                                      .take(30)
-                                                                      .map(
-                                                                        (g) => g
-                                                                            .original
-                                                                            .id,
-                                                                      ),
-                                                                );
-                                                            }),
-                                                        child: const Text(
-                                                          'All',
-                                                          style: TextStyle(
-                                                            fontSize: 13,
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      TextButton(
-                                                        style: TextButton.styleFrom(
-                                                          minimumSize:
-                                                              const Size(0, 44),
-                                                          padding:
-                                                              const EdgeInsets.symmetric(
-                                                                horizontal: 8,
-                                                              ),
-                                                          tapTargetSize:
-                                                              MaterialTapTargetSize
-                                                                  .shrinkWrap,
-                                                        ),
-                                                        onPressed: () =>
-                                                            setState(() {
-                                                              _selectMode =
-                                                                  false;
-                                                              _selectedIds
-                                                                  .clear();
-                                                            }),
-                                                        child: const Text(
-                                                          'Done',
-                                                          style: TextStyle(
-                                                            fontSize: 13,
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ]
-                                                  : [
-                                                      TextButton.icon(
-                                                        style: TextButton.styleFrom(
-                                                          minimumSize:
-                                                              const Size(0, 44),
-                                                          padding:
-                                                              const EdgeInsets.symmetric(
-                                                                horizontal: 8,
-                                                                vertical: 5,
-                                                              ),
-                                                          tapTargetSize:
-                                                              MaterialTapTargetSize
-                                                                  .shrinkWrap,
-                                                        ),
-                                                        onPressed: () =>
-                                                            setState(() {
-                                                              _selectMode = true;
-                                                              _selectedIds
-                                                                  .clear();
-                                                            }),
-                                                        icon: const Icon(
-                                                          Icons
-                                                              .check_circle_outline,
-                                                          size: 15,
-                                                        ),
-                                                        label: const Text(
-                                                          'Select',
-                                                          style: TextStyle(
-                                                            fontSize: 13,
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      if (stagedCount > 0)
-                                                        TextButton.icon(
-                                                          style: TextButton.styleFrom(
-                                                            minimumSize:
-                                                                const Size(0, 44),
-                                                            padding:
-                                                                const EdgeInsets.symmetric(
-                                                                  horizontal: 8,
-                                                                  vertical: 5,
-                                                                ),
-                                                            tapTargetSize:
-                                                                MaterialTapTargetSize
-                                                                    .shrinkWrap,
-                                                          ),
-                                                          onPressed:
-                                                              (_savingAll ||
-                                                                  _uploading)
-                                                              ? null
-                                                              : () => _openReviewScreen(
-                                                                  workspace,
-                                                                  allGroups,
-                                                                ),
-                                                          icon: const Icon(
-                                                            Icons
-                                                                .compare_arrows_outlined,
-                                                            size: 15,
-                                                          ),
-                                                          label: const Text(
-                                                            'Review',
-                                                            style: TextStyle(
-                                                              fontSize: 13,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w600,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      if (visible.isNotEmpty)
-                                                        TextButton.icon(
-                                                          style: TextButton.styleFrom(
-                                                            minimumSize:
-                                                                const Size(0, 44),
-                                                            padding:
-                                                                const EdgeInsets.symmetric(
-                                                                  horizontal: 8,
-                                                                  vertical: 5,
-                                                                ),
-                                                            tapTargetSize:
-                                                                MaterialTapTargetSize
-                                                                    .shrinkWrap,
-                                                          ),
-                                                          onPressed:
-                                                              (_savingAll ||
-                                                                  _uploading)
-                                                              ? null
-                                                              : () => _confirmAndSaveAll(
-                                                                  workspace,
-                                                                  visible,
-                                                                ),
-                                                          icon: const Icon(
-                                                            Icons.save_alt,
-                                                            size: 15,
-                                                          ),
-                                                          label: Text(
-                                                            _savingAll
-                                                                ? 'Saving ${math.min(_savedCount + 1, _saveTotal)}/$_saveTotal...'
-                                                                : 'Save all',
-                                                            style:
-                                                                const TextStyle(
-                                                                  fontSize: 13,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w600,
-                                                                ),
-                                                          ),
-                                                        ),
-                                                      IconButton(
-                                                        tooltip: 'Take photo',
-                                                        constraints:
-                                                            const BoxConstraints(
-                                                              minWidth: 44,
-                                                              minHeight: 44,
-                                                            ),
-                                                        onPressed:
-                                                            (_uploading ||
-                                                                _savingAll)
-                                                            ? null
-                                                            : () => _pickAndUpload(
-                                                                camera: true,
-                                                              ),
-                                                        icon: const Icon(
-                                                          Icons
-                                                              .camera_alt_outlined,
-                                                          size: 18,
-                                                        ),
-                                                      ),
-                                                    ],
-                                            ),
                                         ],
                                       ),
                                     ),
+                                    if (visible.isNotEmpty) ...[
+                                      const SizedBox(width: 12),
+                                      OutlinedButton.icon(
+                                        style: OutlinedButton.styleFrom(
+                                          minimumSize: const Size(0, 40),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 6,
+                                          ),
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        onPressed: (_savingAll || _uploading)
+                                            ? null
+                                            : () => _confirmAndSaveAll(
+                                                workspace,
+                                                visible,
+                                              ),
+                                        icon: const Icon(
+                                          Icons.save_alt,
+                                          size: 16,
+                                        ),
+                                        label: Text(
+                                          _savingAll
+                                              ? 'Saving ${math.min(_savedCount + 1, _saveTotal)}/$_saveTotal...'
+                                              : 'Save all',
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                 ),
-                              ),
                               if (usage != null &&
                                   usage.isTrial &&
                                   usage.remaining <= 0) ...[
@@ -1721,6 +1707,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                                 _StagingProgressBanner(
                                   summary: batchSummary,
                                   busy: _queueingBatch,
+                                  country: workspace.country,
                                   onReview:
                                       batchSummary.completedSourceIds.isEmpty
                                       ? null
@@ -1824,8 +1811,10 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                                               Icons.description_outlined,
                                               size: 18,
                                             ),
-                                            label: const Text(
-                                              'Draft listing copy & nearby MRT (free)',
+                                            label: Text(
+                                              workspace.country == 'MY'
+                                                  ? 'Draft listing copy (free)'
+                                                  : 'Draft listing copy & nearby MRT (free)',
                                             ),
                                           ),
                                         ],
@@ -1987,6 +1976,7 @@ class _StagingProgressBanner extends StatelessWidget {
   const _StagingProgressBanner({
     required this.summary,
     required this.busy,
+    this.country = 'SG',
     this.onReview,
     this.onRetryFailed,
     this.onDismiss,
@@ -1994,6 +1984,7 @@ class _StagingProgressBanner extends StatelessWidget {
 
   final _BatchProgressSummary summary;
   final bool busy;
+  final String country;
   final VoidCallback? onReview;
   final VoidCallback? onRetryFailed;
   final VoidCallback? onDismiss;
@@ -2008,7 +1999,7 @@ class _StagingProgressBanner extends StatelessWidget {
         : 0.1;
     final styleLabel = summary.mixedStyles
         ? 'Mixed styles'
-        : marketingStagingStyleLabel(summary.style);
+        : marketingStagingStyleLabel(summary.style, country: country);
 
     final String title;
     final String subtitle;
@@ -2179,10 +2170,9 @@ class _GalleryTile extends StatelessWidget {
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: selectMode && selected ? kivilo.accent : kivilo.hairline,
-          width: selectMode && selected ? 2.2 : 1,
-        ),
+        side: selectMode && selected
+            ? BorderSide(color: kivilo.accent, width: 2.0)
+            : BorderSide.none,
       ),
       child: InkWell(
         onTap: onTap,
@@ -2304,29 +2294,6 @@ class _GalleryTile extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (lookCount > 1)
-                    Positioned(
-                      bottom: 8,
-                      right: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.7),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Text(
-                          '$lookCount looks',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
                   if (job != null && job.isProcessing)
                     Positioned(
                       left: 0,
@@ -2342,15 +2309,36 @@ class _GalleryTile extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      group.original.roomLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          group.original.roomLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        if (lookCount > 1)
+                          Text(
+                            '$lookCount looks',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: kivilo.inkSecondary,
+                                  fontSize: 12,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                      ],
                     ),
                   ),
                   Icon(

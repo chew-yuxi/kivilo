@@ -435,7 +435,10 @@ class _BatchStagingComposerScreenState
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: _StyleOptionTile(
-                    title: marketingStagingStyleLabel(style),
+                    title: marketingStagingStyleLabel(
+                      style,
+                      country: widget.workspace.country,
+                    ),
                     subtitle: marketingStyleDescriptions[style] ?? '',
                     selected: slot.stage && slot.style == style,
                     onTap: () => Navigator.pop(drawerContext, (true, style)),
@@ -632,9 +635,13 @@ class _BatchStagingComposerScreenState
           ],
         ),
       ),
-      bottomNavigationBar: Material(
-        color: BottomNavigationBarTheme.of(context).backgroundColor,
-        elevation: BottomNavigationBarTheme.of(context).elevation ?? 8,
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: kivilo.canvas,
+          border: Border(
+            top: BorderSide(color: kivilo.hairline),
+          ),
+        ),
         child: KiviloActionFooter(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -878,7 +885,10 @@ class _BatchStagingComposerScreenState
                 children: [
                   for (final style in marketingStagingStyles) ...[
                     _StylePillButton(
-                      label: marketingStagingStyleLabel(style),
+                      label: marketingStagingStyleLabel(
+                        style,
+                        country: widget.workspace.country,
+                      ),
                       selected: _defaultStyle == style,
                       onTap: () => _applyDefaultStyle(style),
                     ),
@@ -948,6 +958,7 @@ class _BatchStagingComposerScreenState
                     final slot = _slots[index];
                     return _ComposerTile(
                       slot: slot,
+                      country: widget.workspace.country,
                       imageFor: widget.imageFor,
                       onTap: () => _openSlotEditor(slot),
                     );
@@ -957,7 +968,9 @@ class _BatchStagingComposerScreenState
             ),
             const SizedBox(height: 12),
             Text(
-              t.marketingStagedDisclosure,
+              widget.workspace.country == 'MY'
+                  ? 'A "Virtually staged" label is added automatically for listing transparency.'
+                  : t.marketingStagedDisclosure,
               style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
               textAlign: TextAlign.center,
             ),
@@ -1083,9 +1096,11 @@ class _ComposerTile extends StatelessWidget {
     required this.slot,
     required this.imageFor,
     required this.onTap,
+    this.country = 'SG',
   });
 
   final _ComposerSlot slot;
+  final String country;
   final ImageProvider Function(String url) imageFor;
   final VoidCallback onTap;
 
@@ -1122,15 +1137,12 @@ class _ComposerTile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: isError
-                ? kivilo.amber
-                : isStage
-                ? kivilo.accent
-                : kivilo.hairline,
-            width: isStage ? 2.0 : 1.0,
-          ),
+          borderRadius: BorderRadius.circular(14),
+          side: isError
+              ? BorderSide(color: kivilo.amber, width: 1.4)
+              : isStage
+              ? BorderSide(color: kivilo.accent, width: 1.4)
+              : BorderSide.none,
         ),
         child: InkWell(
           onTap: isError ? null : onTap,
@@ -1239,7 +1251,7 @@ class _ComposerTile extends StatelessWidget {
                       isError
                           ? 'Failed'
                           : isStage
-                          ? shortMarketingStyleLabel(slot.style)
+                          ? shortMarketingStyleLabel(slot.style, country: country)
                           : (slot.reason ?? 'Skipped'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
