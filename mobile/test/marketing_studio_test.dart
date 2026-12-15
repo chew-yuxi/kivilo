@@ -861,7 +861,7 @@ void main() {
 
       expect(find.text('Marketing photos'), findsOneWidget);
       expect(find.text('Photos'), findsOneWidget);
-      expect(find.text('Listing & blast'), findsOneWidget);
+      expect(find.text('Listing'), findsOneWidget);
       expect(find.text('Living room'), findsWidgets);
 
       // Tap gallery tile to launch the full-screen darkroom editor
@@ -4112,8 +4112,8 @@ void main() {
       });
       await tester.pumpAndSettle();
 
-      // Switching to Listing & blast shows the drafted listing immediately.
-      await tester.tap(find.text('Listing & blast'));
+      // Switching to Listing shows the drafted listing immediately.
+      await tester.tap(find.text('Listing'));
       await tester.runAsync(() async {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       });

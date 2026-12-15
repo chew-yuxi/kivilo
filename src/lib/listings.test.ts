@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { createCobrokeToken, decodeCobrokeToken } from '@/lib/cobroke-token'
 import {
   LISTING_CHANNELS,
   MALAYSIA_LISTING_CHANNELS,
@@ -29,8 +30,8 @@ describe('listings and property-first helpers', () => {
     expect(a).not.toBe(b)
   })
 
-  it('formats ready-to-paste portal copy with tracked URL and CEA details', () => {
-    const text = formatPortalCopy({
+  it('formats share copy, portal-safe copy (zero URLs), and unbranded co-broke copy', () => {
+    const shareText = formatPortalCopy({
       title: 'Scotts Square 2-Bed High Floor',
       address: '8 Scotts Road #16-06, 228238',
       country: 'SG',
@@ -41,20 +42,20 @@ describe('listings and property-first helpers', () => {
       areaSqft: 950,
       furnishing: 'FULLY_FURNISHED',
       description: 'Bright corner stack near Orchard MRT.',
-      trackedUrl: 'https://my.kivilo.app/l/8-scotts-abc123?src=propertyguru',
+      trackedUrl: 'https://my.kivilo.app/l/8-scotts-abc123?src=whatsapp',
       agentName: 'Jacq Tan',
       agentCea: 'R012345A',
-      agencyName: 'PropNex',
+      agencyName: 'Harbour Homes',
     })
-    expect(text).toContain('SGD 6,800/month')
-    expect(text).toContain('2 Bed, 2 Bath, 950 sqft, Fully furnished')
-    expect(text).not.toContain('\u00b7')
-    expect(text).toContain('Photos and viewing enquiry:')
-    expect(text).not.toContain('floor plan')
-    expect(text).toContain('https://my.kivilo.app/l/8-scotts-abc123?src=propertyguru')
-    expect(text).toContain('Jacq Tan | CEA R012345A | PropNex')
+    expect(shareText).toContain('SGD 6,800/month')
+    expect(shareText).toContain('2 Bed, 2 Bath, 950 sqft, Fully furnished')
+    expect(shareText).not.toContain('\u00b7')
+    expect(shareText).toContain('Photos and viewing enquiry:')
+    expect(shareText).not.toContain('floor plan')
+    expect(shareText).toContain('https://my.kivilo.app/l/8-scotts-abc123?src=whatsapp')
+    expect(shareText).toContain('Jacq Tan | CEA R012345A | Harbour Homes')
 
-    const withFloorPlan = formatPortalCopy({
+    const portalSafeText = formatPortalCopy({
       title: 'Scotts Square 2-Bed High Floor',
       address: '8 Scotts Road #16-06, 228238',
       country: 'SG',
@@ -68,10 +69,38 @@ describe('listings and property-first helpers', () => {
       trackedUrl: 'https://my.kivilo.app/l/8-scotts-abc123?src=propertyguru',
       agentName: 'Jacq Tan',
       agentCea: 'R012345A',
-      agencyName: 'PropNex',
-      hasFloorPlan: true,
+      agencyName: 'Harbour Homes',
+      portalSafe: true,
     })
-    expect(withFloorPlan).toContain('Photos, floor plan and viewing enquiry:')
+    expect(portalSafeText).toContain('Bright corner stack near Orchard MRT.')
+    expect(portalSafeText).not.toContain('http')
+    expect(portalSafeText).not.toContain('kivilo.app')
+    expect(portalSafeText).not.toContain('Jacq Tan')
+    expect(portalSafeText).not.toContain('R012345A')
+
+    const cobrokeText = formatPortalCopy({
+      title: 'Scotts Square 2-Bed High Floor',
+      address: '8 Scotts Road #16-06, 228238',
+      country: 'SG',
+      listingType: 'RENT',
+      askingPrice: 6800,
+      bedrooms: 2,
+      bathrooms: 2,
+      areaSqft: 950,
+      furnishing: 'FULLY_FURNISHED',
+      description: 'Bright corner stack near Orchard MRT.',
+      trackedUrl: 'https://my.kivilo.app/l/cb/opaque-token',
+      agentName: 'Jacq Tan',
+      agentCea: 'R012345A',
+      agencyName: 'Harbour Homes',
+      hasFloorPlan: true,
+      unbranded: true,
+    })
+    expect(cobrokeText).toContain('Photos and floor plan (unbranded):')
+    expect(cobrokeText).toContain('https://my.kivilo.app/l/cb/opaque-token')
+    expect(cobrokeText).not.toContain('Jacq Tan')
+    expect(cobrokeText).not.toContain('R012345A')
+    expect(cobrokeText).not.toContain('Harbour Homes')
 
     const myText = formatPortalCopy({
       title: 'Bangsar South 2-Bed',
@@ -91,6 +120,17 @@ describe('listings and property-first helpers', () => {
     })
     expect(myText).toContain('MYR 3,200/month')
     expect(myText).toContain('Aina | REN REN12345 | Kivilo MY')
+  })
+
+  it('creates stable opaque authenticated co-broke tokens and rejects tampering', () => {
+    const tokenA = createCobrokeToken('listing_abc123')
+    const tokenB = createCobrokeToken('listing_abc123')
+    expect(tokenA).toBe(tokenB)
+    expect(tokenA).not.toContain('listing_abc123')
+    expect(decodeCobrokeToken(tokenA)).toBe('listing_abc123')
+    const tampered = `${tokenA.slice(0, -2)}AA`
+    expect(decodeCobrokeToken(tampered === tokenA ? `${tokenA.slice(0, -2)}BB` : tampered)).toBeNull()
+    expect(decodeCobrokeToken('not-valid')).toBeNull()
   })
 
   it('computes calendar month start in Singapore time (UTC+8)', () => {
@@ -157,34 +197,42 @@ describe('listings and property-first helpers', () => {
     expect(sgCopy).not.toContain('\u2013')
   })
 
-  it('selects country-specific Listing Blast portals and resolves channel labels', () => {
+  it('selects country-specific share & portal channels without PropNex and resolves labels', () => {
     const sg = listingChannelsForCountry('SG')
     expect(sg).toBe(LISTING_CHANNELS)
     expect(sg.map((c) => c.key)).toEqual([
-      'propertyguru',
-      '99co',
-      'propnex',
-      'edgeprop',
       'whatsapp',
+      'cobroke',
       'instagram',
       'facebook',
       'direct',
+      'propertyguru',
+      '99co',
+      'edgeprop',
+    ])
+    expect(sg.some((c) => c.key === 'propnex')).toBe(false)
+    expect(sg.filter((c) => c.kind === 'portal').map((c) => c.key)).toEqual([
+      'propertyguru',
+      '99co',
+      'edgeprop',
     ])
 
     const my = listingChannelsForCountry('MY')
     expect(my).toBe(MALAYSIA_LISTING_CHANNELS)
     expect(my.map((c) => c.key)).toEqual([
+      'whatsapp',
+      'cobroke',
+      'instagram',
+      'facebook',
+      'direct',
       'propertyguru_my',
       'iproperty',
       'edgeprop_my',
       'mudah',
-      'whatsapp',
-      'instagram',
-      'facebook',
-      'direct',
     ])
     expect(my.some((c) => c.key === '99co' || c.key === 'propnex')).toBe(false)
 
+    expect(listingChannelLabel('cobroke')).toBe('Co-broke')
     expect(listingChannelLabel('propertyguru')).toBe('PropertyGuru')
     expect(listingChannelLabel('99co')).toBe('99.co')
     expect(listingChannelLabel('propertyguru_my')).toBe('PropertyGuru MY')
@@ -192,6 +240,7 @@ describe('listings and property-first helpers', () => {
     expect(listingChannelLabel('edgeprop_my')).toBe('EdgeProp MY')
     expect(listingChannelLabel('mudah')).toBe('Mudah.my')
     expect(listingChannelLabel('whatsapp')).toBe('WhatsApp')
+    expect(listingChannelLabel('propnex')).toBe('PropNex')
     expect(listingChannelLabel('custom_portal')).toBe('custom_portal')
   })
 })

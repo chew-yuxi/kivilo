@@ -184,6 +184,7 @@ class ListingChannel {
   const ListingChannel({
     required this.key,
     required this.label,
+    this.kind,
     this.portalUrl,
     this.portalCta,
     this.trackedUrl,
@@ -192,14 +193,20 @@ class ListingChannel {
 
   final String key;
   final String label;
+  final String? kind; // share | portal
   final String? portalUrl;
   final String? portalCta;
   final String? trackedUrl;
   final String? portalCopy;
 
+  bool get isPortal =>
+      kind == 'portal' ||
+      (kind == null && portalUrl != null && trackedUrl == null);
+
   factory ListingChannel.fromJson(Map<String, dynamic> json) => ListingChannel(
     key: json['key'] as String,
     label: json['label'] as String,
+    kind: json['kind'] as String?,
     portalUrl: json['portalUrl'] as String?,
     portalCta: json['portalCta'] as String?,
     trackedUrl: json['trackedUrl'] as String?,
@@ -324,6 +331,7 @@ class PropertyListingInfo {
     this.agentCea,
     this.agencyName,
     this.publicUrl,
+    this.cobrokeUrl,
   });
 
   final String? id;
@@ -343,6 +351,7 @@ class PropertyListingInfo {
   final String? agentCea;
   final String? agencyName;
   final String? publicUrl;
+  final String? cobrokeUrl;
 
   factory PropertyListingInfo.fromJson(Map<String, dynamic> json) =>
       PropertyListingInfo(
@@ -363,6 +372,7 @@ class PropertyListingInfo {
         agentCea: json['agentCea'] as String?,
         agencyName: json['agencyName'] as String?,
         publicUrl: json['publicUrl'] as String?,
+        cobrokeUrl: json['cobrokeUrl'] as String?,
       );
 }
 

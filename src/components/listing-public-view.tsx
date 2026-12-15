@@ -60,10 +60,13 @@ function cleanWhatsAppDigits(raw: string | null, country: string): string | null
 export function ListingPublicView({
   listing,
   source,
+  cobrokeToken,
 }: {
   listing: PublicListingData
   source: string
+  cobrokeToken?: string
 }) {
+  const isCobroke = Boolean(cobrokeToken)
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [selectedPlanIndex, setSelectedPlanIndex] = useState(0)
@@ -83,7 +86,10 @@ export function ListingPublicView({
   const activePlan = floorPlans[Math.min(selectedPlanIndex, Math.max(0, floorPlans.length - 1))] ?? null
 
   function track(kind: 'VIEW' | 'PHOTO_CLICK' | 'WHATSAPP_CLICK' | 'CALL_CLICK' | 'SHARE_COPY', assetId?: string) {
-    fetch(`/api/public/listings/${encodeURIComponent(listing.slug)}/events`, {
+    const endpoint = cobrokeToken
+      ? `/api/public/listings/cb/${encodeURIComponent(cobrokeToken)}/events`
+      : `/api/public/listings/${encodeURIComponent(listing.slug)}/events`
+    fetch(endpoint, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       keepalive: true,
@@ -198,7 +204,7 @@ export function ListingPublicView({
               <KiviloMark size={24} />
               <span className="text-[15px] font-bold tracking-tight">Kivilo</span>
             </a>
-            {listing.agencyName && (
+            {!isCobroke && listing.agencyName && (
               <span className="text-xs text-[#52525b]">, {listing.agencyName}</span>
             )}
           </div>
@@ -302,8 +308,8 @@ export function ListingPublicView({
           </div>
         )}
 
-        <div className="grid gap-6 md:grid-cols-3">
-          <div className="space-y-5 md:col-span-2">
+        <div className={isCobroke ? 'space-y-5' : 'grid gap-6 md:grid-cols-3'}>
+          <div className={isCobroke ? 'space-y-5' : 'space-y-5 md:col-span-2'}>
             <div className="rounded-2xl border border-gray-200 bg-white p-5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
@@ -452,120 +458,126 @@ export function ListingPublicView({
             )}
           </div>
 
-          <aside className="space-y-4">
-            <div className="rounded-2xl border border-gray-200 bg-white p-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Listed by
-              </p>
-              <p className="mt-1 text-base font-semibold text-gray-900">
-                {listing.agentName || 'Property Agent'}
-              </p>
-              {(listing.agencyName || listing.agentCea) && (
-                <p className="mt-0.5 text-xs text-gray-600">
-                  {[
-                    listing.agencyName,
-                    listing.agentCea ? `${listing.country === 'MY' ? 'REN' : 'CEA'} ${listing.agentCea}` : null,
-                  ]
-                    .filter(Boolean)
-                    .join(', ')}
-                </p>
-              )}
-
-              <div className="mt-4 flex flex-col gap-2">
-                {whatsappUrl && (
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => track('WHATSAPP_CLICK')}
-                    className="action-primary w-full justify-center text-center"
-                  >
-                    WhatsApp agent
-                  </a>
-                )}
-                {telUrl && (
-                  <a
-                    href={telUrl}
-                    onClick={() => track('CALL_CLICK')}
-                    className="action-secondary w-full justify-center text-center"
-                  >
-                    Call agent
-                  </a>
-                )}
-              </div>
-
-              <form onSubmit={handleEnquiry} className="mt-5 space-y-3 border-t border-gray-100 pt-4">
-                <p className="text-sm font-semibold text-gray-900">Book a viewing</p>
-                {submitted ? (
-                  <p className="rounded-lg bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
-                    Enquiry sent. The agent will get back to you shortly.
-                  </p>
-                ) : (
-                  <>
-                    <input
-                      type="text"
-                      name="website"
-                      value={website}
-                      onChange={(e) => setWebsite(e.target.value)}
-                      tabIndex={-1}
-                      autoComplete="off"
-                      aria-hidden="true"
-                      className="sr-only"
-                    />
-                    <div className="space-y-1">
-                      <label htmlFor="enquiry-name" className="block text-xs font-medium text-gray-700">
-                        Your name
-                      </label>
-                      <input
-                        id="enquiry-name"
-                        type="text"
-                        required
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Your name"
-                        className="field w-full"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label htmlFor="enquiry-contact" className="block text-xs font-medium text-gray-700">
-                        Phone or email
-                      </label>
-                      <input
-                        id="enquiry-contact"
-                        type="text"
-                        required
-                        value={contact}
-                        onChange={(e) => setContact(e.target.value)}
-                        placeholder="Phone or email"
-                        className="field w-full"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label htmlFor="enquiry-message" className="block text-xs font-medium text-gray-700">
-                        Message (optional)
-                      </label>
-                      <textarea
-                        id="enquiry-message"
-                        rows={3}
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Preferred viewing dates or questions"
-                        className="field w-full"
-                      />
-                    </div>
-                    {error && <p className="text-xs text-red-600">{error}</p>}
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className={whatsappUrl ? 'action-secondary w-full' : 'action-primary w-full'}
-                    >
-                      {submitting ? 'Sending...' : 'Send enquiry'}
-                    </button>
-                  </>
-                )}
-              </form>
+          {isCobroke ? (
+            <div className="rounded-2xl bg-[#f5f5f7] px-5 py-4 text-center text-sm text-[#52525b]">
+              Shared for viewing. Contact your agent to arrange a viewing.
             </div>
-          </aside>
+          ) : (
+            <aside className="space-y-4">
+              <div className="rounded-2xl border border-gray-200 bg-white p-5">
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  Listed by
+                </p>
+                <p className="mt-1 text-base font-semibold text-gray-900">
+                  {listing.agentName || 'Property Agent'}
+                </p>
+                {(listing.agencyName || listing.agentCea) && (
+                  <p className="mt-0.5 text-xs text-gray-600">
+                    {[
+                      listing.agencyName,
+                      listing.agentCea ? `${listing.country === 'MY' ? 'REN' : 'CEA'} ${listing.agentCea}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                  </p>
+                )}
+
+                <div className="mt-4 flex flex-col gap-2">
+                  {whatsappUrl && (
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => track('WHATSAPP_CLICK')}
+                      className="action-primary w-full justify-center text-center"
+                    >
+                      WhatsApp agent
+                    </a>
+                  )}
+                  {telUrl && (
+                    <a
+                      href={telUrl}
+                      onClick={() => track('CALL_CLICK')}
+                      className="action-secondary w-full justify-center text-center"
+                    >
+                      Call agent
+                    </a>
+                  )}
+                </div>
+
+                <form onSubmit={handleEnquiry} className="mt-5 space-y-3 border-t border-gray-100 pt-4">
+                  <p className="text-sm font-semibold text-gray-900">Book a viewing</p>
+                  {submitted ? (
+                    <p className="rounded-lg bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
+                      Enquiry sent. The agent will get back to you shortly.
+                    </p>
+                  ) : (
+                    <>
+                      <input
+                        type="text"
+                        name="website"
+                        value={website}
+                        onChange={(e) => setWebsite(e.target.value)}
+                        tabIndex={-1}
+                        autoComplete="off"
+                        aria-hidden="true"
+                        className="sr-only"
+                      />
+                      <div className="space-y-1">
+                        <label htmlFor="enquiry-name" className="block text-xs font-medium text-gray-700">
+                          Your name
+                        </label>
+                        <input
+                          id="enquiry-name"
+                          type="text"
+                          required
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="Your name"
+                          className="field w-full"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label htmlFor="enquiry-contact" className="block text-xs font-medium text-gray-700">
+                          Phone or email
+                        </label>
+                        <input
+                          id="enquiry-contact"
+                          type="text"
+                          required
+                          value={contact}
+                          onChange={(e) => setContact(e.target.value)}
+                          placeholder="Phone or email"
+                          className="field w-full"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label htmlFor="enquiry-message" className="block text-xs font-medium text-gray-700">
+                          Message (optional)
+                        </label>
+                        <textarea
+                          id="enquiry-message"
+                          rows={3}
+                          value={message}
+                          onChange={(e) => setMessage(e.target.value)}
+                          placeholder="Preferred viewing dates or questions"
+                          className="field w-full"
+                        />
+                      </div>
+                      {error && <p className="text-xs text-red-600">{error}</p>}
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className={whatsappUrl ? 'action-secondary w-full' : 'action-primary w-full'}
+                      >
+                        {submitting ? 'Sending...' : 'Send enquiry'}
+                      </button>
+                    </>
+                  )}
+                </form>
+              </div>
+            </aside>
+          )}
         </div>
       </main>
       <footer className="mx-auto max-w-4xl border-t border-black/[0.06] px-4 py-6 text-center text-xs text-gray-500 sm:px-6">

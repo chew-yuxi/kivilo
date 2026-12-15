@@ -30,10 +30,12 @@ export type ListingWorkspaceData = {
     agentCea: string | null
     agencyName: string | null
     publicUrl: string | null
+    cobrokeUrl?: string | null
   }
   channels: Array<{
     key: string
     label: string
+    kind?: 'share' | 'portal'
     portalUrl: string | null
     portalCta: string | null
     trackedUrl: string | null
@@ -298,7 +300,7 @@ export function ListingBlastPanel({
         </div>
         <div>
           <label className="block text-xs font-medium text-gray-600">Agency name</label>
-          <input type="text" value={agencyName} onChange={(e) => setAgencyName(e.target.value)} placeholder="PropNex / ERA / Huttons" className="field mt-1 w-full" />
+          <input type="text" value={agencyName} onChange={(e) => setAgencyName(e.target.value)} placeholder="Harbour Homes" className="field mt-1 w-full" />
         </div>
         <div className="sm:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -380,6 +382,15 @@ export function ListingBlastPanel({
                 >
                   Preview public page
                 </a>
+                {data.listing.cobrokeUrl && (
+                  <button
+                    type="button"
+                    onClick={() => void copyText('cobroke:hero', data.listing.cobrokeUrl!)}
+                    className="action-secondary"
+                  >
+                    {copiedKey === 'cobroke:hero' ? 'Copied co-broke link' : 'Copy co-broke link'}
+                  </button>
+                )}
               </>
             )}
           </>
@@ -416,76 +427,116 @@ export function ListingBlastPanel({
         </div>
       )}
 
-      {data.listing.slug && (
-        <div className="space-y-4 border-t border-gray-200 pt-5">
-          <div>
-            <h3 className="text-sm font-semibold text-gray-900">Portal share kit (tracked per channel)</h3>
-            <p className="mt-0.5 text-xs text-gray-500">
-              Copy the tracked link or ready-to-paste description for each portal, then open your signed-in portal account to post.
-            </p>
-          </div>
-          {!data.listing.published && (
-            <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-950">
-              Publish this listing first so the tracked link works.
-            </p>
-          )}
-          <div className="grid gap-3 sm:grid-cols-2">
-            {data.channels.map((ch) => (
-              <div key={ch.key} className="rounded-xl border border-gray-200 p-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-gray-900">{ch.label}</p>
-                  {ch.portalUrl && ch.portalCta && (
-                    <a
-                      href={ch.portalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-link inline-flex min-h-11 items-center text-xs font-semibold"
-                    >
-                      {ch.portalCta} ↗
-                    </a>
-                  )}
+      {data.listing.slug && (() => {
+        const shareChannels = data.channels.filter((ch) => (ch.kind ?? (ch.trackedUrl ? 'share' : 'portal')) === 'share')
+        const portalChannels = data.channels.filter((ch) => (ch.kind ?? (ch.trackedUrl ? 'share' : 'portal')) === 'portal')
+        return (
+          <div className="space-y-5 border-t border-gray-200 pt-5">
+            {!data.listing.published && (
+              <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-950">
+                Publish this listing first so share and co-broke links work.
+              </p>
+            )}
+
+            {shareChannels.length > 0 && (
+              <div className="space-y-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-900">Share links (tracked)</h3>
+                  <p className="mt-0.5 text-xs text-gray-500">
+                    Share your Kivilo listing page on WhatsApp, social posts, or with co-broke agents using an unbranded link.
+                  </p>
                 </div>
-                {ch.trackedUrl && (
-                  <p className="mt-1 truncate text-xs text-gray-500">{ch.trackedUrl}</p>
-                )}
-                <div className="action-group mt-2.5">
-                  {ch.key === 'whatsapp' && ch.trackedUrl && data.listing.published && (
-                    <WhatsAppShareButton
-                      href={listingBlastWhatsAppUrl({
-                        address: data.propertyAddress,
-                        listingUrl: ch.trackedUrl,
-                        title,
-                        listingType,
-                      })}
-                      compact
-                    />
-                  )}
-                  {ch.trackedUrl && (
-                    <button
-                      type="button"
-                      disabled={!data.listing.published}
-                      onClick={() => void copyText(`link:${ch.key}`, ch.trackedUrl!)}
-                      className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {copiedKey === `link:${ch.key}` ? 'Copied link' : 'Copy link'}
-                    </button>
-                  )}
-                  {ch.portalCopy && (
-                    <button
-                      type="button"
-                      disabled={!data.listing.published}
-                      onClick={() => void copyText(`copy:${ch.key}`, ch.portalCopy!)}
-                      className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {copiedKey === `copy:${ch.key}` ? 'Copied text' : 'Copy portal text'}
-                    </button>
-                  )}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {shareChannels.map((ch) => (
+                    <div key={ch.key} className="rounded-xl border border-gray-200 p-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-semibold text-gray-900">{ch.label}</p>
+                      </div>
+                      {ch.trackedUrl && (
+                        <p className="mt-1 truncate text-xs text-gray-500">{ch.trackedUrl}</p>
+                      )}
+                      <div className="action-group mt-2.5">
+                        {ch.key === 'whatsapp' && ch.trackedUrl && data.listing.published && (
+                          <WhatsAppShareButton
+                            href={listingBlastWhatsAppUrl({
+                              address: data.propertyAddress,
+                              listingUrl: ch.trackedUrl,
+                              title,
+                              listingType,
+                            })}
+                            compact
+                          />
+                        )}
+                        {ch.trackedUrl && (
+                          <button
+                            type="button"
+                            disabled={!data.listing.published}
+                            onClick={() => void copyText(`link:${ch.key}`, ch.trackedUrl!)}
+                            className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {copiedKey === `link:${ch.key}` ? 'Copied link' : 'Copy link'}
+                          </button>
+                        )}
+                        {ch.portalCopy && (
+                          <button
+                            type="button"
+                            disabled={!data.listing.published}
+                            onClick={() => void copyText(`copy:${ch.key}`, ch.portalCopy!)}
+                            className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {copiedKey === `copy:${ch.key}` ? 'Copied text' : 'Copy caption'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            ))}
+            )}
+
+            {portalChannels.length > 0 && (
+              <div className="space-y-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-900">Portal copy kit</h3>
+                  <p className="mt-0.5 text-xs text-gray-500">
+                    Clean description without external links or contact lines so PropertyGuru, 99.co, and iProperty never flag your listing.
+                  </p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {portalChannels.map((ch) => (
+                    <div key={ch.key} className="rounded-xl border border-gray-200 p-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-semibold text-gray-900">{ch.label}</p>
+                        {ch.portalUrl && ch.portalCta && (
+                          <a
+                            href={ch.portalUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-link inline-flex min-h-11 items-center text-xs font-semibold"
+                          >
+                            {ch.portalCta} ↗
+                          </a>
+                        )}
+                      </div>
+                      <div className="action-group mt-2.5">
+                        {ch.portalCopy && (
+                          <button
+                            type="button"
+                            onClick={() => void copyText(`copy:${ch.key}`, ch.portalCopy!)}
+                            className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100"
+                          >
+                            {copiedKey === `copy:${ch.key}` ? 'Copied clean text' : 'Copy clean text'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        )
+      })()}
 
       {data.listing.slug && (
         <div className="space-y-4 border-t border-gray-200 pt-5">

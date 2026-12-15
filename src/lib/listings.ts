@@ -10,11 +10,15 @@ import { createDownloadUrls } from '@/lib/storage'
 import { recordEvent } from '@/lib/property-history'
 import { scheduleNotificationDelivery } from '@/lib/notification-outbox'
 import { activeNotificationRecipients } from '@/lib/notification-recipients'
+import { createCobrokeToken, decodeCobrokeToken } from '@/lib/cobroke-token'
 import type { Prisma } from '@/generated/prisma'
+
+export type ListingChannelKind = 'share' | 'portal'
 
 export type ListingChannelDef = {
   key: string
   label: string
+  kind: ListingChannelKind
   portalUrl: string | null
   portalCta: string | null
 }
@@ -23,88 +27,103 @@ const SHARED_SOCIAL_CHANNELS: readonly ListingChannelDef[] = [
   {
     key: 'whatsapp',
     label: 'WhatsApp',
+    kind: 'share',
+    portalUrl: null,
+    portalCta: null,
+  },
+  {
+    key: 'cobroke',
+    label: 'Co-broke (unbranded)',
+    kind: 'share',
     portalUrl: null,
     portalCta: null,
   },
   {
     key: 'instagram',
     label: 'Instagram',
+    kind: 'share',
     portalUrl: null,
     portalCta: null,
   },
   {
     key: 'facebook',
     label: 'Facebook',
+    kind: 'share',
     portalUrl: null,
     portalCta: null,
   },
   {
     key: 'direct',
     label: 'Direct link',
+    kind: 'share',
     portalUrl: null,
     portalCta: null,
   },
 ]
 
 export const LISTING_CHANNELS: readonly ListingChannelDef[] = [
+  ...SHARED_SOCIAL_CHANNELS,
   {
     key: 'propertyguru',
     label: 'PropertyGuru',
+    kind: 'portal',
     portalUrl: 'https://agentnet.propertyguru.com.sg/',
     portalCta: 'Open AgentNet',
   },
   {
     key: '99co',
     label: '99.co',
+    kind: 'portal',
     portalUrl: 'https://www.99.co/agent',
     portalCta: 'Open 99.co Agent',
   },
   {
-    key: 'propnex',
-    label: 'PropNex',
-    portalUrl: 'https://investment.propnex.com/',
-    portalCta: 'Open PropNex',
-  },
-  {
     key: 'edgeprop',
     label: 'EdgeProp',
+    kind: 'portal',
     portalUrl: 'https://www.edgeprop.sg/',
     portalCta: 'Open EdgeProp',
   },
-  ...SHARED_SOCIAL_CHANNELS,
 ]
 
 export const MALAYSIA_LISTING_CHANNELS: readonly ListingChannelDef[] = [
+  ...SHARED_SOCIAL_CHANNELS,
   {
     key: 'propertyguru_my',
     label: 'PropertyGuru MY',
+    kind: 'portal',
     portalUrl: 'https://agentnet.propertyguru.com.my/',
     portalCta: 'Open AgentNet MY',
   },
   {
     key: 'iproperty',
     label: 'iProperty',
+    kind: 'portal',
     portalUrl: 'https://www.iproperty.com.my/',
     portalCta: 'Open iProperty',
   },
   {
     key: 'edgeprop_my',
     label: 'EdgeProp MY',
+    kind: 'portal',
     portalUrl: 'https://www.edgeprop.my/',
     portalCta: 'Open EdgeProp MY',
   },
   {
     key: 'mudah',
     label: 'Mudah.my',
+    kind: 'portal',
     portalUrl: 'https://www.mudah.my/',
     portalCta: 'Open Mudah.my',
   },
-  ...SHARED_SOCIAL_CHANNELS,
 ]
 
-const CHANNEL_LABELS = new Map<string, string>(
-  [...LISTING_CHANNELS, ...MALAYSIA_LISTING_CHANNELS].map((ch) => [ch.key, ch.label]),
-)
+const CHANNEL_LABELS = new Map<string, string>([
+  ...LISTING_CHANNELS.map((ch) => [ch.key, ch.label] as const),
+  ...MALAYSIA_LISTING_CHANNELS.map((ch) => [ch.key, ch.label] as const),
+  ['cobroke', 'Co-broke'],
+  ['propnex', 'PropNex'],
+])
 
 export function listingChannelsForCountry(country: string): readonly ListingChannelDef[] {
   return country === 'MY' ? MALAYSIA_LISTING_CHANNELS : LISTING_CHANNELS
@@ -201,11 +220,13 @@ export function formatPortalCopy(input: {
   areaSqft: number | null
   furnishing: string | null
   description: string | null
-  trackedUrl: string
-  agentName: string | null
-  agentCea: string | null
-  agencyName: string | null
+  trackedUrl?: string | null
+  agentName?: string | null
+  agentCea?: string | null
+  agencyName?: string | null
   hasFloorPlan?: boolean
+  portalSafe?: boolean
+  unbranded?: boolean
 }): string {
   const cur = currency(input.country === 'MY' ? 'MY' : 'SG')
   const priceText = input.askingPrice
@@ -224,22 +245,32 @@ export function formatPortalCopy(input: {
           : null,
   ].filter(Boolean).join(', ')
 
+  const includeUrl = !input.portalSafe && Boolean(input.trackedUrl)
+  const includeAgentLine = !input.portalSafe && !input.unbranded
+  const linkHeading = input.unbranded
+    ? input.hasFloorPlan
+      ? '\nPhotos and floor plan (unbranded):'
+      : '\nPhotos (unbranded):'
+    : input.hasFloorPlan
+      ? '\nPhotos, floor plan and viewing enquiry:'
+      : '\nPhotos and viewing enquiry:'
+
   const lines = [
     `${input.title}`,
     `${input.address}`,
     priceText ? `Asking: ${priceText}` : null,
     specs || null,
     input.description?.trim() ? `\n${input.description.trim()}` : null,
-    input.hasFloorPlan
-      ? `\nPhotos, floor plan and viewing enquiry:\n${input.trackedUrl}`
-      : `\nPhotos and viewing enquiry:\n${input.trackedUrl}`,
-    [
-      input.agentName,
-      input.agentCea ? `${input.country === 'MY' ? 'REN' : 'CEA'} ${input.agentCea}` : null,
-      input.agencyName,
-    ]
-      .filter(Boolean)
-      .join(' | ') || null,
+    includeUrl ? `${linkHeading}\n${input.trackedUrl}` : null,
+    includeAgentLine
+      ? [
+          input.agentName,
+          input.agentCea ? `${input.country === 'MY' ? 'REN' : 'CEA'} ${input.agentCea}` : null,
+          input.agencyName,
+        ]
+          .filter(Boolean)
+          .join(' | ') || null
+      : null,
   ].filter((line): line is string => Boolean(line))
 
   return lines.join('\n')
@@ -511,6 +542,7 @@ export async function getPropertyListingWorkspace(propertyId: string, actorId: s
 
   const slug = listing?.slug ?? null
   const publicUrl = slug ? `${origin}/l/${slug}` : null
+  const cobrokeUrl = listing?.id ? `${origin}/l/cb/${createCobrokeToken(listing.id)}` : null
 
   return {
     propertyId: property.id,
@@ -538,6 +570,7 @@ export async function getPropertyListingWorkspace(propertyId: string, actorId: s
           featuredAssetIds: listing.featuredAssetIds,
           publishedAt: listing.publishedAt?.toISOString() ?? null,
           publicUrl,
+          cobrokeUrl,
         }
       : {
           id: null,
@@ -559,30 +592,44 @@ export async function getPropertyListingWorkspace(propertyId: string, actorId: s
           featuredAssetIds: [],
           publishedAt: null,
           publicUrl: null,
+          cobrokeUrl: null,
         },
-    channels: listingChannelsForCountry(property.country).map((ch) => ({
-      ...ch,
-      trackedUrl: slug ? `${origin}/l/${slug}?src=${ch.key}` : null,
-      portalCopy: slug
-        ? formatPortalCopy({
-            title: listing?.title ?? defaultTitle,
-            address,
-            country: property.country,
-            listingType: listing?.listingType ?? 'RENT',
-            askingPrice: listing?.askingPrice ?? null,
-            bedrooms: listing?.bedrooms ?? property.bedrooms,
-            bathrooms: listing?.bathrooms ?? property.bathrooms,
-            areaSqft: listing?.areaSqft ?? property.areaSqft,
-            furnishing: listing?.furnishing ?? null,
-            description: listing?.description ?? null,
-            trackedUrl: `${origin}/l/${slug}?src=${ch.key}`,
-            agentName: listing?.agentName ?? actor?.name ?? null,
-            agentCea: listing?.agentCea ?? branding?.ceaRegistration ?? null,
-            agencyName: listing?.agencyName ?? agencyName,
-            hasFloorPlan: floorPlanData.floorPlans.length > 0,
-          })
-        : null,
-    })),
+    channels: listingChannelsForCountry(property.country).map((ch) => {
+      const isPortal = ch.kind === 'portal'
+      const isCobroke = ch.key === 'cobroke'
+      const trackedUrl = isPortal
+        ? null
+        : isCobroke
+          ? cobrokeUrl
+          : slug
+            ? `${origin}/l/${slug}?src=${ch.key}`
+            : null
+      return {
+        ...ch,
+        trackedUrl,
+        portalCopy: slug
+          ? formatPortalCopy({
+              title: listing?.title ?? defaultTitle,
+              address,
+              country: property.country,
+              listingType: listing?.listingType ?? 'RENT',
+              askingPrice: listing?.askingPrice ?? null,
+              bedrooms: listing?.bedrooms ?? property.bedrooms,
+              bathrooms: listing?.bathrooms ?? property.bathrooms,
+              areaSqft: listing?.areaSqft ?? property.areaSqft,
+              furnishing: listing?.furnishing ?? null,
+              description: listing?.description ?? null,
+              trackedUrl,
+              agentName: listing?.agentName ?? actor?.name ?? null,
+              agentCea: listing?.agentCea ?? branding?.ceaRegistration ?? null,
+              agencyName: listing?.agencyName ?? agencyName,
+              hasFloorPlan: floorPlanData.floorPlans.length > 0,
+              portalSafe: isPortal,
+              unbranded: isCobroke,
+            })
+          : null,
+      }
+    }),
     floorPlans: floorPlanData.floorPlans,
     canEditFloorPlans: floorPlanData.canEdit,
     analytics: {
@@ -686,10 +733,13 @@ export async function upsertPropertyListing(propertyId: string, actorId: string,
   return getPropertyListingWorkspace(propertyId, actorId)
 }
 
-export async function getPublicListing(slug: string) {
+async function loadPublicListingByWhere(
+  where: Prisma.PropertyListingWhereInput,
+  options: { unbranded?: boolean } = {},
+) {
   const listing = await db.propertyListing.findFirst({
     where: {
-      slug,
+      ...where,
       published: true,
       property: { trashedAt: null, archivedAt: null },
     },
@@ -748,9 +798,10 @@ export async function getPublicListing(slug: string) {
   ]
   const urls = paths.length ? await createDownloadUrls(paths) : new Map<string, string>()
 
+  const unbranded = options.unbranded === true
   return {
     id: listing.id,
-    slug: listing.slug,
+    slug: unbranded ? '' : listing.slug,
     title: listing.title,
     address: propertyLabel(listing.property),
     postalCode: listing.property.postalCode,
@@ -765,10 +816,10 @@ export async function getPublicListing(slug: string) {
     furnishing: listing.furnishing,
     availableFrom: listing.availableFrom?.toISOString().slice(0, 10) ?? null,
     description: listing.description,
-    whatsappNumber: listing.whatsappNumber,
-    agentName: listing.agentName,
-    agentCea: listing.agentCea,
-    agencyName: listing.agencyName,
+    whatsappNumber: unbranded ? null : listing.whatsappNumber,
+    agentName: unbranded ? null : listing.agentName,
+    agentCea: unbranded ? null : listing.agentCea,
+    agencyName: unbranded ? null : listing.agencyName,
     photos: chosen.map((a) => ({
       id: a.id,
       roomLabel: a.roomLabel,
@@ -797,18 +848,22 @@ export async function getPublicListing(slug: string) {
   }
 }
 
-export async function recordListingEvent(
-  slug: string,
-  raw: unknown,
-  context: { ip?: string | null; userAgent?: string | null; referer?: string | null } = {},
-) {
-  const input = recordListingEventSchema.parse(raw)
-  const listing = await db.propertyListing.findFirst({
-    where: { slug, published: true, property: { trashedAt: null, archivedAt: null } },
-    select: { id: true },
-  })
-  if (!listing) return { ok: false }
+export async function getPublicListing(slug: string) {
+  return loadPublicListingByWhere({ slug })
+}
 
+export async function getCobrokeListing(token: string) {
+  const listingId = decodeCobrokeToken(token)
+  if (!listingId) return null
+  return loadPublicListingByWhere({ id: listingId }, { unbranded: true })
+}
+
+async function recordListingEventForId(
+  listingId: string,
+  input: z.infer<typeof recordListingEventSchema>,
+  cleanSource: string,
+  context: { ip?: string | null; userAgent?: string | null; referer?: string | null },
+) {
   const day = new Date().toISOString().slice(0, 10)
   const visitorHash =
     context.ip || context.userAgent
@@ -827,11 +882,10 @@ export async function recordListingEvent(
     }
   }
 
-  const cleanSource = sanitizeListingSource(input.source)
   if (input.kind === 'VIEW' && visitorHash) {
     const recentView = await db.listingEvent.findFirst({
       where: {
-        listingId: listing.id,
+        listingId,
         kind: 'VIEW',
         source: cleanSource,
         visitorHash,
@@ -844,7 +898,7 @@ export async function recordListingEvent(
 
   await db.listingEvent.create({
     data: {
-      listingId: listing.id,
+      listingId,
       kind: input.kind,
       source: cleanSource,
       visitorHash,
@@ -853,6 +907,39 @@ export async function recordListingEvent(
     },
   })
   return { ok: true }
+}
+
+export async function recordListingEvent(
+  slug: string,
+  raw: unknown,
+  context: { ip?: string | null; userAgent?: string | null; referer?: string | null } = {},
+) {
+  const input = recordListingEventSchema.parse(raw)
+  const listing = await db.propertyListing.findFirst({
+    where: { slug, published: true, property: { trashedAt: null, archivedAt: null } },
+    select: { id: true },
+  })
+  if (!listing) return { ok: false }
+  return recordListingEventForId(listing.id, input, sanitizeListingSource(input.source), context)
+}
+
+export async function recordCobrokeListingEvent(
+  token: string,
+  raw: unknown,
+  context: { ip?: string | null; userAgent?: string | null; referer?: string | null } = {},
+) {
+  const listingId = decodeCobrokeToken(token)
+  if (!listingId) return { ok: false }
+  const input = recordListingEventSchema.parse(raw)
+  if (input.kind === 'WHATSAPP_CLICK' || input.kind === 'CALL_CLICK') {
+    return { ok: false }
+  }
+  const listing = await db.propertyListing.findFirst({
+    where: { id: listingId, published: true, property: { trashedAt: null, archivedAt: null } },
+    select: { id: true },
+  })
+  if (!listing) return { ok: false }
+  return recordListingEventForId(listing.id, input, 'cobroke', context)
 }
 
 export async function submitListingEnquiry(

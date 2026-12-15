@@ -1381,7 +1381,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
       body: Column(
         children: [
           KiviloViewTabs(
-            labels: const ['Photos', 'Listing & blast'],
+            labels: const ['Photos', 'Listing'],
             selected: _activeTab,
             onChanged: (tab) => setState(() => _activeTab = tab),
           ),
