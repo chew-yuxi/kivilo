@@ -275,7 +275,10 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    marketingStagingStyleLabel(style),
+                                    marketingStagingStyleLabel(
+                                      style,
+                                      country: _workspace.country,
+                                    ),
                                     style: text.titleSmall?.copyWith(
                                       color: chosen == style
                                           ? kivilo.accent
@@ -423,6 +426,7 @@ class _BatchStagingReviewScreenState extends State<BatchStagingReviewScreen> {
     final photoWord = includedCount == 1 ? 'photo' : 'photos';
     final styleLabel = marketingStagingStyleLabel(
       staged.stagingStyle ?? 'MODERN_CONDO',
+      country: _workspace.country,
     );
 
     return Scaffold(

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kivilo/models/handover.dart';
 import 'package:kivilo/models/inspection.dart';
 import 'package:kivilo/models/maintenance.dart';
+import 'package:kivilo/models/marketing_asset.dart';
 import 'package:kivilo/models/property_work.dart';
 import 'package:kivilo/models/report.dart';
 import 'package:kivilo/models/supporting_documents.dart';
@@ -356,5 +357,28 @@ void main() {
     expect(find.text('-RM320.10'), findsOneWidget);
     expect(find.text('RM4679.90'), findsOneWidget);
     expect(find.textContaining('S\$'), findsNothing);
+  });
+
+  test('staging style labels adapt Luxury landed to Luxury bungalow for Malaysia', () {
+    expect(
+      marketingStagingStyleLabel('LUXURY_GCB', country: 'MY'),
+      'Luxury bungalow',
+    );
+    expect(
+      shortMarketingStyleLabel('LUXURY_GCB', country: 'MY'),
+      'Luxury bungalow',
+    );
+    expect(
+      marketingStagingStyleLabel('LUXURY_GCB', country: 'SG'),
+      'Luxury landed',
+    );
+    expect(
+      marketingStagingStyleLabel('MODERN_CONDO', country: 'MY'),
+      'Modern condo',
+    );
+    expect(
+      shortMarketingStyleLabel('DAY_TO_DUSK', country: 'MY'),
+      'Blue sky',
+    );
   });
 }

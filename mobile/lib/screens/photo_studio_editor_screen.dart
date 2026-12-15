@@ -840,7 +840,10 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                                         children: [
                                           Flexible(
                                             child: Text(
-                                              marketingStagingStyleLabel(style),
+                                              marketingStagingStyleLabel(
+                                                style,
+                                                country: _workspace.country,
+                                              ),
                                               style: Theme.of(sheetContext)
                                                   .textTheme
                                                   .titleSmall
@@ -920,7 +923,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                   KiviloNotice(
                     tone: KiviloTone.info,
                     child: Text(
-                      'Creates a new copy alongside your existing ${marketingStagingStyleLabel(chosenStyle)} look.',
+                      'Creates a new copy alongside your existing ${marketingStagingStyleLabel(chosenStyle, country: _workspace.country)} look.',
                     ),
                   ),
                 ],
@@ -1229,7 +1232,10 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
     if (asset.isOriginal) return t.marketingOriginal;
     if (asset.isEnhanced) return 'HDR';
     return asset.stagingStyle != null
-        ? marketingStagingStyleLabel(asset.stagingStyle!)
+        ? marketingStagingStyleLabel(
+            asset.stagingStyle!,
+            country: _workspace.country,
+          )
         : t.marketingStaged;
   }
 
@@ -1496,7 +1502,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            'Staging in ${marketingStagingStyleLabel(activeBgJob.style)}, safe to swipe or leave',
+                            'Staging in ${marketingStagingStyleLabel(activeBgJob.style, country: _workspace.country)}, safe to swipe or leave',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
