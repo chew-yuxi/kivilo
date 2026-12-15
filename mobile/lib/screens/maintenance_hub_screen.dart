@@ -178,22 +178,39 @@ class _MaintenanceHubScreenState extends State<MaintenanceHubScreen> {
                   constraints: BoxConstraints(
                     maxHeight: MediaQuery.sizeOf(drawerContext).height * 0.45,
                   ),
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: tenancies.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (_, index) {
-                      final item = tenancies[index];
-                      return Card(
-                        color: kivilo.surfaceRaised,
-                        child: ListTile(
+                  child: Card(
+                    color: kivilo.surfaceRaised,
+                    clipBehavior: Clip.antiAlias,
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: tenancies.length,
+                      separatorBuilder: (_, _) => Divider(
+                        height: 1,
+                        indent: 16,
+                        endIndent: 16,
+                        color: kivilo.hairline,
+                      ),
+                      itemBuilder: (_, index) {
+                        final item = tenancies[index];
+                        return ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 4,
+                          ),
                           title: Text(item.property),
-                          subtitle: Text('${item.tenant}, ${item.landlord}'),
-                          trailing: const Icon(Icons.chevron_right),
+                          subtitle: Text(
+                            '${item.tenant}, ${item.landlord}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: Icon(
+                            Icons.chevron_right,
+                            color: kivilo.inkSubtle,
+                          ),
                           onTap: () => Navigator.of(drawerContext).pop(item),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],
@@ -338,23 +355,38 @@ class _MaintenanceHubScreenState extends State<MaintenanceHubScreen> {
                         ),
                       ),
                       const SizedBox(height: kiviloHeadingGap),
-                      for (var i = 0; i < tenancies.length; i++) ...[
-                        if (i > 0) const SizedBox(height: 10),
-                        _TenancyRepairCard(
-                          tenancy: tenancies[i],
-                          onTap: _busy
-                              ? null
-                              : () => _openTenancy(tenancies[i]),
+                      Card(
+                        color: kivilo.surface,
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          children: [
+                            for (var i = 0; i < tenancies.length; i++) ...[
+                              if (i > 0)
+                                Divider(
+                                  height: 1,
+                                  indent: 68,
+                                  endIndent: 16,
+                                  color: kivilo.hairline,
+                                ),
+                              _TenancyRepairRow(
+                                tenancy: tenancies[i],
+                                onTap: _busy
+                                    ? null
+                                    : () => _openTenancy(tenancies[i]),
+                              ),
+                            ],
+                          ],
                         ),
-                      ],
+                      ),
                     ],
                   ),
                 ),
               ),
-              Material(
-                color: BottomNavigationBarTheme.of(context).backgroundColor,
-                elevation:
-                    BottomNavigationBarTheme.of(context).elevation ?? 8,
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: kivilo.canvas,
+                  border: Border(top: BorderSide(color: kivilo.hairline)),
+                ),
                 child: KiviloActionFooter(
                   child: FilledButton.icon(
                     onPressed:
@@ -381,8 +413,8 @@ class _MaintenanceHubScreenState extends State<MaintenanceHubScreen> {
   }
 }
 
-class _TenancyRepairCard extends StatelessWidget {
-  const _TenancyRepairCard({required this.tenancy, required this.onTap});
+class _TenancyRepairRow extends StatelessWidget {
+  const _TenancyRepairRow({required this.tenancy, required this.onTap});
 
   final TenancySummary tenancy;
   final VoidCallback? onTap;
@@ -392,75 +424,86 @@ class _TenancyRepairCard extends StatelessWidget {
     final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final count = tenancy.maintenanceCases;
-    return Card(
-      color: kivilo.surface,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: count > 0 ? kivilo.amberSoft : kivilo.roseBlush,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.build_outlined,
-                  size: 20,
-                  color: count > 0 ? kivilo.amber : kivilo.accent,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tenancy.property,
-                      style: text.titleMedium?.copyWith(color: kivilo.ink),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${tenancy.tenant}, ${tenancy.landlord}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall?.copyWith(
-                        color: kivilo.inkSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: count > 0 ? kivilo.amberSoft : kivilo.surfaceRaised,
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Text(
-                  count == 0
-                      ? 'No repairs'
-                      : '$count ${count == 1 ? 'repair' : 'repairs'}',
-                  style: text.labelMedium?.copyWith(
-                    color: count > 0 ? kivilo.amber : kivilo.inkSecondary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 4),
-              Icon(Icons.chevron_right, color: kivilo.inkSecondary, size: 18),
-            ],
-          ),
+    final hasRepairs = count > 0;
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final countBadge = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: hasRepairs ? kivilo.amberSoft : kivilo.surfaceRaised,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        count == 0
+            ? 'No repairs'
+            : '$count ${count == 1 ? 'repair' : 'repairs'}',
+        style: text.labelMedium?.copyWith(
+          color: hasRepairs ? kivilo.amber : kivilo.inkSecondary,
+          fontWeight: FontWeight.w600,
+          fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stackBadge = constraints.maxWidth < 340 || textScale > 1.25;
+        return InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            child: Row(
+              crossAxisAlignment: stackBadge
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: hasRepairs ? kivilo.amberSoft : kivilo.surfaceRaised,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.build_outlined,
+                    size: 20,
+                    color: hasRepairs ? kivilo.amber : kivilo.inkSecondary,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tenancy.property,
+                        style: text.titleMedium?.copyWith(color: kivilo.ink),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${tenancy.tenant}, ${tenancy.landlord}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodySmall?.copyWith(
+                          color: kivilo.inkSecondary,
+                        ),
+                      ),
+                      if (stackBadge) ...[
+                        const SizedBox(height: 8),
+                        countBadge,
+                      ],
+                    ],
+                  ),
+                ),
+                if (!stackBadge) ...[
+                  const SizedBox(width: 8),
+                  countBadge,
+                ],
+                const SizedBox(width: 4),
+                Icon(Icons.chevron_right, color: kivilo.inkSubtle, size: 18),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

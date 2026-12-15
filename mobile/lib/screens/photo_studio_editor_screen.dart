@@ -39,11 +39,13 @@ class StudioPhotoGroup {
 }
 
 const marketingStyleDescriptions = <String, String>{
-  'MODERN_CONDO': 'Contemporary warm neutral furniture, timber accents & greenery',
+  'MODERN_CONDO':
+      'Contemporary warm neutral furniture, timber accents & greenery',
   'JAPANDI': 'Calm light oak, linen seating & uncluttered zen balance',
   'LUXURY_GCB': 'Tailored designer furniture, marble, walnut & brass accents',
   'MINIMALIST': 'Pared-back geometric lines & generous open floor space',
-  'DECLUTTER_ONLY': 'Removes boxes, cables & loose items without adding furniture',
+  'DECLUTTER_ONLY':
+      'Removes boxes, cables & loose items without adding furniture',
   'DAY_TO_DUSK':
       'Best for balconies & exteriors. Crisp blue sky or golden-hour twilight glow.',
 };
@@ -501,8 +503,9 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
           variant.stagingStyle!,
     };
     var chosenStyle = _stagingStyle;
-    var chosenQuality =
-        (usage?.unlimited == true || remaining >= 2) ? _stagingQuality : 'STANDARD';
+    var chosenQuality = (usage?.unlimited == true || remaining >= 2)
+        ? _stagingQuality
+        : 'STANDARD';
     var currentRoomLabel = original.roomLabel;
     var detection =
         _roomDetections[original.id] ??
@@ -552,9 +555,9 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
               currentRoomLabel.trim().toLowerCase() == 'room';
           final roomChoices =
               (activeDetection != null &&
-                      activeDetection.alternatives.isNotEmpty)
-                  ? activeDetection.alternatives
-                  : const ['Bedroom', 'Living room', 'Study'];
+                  activeDetection.alternatives.isNotEmpty)
+              ? activeDetection.alternatives
+              : const ['Bedroom', 'Living room', 'Study'];
           final needsMoreSeats = usage?.needsMoreSeats == true;
           final showUpgradeCta =
               !canAfford && _billing != null && usage.canUpgrade;
@@ -855,7 +858,9 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                                                   ),
                                             ),
                                           ),
-                                          if (createdStyles.contains(style)) ...[
+                                          if (createdStyles.contains(
+                                            style,
+                                          )) ...[
                                             const SizedBox(width: 8),
                                             Container(
                                               padding:
@@ -941,10 +946,10 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
               ),
               FilledButton(
                 onPressed: canAfford
-                    ? () => Navigator.pop(
-                        sheetContext,
-                        (chosenStyle, chosenQuality),
-                      )
+                    ? () => Navigator.pop(sheetContext, (
+                        chosenStyle,
+                        chosenQuality,
+                      ))
                     : null,
                 child: Text(
                   _stageButtonLabel(
@@ -1016,6 +1021,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
         : 'STANDARD';
     final selectedPresets = <String>{};
     Offset? focusPoint;
+    var showingOriginal = false;
     final controller = TextEditingController();
 
     final picked = await showKiviloDrawer<(String, String, Offset?)>(
@@ -1108,207 +1114,247 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Side-by-side Original reference + tappable Current staged preview
-                Row(
-                  children: [
-                    Expanded(
-                      child: AspectRatio(
-                        aspectRatio: 4 / 3,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Stack(
+                // Full-width 16:10 interactive pin canvas with Original / Staged toggle
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 245),
+                    child: AspectRatio(
+                      aspectRatio: 16 / 10,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) => Stack(
                             fit: StackFit.expand,
                             children: [
-                              Image(
-                                image: widget.imageFor(
-                                  original.posterUrl ?? original.url,
-                                ),
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => ColoredBox(
-                                  color: sheetKivilo.surfaceRaised,
+                              Positioned.fill(
+                                child: GestureDetector(
+                                  key: const ValueKey('adjust-pin-canvas'),
+                                  behavior: HitTestBehavior.opaque,
+                                  onTapDown: (details) {
+                                    if (showingOriginal) {
+                                      HapticFeedback.selectionClick();
+                                      setSheetState(() {
+                                        showingOriginal = false;
+                                      });
+                                      return;
+                                    }
+                                    final w = constraints.maxWidth;
+                                    final h = constraints.maxHeight;
+                                    if (w <= 0 || h <= 0) return;
+                                    final nx = (details.localPosition.dx / w)
+                                        .clamp(0.0, 1.0);
+                                    final ny = (details.localPosition.dy / h)
+                                        .clamp(0.0, 1.0);
+                                    HapticFeedback.selectionClick();
+                                    setSheetState(() {
+                                      focusPoint = Offset(nx, ny);
+                                    });
+                                  },
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      Image(
+                                        image: widget.imageFor(
+                                          showingOriginal
+                                              ? (original.posterUrl ??
+                                                    original.url)
+                                              : (staged.posterUrl ??
+                                                    staged.url),
+                                        ),
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, _, _) => ColoredBox(
+                                          color: sheetKivilo.surfaceRaised,
+                                        ),
+                                      ),
+                                      if (!showingOriginal &&
+                                          focusPoint != null)
+                                        Positioned(
+                                          left:
+                                              focusPoint!.dx *
+                                                  constraints.maxWidth -
+                                              15,
+                                          top:
+                                              focusPoint!.dy *
+                                                  constraints.maxHeight -
+                                              15,
+                                          child: IgnorePointer(
+                                            child: Container(
+                                              width: 30,
+                                              height: 30,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: KiviloColors.actionPink
+                                                    .withValues(alpha: 0.24),
+                                                border: Border.all(
+                                                  color: Colors.white,
+                                                  width: 2,
+                                                ),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: KiviloColors
+                                                        .actionPink
+                                                        .withValues(
+                                                          alpha: 0.65,
+                                                        ),
+                                                    blurRadius: 6,
+                                                  ),
+                                                ],
+                                              ),
+                                              child: Center(
+                                                child: Container(
+                                                  width: 7,
+                                                  height: 7,
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: KiviloColors
+                                                            .actionPink,
+                                                      ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
                                 ),
                               ),
                               Positioned(
-                                top: 6,
-                                left: 6,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 7,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.65),
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                  child: const Text(
-                                    'Original',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
+                                top: 8,
+                                left: 8,
+                                child: IgnorePointer(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 9,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          !showingOriginal && focusPoint != null
+                                          ? KiviloColors.actionPink.withValues(
+                                              alpha: 0.92,
+                                            )
+                                          : Colors.black.withValues(
+                                              alpha: 0.70,
+                                            ),
+                                      borderRadius: BorderRadius.circular(999),
+                                      border:
+                                          !showingOriginal && focusPoint != null
+                                          ? null
+                                          : Border.all(
+                                              color: Colors.white.withValues(
+                                                alpha: 0.18,
+                                              ),
+                                            ),
+                                    ),
+                                    child: Text(
+                                      showingOriginal
+                                          ? 'Original reference'
+                                          : focusPoint != null
+                                          ? 'Spot pinned'
+                                          : 'Tap to pin spot',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
+                              Positioned(
+                                top: 8,
+                                right: 8,
+                                child: GestureDetector(
+                                  key: const ValueKey('adjust-toggle-original'),
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () {
+                                    HapticFeedback.selectionClick();
+                                    setSheetState(() {
+                                      showingOriginal = !showingOriginal;
+                                    });
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: showingOriginal
+                                          ? Colors.white
+                                          : Colors.black.withValues(
+                                              alpha: 0.74,
+                                            ),
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: showingOriginal
+                                          ? null
+                                          : Border.all(
+                                              color: Colors.white.withValues(
+                                                alpha: 0.24,
+                                              ),
+                                            ),
+                                    ),
+                                    child: Text(
+                                      showingOriginal ? 'Staged' : 'Original',
+                                      style: TextStyle(
+                                        color: showingOriginal
+                                            ? const Color(0xFF141519)
+                                            : Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (!showingOriginal && focusPoint != null)
+                                Positioned(
+                                  right: 8,
+                                  bottom: 8,
+                                  child: GestureDetector(
+                                    key: const ValueKey('adjust-clear-pin'),
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      setSheetState(() {
+                                        focusPoint = null;
+                                      });
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 9,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.78,
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
+                                        border: Border.all(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.16,
+                                          ),
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        'Clear',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                             ],
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: AspectRatio(
-                        aspectRatio: 4 / 3,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: LayoutBuilder(
-                            builder: (context, constraints) => GestureDetector(
-                              key: const ValueKey('adjust-pin-canvas'),
-                              behavior: HitTestBehavior.opaque,
-                              onTapDown: (details) {
-                                final w = constraints.maxWidth;
-                                final h = constraints.maxHeight;
-                                if (w <= 0 || h <= 0) return;
-                                final nx = (details.localPosition.dx / w)
-                                    .clamp(0.0, 1.0);
-                                final ny = (details.localPosition.dy / h)
-                                    .clamp(0.0, 1.0);
-                                HapticFeedback.selectionClick();
-                                setSheetState(() {
-                                  focusPoint = Offset(nx, ny);
-                                });
-                              },
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  Image(
-                                    image: widget.imageFor(
-                                      staged.posterUrl ?? staged.url,
-                                    ),
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) => ColoredBox(
-                                      color: sheetKivilo.surfaceRaised,
-                                    ),
-                                  ),
-                                  if (focusPoint != null)
-                                    Positioned(
-                                      left:
-                                          focusPoint!.dx *
-                                              constraints.maxWidth -
-                                          14,
-                                      top:
-                                          focusPoint!.dy *
-                                              constraints.maxHeight -
-                                          14,
-                                      child: IgnorePointer(
-                                        child: Container(
-                                          width: 28,
-                                          height: 28,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: KiviloColors.actionPink
-                                                .withValues(alpha: 0.24),
-                                            border: Border.all(
-                                              color: Colors.white,
-                                              width: 2,
-                                            ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: KiviloColors.actionPink
-                                                    .withValues(alpha: 0.65),
-                                                blurRadius: 6,
-                                              ),
-                                            ],
-                                          ),
-                                          child: Center(
-                                            child: Container(
-                                              width: 6,
-                                              height: 6,
-                                              decoration: const BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: KiviloColors.actionPink,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  Positioned(
-                                    top: 6,
-                                    left: 6,
-                                    child: IgnorePointer(
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 7,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: focusPoint != null
-                                              ? KiviloColors.actionPink
-                                                    .withValues(alpha: 0.9)
-                                              : Colors.black.withValues(
-                                                  alpha: 0.65,
-                                                ),
-                                          borderRadius: BorderRadius.circular(
-                                            999,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          focusPoint != null
-                                              ? 'Spot pinned'
-                                              : 'Tap to pin spot',
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  if (focusPoint != null)
-                                    Positioned(
-                                      right: 6,
-                                      bottom: 6,
-                                      child: GestureDetector(
-                                        onTap: () {
-                                          HapticFeedback.selectionClick();
-                                          setSheetState(() {
-                                            focusPoint = null;
-                                          });
-                                        },
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 7,
-                                            vertical: 3,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.black.withValues(
-                                              alpha: 0.78,
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              999,
-                                            ),
-                                          ),
-                                          child: const Text(
-                                            'Clear',
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
                 const SizedBox(height: 12),
                 // Selectable quick-fix toggle chips
@@ -1417,9 +1463,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                 Container(
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? sheetKivilo.surface
-                        : sheetKivilo.surface,
+                    color: isDark ? sheetKivilo.surface : sheetKivilo.surface,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Row(
@@ -1468,18 +1512,15 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                     Navigator.of(sheetContext).pop();
                     unawaited(_openUpgrade());
                   },
-                  child: Text(
-                    t.upgradeToPro,
-                    textAlign: TextAlign.center,
-                  ),
+                  child: Text(t.upgradeToPro, textAlign: TextAlign.center),
                 )
               else
                 FilledButton(
                   onPressed: (!canAfford || composedNote.length < 3)
                       ? null
-                      : () => Navigator.of(sheetContext).pop(
-                          (composedNote, chosenQuality, focusPoint),
-                        ),
+                      : () => Navigator.of(
+                          sheetContext,
+                        ).pop((composedNote, chosenQuality, focusPoint)),
                   child: Text(
                     'Apply adjustment ($cost $creditWord)',
                     textAlign: TextAlign.center,
@@ -1638,8 +1679,11 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                       : null)
                 : SnackBarAction(
                     label: t.retry,
-                    onPressed: () =>
-                        _runStage(activeOriginal, selectedStyle, selectedQuality),
+                    onPressed: () => _runStage(
+                      activeOriginal,
+                      selectedStyle,
+                      selectedQuality,
+                    ),
                   ),
           ),
         );
@@ -1792,7 +1836,9 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
     final confirmed = await showKiviloDrawer<bool>(
       context: context,
       builder: (sheetContext) => KiviloDrawer(
-        title: Text(isVariant ? 'Delete this version?' : t.marketingDeleteTitle),
+        title: Text(
+          isVariant ? 'Delete this version?' : t.marketingDeleteTitle,
+        ),
         content: Text(
           isVariant
               ? 'This removes only this ${_lookName(asset)} version. Your original photo stays untouched.'
@@ -2283,8 +2329,8 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                         group.original.roomDetection;
                     final suggestions =
                         (cached != null && cached.alternatives.isNotEmpty)
-                            ? cached.alternatives
-                            : const ['Bedroom', 'Living room', 'Study'];
+                        ? cached.alternatives
+                        : const ['Bedroom', 'Living room', 'Study'];
                     return SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
@@ -2360,14 +2406,12 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                                     }
                                   : null,
                               onLongPressEnd: canPeekOriginal
-                                  ? (_) => setState(
-                                        () => _holdingOriginal = false,
-                                      )
+                                  ? (_) =>
+                                        setState(() => _holdingOriginal = false)
                                   : null,
                               onLongPressCancel: canPeekOriginal
-                                  ? () => setState(
-                                        () => _holdingOriginal = false,
-                                      )
+                                  ? () =>
+                                        setState(() => _holdingOriginal = false)
                                   : null,
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(14),
@@ -2376,7 +2420,9 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                                   child: Stack(
                                     fit: StackFit.expand,
                                     children: [
-                                      const ColoredBox(color: Color(0xFF1A1F2B)),
+                                      const ColoredBox(
+                                        color: Color(0xFF1A1F2B),
+                                      ),
                                       InteractiveViewer(
                                         transformationController:
                                             _transformController,
@@ -2414,7 +2460,9 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                                                             child: Text(
                                                               'Loading photo...',
                                                               maxLines: 1,
-                                                              overflow: TextOverflow.ellipsis,
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
                                                               style: TextStyle(
                                                                 color: Colors
                                                                     .white70,
@@ -2749,7 +2797,9 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                                               ))
                                           .ceil(),
                                       null,
-                                      widget.imageFor(look.posterUrl ?? look.url),
+                                      widget.imageFor(
+                                        look.posterUrl ?? look.url,
+                                      ),
                                     ),
                                     fit: BoxFit.cover,
                                     frameBuilder: (_, child, frame, wasSync) {
@@ -2898,10 +2948,7 @@ List<StudioPhotoGroup> buildStudioPhotoGroups(List<MarketingAsset> assets) {
 
   return [
     for (final root in roots)
-      StudioPhotoGroup(
-        original: root,
-        variants: derived[root.id] ?? const [],
-      ),
+      StudioPhotoGroup(original: root, variants: derived[root.id] ?? const []),
   ];
 }
 
