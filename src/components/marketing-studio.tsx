@@ -134,8 +134,11 @@ export function MarketingStudio({
   const [adjustTarget, setAdjustTarget] = useState<{
     variant: MarketingAssetView
     rootId: string
+    rootUrl: string
   } | null>(null)
   const [adjustNote, setAdjustNote] = useState('')
+  const [adjustPresets, setAdjustPresets] = useState<string[]>([])
+  const [adjustFocusPoint, setAdjustFocusPoint] = useState<{ x: number; y: number } | null>(null)
   const [adjustQuality, setAdjustQuality] = useState<StagingQuality>('STANDARD')
   const [dragActive, setDragActive] = useState(false)
   const [composerOpen, setComposerOpen] = useState(false)
@@ -625,16 +628,31 @@ export function MarketingStudio({
   function openAdjustModal(variant: MarketingAssetView, rootId: string) {
     const preferredQuality: StagingQuality =
       variant.qualityTier === 'STUDIO_HD' ? 'STUDIO_HD' : 'STANDARD'
-    setAdjustTarget({ variant, rootId })
+    const rootAsset = assets.find((a) => a.id === rootId)
+    setAdjustTarget({
+      variant,
+      rootId,
+      rootUrl: rootAsset?.posterUrl ?? rootAsset?.url ?? variant.posterUrl ?? variant.url,
+    })
     setAdjustNote('')
+    setAdjustPresets([])
+    setAdjustFocusPoint(null)
     setAdjustQuality(effectiveQualityFallback(preferredQuality, usage))
     setError(null)
   }
 
+  function composeAdjustmentNote(selectedLabels: string[], typed: string): string {
+    const presetNotes = STAGING_ADJUSTMENT_PRESETS
+      .filter((preset) => selectedLabels.includes(preset.label))
+      .map((preset) => preset.note)
+    const parts = [...presetNotes, ...(typed.trim() ? [typed.trim()] : [])]
+    return parts.join(' ').slice(0, 400).trim()
+  }
+
   async function handleSubmitAdjustment() {
     if (!adjustTarget) return
-    const trimmed = adjustNote.trim()
-    if (trimmed.length < 3 || actionLockRef.current) return
+    const combinedNote = composeAdjustmentNote(adjustPresets, adjustNote)
+    if (combinedNote.length < 3 || actionLockRef.current) return
     actionLockRef.current = true
     const target = adjustTarget
     const qualityToUse = effectiveQualityFallback(adjustQuality, usage)
@@ -650,7 +668,8 @@ export function MarketingStudio({
           body: JSON.stringify({
             style: target.variant.stagingStyle ?? stagingStyle,
             quality: qualityToUse,
-            adjustmentNote: trimmed,
+            adjustmentNote: combinedNote,
+            ...(adjustFocusPoint ? { focusPoint: adjustFocusPoint } : {}),
           }),
         },
       )
@@ -670,6 +689,8 @@ export function MarketingStudio({
       }
       setAdjustTarget(null)
       setAdjustNote('')
+      setAdjustPresets([])
+      setAdjustFocusPoint(null)
       setCompareGroupId(target.rootId)
       setCompareTargetId(created.id)
       setSliderPercent(50)
@@ -1688,23 +1709,16 @@ export function MarketingStudio({
           aria-label="Adjust staged photo"
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center"
         >
-          <div className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-5 shadow-xl">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <img
-                  src={adjustTarget.variant.posterUrl ?? adjustTarget.variant.url}
-                  alt=""
-                  className="h-12 w-16 shrink-0 rounded-lg object-cover"
-                />
-                <div className="min-w-0">
-                  <h2 className="text-base font-semibold text-ink">Adjust this look</h2>
-                  <p className="truncate text-xs text-gray-600">
-                    {adjustTarget.variant.roomLabel}
-                    {adjustTarget.variant.stagingStyle
-                      ? ` (${styleLabel(adjustTarget.variant.stagingStyle, country)})`
-                      : ''}
-                  </p>
-                </div>
+          <div className="w-full max-w-lg space-y-3.5 rounded-2xl bg-white p-5 shadow-xl">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-base font-semibold text-ink">Adjust this look</h2>
+                <p className="truncate text-xs text-gray-500">
+                  {adjustTarget.variant.roomLabel}
+                  {adjustTarget.variant.stagingStyle
+                    ? ` (${styleLabel(adjustTarget.variant.stagingStyle, country)})`
+                    : ''}
+                </p>
               </div>
               <button
                 type="button"
@@ -1712,58 +1726,121 @@ export function MarketingStudio({
                 onClick={() => setAdjustTarget(null)}
                 className="text-link text-sm"
               >
-                Cancel
+                Close
               </button>
             </div>
 
-            <div className="space-y-2">
-              <p className="text-xs font-medium text-gray-700">Quick fixes</p>
-              <div className="flex flex-wrap gap-1.5">
-                {STAGING_ADJUSTMENT_PRESETS.map((preset) => (
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-gray-100">
+                <img
+                  src={adjustTarget.rootUrl}
+                  alt="Original reference"
+                  draggable={false}
+                  className="h-full w-full object-cover"
+                />
+                <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-semibold text-white">
+                  Original
+                </span>
+              </div>
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label="Tap staged photo to pin a spot to fix"
+                onClick={(event) => {
+                  if (busyId !== null) return
+                  const rect = event.currentTarget.getBoundingClientRect()
+                  if (rect.width <= 0 || rect.height <= 0) return
+                  const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
+                  const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height))
+                  setAdjustFocusPoint({ x, y })
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    setAdjustFocusPoint({ x: 0.5, y: 0.5 })
+                  }
+                }}
+                className="relative aspect-[4/3] cursor-crosshair overflow-hidden rounded-xl bg-gray-900 select-none"
+              >
+                <img
+                  src={adjustTarget.variant.url}
+                  alt="Current staged look"
+                  draggable={false}
+                  className="pointer-events-none h-full w-full object-cover"
+                />
+                {adjustFocusPoint && (
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      left: `${adjustFocusPoint.x * 100}%`,
+                      top: `${adjustFocusPoint.y * 100}%`,
+                    }}
+                    className="pointer-events-none absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-brand-600/25 shadow ring-2 ring-brand-600"
+                  />
+                )}
+                <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-semibold text-white">
+                  {adjustFocusPoint ? 'Spot pinned' : 'Tap to pin spot'}
+                </span>
+                {adjustFocusPoint && (
                   <button
-                    key={preset.label}
                     type="button"
                     disabled={busyId !== null}
-                    onClick={() =>
-                      setAdjustNote((cur) => {
-                        const existing = cur.trim()
-                        if (!existing) return preset.note
-                        if (existing.toLowerCase().includes(preset.note.toLowerCase())) {
-                          return existing
-                        }
-                        const combined = `${existing} ${preset.note}`
-                        return combined.slice(0, 400)
-                      })
-                    }
-                    className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-medium text-gray-800 hover:border-brand-400 hover:text-brand-700"
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      setAdjustFocusPoint(null)
+                    }}
+                    className="absolute right-2 bottom-2 rounded-full bg-black/75 px-2 py-0.5 text-[11px] font-medium text-white hover:bg-black"
                   >
-                    {preset.label}
+                    Clear
                   </button>
-                ))}
+                )}
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="staging-adjustment-note" className="block text-xs font-medium text-gray-700">
-                What should we adjust?
-              </label>
+            <div className="flex flex-wrap gap-1.5">
+              {STAGING_ADJUSTMENT_PRESETS.map((preset) => {
+                const selected = adjustPresets.includes(preset.label)
+                return (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    aria-pressed={selected}
+                    disabled={busyId !== null}
+                    onClick={() =>
+                      setAdjustPresets((cur) =>
+                        cur.includes(preset.label)
+                          ? cur.filter((item) => item !== preset.label)
+                          : [...cur, preset.label],
+                      )
+                    }
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                      selected
+                        ? 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-600'
+                        : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
+                    }`}
+                  >
+                    {selected && <span aria-hidden="true">&#10003;</span>}
+                    {preset.label}
+                  </button>
+                )
+              })}
+            </div>
+
+            <div>
               <textarea
                 id="staging-adjustment-note"
-                rows={3}
+                aria-label="Additional adjustment note"
+                rows={2}
                 maxLength={400}
                 disabled={busyId !== null}
                 value={adjustNote}
                 onChange={(event) => setAdjustNote(event.target.value)}
-                placeholder="e.g. Match the window grille color to the original gate, or swap the dark sofa for a lighter beige one."
-                className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-ink placeholder:text-gray-400 focus:border-brand-600 focus:outline-none"
+                placeholder="Optional note: e.g. Match the window grille color to the black door gate"
+                className="w-full rounded-xl bg-gray-100 px-3 py-2.5 text-sm text-ink placeholder:text-gray-500 focus:bg-white focus:ring-2 focus:ring-brand-600 focus:outline-none"
               />
-              <div className="flex items-center justify-between text-xs text-gray-500">
-                <span>Original walls, windows, and fixtures stay locked as ground truth.</span>
-                <span>{adjustNote.trim().length}/400</span>
-              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid grid-cols-2 gap-1 rounded-full bg-gray-100 p-1">
               {(['STANDARD', 'STUDIO_HD'] as const).map((tier) => {
                 const cost = STAGING_CREDIT_COST[tier]
                 const affordable = usage.unlimited || usage.remaining >= cost
@@ -1774,20 +1851,23 @@ export function MarketingStudio({
                     type="button"
                     disabled={busyId !== null || !affordable}
                     onClick={() => setAdjustQuality(tier)}
-                    className={`flex-1 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                       active
-                        ? 'border-brand-600 bg-brand-50 text-brand-700'
-                        : 'border-gray-200 bg-white text-gray-700'
-                    } ${!affordable ? 'opacity-50' : ''}`}
+                        ? 'bg-white text-brand-700 shadow-xs'
+                        : 'text-gray-600 hover:text-ink'
+                    } ${!affordable ? 'opacity-45' : ''}`}
                   >
-                    {tier === 'STUDIO_HD' ? `Studio HD (2K, ${cost} credits)` : `Standard (${cost} credit)`}
+                    {tier === 'STUDIO_HD'
+                      ? `HD 2K (${cost} credits)`
+                      : `Standard (${cost} credit)`}
                   </button>
                 )
               })}
             </div>
 
-            <p className="text-xs text-gray-600">
-              Saved as a new look beside your current version. No credit is used if the adjustment fails.
+            <p className="text-xs text-gray-500">
+              Saved as a new look beside your current version (
+              {usage.unlimited ? 'unlimited credits' : `${usage.remaining} credits left`}).
             </p>
 
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -1803,7 +1883,7 @@ export function MarketingStudio({
                 type="button"
                 disabled={
                   busyId !== null ||
-                  adjustNote.trim().length < 3 ||
+                  composeAdjustmentNote(adjustPresets, adjustNote).length < 3 ||
                   (!usage.unlimited && usage.remaining < STAGING_CREDIT_COST[adjustQuality])
                 }
                 onClick={() => void handleSubmitAdjustment()}

@@ -488,4 +488,51 @@ describe('marketing-media helpers', () => {
     expect(transportCalls[0].prompt).toContain('Match window grille color to the original gate')
     expect(transportCalls[1].prompt).toContain('Window grille shifted.')
   })
+
+  it('renders a magenta focus-point guide image and includes spatial prompt instructions when focusPoint is set', async () => {
+    const parsed = marketingStageSchema.parse({
+      style: 'MODERN_CONDO',
+      quality: 'STANDARD',
+      adjustmentNote: 'Match the circled grille to the black gate.',
+      focusPoint: { x: 0.25, y: 0.4 },
+    })
+    expect(parsed.focusPoint).toEqual({ x: 0.25, y: 0.4 })
+    expect(() =>
+      marketingStageSchema.parse({
+        style: 'MODERN_CONDO',
+        focusPoint: { x: 1.5, y: 0.2 },
+      }),
+    ).toThrow()
+
+    const originalJpeg = await makeSolidJpeg(400, 300, { r: 220, g: 215, b: 205 })
+    const stagedBaseJpeg = await makeSolidJpeg(400, 300, { r: 180, g: 160, b: 140 })
+    const refinedJpeg = await makeSolidJpeg(400, 300, { r: 195, g: 185, b: 170 })
+
+    let sawGuide = false
+    let capturedPrompt = ''
+    await runStagedImagePipeline({
+      sourceBytes: originalJpeg,
+      stagedBaseBytes: stagedBaseJpeg,
+      adjustmentNote: 'Match the circled grille to the black gate.',
+      focusPoint: { x: 0.25, y: 0.4 },
+      roomLabel: 'Living room',
+      style: 'MODERN_CONDO',
+      quality: 'STANDARD',
+      transport: async (input) => {
+        sawGuide = Boolean(input.guideImageBytes && input.guideImageBytes.byteLength > 0)
+        capturedPrompt = input.prompt
+        return { bytes: refinedJpeg, mimeType: 'image/jpeg' }
+      },
+      verifier: async () => ({
+        windowsPreserved: true,
+        openingsPreserved: true,
+        violation: null,
+      }),
+    })
+
+    expect(sawGuide).toBe(true)
+    expect(capturedPrompt).toContain('IMAGE 3 is a LOCATION GUIDE COPY')
+    expect(capturedPrompt).toContain('x=25% from left, y=40% from top')
+    expect(capturedPrompt).toContain('NEVER draw any magenta ring')
+  })
 })
