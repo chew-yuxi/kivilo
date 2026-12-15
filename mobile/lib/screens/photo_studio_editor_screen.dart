@@ -992,10 +992,21 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
     ),
   ];
 
+  String _composeAdjustmentNote(Set<String> selectedLabels, String typed) {
+    final parts = <String>[
+      for (final preset in _adjustmentPresets)
+        if (selectedLabels.contains(preset.label)) preset.note,
+      if (typed.trim().isNotEmpty) typed.trim(),
+    ];
+    final joined = parts.join(' ').trim();
+    return joined.length > 400 ? joined.substring(0, 400).trim() : joined;
+  }
+
   Future<void> _openAdjustSheet() async {
     if (_busyMessage != null) return;
     final staged = _selectedAsset;
     if (!staged.isStaged) return;
+    final original = _currentGroup.original;
     final usage = _workspace.stagingUsage;
     final remaining = usage?.remaining ?? 1;
     var chosenQuality =
@@ -1003,9 +1014,11 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
             (usage?.unlimited == true || remaining >= 2)
         ? 'STUDIO_HD'
         : 'STANDARD';
+    final selectedPresets = <String>{};
+    Offset? focusPoint;
     final controller = TextEditingController();
 
-    final picked = await showKiviloDrawer<(String, String)>(
+    final picked = await showKiviloDrawer<(String, String, Offset?)>(
       context: context,
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setSheetState) {
@@ -1021,12 +1034,13 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
           final needsMoreSeats = usage?.needsMoreSeats == true;
           final showUpgradeCta =
               !canAfford && _billing != null && usage.canUpgrade;
-          final trimmedNote = controller.text.trim();
+          final composedNote = _composeAdjustmentNote(
+            selectedPresets,
+            controller.text,
+          );
           final creditWord = cost == 1 ? 'credit' : 'credits';
-          final noticeText = usage == null
+          final blockingNotice = usage == null
               ? null
-              : usage.unlimited
-              ? t.stagingUnlimitedEditorNote
               : needsMoreSeats
               ? t.stagingBatchAddSeatsNote
               : !canAfford
@@ -1035,146 +1049,408 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                     : usage.isTrial
                     ? t.stagingTrialUsedEditorPrompt(usage.limit)
                     : t.stagingMonthlyUsedPrompt(usage.limit)
-              : usage.hasBonusCredits
-              ? t.stagingTotalRemainingEditorNote(usage.remaining)
-              : usage.isTrial
-              ? t.stagingTrialRemainingNote(usage.remaining)
-              : t.stagingMonthlyRemainingEditorNote(
-                  usage.remaining,
-                  usage.limit,
-                );
+              : null;
+          final creditCaption = usage == null
+              ? 'Saved as a new look beside this version.'
+              : usage.unlimited
+              ? 'Saved as a new look (unlimited credits).'
+              : 'Saved as a new look (${usage.remaining} credits left).';
+
+          Widget qualityPill({
+            required String tier,
+            required String label,
+            required bool enabled,
+          }) {
+            final active = chosenQuality == tier && enabled;
+            return Expanded(
+              child: Material(
+                color: active
+                    ? (isDark ? sheetKivilo.surfaceRaised : sheetKivilo.canvas)
+                    : Colors.transparent,
+                shape: const StadiumBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: enabled
+                      ? () {
+                          HapticFeedback.selectionClick();
+                          setSheetState(() => chosenQuality = tier);
+                        }
+                      : null,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(sheetContext).textTheme.labelSmall
+                          ?.copyWith(
+                            color: !enabled
+                                ? sheetKivilo.inkSubtle
+                                : active
+                                ? sheetKivilo.accent
+                                : sheetKivilo.inkSecondary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
+
           return KiviloDrawer(
             title: const Text('Adjust this look'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'Describe a small fix. Original walls, windows, and fixtures stay locked as reference.',
-                  style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
-                    color: sheetKivilo.inkSecondary,
-                  ),
+                // Side-by-side Original reference + tappable Current staged preview
+                Row(
+                  children: [
+                    Expanded(
+                      child: AspectRatio(
+                        aspectRatio: 4 / 3,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image(
+                                image: widget.imageFor(
+                                  original.posterUrl ?? original.url,
+                                ),
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => ColoredBox(
+                                  color: sheetKivilo.surfaceRaised,
+                                ),
+                              ),
+                              Positioned(
+                                top: 6,
+                                left: 6,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.65),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: const Text(
+                                    'Original',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: AspectRatio(
+                        aspectRatio: 4 / 3,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: LayoutBuilder(
+                            builder: (context, constraints) => GestureDetector(
+                              key: const ValueKey('adjust-pin-canvas'),
+                              behavior: HitTestBehavior.opaque,
+                              onTapDown: (details) {
+                                final w = constraints.maxWidth;
+                                final h = constraints.maxHeight;
+                                if (w <= 0 || h <= 0) return;
+                                final nx = (details.localPosition.dx / w)
+                                    .clamp(0.0, 1.0);
+                                final ny = (details.localPosition.dy / h)
+                                    .clamp(0.0, 1.0);
+                                HapticFeedback.selectionClick();
+                                setSheetState(() {
+                                  focusPoint = Offset(nx, ny);
+                                });
+                              },
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  Image(
+                                    image: widget.imageFor(
+                                      staged.posterUrl ?? staged.url,
+                                    ),
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => ColoredBox(
+                                      color: sheetKivilo.surfaceRaised,
+                                    ),
+                                  ),
+                                  if (focusPoint != null)
+                                    Positioned(
+                                      left:
+                                          focusPoint!.dx *
+                                              constraints.maxWidth -
+                                          14,
+                                      top:
+                                          focusPoint!.dy *
+                                              constraints.maxHeight -
+                                          14,
+                                      child: IgnorePointer(
+                                        child: Container(
+                                          width: 28,
+                                          height: 28,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: KiviloColors.actionPink
+                                                .withValues(alpha: 0.24),
+                                            border: Border.all(
+                                              color: Colors.white,
+                                              width: 2,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: KiviloColors.actionPink
+                                                    .withValues(alpha: 0.65),
+                                                blurRadius: 6,
+                                              ),
+                                            ],
+                                          ),
+                                          child: Center(
+                                            child: Container(
+                                              width: 6,
+                                              height: 6,
+                                              decoration: const BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: KiviloColors.actionPink,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  Positioned(
+                                    top: 6,
+                                    left: 6,
+                                    child: IgnorePointer(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 7,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: focusPoint != null
+                                              ? KiviloColors.actionPink
+                                                    .withValues(alpha: 0.9)
+                                              : Colors.black.withValues(
+                                                  alpha: 0.65,
+                                                ),
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          focusPoint != null
+                                              ? 'Spot pinned'
+                                              : 'Tap to pin spot',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  if (focusPoint != null)
+                                    Positioned(
+                                      right: 6,
+                                      bottom: 6,
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          HapticFeedback.selectionClick();
+                                          setSheetState(() {
+                                            focusPoint = null;
+                                          });
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 7,
+                                            vertical: 3,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.black.withValues(
+                                              alpha: 0.78,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
+                                          ),
+                                          child: const Text(
+                                            'Clear',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
+                // Selectable quick-fix toggle chips
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
                     for (final preset in _adjustmentPresets)
-                      Material(
-                        color: isDark
-                            ? sheetKivilo.surfaceRaised
-                            : sheetKivilo.surface,
-                        shape: const StadiumBorder(),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            final existing = controller.text.trim();
-                            final next = existing.isEmpty
-                                ? preset.note
-                                : existing.toLowerCase().contains(
-                                        preset.note.toLowerCase(),
-                                      )
-                                ? existing
-                                : '$existing ${preset.note}';
-                            controller.text = next.length > 400
-                                ? next.substring(0, 400)
-                                : next;
-                            controller.selection = TextSelection.collapsed(
-                              offset: controller.text.length,
-                            );
-                            setSheetState(() {});
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 11,
-                              vertical: 7,
-                            ),
-                            child: Text(
-                              preset.label,
-                              style: Theme.of(sheetContext).textTheme.labelSmall
-                                  ?.copyWith(
-                                    color: sheetKivilo.ink,
-                                    fontWeight: FontWeight.w600,
+                      () {
+                        final active = selectedPresets.contains(preset.label);
+                        return Material(
+                          color: active
+                              ? sheetKivilo.accent.withValues(
+                                  alpha: isDark ? 0.16 : 0.10,
+                                )
+                              : (isDark
+                                    ? sheetKivilo.surfaceRaised
+                                    : sheetKivilo.surface),
+                          shape: StadiumBorder(
+                            side: active
+                                ? BorderSide(
+                                    color: sheetKivilo.accent,
+                                    width: 1.25,
+                                  )
+                                : BorderSide.none,
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setSheetState(() {
+                                if (active) {
+                                  selectedPresets.remove(preset.label);
+                                } else {
+                                  selectedPresets.add(preset.label);
+                                }
+                              });
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 11,
+                                vertical: 7,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (active) ...[
+                                    Icon(
+                                      Icons.check,
+                                      size: 14,
+                                      color: sheetKivilo.accent,
+                                    ),
+                                    const SizedBox(width: 4),
+                                  ],
+                                  Text(
+                                    preset.label,
+                                    style: Theme.of(sheetContext)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          color: active
+                                              ? sheetKivilo.accent
+                                              : sheetKivilo.ink,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                   ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ),
+                        );
+                      }(),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 TextField(
                   controller: controller,
                   minLines: 2,
-                  maxLines: 4,
+                  maxLines: 3,
                   maxLength: 400,
                   textInputAction: TextInputAction.newline,
                   onChanged: (_) => setSheetState(() {}),
+                  buildCounter:
+                      (
+                        context, {
+                        required currentLength,
+                        required isFocused,
+                        required maxLength,
+                      }) {
+                        if (currentLength < 300 || maxLength == null) {
+                          return null;
+                        }
+                        return Text(
+                          '$currentLength/$maxLength',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: sheetKivilo.inkSubtle),
+                        );
+                      },
                   decoration: const InputDecoration(
-                    labelText: 'What should we adjust?',
                     hintText:
-                        'e.g. Match the window grille color to the original gate',
+                        'Optional note: e.g. Make window grille black like the gate',
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(
-                  'Quality',
-                  style: Theme.of(sheetContext).textTheme.titleSmall,
-                ),
-                const SizedBox(height: 6),
-                IntrinsicHeight(
+                // Compact 1-row Kivilo segmented quality toggle
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? sheetKivilo.surface
+                        : sheetKivilo.surface,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(
-                        child: MarketingQualityOptionCard(
-                          title: t.stagingQualityStandardTitle,
-                          subtitle: t.stagingQualityStandardSubtitle,
-                          selected: chosenQuality == 'STANDARD' && canStandard,
-                          enabled: canStandard,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setSheetState(() => chosenQuality = 'STANDARD');
-                          },
-                        ),
+                      qualityPill(
+                        tier: 'STANDARD',
+                        label: 'Standard (1 credit)',
+                        enabled: canStandard,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: MarketingQualityOptionCard(
-                          title: t.stagingQualityHdTitle,
-                          subtitle: canHd
-                              ? t.stagingQualityHdSubtitle
-                              : t.stagingQualityHdNeedsCredits,
-                          selected: chosenQuality == 'STUDIO_HD' && canHd,
-                          enabled: canHd,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setSheetState(() => chosenQuality = 'STUDIO_HD');
-                          },
-                        ),
+                      const SizedBox(width: 4),
+                      qualityPill(
+                        tier: 'STUDIO_HD',
+                        label: 'HD 2K (2 credits)',
+                        enabled: canHd,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Text(
-                  'Saved as a new look beside your current version.',
+                  creditCaption,
                   style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
                     color: sheetKivilo.inkSecondary,
                   ),
                 ),
-                if (noticeText != null) ...[
+                if (blockingNotice != null) ...[
                   const SizedBox(height: 8),
                   KiviloNotice(
-                    tone: !canAfford
-                        ? KiviloTone.warning
-                        : usage!.unlimited
-                        ? KiviloTone.success
-                        : KiviloTone.info,
+                    tone: KiviloTone.warning,
                     child: Text(
-                      noticeText,
+                      blockingNotice,
                       style: Theme.of(sheetContext).textTheme.bodySmall,
                     ),
                   ),
@@ -1199,10 +1475,10 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                 )
               else
                 FilledButton(
-                  onPressed: (!canAfford || trimmedNote.length < 3)
+                  onPressed: (!canAfford || composedNote.length < 3)
                       ? null
                       : () => Navigator.of(sheetContext).pop(
-                          (trimmedNote, chosenQuality),
+                          (composedNote, chosenQuality, focusPoint),
                         ),
                   child: Text(
                     'Apply adjustment ($cost $creditWord)',
@@ -1216,16 +1492,17 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
     );
     controller.dispose();
     if (picked == null || !mounted) return;
-    final (note, selectedQuality) = picked;
+    final (note, selectedQuality, pinnedSpot) = picked;
     _stagingQuality = selectedQuality;
-    await _runAdjustment(staged, note, selectedQuality);
+    await _runAdjustment(staged, note, selectedQuality, focusPoint: pinnedSpot);
   }
 
   Future<void> _runAdjustment(
     MarketingAsset stagedLook,
     String adjustmentNote,
-    String selectedQuality,
-  ) async {
+    String selectedQuality, {
+    Offset? focusPoint,
+  }) async {
     if (!mounted || _busyMessage != null) return;
     setState(() => _busyMessage = 'Applying adjustment...');
     try {
@@ -1235,6 +1512,8 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
         style: stagedLook.stagingStyle ?? _stagingStyle,
         quality: selectedQuality,
         adjustmentNote: adjustmentNote,
+        focusX: focusPoint?.dx,
+        focusY: focusPoint?.dy,
       );
       if (!mounted) return;
       await _syncWorkspace(preferAssetId: created.id);
@@ -1276,6 +1555,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                         stagedLook,
                         adjustmentNote,
                         selectedQuality,
+                        focusPoint: focusPoint,
                       ),
                     ),
                   ),
@@ -1559,6 +1839,18 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
         : t.marketingStaged;
   }
 
+  String _filmstripLookName(StudioPhotoGroup group, MarketingAsset asset) {
+    final base = _lookName(asset);
+    if (!asset.isStaged) return base;
+    final sameStyle = group.variants
+        .where((v) => v.isStaged && _lookName(v) == base)
+        .toList();
+    if (sameStyle.length <= 1) return base;
+    final rank = sameStyle.indexWhere((v) => v.id == asset.id);
+    if (rank <= 0) return base;
+    return '$base ${rank + 1}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final group = _currentGroup;
@@ -1616,18 +1908,81 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                   ),
                 ],
               ),
-              if (selected.isStaged && _workspace.stagingEnabled) ...[
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: const Color(0xFF242833),
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: const Color(
-                      0xFF242833,
-                    ).withValues(alpha: 0.45),
-                    disabledForegroundColor: Colors.white54,
-                    side: BorderSide.none,
-                    minimumSize: const Size(0, 44),
+              const SizedBox(height: 8),
+              if (selected.isStaged && _workspace.stagingEnabled)
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: KiviloColors.darkRose,
+                          foregroundColor: KiviloColors.ink,
+                          disabledBackgroundColor: KiviloColors.darkRose
+                              .withValues(alpha: 0.35),
+                          disabledForegroundColor: KiviloColors.ink.withValues(
+                            alpha: 0.5,
+                          ),
+                          minimumSize: const Size(0, 48),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          shape: const StadiumBorder(),
+                        ),
+                        onPressed: (busy || activeBgJob != null)
+                            ? null
+                            : _openAdjustSheet,
+                        icon: const Icon(Icons.edit_outlined, size: 17),
+                        label: const Text(
+                          'Adjust',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: const Color(0xFF242833),
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: const Color(
+                            0xFF242833,
+                          ).withValues(alpha: 0.45),
+                          disabledForegroundColor: Colors.white54,
+                          side: BorderSide.none,
+                          minimumSize: const Size(0, 48),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          shape: const StadiumBorder(),
+                        ),
+                        onPressed: (busy || activeBgJob != null)
+                            ? null
+                            : _openStageSheet,
+                        icon: const Icon(Icons.home_outlined, size: 18),
+                        label: Text(
+                          activeBgJob != null ? 'Staging...' : 'Stage room',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              else
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: KiviloColors.darkRose,
+                    foregroundColor: KiviloColors.ink,
+                    disabledBackgroundColor: KiviloColors.darkRose.withValues(
+                      alpha: 0.35,
+                    ),
+                    disabledForegroundColor: KiviloColors.ink.withValues(
+                      alpha: 0.5,
+                    ),
+                    minimumSize: const Size(0, 48),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 10,
@@ -1636,76 +1991,47 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                   ),
                   onPressed: (busy || activeBgJob != null)
                       ? null
-                      : _openAdjustSheet,
-                  icon: const Icon(Icons.edit_outlined, size: 17),
-                  label: const Text(
-                    'Adjust this look',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 8),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: KiviloColors.darkRose,
-                  foregroundColor: KiviloColors.ink,
-                  disabledBackgroundColor: KiviloColors.darkRose.withValues(
-                    alpha: 0.35,
-                  ),
-                  disabledForegroundColor: KiviloColors.ink.withValues(
-                    alpha: 0.5,
-                  ),
-                  minimumSize: const Size(0, 48),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  shape: const StadiumBorder(),
-                ),
-                onPressed: (busy || activeBgJob != null)
-                    ? null
-                    : _openStageSheet,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.home_outlined, size: 18),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        activeBgJob != null ? 'Staging...' : 'Stage room',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (usage != null) ...[
+                      : _openStageSheet,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.home_outlined, size: 18),
                       const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: KiviloColors.ink.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
+                      Flexible(
                         child: Text(
-                          usage.unlimited
-                              ? 'Unlimited'
-                              : '${usage.remaining} left',
+                          activeBgJob != null ? 'Staging...' : 'Stage room',
                           maxLines: 1,
-                          style: const TextStyle(
-                            color: KiviloColors.ink,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (usage != null) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: KiviloColors.ink.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            usage.unlimited
+                                ? 'Unlimited'
+                                : '${usage.remaining} left',
+                            maxLines: 1,
+                            style: const TextStyle(
+                              color: KiviloColors.ink,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -2370,9 +2696,9 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                     36.0,
                     96.0,
                   );
-                  final labelWidth = thumbWidth + 10 > 64.0
-                      ? thumbWidth + 10
-                      : 64.0;
+                  final labelWidth = thumbWidth + 20 > 74.0
+                      ? thumbWidth + 20
+                      : 74.0;
                   return GestureDetector(
                     onTap: busy
                         ? null
@@ -2475,7 +2801,7 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                         SizedBox(
                           width: labelWidth,
                           child: Text(
-                            _lookName(look),
+                            _filmstripLookName(group, look),
                             textAlign: TextAlign.center,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

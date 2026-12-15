@@ -492,6 +492,8 @@ class Api {
     required String style,
     String quality = 'STANDARD',
     String? adjustmentNote,
+    double? focusX,
+    double? focusY,
   }) => _call(() async {
     final trimmedNote = adjustmentNote?.trim();
     final response = await _dio.post<Map<String, dynamic>>(
@@ -501,6 +503,8 @@ class Api {
         'quality': quality,
         if (trimmedNote != null && trimmedNote.isNotEmpty)
           'adjustmentNote': trimmedNote,
+        if (focusX != null && focusY != null)
+          'focusPoint': {'x': focusX, 'y': focusY},
       },
       options: Options(receiveTimeout: const Duration(seconds: 130)),
     );
