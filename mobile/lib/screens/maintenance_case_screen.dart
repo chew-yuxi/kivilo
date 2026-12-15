@@ -631,7 +631,10 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
                             item.reportedBy,
                             shortDate(item.createdAt),
                           ),
-                          style: text.bodySmall,
+                          style: text.bodySmall?.copyWith(
+                            color: kivilo.inkSecondary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
                       ],
                     ),
@@ -706,15 +709,31 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
                 ),
                 const SizedBox(height: kiviloHeadingGap),
                 Card(
+                  color: kivilo.surface,
+                  clipBehavior: Clip.antiAlias,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
                     child: Column(
                       children: [
-                        for (final event in item.events.reversed)
+                        for (
+                          var i = 0;
+                          i < item.events.length;
+                          i++
+                        ) ...[
+                          if (i > 0)
+                            Divider(
+                              height: 1,
+                              indent: 44,
+                              color: kivilo.hairline,
+                            ),
                           _HistoryRow(
-                            event: event,
+                            event: item.events[item.events.length - 1 - i],
                             proposals: item.responsibility.history,
                           ),
+                        ],
                       ],
                     ),
                   ),
@@ -722,7 +741,13 @@ class _MaintenanceCaseScreenState extends State<MaintenanceCaseScreen> {
                 if (item.canDelete) ...[
                   const SizedBox(height: kiviloSectionGap),
                   OutlinedButton(
-                    style: kiviloDangerOutlinedStyle(context),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: kivilo.redSoft,
+                      foregroundColor: kivilo.red,
+                      disabledBackgroundColor: kivilo.surfaceRaised,
+                      disabledForegroundColor: kivilo.inkSubtle,
+                      side: BorderSide.none,
+                    ),
                     onPressed: _busy ? null : () => _deleteCase(item),
                     child: Text(t.deleteMaintenanceReport),
                   ),
@@ -986,17 +1011,17 @@ class _CaseHeader extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        Row(
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             KiviloStatusPill(status: item.status),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                item.property,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall,
+            Text(
+              item.property,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: context.kivilo.inkSecondary,
               ),
             ),
           ],
@@ -1055,33 +1080,35 @@ class _VisitRow extends StatelessWidget {
       _ => null,
     };
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: kivilo.surfaceRaised,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kivilo.hairline),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Text(
-                  'Repaired ${shortDate(visit.completedAt!)}'
-                  '${visit.cost == null ? '' : ', ${currencySymbol(currency)}${visit.cost}'}',
-                  style: text.titleMedium,
+              Text(
+                'Repaired ${shortDate(visit.completedAt!)}'
+                '${visit.cost == null ? '' : ', ${currencySymbol(currency)}${visit.cost}'}',
+                style: text.titleMedium?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               if (outcome case (final label, final color, final background))
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
-                    vertical: 5,
+                    vertical: 4,
                   ),
                   decoration: BoxDecoration(
                     color: background,
-                    borderRadius: BorderRadius.circular(99),
+                    borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     label,
@@ -1095,12 +1122,15 @@ class _VisitRow extends StatelessWidget {
             ],
           ),
           if (visit.notes != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Text(visit.notes!, style: text.bodyMedium),
           ],
           if (visit.verificationNote != null) ...[
             const SizedBox(height: 4),
-            Text('“${visit.verificationNote}”', style: text.bodySmall),
+            Text(
+              '“${visit.verificationNote}”',
+              style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+            ),
           ],
         ],
       ),
@@ -1125,7 +1155,9 @@ class _EvidenceCard extends StatelessWidget {
       'AFTER' => t.afterRepair,
       _ => t.receipt,
     };
+    final kivilo = context.kivilo;
     return Card(
+      color: kivilo.surface,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onOpen,
@@ -1134,7 +1166,7 @@ class _EvidenceCard extends StatelessWidget {
           children: [
             if (evidence.isImage)
               Container(
-                color: context.kivilo.canvas,
+                color: kivilo.surfaceRaised,
                 height: 200,
                 child: MarkedNetworkPhoto(
                   url: evidence.posterUrl ?? evidence.url,
@@ -1143,7 +1175,7 @@ class _EvidenceCard extends StatelessWidget {
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
               child: Row(
                 children: [
                   Expanded(
@@ -1165,19 +1197,31 @@ class _EvidenceCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           shortDate(evidence.createdAt),
-                          style: Theme.of(context).textTheme.bodySmall,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: kivilo.inkSecondary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                         ),
                       ],
                     ),
                   ),
                   if (onMark != null)
                     TextButton.icon(
+                      style: kiviloTertiaryStyle(context).copyWith(
+                        minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+                        padding: const WidgetStatePropertyAll(
+                          EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        ),
+                      ),
                       onPressed: onMark,
-                      icon: const Icon(Icons.draw_outlined),
+                      icon: const Icon(Icons.draw_outlined, size: 18),
                       label: Text(t.mark),
                     )
                   else
-                    Icon(Icons.open_in_new, color: context.kivilo.inkSubtle),
+                    Icon(Icons.open_in_new, color: kivilo.inkSubtle, size: 20),
                 ],
               ),
             ),
@@ -1231,9 +1275,19 @@ class _HistoryRow extends StatelessWidget {
       'RESPONSIBILITY_WITHDRAWN' => (Icons.undo, t.costProposalWithdrawn),
       final kind => (Icons.history, kind.replaceAll('_', ' ').toLowerCase()),
     };
+    final kivilo = context.kivilo;
+    final kind = event['kind'] as String;
+    final (badgeBg, badgeFg) = switch (kind) {
+      'VERIFICATION' => (kivilo.greenSoft, kivilo.green),
+      'REOPENED' || 'RESPONSIBILITY_REJECTED' => (kivilo.redSoft, kivilo.red),
+      'REPORTED' ||
+      'RESPONSIBILITY_PROPOSED' ||
+      'RESPONSIBILITY_ACCEPTED' => (kivilo.roseBlush, kivilo.accent),
+      _ => (kivilo.surfaceRaised, kivilo.inkSecondary),
+    };
     final actor = (event['actor'] as Map<String, dynamic>?)?['name'];
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1241,10 +1295,10 @@ class _HistoryRow extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: context.kivilo.roseBlush,
+              color: badgeBg,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 16, color: context.kivilo.accent),
+            child: Icon(icon, size: 16, color: badgeFg),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1259,7 +1313,10 @@ class _HistoryRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   [?actor, shortDate(event['createdAt'] as String)].join(', '),
-                  style: text.bodySmall,
+                  style: text.bodySmall?.copyWith(
+                    color: kivilo.inkSecondary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ],
             ),

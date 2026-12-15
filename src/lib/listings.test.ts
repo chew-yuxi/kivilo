@@ -3,6 +3,7 @@ import { createCobrokeToken, decodeCobrokeToken } from '@/lib/cobroke-token'
 import {
   LISTING_CHANNELS,
   MALAYSIA_LISTING_CHANNELS,
+  buildListingShareMetadata,
   buildListingSlug,
   formatPortalCopy,
   listingChannelLabel,
@@ -242,5 +243,183 @@ describe('listings and property-first helpers', () => {
     expect(listingChannelLabel('whatsapp')).toBe('WhatsApp')
     expect(listingChannelLabel('propnex')).toBe('PropNex')
     expect(listingChannelLabel('custom_portal')).toBe('custom_portal')
+  })
+
+  it('builds rich WhatsApp and social preview metadata for branded SG and MY listings', () => {
+    const sgRent = buildListingShareMetadata(
+      {
+        slug: '8-scotts-road-a1b2c3',
+        title: 'Scotts Square 2BR High Floor',
+        address: '8 Scotts Road #16-06, 228238',
+        country: 'SG',
+        listingType: 'RENT',
+        askingPrice: 5400,
+        bedrooms: 2,
+        bathrooms: 2,
+        areaSqft: 950,
+        furnishing: 'FULLY_FURNISHED',
+        description: 'Bright corner stack near Orchard MRT.',
+        whatsappNumber: '+6591234567',
+        agentName: 'Jacq Tan',
+        agentCea: 'R012345A',
+        agencyName: 'Harbour Homes',
+        photos: [
+          {
+            roomLabel: 'Living room',
+            url: 'https://cdn.example.com/living-staged.jpg',
+            posterUrl: null,
+          },
+        ],
+      },
+      { origin: 'https://my.kivilo.app' },
+    )
+
+    expect(sgRent.title).toBe('S$5,400/mo | Scotts Square 2BR High Floor | Kivilo')
+    expect(sgRent.description).toContain('2 Bed, 2 Bath, 950 sqft, Fully furnished')
+    expect(sgRent.description).toContain('8 Scotts Road #16-06, 228238')
+    expect(sgRent.description).toContain('Bright corner stack near Orchard MRT.')
+    expect(sgRent.alternates).toEqual({
+      canonical: 'https://my.kivilo.app/l/8-scotts-road-a1b2c3',
+    })
+    expect(sgRent.robots).toBeUndefined()
+    expect(sgRent.openGraph).toMatchObject({
+      title: 'S$5,400/mo | Scotts Square 2BR High Floor',
+      description: sgRent.description,
+      type: 'website',
+      siteName: 'Kivilo',
+      url: 'https://my.kivilo.app/l/8-scotts-road-a1b2c3',
+      images: [
+        {
+          url: 'https://cdn.example.com/living-staged.jpg',
+          alt: 'Living room',
+        },
+      ],
+    })
+    expect(sgRent.twitter).toMatchObject({
+      card: 'summary_large_image',
+      title: 'S$5,400/mo | Scotts Square 2BR High Floor',
+      description: sgRent.description,
+      images: ['https://cdn.example.com/living-staged.jpg'],
+    })
+
+    const myRent = buildListingShareMetadata({
+      slug: 'bangsar-south-2br-99aa11',
+      title: 'Bangsar South 2BR Park View',
+      address: 'Jalan Kerinchi, 59200 Kuala Lumpur',
+      country: 'MY',
+      listingType: 'RENT',
+      askingPrice: 4800,
+      bedrooms: 2,
+      bathrooms: 2,
+      areaSqft: 900,
+      furnishing: 'PARTIALLY_FURNISHED',
+      description: null,
+      photos: [],
+      floorPlans: [
+        {
+          label: 'Unit floor plan',
+          mimeType: 'image/png',
+          url: 'https://cdn.example.com/floorplan.png',
+          posterUrl: null,
+        },
+      ],
+    })
+    expect(myRent.openGraph?.title).toBe('RM 4,800/mo | Bangsar South 2BR Park View')
+    expect(myRent.openGraph?.images).toEqual([
+      { url: 'https://cdn.example.com/floorplan.png', alt: 'Unit floor plan' },
+    ])
+
+    const sgSale = buildListingShareMetadata({
+      slug: 'marina-one-sale-11bb22',
+      title: 'Marina One 3BR Sea View',
+      address: '21 Marina Way, 018978',
+      country: 'SG',
+      listingType: 'SALE',
+      askingPrice: 3250000,
+      bedrooms: 3,
+      bathrooms: 3,
+      areaSqft: 1528,
+      furnishing: 'UNFURNISHED',
+      description: 'Private lift lobby.',
+      photos: [{ roomLabel: 'Balcony', url: 'https://cdn.example.com/balcony.jpg' }],
+    })
+    expect(sgSale.openGraph?.title).toBe('S$3,250,000 | Marina One 3BR Sea View')
+    expect(sgSale.openGraph?.title).not.toContain('/mo')
+
+    const serializedBranded = JSON.stringify([sgRent, myRent, sgSale])
+    expect(serializedBranded).not.toContain('\u2014')
+    expect(serializedBranded).not.toContain('\u2013')
+    expect(serializedBranded).not.toContain('\u00b7')
+  })
+
+  it('keeps unbranded co-broke metadata strictly free of slug, agent, agency, CEA/REN, and phone leaks', () => {
+    const cobrokeMeta = buildListingShareMetadata(
+      {
+        slug: 'secret-listing-slug-999',
+        title: 'Marina One 2BR High Floor',
+        address: '21 Marina Way #28-04, 018978',
+        country: 'SG',
+        listingType: 'RENT',
+        askingPrice: 5400,
+        bedrooms: 2,
+        bathrooms: 2,
+        areaSqft: 1033,
+        furnishing: 'FULLY_FURNISHED',
+        description: 'Unblocked bay view, move-in ready.',
+        whatsappNumber: '+6598765432',
+        agentName: 'Jacq Tan',
+        agentCea: 'R012345A',
+        agencyName: 'Harbour Homes Realty',
+        photos: [
+          {
+            roomLabel: 'Living room',
+            url: 'https://cdn.example.com/marina-living.jpg',
+            posterUrl: null,
+          },
+        ],
+      },
+      { unbranded: true, origin: 'https://my.kivilo.app' },
+    )
+
+    expect(cobrokeMeta.robots).toEqual({ index: false, follow: false })
+    expect(cobrokeMeta.alternates).toBeUndefined()
+    expect(cobrokeMeta.title).toBe('S$5,400/mo | Marina One 2BR High Floor')
+    expect(cobrokeMeta.openGraph).toEqual({
+      title: 'S$5,400/mo | Marina One 2BR High Floor',
+      description: '2 Bed, 2 Bath, 1,033 sqft, Fully furnished. 21 Marina Way #28-04, 018978. Unblocked bay view, move-in ready.',
+      type: 'website',
+      images: [
+        {
+          url: 'https://cdn.example.com/marina-living.jpg',
+          alt: 'Living room',
+        },
+      ],
+    })
+    expect(cobrokeMeta.twitter).toEqual({
+      card: 'summary_large_image',
+      title: 'S$5,400/mo | Marina One 2BR High Floor',
+      description: '2 Bed, 2 Bath, 1,033 sqft, Fully furnished. 21 Marina Way #28-04, 018978. Unblocked bay view, move-in ready.',
+      images: ['https://cdn.example.com/marina-living.jpg'],
+    })
+
+    const serialized = JSON.stringify(cobrokeMeta)
+    expect(serialized).not.toContain('secret-listing-slug-999')
+    expect(serialized).not.toContain('Jacq Tan')
+    expect(serialized).not.toContain('R012345A')
+    expect(serialized).not.toContain('Harbour Homes')
+    expect(serialized).not.toContain('98765432')
+    expect(serialized).not.toContain('Kivilo')
+    expect(serialized).not.toContain('/l/')
+    expect(serialized).not.toContain('\u2014')
+    expect(serialized).not.toContain('\u2013')
+    expect(serialized).not.toContain('\u00b7')
+
+    expect(buildListingShareMetadata(null, { unbranded: true })).toEqual({
+      title: 'Listing not found',
+      robots: { index: false, follow: false },
+    })
+    expect(buildListingShareMetadata(null)).toEqual({
+      title: 'Listing not found',
+    })
   })
 })

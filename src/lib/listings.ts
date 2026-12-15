@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
+import type { Metadata } from 'next'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { marketingPropertyScope, stagingUsageForActor } from '@/lib/marketing-media'
@@ -207,6 +208,143 @@ export function listingOrigin(): string {
   const raw = process.env.NEXT_PUBLIC_APP_URL?.trim()
   if (raw) return raw.replace(/\/+$/, '')
   return 'https://my.kivilo.app'
+}
+
+export type ListingShareMetadataInput = {
+  slug?: string | null
+  title: string
+  address: string
+  country: string
+  listingType: string
+  askingPrice: number | null
+  bedrooms: number | null
+  bathrooms: number | null
+  areaSqft: number | null
+  furnishing: string | null
+  description: string | null
+  whatsappNumber?: string | null
+  agentName?: string | null
+  agentCea?: string | null
+  agencyName?: string | null
+  photos: Array<{
+    roomLabel?: string | null
+    url: string
+    posterUrl?: string | null
+  }>
+  floorPlans?: Array<{
+    label?: string | null
+    mimeType?: string | null
+    url: string
+    posterUrl?: string | null
+  }>
+}
+
+function formatSharePrice(input: {
+  country: string
+  listingType: string
+  askingPrice: number | null
+}): string | null {
+  if (input.askingPrice == null || input.askingPrice <= 0) return null
+  const amount = input.askingPrice.toLocaleString('en-SG')
+  const base = input.country === 'MY' ? `RM ${amount}` : `S$${amount}`
+  return input.listingType === 'RENT' ? `${base}/mo` : base
+}
+
+function formatFurnishingLabel(furnishing: string | null): string | null {
+  if (furnishing === 'FULLY_FURNISHED') return 'Fully furnished'
+  if (furnishing === 'PARTIALLY_FURNISHED') return 'Partially furnished'
+  if (furnishing === 'UNFURNISHED') return 'Unfurnished'
+  return null
+}
+
+export function buildListingShareMetadata(
+  listing: ListingShareMetadataInput | null,
+  options: { unbranded?: boolean; origin?: string } = {},
+): Metadata {
+  const unbranded = options.unbranded === true
+  if (!listing) {
+    return {
+      title: 'Listing not found',
+      ...(unbranded ? { robots: { index: false, follow: false } } : {}),
+    }
+  }
+
+  const cleanTitle = listing.title.trim() || 'Property listing'
+  const priceText = formatSharePrice(listing)
+  const cardTitle = priceText ? `${priceText} | ${cleanTitle}` : cleanTitle
+  const documentTitle = unbranded ? cardTitle : `${cardTitle} | Kivilo`
+
+  const specs = [
+    listing.bedrooms != null ? (listing.bedrooms === 0 ? 'Studio' : `${listing.bedrooms} Bed`) : null,
+    listing.bathrooms != null ? `${listing.bathrooms} Bath` : null,
+    listing.areaSqft != null ? `${listing.areaSqft.toLocaleString('en-SG')} sqft` : null,
+    formatFurnishingLabel(listing.furnishing),
+  ]
+    .filter((item): item is string => Boolean(item))
+    .join(', ')
+
+  const cleanAddress = listing.address.trim()
+  const includeAddress =
+    Boolean(cleanAddress) && !cleanTitle.toLowerCase().includes(cleanAddress.toLowerCase())
+
+  const rawSummary = listing.description?.replace(/\s+/g, ' ').trim() ?? ''
+  const summaryBudget = 120
+  const cleanSummary =
+    rawSummary.length > summaryBudget
+      ? `${rawSummary.slice(0, summaryBudget - 3).trimEnd()}...`
+      : rawSummary
+
+  const descriptionParts = [
+    specs || null,
+    includeAddress ? cleanAddress : null,
+    cleanSummary || null,
+  ].filter((part): part is string => Boolean(part))
+
+  const description =
+    descriptionParts.length > 0
+      ? descriptionParts.join('. ')
+      : listing.listingType === 'SALE'
+        ? 'Property for sale'
+        : 'Property for rent'
+
+  const firstPhoto = listing.photos[0]
+  const imagePlan =
+    listing.floorPlans?.find((plan) => plan.mimeType !== 'application/pdf') ??
+    listing.floorPlans?.find((plan) => Boolean(plan.posterUrl))
+  const previewImage =
+    firstPhoto?.url ||
+    firstPhoto?.posterUrl ||
+    (imagePlan
+      ? imagePlan.mimeType !== 'application/pdf'
+        ? imagePlan.url
+        : (imagePlan.posterUrl ?? null)
+      : null) ||
+    null
+  const previewAlt = firstPhoto?.roomLabel?.trim() || imagePlan?.label?.trim() || cleanTitle
+
+  const origin = (options.origin ?? listingOrigin()).replace(/\/+$/, '')
+  const canonicalUrl = !unbranded && listing.slug?.trim() ? `${origin}/l/${listing.slug.trim()}` : undefined
+
+  return {
+    title: documentTitle,
+    description,
+    ...(unbranded ? { robots: { index: false, follow: false } } : {}),
+    ...(canonicalUrl ? { alternates: { canonical: canonicalUrl } } : {}),
+    openGraph: {
+      title: cardTitle,
+      description,
+      type: 'website',
+      ...(canonicalUrl ? { url: canonicalUrl } : {}),
+      ...(!unbranded ? { siteName: 'Kivilo' } : {}),
+      ...(previewImage ? { images: [{ url: previewImage, alt: previewAlt }] } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: cardTitle,
+      description,
+      ...(previewImage ? { images: [previewImage] } : {}),
+    },
+  }
 }
 
 export function formatPortalCopy(input: {

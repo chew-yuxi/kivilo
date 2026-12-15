@@ -88,177 +88,263 @@ class _PropertySettingsScreenState extends State<PropertySettingsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope<void>(
-    canPop: !_busy,
-    child: Scaffold(
-      appBar: AppBar(title: Text(t.propertyActions)),
-      body: KiviloContent(
-        child: RefreshIndicator(
-          onRefresh: _refresh,
-          child: StreamBuilder<PropertySettings>(
-            stream: _loading.stream,
-            builder: (context, snapshot) {
-              final property = snapshot.data;
-              if (property == null && !snapshot.hasError) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              return ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: kiviloScreenPadding,
-                children: [
-                  if (property != null) ...[
-                    Text(
-                      property.label,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(switch (property.state) {
-                      'ARCHIVED' => t.propertyArchived,
-                      'TRASHED' => t.propertyInTrash,
-                      _ => t.propertyActive,
-                    }),
-                    const SizedBox(height: 12),
-                    Text(
-                      [
-                        _count(
-                          property.counts['tenancies'],
-                          t.tenancy,
-                          t.tenancies,
-                        ),
-                        _count(
-                          property.counts['inspections'],
-                          t.inspectionLabel,
-                          t.inspections,
-                        ),
-                        _count(
-                          property.counts['photos'],
-                          t.photoWord,
-                          t.photosLabel,
-                        ),
-                      ].join(', '),
-                    ),
-                  ],
-                  if (_error != null || snapshot.hasError) ...[
-                    const SizedBox(height: 16),
-                    KiviloNotice(
-                      tone: KiviloTone.error,
-                      child: Text(
-                        _error ?? plainError(snapshot.error!),
-                        style: TextStyle(color: context.kivilo.red),
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return PopScope<void>(
+      canPop: !_busy,
+      child: Scaffold(
+        backgroundColor: kivilo.canvas,
+        appBar: AppBar(title: Text(t.propertyActions)),
+        body: KiviloContent(
+          child: RefreshIndicator(
+            onRefresh: _refresh,
+            child: StreamBuilder<PropertySettings>(
+              stream: _loading.stream,
+              builder: (context, snapshot) {
+                final property = snapshot.data;
+                if (property == null && !snapshot.hasError) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                return ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: kiviloScreenPadding,
+                  children: [
+                    if (property != null) ...[
+                      Text(property.label, style: text.headlineMedium),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          _StateBadge(state: property.state),
+                          Text(
+                            [
+                              _count(
+                                property.counts['tenancies'],
+                                t.tenancy,
+                                t.tenancies,
+                              ),
+                              _count(
+                                property.counts['inspections'],
+                                t.inspectionLabel,
+                                t.inspections,
+                              ),
+                              _count(
+                                property.counts['photos'],
+                                t.photoWord,
+                                t.photosLabel,
+                              ),
+                            ].join(', '),
+                            style: text.bodySmall?.copyWith(
+                              color: kivilo.inkSecondary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: kiviloButtonGap),
-                    OutlinedButton(
-                      onPressed: _busy ? null : _refresh,
-                      child: Text(t.tryAgain),
-                    ),
-                  ],
-                  if (property != null) ...[
-                    const SizedBox(height: kiviloSectionGap),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(switch (property.state) {
-                              'ARCHIVED' => t.restoreOrDeleteProperty,
-                              'TRASHED' => t.propertyRecovery,
-                              _ => t.archiveOrDeleteProperty,
-                            }, style: Theme.of(context).textTheme.titleLarge),
-                            const SizedBox(height: 12),
-                            if (property.state == 'TRASHED') ...[
-                              Text(
-                                property.trashExpiresAt == null
-                                    ? t.propertyTrashedNoDate
-                                    : t.propertyTrashedUntil(
-                                        shortDate(property.trashExpiresAt!),
-                                      ),
-                              ),
-                              const SizedBox(height: 16),
-                              FilledButton(
-                                onPressed: _busy
-                                    ? null
-                                    : property.canManage
-                                    ? () => _change(property, 'restore')
-                                    : () =>
-                                          _locked(property, t.propertyRestore),
-                                child: Text(t.propertyRestore),
-                              ),
-                            ] else ...[
-                              Text(
-                                property.state == 'ARCHIVED'
-                                    ? t.propertyArchivedBody
-                                    : t.propertyArchiveBody,
-                              ),
-                              const SizedBox(height: 12),
-                              OutlinedButton(
-                                onPressed: _busy
-                                    ? null
-                                    : property.canManage
-                                    ? () => _change(
-                                        property,
-                                        property.state == 'ARCHIVED'
-                                            ? 'unarchive'
-                                            : 'archive',
-                                      )
-                                    : () => _locked(
-                                        property,
-                                        property.state == 'ARCHIVED'
-                                            ? t.propertyRestoreActive
-                                            : t.propertyArchive,
-                                      ),
-                                child: Text(
-                                  property.state == 'ARCHIVED'
-                                      ? t.propertyRestoreActive
-                                      : t.propertyArchive,
-                                ),
-                              ),
-                              const SizedBox(height: 24),
-                              Text(t.propertyDeleteBody),
-                              if (property.canManage &&
-                                  property.deleteBlockedReason != null) ...[
-                                const SizedBox(height: 8),
+                    ],
+                    if (_error != null || snapshot.hasError) ...[
+                      const SizedBox(height: 16),
+                      KiviloNotice(
+                        tone: KiviloTone.error,
+                        child: Text(
+                          _error ?? plainError(snapshot.error!),
+                          style: TextStyle(color: kivilo.red),
+                        ),
+                      ),
+                      const SizedBox(height: kiviloButtonGap),
+                      OutlinedButton(
+                        onPressed: _busy ? null : _refresh,
+                        child: Text(t.tryAgain),
+                      ),
+                    ],
+                    if (property != null) ...[
+                      const SizedBox(height: 20),
+                      Card(
+                        color: kivilo.surface,
+                        child: Padding(
+                          padding: const EdgeInsets.all(18),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(switch (property.state) {
+                                'ARCHIVED' => t.restoreOrDeleteProperty,
+                                'TRASHED' => t.propertyRecovery,
+                                _ => t.archiveOrDeleteProperty,
+                              }, style: text.titleLarge),
+                              const SizedBox(height: 10),
+                              if (property.state == 'TRASHED') ...[
                                 Text(
-                                  property.deleteBlockedReason!,
-                                  style: TextStyle(
-                                    color: context.kivilo.red,
+                                  property.trashExpiresAt == null
+                                      ? t.propertyTrashedNoDate
+                                      : t.propertyTrashedUntil(
+                                          shortDate(property.trashExpiresAt!),
+                                        ),
+                                  style: text.bodyMedium?.copyWith(
+                                    color: kivilo.inkSecondary,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
                                   ),
                                 ),
+                                const SizedBox(height: 16),
+                                FilledButton(
+                                  onPressed: _busy
+                                      ? null
+                                      : property.canManage
+                                      ? () => _change(property, 'restore')
+                                      : () => _locked(
+                                          property,
+                                          t.propertyRestore,
+                                        ),
+                                  child: Text(t.propertyRestore),
+                                ),
+                              ] else ...[
+                                Text(
+                                  property.state == 'ARCHIVED'
+                                      ? t.propertyArchivedBody
+                                      : t.propertyArchiveBody,
+                                  style: text.bodyMedium?.copyWith(
+                                    color: kivilo.inkSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                OutlinedButton(
+                                  onPressed: _busy
+                                      ? null
+                                      : property.canManage
+                                      ? () => _change(
+                                          property,
+                                          property.state == 'ARCHIVED'
+                                              ? 'unarchive'
+                                              : 'archive',
+                                        )
+                                      : () => _locked(
+                                          property,
+                                          property.state == 'ARCHIVED'
+                                              ? t.propertyRestoreActive
+                                              : t.propertyArchive,
+                                        ),
+                                  child: Text(
+                                    property.state == 'ARCHIVED'
+                                        ? t.propertyRestoreActive
+                                        : t.propertyArchive,
+                                  ),
+                                ),
+                                Divider(height: 32, color: kivilo.hairline),
+                                Text(
+                                  t.propertyDeleteBody,
+                                  style: text.bodyMedium?.copyWith(
+                                    color: kivilo.inkSecondary,
+                                  ),
+                                ),
+                                if (property.canManage &&
+                                    property.deleteBlockedReason != null) ...[
+                                  const SizedBox(height: 12),
+                                  Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: kivilo.redSoft,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Icon(
+                                          Icons.info_outline,
+                                          size: 18,
+                                          color: kivilo.red,
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            property.deleteBlockedReason!,
+                                            style: text.bodySmall?.copyWith(
+                                              color: kivilo.red,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: 14),
+                                OutlinedButton(
+                                  onPressed: _busy
+                                      ? null
+                                      : !property.canManage
+                                      ? () =>
+                                            _locked(property, t.propertyDelete)
+                                      : property.canDelete
+                                      ? () => _change(property, 'trash')
+                                      : null,
+                                  style: OutlinedButton.styleFrom(
+                                    backgroundColor: kivilo.redSoft,
+                                    foregroundColor: kivilo.red,
+                                    disabledBackgroundColor:
+                                        kivilo.surfaceRaised,
+                                    disabledForegroundColor: kivilo.inkSubtle,
+                                    side: BorderSide.none,
+                                  ),
+                                  child: Text(t.propertyDelete),
+                                ),
                               ],
-                              const SizedBox(height: 12),
-                              OutlinedButton(
-                                onPressed: _busy
-                                    ? null
-                                    : !property.canManage
-                                    ? () => _locked(property, t.propertyDelete)
-                                    : property.canDelete
-                                    ? () => _change(property, 'trash')
-                                    : null,
-                                style: kiviloDangerOutlinedStyle(context),
-                                child: Text(t.propertyDelete),
-                              ),
                             ],
-                          ],
+                          ),
                         ),
+                      ),
+                    ],
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: SizedBox(
+                        height: 4,
+                        child: _busy ? const LinearProgressIndicator() : null,
                       ),
                     ),
                   ],
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: SizedBox(
-                      height: 4,
-                      child: _busy ? const LinearProgressIndicator() : null,
-                    ),
-                  ),
-                ],
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+class _StateBadge extends StatelessWidget {
+  const _StateBadge({required this.state});
+  final String state;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final (label, fg, bg) = switch (state) {
+      'ARCHIVED' => (t.propertyArchived, kivilo.inkSecondary, kivilo.surface),
+      'TRASHED' => (t.propertyInTrash, kivilo.red, kivilo.redSoft),
+      _ => (t.propertyActive, kivilo.green, kivilo.greenSoft),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+          color: fg,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
 }
 
 class _PropertyChangeDrawer extends StatefulWidget {
@@ -303,6 +389,10 @@ class _PropertyChangeDrawerState extends State<_PropertyChangeDrawer> {
                 : archiving
                 ? t.propertyArchiveConfirmBody
                 : t.propertyRestoreConfirmBody,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: context.kivilo.inkSecondary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
           if (deleting) ...[
             const SizedBox(height: 16),

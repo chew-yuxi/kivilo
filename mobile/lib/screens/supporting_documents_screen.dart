@@ -524,7 +524,10 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
           (count, request) => count + (_pending[request.id]?.length ?? 0),
         ) ??
         0;
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
     return Scaffold(
+      backgroundColor: kivilo.canvas,
       appBar: AppBar(
         title: PageContextTitle(
           title: t.documents,
@@ -589,27 +592,70 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
                                   if (_data case final data?) ...[
                                     Text(
                                       '${data.tenantName}, ${shortDate(data.startDate)} to ${shortDate(data.endDate)}',
+                                      style: text.bodyMedium?.copyWith(
+                                        color: kivilo.inkSecondary,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
                                     ),
                                     const SizedBox(height: kiviloHeadingGap),
                                     _agreementCard(data),
-                                    const SizedBox(height: kiviloHeadingGap),
+                                    const SizedBox(height: 16),
                                     _priorConditionReportCard(data),
-                                    const SizedBox(height: kiviloSectionGap),
-                                    TextButton(
-                                      onPressed: () => setState(
-                                        () => _showOtherDocuments =
-                                            !_showOtherDocuments,
-                                      ),
-                                      child: Text(
-                                        '${_showOtherDocuments ? t.hideOtherDocuments : t.otherDocuments} (${data.requests.length})',
+                                    const SizedBox(height: 20),
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: TextButton(
+                                        style: kiviloTertiaryStyle(context)
+                                            .copyWith(
+                                              minimumSize:
+                                                  const WidgetStatePropertyAll(
+                                                    Size(0, 44),
+                                                  ),
+                                              padding:
+                                                  const WidgetStatePropertyAll(
+                                                    EdgeInsets.symmetric(
+                                                      horizontal: 4,
+                                                      vertical: 8,
+                                                    ),
+                                                  ),
+                                            ),
+                                        onPressed: () => setState(
+                                          () => _showOtherDocuments =
+                                              !_showOtherDocuments,
+                                        ),
+                                        child: Text(
+                                          '${_showOtherDocuments ? t.hideOtherDocuments : t.otherDocuments} (${data.requests.length})',
+                                          style: const TextStyle(
+                                            fontFeatures: [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                    if (!_showOtherDocuments && otherPending > 0)
+                                    if (!_showOtherDocuments &&
+                                        otherPending > 0) ...[
+                                      const SizedBox(height: 4),
                                       Text(
                                         '$otherPending ${otherPending == 1 ? t.photoWord : t.photosLabel} saved on this phone, waiting to upload.',
+                                        style: text.bodySmall?.copyWith(
+                                          color: kivilo.inkSecondary,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
                                       ),
+                                    ],
                                     if (_showOtherDocuments) ...[
-                                      Text(t.optionalSupportingFilesForThisTenancy),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        t.optionalSupportingFilesForThisTenancy,
+                                        style: text.bodyMedium?.copyWith(
+                                          color: kivilo.inkSecondary,
+                                        ),
+                                      ),
                                       const SizedBox(height: 12),
                                       if (data.canRequest) ...[
                                         OutlinedButton(
@@ -622,23 +668,24 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
                                         _requestCard(request),
                                       if (data.requests.isEmpty)
                                         Card(
+                                          color: kivilo.surface,
                                           child: Padding(
                                             padding: const EdgeInsets.all(16),
                                             child: Text(
                                               t.noOtherDocumentsRequested,
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.bodyMedium,
+                                              style: text.bodyMedium?.copyWith(
+                                                color: kivilo.inkSecondary,
+                                              ),
                                             ),
                                           ),
                                         ),
                                     ],
-                                    const SizedBox(height: 24),
+                                    const SizedBox(height: 20),
                                     Text(
                                       t.privateToTheTenantLandlordAndAgents,
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: context.kivilo.inkSubtle,
+                                        color: kivilo.inkSubtle,
                                       ),
                                     ),
                                   ],
@@ -654,6 +701,8 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
   }
 
   Widget _agreementCard(SupportingDocuments data) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
     final agreement = data.agreement;
     final current = agreement.files
         .where((file) => file.id == agreement.currentFileId)
@@ -666,47 +715,66 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
       if (agreement.requestId != null) ...?_pending[agreement.requestId],
     ];
     return Card(
+      color: kivilo.surface,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               t.tenancyAgreement,
-              style: Theme.of(context).textTheme.headlineSmall,
+              style: text.headlineSmall,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               agreement.files.isEmpty
                   ? t.keepTheSignedAgreementWithThisProperty
                   : agreement.canReview
                   ? t.yourAgreementAndReviewedRepairTerms
                   : t.yourAgreementForThisTenancy,
+              style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
             ),
             if (agreement.requestId case final requestId?) ...[
               if (current.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text(
                   t.currentAgreement,
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  style: text.labelLarge?.copyWith(color: kivilo.inkSecondary),
                 ),
-                ..._files(requestId, current),
+                const SizedBox(height: 8),
+                _fileListBox(requestId, current),
               ],
               if (previous.isNotEmpty) ...[
-                TextButton(
-                  onPressed: () => setState(
-                    () => _showPreviousAgreements = !_showPreviousAgreements,
-                  ),
-                  child: Text(
-                    '${_showPreviousAgreements ? t.hidePreviousAgreements : t.previousAgreements} (${previous.length})',
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    style: kiviloTertiaryStyle(context).copyWith(
+                      minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+                      padding: const WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                      ),
+                    ),
+                    onPressed: () => setState(
+                      () => _showPreviousAgreements = !_showPreviousAgreements,
+                    ),
+                    child: Text(
+                      '${_showPreviousAgreements ? t.hidePreviousAgreements : t.previousAgreements} (${previous.length})',
+                      style: const TextStyle(
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
                   ),
                 ),
-                if (_showPreviousAgreements) ..._files(requestId, previous),
+                if (_showPreviousAgreements) ...[
+                  const SizedBox(height: 4),
+                  _fileListBox(requestId, previous),
+                ],
               ],
             ],
             ..._pendingPhotos(pending),
             if (agreement.canUpload) ...[
-              const SizedBox(height: kiviloButtonGap),
+              const SizedBox(height: 14),
               FilledButton.icon(
                 onPressed: _busy ? null : () => _uploadAgreementFile(data),
                 icon: const Icon(Icons.description_outlined),
@@ -716,22 +784,38 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
               _photoButtons(agreementQueueTarget),
               const SizedBox(height: 4),
               TextButton(
-                style: kiviloTertiaryStyle(context),
+                style: kiviloTertiaryStyle(context).copyWith(
+                  minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+                ),
                 onPressed: _busy ? null : () => _openBrowser(agreement: true),
                 child: Text(t.uploadPdfInBrowser),
               ),
             ],
             if (agreement.terms case final terms?) ...[
-              const Divider(height: 32),
+              Divider(height: 28, color: kivilo.hairline),
               AgreementTermsView(
                 terms: terms,
                 currency: data.currency,
                 matchesCurrentAgreement: agreement.termsMatchCurrentFile,
               ),
             ] else if (data.currentMinorRepairCap case final cap?) ...[
-              const SizedBox(height: 16),
-              Text(
-                'Current minor repair cap: ${currencySymbol(data.currency)}$cap per repair',
+              Divider(height: 24, color: kivilo.hairline),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: kivilo.surfaceRaised,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  'Current minor repair cap: ${currencySymbol(data.currency)}$cap per repair',
+                  style: text.bodyMedium?.copyWith(
+                    color: kivilo.ink,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
               ),
             ],
             if (agreement.canReview && agreement.currentFileId != null) ...[
@@ -748,6 +832,8 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
   }
 
   Widget _priorConditionReportCard(SupportingDocuments data) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
     final slot = data.priorConditionReport;
     final current = slot.files
         .where((file) => file.id == slot.currentFileId)
@@ -760,42 +846,63 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
       if (slot.requestId != null) ...?_pending[slot.requestId],
     ];
     return Card(
+      color: kivilo.surface,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               t.priorConditionReportTitle,
-              style: Theme.of(context).textTheme.headlineSmall,
+              style: text.headlineSmall,
             ),
-            const SizedBox(height: 8),
-            Text(t.priorConditionReportBody),
+            const SizedBox(height: 6),
+            Text(
+              t.priorConditionReportBody,
+              style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
+            ),
             if (slot.requestId case final requestId?) ...[
               if (current.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text(
                   t.priorConditionReportCurrent,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: text.labelLarge?.copyWith(color: kivilo.inkSecondary),
                 ),
-                ..._files(requestId, current),
+                const SizedBox(height: 8),
+                _fileListBox(requestId, current),
               ],
               if (previous.isNotEmpty) ...[
-                TextButton(
-                  onPressed: () => setState(
-                    () => _showPreviousPriorReports =
-                        !_showPreviousPriorReports,
-                  ),
-                  child: Text(
-                    '${_showPreviousPriorReports ? t.hidePreviousConditionReports : t.priorConditionReportPrevious} (${previous.length})',
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    style: kiviloTertiaryStyle(context).copyWith(
+                      minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+                      padding: const WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                      ),
+                    ),
+                    onPressed: () => setState(
+                      () => _showPreviousPriorReports =
+                          !_showPreviousPriorReports,
+                    ),
+                    child: Text(
+                      '${_showPreviousPriorReports ? t.hidePreviousConditionReports : t.priorConditionReportPrevious} (${previous.length})',
+                      style: const TextStyle(
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
                   ),
                 ),
-                if (_showPreviousPriorReports) ..._files(requestId, previous),
+                if (_showPreviousPriorReports) ...[
+                  const SizedBox(height: 4),
+                  _fileListBox(requestId, previous),
+                ],
               ],
             ],
             ..._pendingPhotos(pending),
             if (slot.canUpload) ...[
-              const SizedBox(height: kiviloButtonGap),
+              const SizedBox(height: 14),
               OutlinedButton.icon(
                 onPressed: _busy ? null : _uploadPriorReportFile,
                 icon: const Icon(Icons.description_outlined),
@@ -832,28 +939,85 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
     );
   });
 
-  List<Widget> _files(String requestId, List<SupportingDocumentFile> files) => [
-    for (final file in files)
-      ListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(file.fileName),
-        subtitle: Text(
-          '${file.submittedBy}, ${_submittedAt(file.submittedAt)}',
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: _busy ? null : () => _openDocument(requestId, file),
+  Widget _fileListBox(String requestId, List<SupportingDocumentFile> files) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return Material(
+      color: kivilo.surfaceRaised,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < files.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: 1,
+                indent: 52,
+                endIndent: 14,
+                color: kivilo.hairline,
+              ),
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 2,
+              ),
+              leading: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: kivilo.roseBlush,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.description_outlined,
+                  size: 18,
+                  color: kivilo.accent,
+                ),
+              ),
+              title: Text(
+                files[i].fileName,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: text.titleSmall?.copyWith(color: kivilo.ink),
+              ),
+              subtitle: Text(
+                '${files[i].submittedBy}, ${_submittedAt(files[i].submittedAt)}',
+                style: text.bodySmall?.copyWith(
+                  color: kivilo.inkSecondary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              trailing: Icon(
+                Icons.chevron_right,
+                color: kivilo.inkSubtle,
+                size: 20,
+              ),
+              onTap: _busy ? null : () => _openDocument(requestId, files[i]),
+            ),
+          ],
+        ],
       ),
-  ];
+    );
+  }
 
   List<Widget> _pendingPhotos(List<PendingCapture> pending) => [
     if (pending.isNotEmpty) ...[
       const SizedBox(height: 12),
       Text(
         '${pending.length} ${pending.length == 1 ? t.photoWord : t.photosLabel} saved on this phone, waiting to upload.',
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: context.kivilo.inkSecondary,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
       for (final error
           in pending.map((row) => row.lastError).whereType<String>().toSet())
-        Text(error, style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          error,
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: context.kivilo.red),
+        ),
       const SizedBox(height: kiviloButtonGap),
       OutlinedButton(
         onPressed: _busy ? null : () => _run(_photos.retry, refresh: true),
@@ -886,49 +1050,61 @@ class _SupportingDocumentsScreenState extends State<SupportingDocumentsScreen>
     ],
   );
 
-  Widget _requestCard(SupportingDocumentRequest request) => Card(
-    key: request.id == widget.initialRequestId ? _initialRequestKey : null,
-    margin: const EdgeInsets.only(bottom: 16),
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(request.title, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 6),
-          Text(
-            'Requested by ${request.requestedBy}, ${shortDate(request.requestedAt)}',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 12),
-          if (request.files.isEmpty)
-            Text(
-              request.canUpload
-                  ? t.uploadTheRequestedDocumentBelow
-                  : t.waitingForTheTenantToUpload,
-            ),
-          ..._files(request.id, request.files),
-          ..._pendingPhotos(_pending[request.id] ?? const []),
-          if (request.canUpload) ...[
-            const SizedBox(height: kiviloButtonGap),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : () => _uploadRequestFile(request.id),
-              icon: const Icon(Icons.description_outlined),
-              label: Text(t.uploadDocumentFile),
-            ),
-            const SizedBox(height: kiviloButtonGap),
-            _photoButtons(request.id),
+  Widget _requestCard(SupportingDocumentRequest request) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return Card(
+      key: request.id == widget.initialRequestId ? _initialRequestKey : null,
+      color: kivilo.surface,
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(request.title, style: text.titleLarge),
             const SizedBox(height: 4),
-            TextButton(
-              style: kiviloTertiaryStyle(context),
-              onPressed: _busy
-                  ? null
-                  : () => _openBrowser(requestId: request.id),
-              child: Text(t.uploadPdfInBrowser),
+            Text(
+              'Requested by ${request.requestedBy}, ${shortDate(request.requestedAt)}',
+              style: text.bodySmall?.copyWith(
+                color: kivilo.inkSecondary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
+            const SizedBox(height: 12),
+            if (request.files.isEmpty)
+              Text(
+                request.canUpload
+                    ? t.uploadTheRequestedDocumentBelow
+                    : t.waitingForTheTenantToUpload,
+                style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
+              )
+            else
+              _fileListBox(request.id, request.files),
+            ..._pendingPhotos(_pending[request.id] ?? const []),
+            if (request.canUpload) ...[
+              const SizedBox(height: kiviloButtonGap),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : () => _uploadRequestFile(request.id),
+                icon: const Icon(Icons.description_outlined),
+                label: Text(t.uploadDocumentFile),
+              ),
+              const SizedBox(height: kiviloButtonGap),
+              _photoButtons(request.id),
+              const SizedBox(height: 4),
+              TextButton(
+                style: kiviloTertiaryStyle(context).copyWith(
+                  minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+                ),
+                onPressed: _busy
+                    ? null
+                    : () => _openBrowser(requestId: request.id),
+                child: Text(t.uploadPdfInBrowser),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

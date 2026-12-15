@@ -194,7 +194,11 @@ class _FakeMarketingApi extends Api {
   @override
   Future<UserProfile> me() async {
     if (readingSavedCopy) throw StateError('nothing saved');
-    return const UserProfile(id: 'agent-1', name: 'Rachel Tan', roles: ['AGENT']);
+    return const UserProfile(
+      id: 'agent-1',
+      name: 'Rachel Tan',
+      roles: ['AGENT'],
+    );
   }
 
   @override
@@ -462,10 +466,7 @@ class _FakeMarketingApi extends Api {
         items ??
         [
           for (final id in assetIds)
-            BatchStagingItem(
-              assetId: id,
-              style: style ?? 'MODERN_CONDO',
-            ),
+            BatchStagingItem(assetId: id, style: style ?? 'MODERN_CONDO'),
         ];
     if (onStageBatch != null) {
       return onStageBatch!(effectiveItems, quality);
@@ -905,7 +906,9 @@ void main() {
       );
       await tester.tap(find.text('HD (2K)'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Stage room (2 credits)'));
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Stage room (2 credits)'),
+      );
       await tester.pumpAndSettle();
       expect(api.stagedCalls, [('orig-1', 'MODERN_CONDO', 'STUDIO_HD')]);
 
@@ -923,14 +926,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Mandatory CEA disclosure notice is displayed in the export drawer
-      expect(
-        find.textContaining('Virtually staged'),
-        findsWidgets,
-      );
-      expect(
-        find.textContaining('CEA compliance'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Virtually staged'), findsWidgets);
+      expect(find.textContaining('CEA compliance'), findsOneWidget);
 
       // Save watermarked copy
       await tester.tap(find.widgetWithText(OutlinedButton, 'Save'));
@@ -969,8 +966,14 @@ void main() {
     await tester.tap(find.text('Harbour Homes'));
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Street address'), '8 Scotts Road');
-    await tester.enterText(find.widgetWithText(TextField, 'Postal code'), '228238');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Street address'),
+      '8 Scotts Road',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Postal code'),
+      '228238',
+    );
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
@@ -1212,7 +1215,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      final viewerBox = tester.getSize(find.byType(BeforeAfterComparisonViewer));
+      final viewerBox = tester.getSize(
+        find.byType(BeforeAfterComparisonViewer),
+      );
       // Rendered comparison viewer must fit portrait 3:4 inside 800x600 without cropping to 4:3.
       expect(viewerBox.height, greaterThan(viewerBox.width));
 
@@ -1324,7 +1329,9 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.textContaining('Creates a new copy alongside your existing Modern condo look.'),
+        find.textContaining(
+          'Creates a new copy alongside your existing Modern condo look.',
+        ),
         findsOneWidget,
       );
 
@@ -1454,10 +1461,7 @@ void main() {
           matching: find.byType(Image),
         ),
       );
-      expect(
-        (holdingImage.image as MemoryImage).bytes,
-        equals(origBytes),
-      );
+      expect((holdingImage.image as MemoryImage).bytes, equals(origBytes));
 
       await gesture.up();
       await tester.pumpAndSettle();
@@ -1715,10 +1719,14 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Stage 6 photos'));
       await tester.pumpAndSettle();
       expect(api.batchStageCalls.length, 1);
-      expect(
-        api.batchStageCalls.single.$1,
-        ['up-0', 'up-1', 'up-2', 'up-3', 'up-4', 'up-5'],
-      );
+      expect(api.batchStageCalls.single.$1, [
+        'up-0',
+        'up-1',
+        'up-2',
+        'up-3',
+        'up-4',
+        'up-5',
+      ]);
     },
   );
 
@@ -1760,10 +1768,7 @@ void main() {
 
       expect(find.byType(PhotoStudioEditorScreen), findsOneWidget);
       expect(find.text('Confirm room:'), findsOneWidget);
-      expect(
-        find.text('Tap Room above to set the room name'),
-        findsNothing,
-      );
+      expect(find.text('Tap Room above to set the room name'), findsNothing);
     },
   );
 
@@ -1933,7 +1938,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(savedAll.length, 2);
       expect(recordedAllOptions.length, 2);
-      expect(recordedAllOptions.every((o) => o.includeBranding == false), isTrue);
+      expect(
+        recordedAllOptions.every((o) => o.includeBranding == false),
+        isTrue,
+      );
       expect(recordedAllOptions[0].isVirtuallyStaged, isTrue);
       expect(recordedAllOptions[1].isVirtuallyStaged, isFalse);
       expect(find.text('Saved 2 photos'), findsOneWidget);
@@ -2460,7 +2468,10 @@ void main() {
       // Open New campaign drawer and verify search filters >6 properties.
       await tester.tap(find.text('New campaign'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(TextField, 'Search properties'), findsOneWidget);
+      expect(
+        find.widgetWithText(TextField, 'Search properties'),
+        findsOneWidget,
+      );
       await tester.enterText(
         find.widgetWithText(TextField, 'Search properties'),
         '5 Marina',
@@ -2886,24 +2897,23 @@ void main() {
     },
   );
 
-  testWidgets(
-    'BrandingDrawer displays helper note under Agency name',
-    (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: buildKiviloTheme(),
-          home: Scaffold(
-            body: BrandingDrawer(api: _FakeMarketingApi(agencyBranding: null)),
-          ),
+  testWidgets('BrandingDrawer displays helper note under Agency name', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildKiviloTheme(),
+        home: Scaffold(
+          body: BrandingDrawer(api: _FakeMarketingApi(agencyBranding: null)),
         ),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Required to save branding and photo watermarks.'),
-        findsOneWidget,
-      );
-    },
-  );
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Required to save branding and photo watermarks.'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets(
     'Darkroom handles orphan variants, inline Edit branding, HD badge, and trial exhausted Upgrade CTA',
@@ -3179,17 +3189,13 @@ void main() {
       // Zoom in -> panEnabled flips true.
       controller.value = Matrix4.diagonal3Values(2.0, 2.0, 1.0);
       await tester.pump();
-      viewer = tester.widget<InteractiveViewer>(
-        find.byType(InteractiveViewer),
-      );
+      viewer = tester.widget<InteractiveViewer>(find.byType(InteractiveViewer));
       expect(viewer.panEnabled, isTrue);
 
       // Switching via Next shot resets zoom back to identity and panEnabled to false.
       await tester.tap(find.byTooltip('Next shot'));
       await tester.pumpAndSettle();
-      viewer = tester.widget<InteractiveViewer>(
-        find.byType(InteractiveViewer),
-      );
+      viewer = tester.widget<InteractiveViewer>(find.byType(InteractiveViewer));
       expect(controller.value, Matrix4.identity());
       expect(viewer.panEnabled, isFalse);
     },
@@ -3250,10 +3256,7 @@ void main() {
       await tester.ensureVisible(
         find.text('Needs 4 credits and you have 2 left.'),
       );
-      expect(
-        find.text('Needs 4 credits and you have 2 left.'),
-        findsOneWidget,
-      );
+      expect(find.text('Needs 4 credits and you have 2 left.'), findsOneWidget);
       await tester.ensureVisible(find.text('Stage first 2 photos instead'));
       await tester.tap(find.text('Stage first 2 photos instead'));
       await tester.pumpAndSettle();
@@ -3554,7 +3557,9 @@ void main() {
 
       await tester.tap(find.text('Stage room'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Stage room (1 credit)'));
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Stage room (1 credit)'),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
 
@@ -3675,10 +3680,10 @@ void main() {
 
       expect(api.batchStageItemCalls.length, 1);
       final items = api.batchStageItemCalls.single.$1;
-      expect(
-        items.map((i) => (i.assetId, i.style)).toList(),
-        [('up-0', 'MODERN_CONDO'), ('up-1', 'DAY_TO_DUSK')],
-      );
+      expect(items.map((i) => (i.assetId, i.style)).toList(), [
+        ('up-0', 'MODERN_CONDO'),
+        ('up-1', 'DAY_TO_DUSK'),
+      ]);
       expect(find.byType(BatchStagingComposerScreen), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     },
@@ -3780,11 +3785,15 @@ void main() {
       await tester.tap(find.text('Stage first 2 photos instead'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Stage 2 photos (2 credits)'));
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Stage 2 photos (2 credits)'),
+      );
       await tester.pumpAndSettle();
       expect(api.batchStageItemCalls.length, 1);
       expect(
-        api.batchStageItemCalls.single.$1.map((i) => (i.assetId, i.style)).toList(),
+        api.batchStageItemCalls.single.$1
+            .map((i) => (i.assetId, i.style))
+            .toList(),
         [('r-1', 'MODERN_CONDO'), ('r-2', 'DAY_TO_DUSK')],
       );
     },
@@ -3915,11 +3924,15 @@ void main() {
       await tester.ensureVisible(find.text(japandiLabel));
       await tester.tap(find.text(japandiLabel));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Regenerate (1 credit)'));
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Regenerate (1 credit)'),
+      );
       await tester.pumpAndSettle();
       expect(api.batchStageItemCalls.length, 1);
       expect(
-        api.batchStageItemCalls.single.$1.map((i) => (i.assetId, i.style)).toList(),
+        api.batchStageItemCalls.single.$1
+            .map((i) => (i.assetId, i.style))
+            .toList(),
         [('orig-1', 'JAPANDI')],
       );
 
@@ -4386,7 +4399,9 @@ void main() {
       await tester.ensureVisible(find.text(duskLabel).last);
       await tester.tap(find.text(duskLabel).last);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Regenerate (1 credit)').last);
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Regenerate (1 credit)').last,
+      );
       await tester.pumpAndSettle();
 
       // Navigate back to orig-1 and start a second restage whose POST stays in flight.
@@ -4399,7 +4414,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(japandiLabel).last);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Regenerate (1 credit)').last);
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Regenerate (1 credit)').last,
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
 
@@ -4489,8 +4506,7 @@ void main() {
             api: api,
             imageFor: (url) =>
                 MemoryImage(url == 'mem://orig' ? origPng : stagedPng),
-            bytesFor: (url) async =>
-                url == 'mem://orig' ? origPng : stagedPng,
+            bytesFor: (url) async => url == 'mem://orig' ? origPng : stagedPng,
             onWorkspaceChanged: () => api.marketingAssets('prop-1'),
           ),
         ),
@@ -4502,8 +4518,35 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Adjust'));
       await tester.pumpAndSettle();
 
-      // Tap staged preview to pin a focus spot and toggle quick-fix chip without dumping text.
+      // Toggle Original reference preview and ensure tapping canvas flips back without mis-pinning.
+      expect(
+        find.byKey(const ValueKey('adjust-toggle-original')),
+        findsOneWidget,
+      );
+      expect(find.text('Tap to pin spot'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('adjust-toggle-original')));
+      await tester.pumpAndSettle();
+      expect(find.text('Original reference'), findsOneWidget);
+      expect(find.text('Staged'), findsOneWidget);
+      expect(find.text('Spot pinned'), findsNothing);
+
+      // Tapping the canvas while viewing Original returns cleanly to Staged without pinning.
       await tester.tap(find.byKey(const ValueKey('adjust-pin-canvas')));
+      await tester.pumpAndSettle();
+      expect(find.text('Original reference'), findsNothing);
+      expect(find.text('Tap to pin spot'), findsOneWidget);
+      expect(find.text('Spot pinned'), findsNothing);
+
+      // Tap staged preview to pin a focus spot and verify toggling Original preserves the pin.
+      await tester.tap(find.byKey(const ValueKey('adjust-pin-canvas')));
+      await tester.pumpAndSettle();
+      expect(find.text('Spot pinned'), findsOneWidget);
+      expect(find.text('Clear'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('adjust-toggle-original')));
+      await tester.pumpAndSettle();
+      expect(find.text('Original reference'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('adjust-toggle-original')));
       await tester.pumpAndSettle();
       expect(find.text('Spot pinned'), findsOneWidget);
 

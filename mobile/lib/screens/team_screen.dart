@@ -93,121 +93,181 @@ class _TeamScreenState extends State<TeamScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(t.settingsTeam)),
-    body: KiviloContent(
-      child: RefreshIndicator(
-        onRefresh: _refresh,
-        child: StreamBuilder<AgencyIndex>(
-          initialData: _loading.latest,
-          stream: _loading.stream,
-          builder: (context, snapshot) {
-            if (!snapshot.hasData && !snapshot.hasError) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            return ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: kiviloScreenPadding,
-              children: [
-                Text(
-                  t.teamWorkTogether,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(t.teamIntro),
-                if (_error != null || snapshot.hasError) ...[
-                  const SizedBox(height: 16),
-                  KiviloNotice(
-                    tone: KiviloTone.error,
-                    child: Text(
-                      _error ?? plainError(snapshot.error!),
-                      style: TextStyle(color: context.kivilo.red),
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return Scaffold(
+      backgroundColor: kivilo.canvas,
+      appBar: AppBar(title: Text(t.settingsTeam)),
+      body: KiviloContent(
+        child: RefreshIndicator(
+          onRefresh: _refresh,
+          child: StreamBuilder<AgencyIndex>(
+            initialData: _loading.latest,
+            stream: _loading.stream,
+            builder: (context, snapshot) {
+              if (!snapshot.hasData && !snapshot.hasError) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final invitations =
+                  snapshot.data?.invitations ?? <AgencyInvitation>[];
+              final agencies = snapshot.data?.agencies ?? <AgencySummary>[];
+              return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: kiviloScreenPadding,
+                children: [
+                  Text(t.teamWorkTogether, style: text.headlineMedium),
+                  const SizedBox(height: 8),
+                  Text(
+                    t.teamIntro,
+                    style: text.bodyMedium?.copyWith(
+                      color: kivilo.inkSecondary,
                     ),
                   ),
-                  const SizedBox(height: kiviloButtonGap),
-                  OutlinedButton(
-                    onPressed: _busy ? null : _refresh,
-                    child: Text(t.tryAgain),
-                  ),
-                ],
-                for (final invitation
-                    in snapshot.data?.invitations ?? <AgencyInvitation>[]) ...[
-                  const SizedBox(height: 20),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            t.teamInvitationTo(invitation.agencyName),
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          Text(
-                            t.teamInvitationRole(
-                              agencyRoleLabel(invitation.role),
-                              shortDate(invitation.expiresAt),
+                  if (_error != null || snapshot.hasError) ...[
+                    const SizedBox(height: 16),
+                    KiviloNotice(
+                      tone: KiviloTone.error,
+                      child: Text(
+                        _error ?? plainError(snapshot.error!),
+                        style: TextStyle(color: kivilo.red),
+                      ),
+                    ),
+                    const SizedBox(height: kiviloButtonGap),
+                    OutlinedButton(
+                      onPressed: _busy ? null : _refresh,
+                      child: Text(t.tryAgain),
+                    ),
+                  ],
+                  for (final invitation in invitations) ...[
+                    const SizedBox(height: 20),
+                    Card(
+                      color: kivilo.surface,
+                      child: Padding(
+                        padding: const EdgeInsets.all(18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              t.teamInvitationTo(invitation.agencyName),
+                              style: text.titleMedium,
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(t.teamJoinDetail),
-                          const SizedBox(height: 12),
-                          FilledButton(
-                            onPressed: _busy
-                                ? null
-                                : () => _answer(invitation, true),
-                            child: Text(t.teamJoin),
-                          ),
-                          const SizedBox(height: kiviloButtonGap),
-                          OutlinedButton(
-                            onPressed: _busy
-                                ? null
-                                : () => _answer(invitation, false),
-                            child: Text(t.teamDecline),
-                          ),
+                            const SizedBox(height: 4),
+                            Text(
+                              t.teamInvitationRole(
+                                agencyRoleLabel(invitation.role),
+                                shortDate(invitation.expiresAt),
+                              ),
+                              style: text.bodySmall?.copyWith(
+                                color: kivilo.inkSecondary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              t.teamJoinDetail,
+                              style: text.bodyMedium?.copyWith(
+                                color: kivilo.inkSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            FilledButton(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _answer(invitation, true),
+                              child: Text(t.teamJoin),
+                            ),
+                            const SizedBox(height: kiviloButtonGap),
+                            OutlinedButton(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _answer(invitation, false),
+                              child: Text(t.teamDecline),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (agencies.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    Card(
+                      color: kivilo.surface,
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < agencies.length; i++) ...[
+                            if (i > 0)
+                              Divider(
+                                height: 1,
+                                indent: 72,
+                                endIndent: 16,
+                                color: kivilo.hairline,
+                              ),
+                            ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              leading: Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: kivilo.roseBlush,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  Icons.person_outline,
+                                  size: 20,
+                                  color: kivilo.accent,
+                                ),
+                              ),
+                              title: Text(agencies[i].name),
+                              subtitle: Text(
+                                '${agencyRoleLabel(agencies[i].role)}, ${agencies[i].memberCount} ${agencies[i].memberCount == 1 ? t.member : t.members}',
+                                style: text.bodySmall?.copyWith(
+                                  color: kivilo.inkSecondary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                              trailing: Icon(
+                                Icons.chevron_right,
+                                color: kivilo.inkSubtle,
+                              ),
+                              onTap: _busy
+                                  ? null
+                                  : widget.selectWorkspace
+                                  ? () => Navigator.pop(context, agencies[i].id)
+                                  : () => _open(agencies[i].id),
+                            ),
+                          ],
                         ],
                       ),
                     ),
+                  ],
+                  const SizedBox(height: 24),
+                  FilledButton.icon(
+                    onPressed: _busy ? null : _create,
+                    icon: const Icon(Icons.add),
+                    label: Text(t.teamCreate),
                   ),
-                ],
-                for (final agency
-                    in snapshot.data?.agencies ?? <AgencySummary>[]) ...[
                   const SizedBox(height: 16),
-                  Card(
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.all(16),
-                      leading: const Icon(Icons.person_outline),
-                      title: Text(agency.name),
-                      subtitle: Text(
-                        '${agencyRoleLabel(agency.role)}, ${agency.memberCount} ${agency.memberCount == 1 ? t.member : t.members}',
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: _busy
-                          ? null
-                          : widget.selectWorkspace
-                          ? () => Navigator.pop(context, agency.id)
-                          : () => _open(agency.id),
-                    ),
+                  SizedBox(
+                    height: 4,
+                    child: _busy ? const LinearProgressIndicator() : null,
                   ),
                 ],
-                const SizedBox(height: 24),
-                FilledButton.icon(
-                  onPressed: _busy ? null : _create,
-                  icon: const Icon(Icons.add),
-                  label: Text(t.teamCreate),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  height: 4,
-                  child: _busy ? const LinearProgressIndicator() : null,
-                ),
-              ],
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class TeamDetailScreen extends StatefulWidget {
@@ -345,222 +405,420 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope<void>(
-    canPop: !_busy,
-    child: Scaffold(
-      appBar: AppBar(title: Text(t.settingsTeam)),
-      body: KiviloContent(
-        child: RefreshIndicator(
-          onRefresh: _refresh,
-          child: StreamBuilder<AgencyDetail>(
-            initialData: _loading.latest,
-            stream: _loading.stream,
-            builder: (context, snapshot) {
-              final agency = snapshot.data;
-              if (agency == null && !snapshot.hasError) {
-                return const KiviloListSkeleton(rows: 4);
-              }
-              return ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: kiviloScreenPadding,
-                children: [
-                  if (agency != null) ...[
-                    Text(
-                      agency.name,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(t.teamRoleSummary(agencyRoleLabel(agency.role))),
-                  ],
-                  if (_error != null || snapshot.hasError) ...[
-                    const SizedBox(height: 16),
-                    KiviloNotice(
-                      tone: KiviloTone.error,
-                      child: Text(
-                        _error ?? plainError(snapshot.error!),
-                        style: TextStyle(color: context.kivilo.red),
-                      ),
-                    ),
-                    const SizedBox(height: kiviloButtonGap),
-                    OutlinedButton(
-                      onPressed: _busy ? null : _refresh,
-                      child: Text(t.tryAgain),
-                    ),
-                  ],
-                  if (agency != null) ...[
-                    const SizedBox(height: 20),
-                    KiviloSectionHeading(title: t.teamDetails),
-                    const SizedBox(height: kiviloHeadingGap),
-                    Card(
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 6,
-                        ),
-                        title: Text(t.teamName),
-                        subtitle: Text(agency.name),
-                        trailing: TextButton(
-                          key: const Key('edit-team-name'),
-                          onPressed: _busy ? null : () => _rename(agency),
-                          child: Text(t.edit),
-                        ),
-                        onTap: _busy ? null : () => _rename(agency),
-                      ),
-                    ),
-                    const SizedBox(height: kiviloSectionGap),
-                    KiviloSectionHeading(
-                      title: t.settingsBranding,
-                      subtitle: t.theTeamIdentityShownOnItsReports,
-                    ),
-                    const SizedBox(height: kiviloHeadingGap),
-                    Card(
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 6,
-                        ),
-                        leading: SizedBox.square(
-                          dimension: 44,
-                          child: agency.branding.logoUrl == null
-                              ? const Icon(Icons.store_rounded)
-                              : Image.network(
-                                  agency.branding.logoUrl!,
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (_, _, _) =>
-                                      const Icon(Icons.store_rounded),
-                                ),
-                        ),
-                        title: Text(agency.name),
-                        subtitle: Text(
-                          agency.branding.agencyLicence == null
-                              ? t.addAgencyLicenceAndLogo
-                              : 'Licence ${agency.branding.agencyLicence}',
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: _busy ? null : () => _editBranding(agency),
-                      ),
-                    ),
-                    const SizedBox(height: kiviloSectionGap),
-                    FilledButton.icon(
-                      onPressed: _busy
-                          ? null
-                          : agency.canManage
-                          ? _invite
-                          : () => _locked(agency, t.teamInviteMember),
-                      icon: const Icon(Icons.add),
-                      label: Text(t.teamInviteMember),
-                    ),
-                    const SizedBox(height: kiviloSectionGap),
-                    KiviloSectionHeading(title: t.teamMembersAndInvitations),
-                    const SizedBox(height: kiviloHeadingGap),
-                    for (final member in agency.members) ...[
-                      Card(
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.all(16),
-                          title: Text(member.name),
-                          subtitle: Text(
-                            [
-                              if (member.email != null) member.email!,
-                              '${agencyRoleLabel(member.role)}, ${member.active
-                                  ? t.teamMemberActive
-                                  : member.status == 'INVITED'
-                                  ? t.teamInvitationPending
-                                  : t.teamMemberRemoved}',
-                              if (member.active)
-                                '${member.assignedTenancies} assigned ${member.assignedTenancies == 1 ? t.tenancy : t.tenancies}',
-                              if (!member.active && member.expiresAt != null)
-                                t.teamExpires(shortDate(member.expiresAt!)),
-                            ].join('\n'),
-                          ),
-                          trailing: member.status != 'REMOVED'
-                              ? const Icon(Icons.chevron_right)
-                              : null,
-                          onTap: member.status == 'REMOVED' || _busy
-                              ? null
-                              : agency.canManage
-                              ? () => _manage(agency, member)
-                              : () => _locked(
-                                  agency,
-                                  'Manage ${member.name}',
-                                  ownersOnly: member.role == 'OWNER',
-                                ),
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return PopScope<void>(
+      canPop: !_busy,
+      child: Scaffold(
+        backgroundColor: kivilo.canvas,
+        appBar: AppBar(title: Text(t.settingsTeam)),
+        body: KiviloContent(
+          child: RefreshIndicator(
+            onRefresh: _refresh,
+            child: StreamBuilder<AgencyDetail>(
+              initialData: _loading.latest,
+              stream: _loading.stream,
+              builder: (context, snapshot) {
+                final agency = snapshot.data;
+                if (agency == null && !snapshot.hasError) {
+                  return const KiviloListSkeleton(rows: 4);
+                }
+                return ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: kiviloScreenPadding,
+                  children: [
+                    if (agency != null) ...[
+                      Text(agency.name, style: text.headlineMedium),
+                      const SizedBox(height: 6),
+                      Text(
+                        t.teamRoleSummary(agencyRoleLabel(agency.role)),
+                        style: text.bodyMedium?.copyWith(
+                          color: kivilo.inkSecondary,
                         ),
                       ),
-                      const SizedBox(height: 10),
                     ],
-                    const SizedBox(height: kiviloSectionGap),
-                    KiviloSectionHeading(title: t.propertyAssignments),
-                    const SizedBox(height: kiviloHeadingGap),
-                    if (agency.tenancies.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
+                    if (_error != null || snapshot.hasError) ...[
+                      const SizedBox(height: 16),
+                      KiviloNotice(
+                        tone: KiviloTone.error,
                         child: Text(
-                          t.teamNoProperties,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: context.kivilo.inkSecondary),
+                          _error ?? plainError(snapshot.error!),
+                          style: TextStyle(color: kivilo.red),
                         ),
                       ),
-                    for (final tenancy in agency.tenancies) ...[
+                      const SizedBox(height: kiviloButtonGap),
+                      OutlinedButton(
+                        onPressed: _busy ? null : _refresh,
+                        child: Text(t.tryAgain),
+                      ),
+                    ],
+                    if (agency != null) ...[
+                      const SizedBox(height: 16),
+                      KiviloSectionHeading(title: t.teamDetails),
+                      const SizedBox(height: 8),
                       Card(
+                        color: kivilo.surface,
+                        clipBehavior: Clip.antiAlias,
                         child: ListTile(
-                          title: Text(tenancy['property'] as String),
-                          subtitle: Text(
-                            'Manage assignment, ${tenancy['leadAgentName']}',
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 6,
                           ),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: _busy
-                              ? null
-                              : () async {
-                                  await Navigator.of(context).push<void>(
-                                    MaterialPageRoute(
-                                      builder: (_) => TenancyAccessScreen(
-                                        tenancyId: tenancy['id'] as String,
-                                        property: tenancy['property'] as String,
-                                        api: _api,
-                                      ),
-                                    ),
-                                  );
-                                  if (mounted) await _refresh();
-                                },
+                          title: Text(t.teamName),
+                          subtitle: Text(agency.name),
+                          trailing: TextButton(
+                            key: const Key('edit-team-name'),
+                            style: kiviloTertiaryStyle(context).copyWith(
+                              minimumSize: const WidgetStatePropertyAll(
+                                Size(0, 44),
+                              ),
+                              padding: const WidgetStatePropertyAll(
+                                EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                              ),
+                            ),
+                            onPressed: _busy ? null : () => _rename(agency),
+                            child: Text(t.edit),
+                          ),
+                          onTap: _busy ? null : () => _rename(agency),
                         ),
+                      ),
+                      const SizedBox(height: 20),
+                      KiviloSectionHeading(
+                        title: t.settingsBranding,
+                        subtitle: t.theTeamIdentityShownOnItsReports,
                       ),
                       const SizedBox(height: 8),
-                    ],
-                    if (agency.activity.isNotEmpty) ...[
-                      const SizedBox(height: kiviloSectionGap),
-                      KiviloSectionHeading(title: t.teamRecentActivity),
-                      const SizedBox(height: kiviloHeadingGap),
-                      for (final event in agency.activity)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            '${event['actorName']}: ${_activityLabel(event['action'] as String)}',
+                      Card(
+                        color: kivilo.surface,
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 6,
                           ),
+                          leading: Container(
+                            width: 44,
+                            height: 44,
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: kivilo.roseBlush,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: agency.branding.logoUrl == null
+                                ? Icon(
+                                    Icons.store_rounded,
+                                    color: kivilo.accent,
+                                  )
+                                : Image.network(
+                                    agency.branding.logoUrl!,
+                                    fit: BoxFit.contain,
+                                    errorBuilder: (_, _, _) => Icon(
+                                      Icons.store_rounded,
+                                      color: kivilo.accent,
+                                    ),
+                                  ),
+                          ),
+                          title: Text(agency.name),
                           subtitle: Text(
-                            [
-                              if (event['subjectName'] != null)
-                                event['subjectName'] as String,
-                              shortDate(event['createdAt'] as String),
-                            ].join(', '),
+                            agency.branding.agencyLicence == null
+                                ? t.addAgencyLicenceAndLogo
+                                : 'Licence ${agency.branding.agencyLicence}',
+                          ),
+                          trailing: Icon(
+                            Icons.chevron_right,
+                            color: kivilo.inkSubtle,
+                          ),
+                          onTap: _busy ? null : () => _editBranding(agency),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: _busy
+                            ? null
+                            : agency.canManage
+                            ? _invite
+                            : () => _locked(agency, t.teamInviteMember),
+                        icon: const Icon(Icons.add),
+                        label: Text(t.teamInviteMember),
+                      ),
+                      const SizedBox(height: 22),
+                      KiviloSectionHeading(title: t.teamMembersAndInvitations),
+                      const SizedBox(height: 8),
+                      if (agency.members.isNotEmpty)
+                        Card(
+                          color: kivilo.surface,
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(
+                            children: [
+                              for (
+                                var i = 0;
+                                i < agency.members.length;
+                                i++
+                              ) ...[
+                                if (i > 0)
+                                  Divider(
+                                    height: 1,
+                                    indent: 16,
+                                    endIndent: 16,
+                                    color: kivilo.hairline,
+                                  ),
+                                _TeamMemberRow(
+                                  member: agency.members[i],
+                                  onTap:
+                                      agency.members[i].status == 'REMOVED' ||
+                                          _busy
+                                      ? null
+                                      : agency.canManage
+                                      ? () =>
+                                            _manage(agency, agency.members[i])
+                                      : () => _locked(
+                                          agency,
+                                          'Manage ${agency.members[i].name}',
+                                          ownersOnly:
+                                              agency.members[i].role == 'OWNER',
+                                        ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
+                      const SizedBox(height: kiviloSectionGap),
+                      KiviloSectionHeading(title: t.propertyAssignments),
+                      const SizedBox(height: kiviloHeadingGap),
+                      if (agency.tenancies.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(
+                            t.teamNoProperties,
+                            style: text.bodyMedium?.copyWith(
+                              color: kivilo.inkSecondary,
+                            ),
+                          ),
+                        )
+                      else
+                        Card(
+                          color: kivilo.surface,
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(
+                            children: [
+                              for (
+                                var i = 0;
+                                i < agency.tenancies.length;
+                                i++
+                              ) ...[
+                                if (i > 0)
+                                  Divider(
+                                    height: 1,
+                                    indent: 16,
+                                    endIndent: 16,
+                                    color: kivilo.hairline,
+                                  ),
+                                ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 4,
+                                  ),
+                                  title: Text(
+                                    agency.tenancies[i]['property'] as String,
+                                  ),
+                                  subtitle: Text(
+                                    'Manage assignment, ${agency.tenancies[i]['leadAgentName']}',
+                                  ),
+                                  trailing: Icon(
+                                    Icons.chevron_right,
+                                    color: kivilo.inkSubtle,
+                                  ),
+                                  onTap: _busy
+                                      ? null
+                                      : () async {
+                                          final tenancy = agency.tenancies[i];
+                                          await Navigator.of(context).push<void>(
+                                            MaterialPageRoute(
+                                              builder: (_) =>
+                                                  TenancyAccessScreen(
+                                                    tenancyId:
+                                                        tenancy['id'] as String,
+                                                    property:
+                                                        tenancy['property']
+                                                            as String,
+                                                    api: _api,
+                                                  ),
+                                            ),
+                                          );
+                                          if (mounted) await _refresh();
+                                        },
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      if (agency.activity.isNotEmpty) ...[
+                        const SizedBox(height: kiviloSectionGap),
+                        KiviloSectionHeading(title: t.teamRecentActivity),
+                        const SizedBox(height: kiviloHeadingGap),
+                        Card(
+                          color: kivilo.surface,
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(
+                            children: [
+                              for (
+                                var i = 0;
+                                i < agency.activity.length;
+                                i++
+                              ) ...[
+                                if (i > 0)
+                                  Divider(
+                                    height: 1,
+                                    indent: 16,
+                                    endIndent: 16,
+                                    color: kivilo.hairline,
+                                  ),
+                                ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 4,
+                                  ),
+                                  title: Text(
+                                    '${agency.activity[i]['actorName']}: ${_activityLabel(agency.activity[i]['action'] as String)}',
+                                    style: text.titleSmall,
+                                  ),
+                                  subtitle: Text(
+                                    [
+                                      if (agency.activity[i]['subjectName'] !=
+                                          null)
+                                        agency.activity[i]['subjectName']
+                                            as String,
+                                      shortDate(
+                                        agency.activity[i]['createdAt']
+                                            as String,
+                                      ),
+                                    ].join(', '),
+                                    style: text.bodySmall?.copyWith(
+                                      color: kivilo.inkSecondary,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: SizedBox(
-                      height: 4,
-                      child: _busy ? const LinearProgressIndicator() : null,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: SizedBox(
+                        height: 4,
+                        child: _busy ? const LinearProgressIndicator() : null,
+                      ),
                     ),
-                  ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+class _TeamMemberRow extends StatelessWidget {
+  const _TeamMemberRow({required this.member, required this.onTap});
+
+  final AgencyMember member;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    final (badgeLabel, badgeFg, badgeBg) = member.active
+        ? (
+            agencyRoleLabel(member.role),
+            kivilo.inkSecondary,
+            kivilo.surfaceRaised,
+          )
+        : member.status == 'INVITED'
+        ? (t.teamInvitationPending, kivilo.amber, kivilo.amberSoft)
+        : (t.teamMemberRemoved, kivilo.inkSubtle, kivilo.surfaceRaised);
+    final metaLines = [
+      if (member.email != null) member.email!,
+      if (member.active)
+        '${member.assignedTenancies} assigned ${member.assignedTenancies == 1 ? t.tenancy : t.tenancies}',
+      if (!member.active)
+        [
+          agencyRoleLabel(member.role),
+          if (member.expiresAt != null)
+            t.teamExpires(shortDate(member.expiresAt!)),
+        ].join(', '),
+    ];
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        member.name,
+                        style: text.titleMedium?.copyWith(color: kivilo.ink),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: badgeBg,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          badgeLabel,
+                          style: text.labelMedium?.copyWith(
+                            color: badgeFg,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (metaLines.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      metaLines.join('\n'),
+                      style: text.bodySmall?.copyWith(
+                        color: kivilo.inkSecondary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (member.status != 'REMOVED') ...[
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_right, color: kivilo.inkSubtle, size: 20),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// The server stores each event as an English phrase, or a code for property changes.
@@ -679,7 +937,12 @@ class _InviteDrawerState extends State<_InviteDrawer> {
           onChanged: (value) => setState(() => _role = value!),
         ),
         const SizedBox(height: 12),
-        Text(_role == 'MANAGER' ? t.teamManagerDetail : t.teamAgentDetail),
+        Text(
+          _role == 'MANAGER' ? t.teamManagerDetail : t.teamAgentDetail,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: context.kivilo.inkSecondary,
+          ),
+        ),
       ],
     ),
     actions: [
@@ -715,15 +978,28 @@ class _MemberDrawerState extends State<_MemberDrawer> {
   bool _revoking = false;
   @override
   Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
     final member = widget.member;
     final canChange = widget.agency.role == 'OWNER' || member.role != 'OWNER';
+    final dangerTonalStyle = OutlinedButton.styleFrom(
+      backgroundColor: kivilo.redSoft,
+      foregroundColor: kivilo.red,
+      disabledBackgroundColor: kivilo.surfaceRaised,
+      disabledForegroundColor: kivilo.inkSubtle,
+      side: BorderSide.none,
+    );
     return KiviloDrawer(
       title: Text(member.name),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (member.email != null) Text(member.email!),
+          if (member.email != null)
+            Text(
+              member.email!,
+              style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
+            ),
           const SizedBox(height: 16),
           if (!member.active && _revoking) ...[
             Text(
@@ -731,9 +1007,13 @@ class _MemberDrawerState extends State<_MemberDrawer> {
                 member.email ?? member.name,
                 widget.agency.name,
               ),
+              style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
             ),
           ] else if (!member.active) ...[
-            Text(t.teamInvitationNotAccepted),
+            Text(
+              t.teamInvitationNotAccepted,
+              style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
+            ),
             const SizedBox(height: 12),
             OutlinedButton(
               onPressed: canChange
@@ -748,15 +1028,22 @@ class _MemberDrawerState extends State<_MemberDrawer> {
               onPressed: canChange
                   ? () => setState(() => _revoking = true)
                   : null,
-              style: kiviloDangerOutlinedStyle(context),
+              style: dangerTonalStyle,
               child: Text(t.teamRevokeInvitation),
             ),
           ] else if (_removing) ...[
-            Text(t.teamRemoveConfirm(member.name, widget.agency.name)),
+            Text(
+              t.teamRemoveConfirm(member.name, widget.agency.name),
+              style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
+            ),
             if (member.assignedTenancies > 0) ...[
               const SizedBox(height: 16),
               Text(
                 'Reassign ${member.assignedTenancies} ${member.assignedTenancies == 1 ? t.tenancy : t.tenancies} before removing this member.',
+                style: text.bodyMedium?.copyWith(
+                  color: kivilo.inkSecondary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
               const SizedBox(height: 12),
               KiviloSelectField<String?>(
@@ -798,13 +1085,16 @@ class _MemberDrawerState extends State<_MemberDrawer> {
                   : null,
             ),
             const SizedBox(height: 12),
-            Text(t.teamRolesExplained),
+            Text(
+              t.teamRolesExplained,
+              style: text.bodyMedium?.copyWith(color: kivilo.inkSecondary),
+            ),
             const SizedBox(height: 20),
             OutlinedButton(
               onPressed: canChange
                   ? () => setState(() => _removing = true)
                   : null,
-              style: kiviloDangerOutlinedStyle(context),
+              style: dangerTonalStyle,
               child: Text(t.teamRemoveMember),
             ),
           ],

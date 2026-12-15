@@ -139,6 +139,7 @@ export function MarketingStudio({
   const [adjustNote, setAdjustNote] = useState('')
   const [adjustPresets, setAdjustPresets] = useState<string[]>([])
   const [adjustFocusPoint, setAdjustFocusPoint] = useState<{ x: number; y: number } | null>(null)
+  const [adjustShowOriginal, setAdjustShowOriginal] = useState(false)
   const [adjustQuality, setAdjustQuality] = useState<StagingQuality>('STANDARD')
   const [dragActive, setDragActive] = useState(false)
   const [composerOpen, setComposerOpen] = useState(false)
@@ -637,6 +638,7 @@ export function MarketingStudio({
     setAdjustNote('')
     setAdjustPresets([])
     setAdjustFocusPoint(null)
+    setAdjustShowOriginal(false)
     setAdjustQuality(effectiveQualityFallback(preferredQuality, usage))
     setError(null)
   }
@@ -691,6 +693,7 @@ export function MarketingStudio({
       setAdjustNote('')
       setAdjustPresets([])
       setAdjustFocusPoint(null)
+      setAdjustShowOriginal(false)
       setCompareGroupId(target.rootId)
       setCompareTargetId(created.id)
       setSliderPercent(50)
@@ -1730,24 +1733,21 @@ export function MarketingStudio({
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-gray-100">
-                <img
-                  src={adjustTarget.rootUrl}
-                  alt="Original reference"
-                  draggable={false}
-                  className="h-full w-full object-cover"
-                />
-                <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-semibold text-white">
-                  Original
-                </span>
-              </div>
+            <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-gray-900 select-none">
               <div
                 role="button"
                 tabIndex={0}
-                aria-label="Tap staged photo to pin a spot to fix"
+                aria-label={
+                  adjustShowOriginal
+                    ? 'Viewing original reference. Click to return to staged photo.'
+                    : 'Tap staged photo to pin a spot to fix'
+                }
                 onClick={(event) => {
                   if (busyId !== null) return
+                  if (adjustShowOriginal) {
+                    setAdjustShowOriginal(false)
+                    return
+                  }
                   const rect = event.currentTarget.getBoundingClientRect()
                   if (rect.width <= 0 || rect.height <= 0) return
                   const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
@@ -1757,18 +1757,22 @@ export function MarketingStudio({
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault()
-                    setAdjustFocusPoint({ x: 0.5, y: 0.5 })
+                    if (adjustShowOriginal) {
+                      setAdjustShowOriginal(false)
+                    } else {
+                      setAdjustFocusPoint({ x: 0.5, y: 0.5 })
+                    }
                   }
                 }}
-                className="relative aspect-[4/3] cursor-crosshair overflow-hidden rounded-xl bg-gray-900 select-none"
+                className={`relative h-full w-full ${adjustShowOriginal ? 'cursor-pointer' : 'cursor-crosshair'}`}
               >
                 <img
-                  src={adjustTarget.variant.url}
-                  alt="Current staged look"
+                  src={adjustShowOriginal ? adjustTarget.rootUrl : adjustTarget.variant.url}
+                  alt={adjustShowOriginal ? 'Original reference' : 'Current staged look'}
                   draggable={false}
                   className="pointer-events-none h-full w-full object-cover"
                 />
-                {adjustFocusPoint && (
+                {!adjustShowOriginal && adjustFocusPoint && (
                   <span
                     aria-hidden="true"
                     style={{
@@ -1778,23 +1782,42 @@ export function MarketingStudio({
                     className="pointer-events-none absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-brand-600/25 shadow ring-2 ring-brand-600"
                   />
                 )}
-                <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-semibold text-white">
-                  {adjustFocusPoint ? 'Spot pinned' : 'Tap to pin spot'}
-                </span>
-                {adjustFocusPoint && (
-                  <button
-                    type="button"
-                    disabled={busyId !== null}
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      setAdjustFocusPoint(null)
-                    }}
-                    className="absolute right-2 bottom-2 rounded-full bg-black/75 px-2 py-0.5 text-[11px] font-medium text-white hover:bg-black"
-                  >
-                    Clear
-                  </button>
-                )}
               </div>
+              <span
+                className={`pointer-events-none absolute top-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-white ${
+                  !adjustShowOriginal && adjustFocusPoint
+                    ? 'bg-brand-600/90'
+                    : 'bg-black/70 ring-1 ring-white/15'
+                }`}
+              >
+                {adjustShowOriginal
+                  ? 'Original reference'
+                  : adjustFocusPoint
+                    ? 'Spot pinned'
+                    : 'Tap to pin spot'}
+              </span>
+              <button
+                type="button"
+                disabled={busyId !== null}
+                onClick={() => setAdjustShowOriginal((cur) => !cur)}
+                className={`absolute top-2.5 right-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                  adjustShowOriginal
+                    ? 'bg-white text-gray-900 shadow-xs hover:bg-gray-100'
+                    : 'bg-black/75 text-white ring-1 ring-white/20 hover:bg-black/90'
+                }`}
+              >
+                {adjustShowOriginal ? 'Show staged' : 'Show original'}
+              </button>
+              {!adjustShowOriginal && adjustFocusPoint && (
+                <button
+                  type="button"
+                  disabled={busyId !== null}
+                  onClick={() => setAdjustFocusPoint(null)}
+                  className="absolute right-2.5 bottom-2.5 rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-medium text-white ring-1 ring-white/15 hover:bg-black"
+                >
+                  Clear
+                </button>
+              )}
             </div>
 
             <div className="flex flex-wrap gap-1.5">
