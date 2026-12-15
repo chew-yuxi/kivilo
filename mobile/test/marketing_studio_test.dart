@@ -144,6 +144,7 @@ class _FakeMarketingApi extends Api {
   onStageBatch;
   final List<String> enhancedIds = [];
   final List<(String, String, String)> stagedCalls = [];
+  final List<(String, String, String, String?)> stagedAdjustmentCalls = [];
   final List<(List<String>, String, String)> batchStageCalls = [];
   final List<(List<BatchStagingItem>, String)> batchStageItemCalls = [];
   final List<(String, String?)> renamedCalls = [];
@@ -406,23 +407,27 @@ class _FakeMarketingApi extends Api {
     String assetId, {
     required String style,
     String quality = 'STANDARD',
+    String? adjustmentNote,
   }) async {
     final err = stageError;
     if (err != null) {
       throw err;
     }
     stagedCalls.add((assetId, style, quality));
+    stagedAdjustmentCalls.add((assetId, style, quality, adjustmentNote));
+    final target = assets.where((a) => a.id == assetId).firstOrNull;
+    final resolvedSourceId = target?.sourceAssetId ?? assetId;
     final created = MarketingAsset(
       id: 'stg-${assets.length + 1}',
       propertyId: propertyId,
-      roomLabel: 'Living room',
+      roomLabel: target?.roomLabel ?? 'Living room',
       variant: 'STAGED',
       stagingStyle: style,
       qualityTier: quality,
       creditsCost: marketingQualityCreditCost(quality),
-      sourceAssetId: assetId,
+      sourceAssetId: resolvedSourceId,
       mimeType: 'image/jpeg',
-      sortOrder: 0,
+      sortOrder: target?.sortOrder ?? 0,
       createdAt: '2026-12-02T00:02:00Z',
       url: 'mem://staged',
       posterUrl: 'mem://staged',
@@ -4410,6 +4415,102 @@ void main() {
       final callsBeforeIdle = pollCalls;
       await tester.pump(const Duration(seconds: 4));
       expect(pollCalls, callsBeforeIdle);
+    },
+  );
+
+  testWidgets(
+    'PhotoStudioEditorScreen shows Adjust this look on staged photos and submits adjustmentNote',
+    (tester) async {
+      final origPng = (await tester.runAsync(
+        () => _solidPng(80, 60, const Color(0xFFD8D4CC)),
+      ))!;
+      final stagedPng = (await tester.runAsync(
+        () => _solidPng(80, 60, const Color(0xFF9C8E7D)),
+      ))!;
+      final orig = const MarketingAsset(
+        id: 'orig-adj-1',
+        propertyId: 'prop-1',
+        roomLabel: 'Living room',
+        variant: 'ORIGINAL',
+        mimeType: 'image/jpeg',
+        width: 800,
+        height: 600,
+        sortOrder: 0,
+        createdAt: '2026-12-15T00:00:00Z',
+        url: 'mem://orig',
+        posterUrl: 'mem://orig',
+      );
+      final staged = const MarketingAsset(
+        id: 'stg-adj-1',
+        propertyId: 'prop-1',
+        roomLabel: 'Living room',
+        variant: 'STAGED',
+        stagingStyle: 'MODERN_CONDO',
+        qualityTier: 'STANDARD',
+        creditsCost: 1,
+        sourceAssetId: 'orig-adj-1',
+        mimeType: 'image/jpeg',
+        width: 800,
+        height: 600,
+        sortOrder: 0,
+        createdAt: '2026-12-15T00:01:00Z',
+        url: 'mem://staged',
+        posterUrl: 'mem://staged',
+      );
+      final api = _FakeMarketingApi(
+        initial: [orig, staged],
+        stagingUsage: const StagingUsage(
+          used: 10,
+          limit: 100,
+          remaining: 90,
+          plan: 'PRO',
+        ),
+      );
+      final workspace = await api.marketingAssets('prop-1');
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloDarkTheme(),
+          home: PhotoStudioEditorScreen(
+            propertyId: 'prop-1',
+            workspace: workspace,
+            groups: buildStudioPhotoGroups(workspace.assets),
+            initialIndex: 0,
+            api: api,
+            imageFor: (url) =>
+                MemoryImage(url == 'mem://orig' ? origPng : stagedPng),
+            bytesFor: (url) async =>
+                url == 'mem://orig' ? origPng : stagedPng,
+            onWorkspaceChanged: () => api.marketingAssets('prop-1'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Staged view opens on the latest look (staged) and shows Adjust this look pill.
+      expect(find.text('Adjust this look'), findsOneWidget);
+      await tester.tap(find.text('Adjust this look'));
+      await tester.pumpAndSettle();
+
+      // Quick-fix chip populates the adjustment note and enables CTA.
+      await tester.tap(find.text('Match original fixtures'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Apply adjustment (1 credit)'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(api.stagedAdjustmentCalls, hasLength(1));
+      final (calledAssetId, calledStyle, calledQuality, calledNote) =
+          api.stagedAdjustmentCalls.single;
+      expect(calledAssetId, 'stg-adj-1');
+      expect(calledStyle, 'MODERN_CONDO');
+      expect(calledQuality, 'STANDARD');
+      expect(calledNote, contains('window grilles'));
+      expect(
+        find.text('Adjusted look saved alongside your previous version.'),
+        findsOneWidget,
+      );
     },
   );
 }

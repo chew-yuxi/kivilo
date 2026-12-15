@@ -969,6 +969,326 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
     await _runStage(_currentGroup.original, selectedStyle, selectedQuality);
   }
 
+  static const _adjustmentPresets = <({String label, String note})>[
+    (
+      label: 'Match original fixtures',
+      note:
+          'Match the window grilles, door gates, and permanent fixtures to the exact colors and finishes in the original photo.',
+    ),
+    (
+      label: 'Less furniture',
+      note:
+          'Use lighter, more minimal furniture with wider open floor space and remove extra decor.',
+    ),
+    (
+      label: 'Fix lighting',
+      note:
+          'Make the natural daylight and furniture shadows more realistic and evenly balanced.',
+    ),
+    (
+      label: 'Keep flooring exact',
+      note:
+          'Restore the exact flooring material, grain, and color from the original photo.',
+    ),
+  ];
+
+  Future<void> _openAdjustSheet() async {
+    if (_busyMessage != null) return;
+    final staged = _selectedAsset;
+    if (!staged.isStaged) return;
+    final usage = _workspace.stagingUsage;
+    final remaining = usage?.remaining ?? 1;
+    var chosenQuality =
+        staged.qualityTier == 'STUDIO_HD' &&
+            (usage?.unlimited == true || remaining >= 2)
+        ? 'STUDIO_HD'
+        : 'STANDARD';
+    final controller = TextEditingController();
+
+    final picked = await showKiviloDrawer<(String, String)>(
+      context: context,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) {
+          final sheetKivilo = sheetContext.kivilo;
+          final isDark = Theme.of(sheetContext).brightness == Brightness.dark;
+          final canStandard =
+              usage == null || usage.unlimited || usage.remaining >= 1;
+          final canHd =
+              usage == null || usage.unlimited || usage.remaining >= 2;
+          final cost = marketingQualityCreditCost(chosenQuality);
+          final canAfford =
+              usage == null || usage.unlimited || usage.remaining >= cost;
+          final needsMoreSeats = usage?.needsMoreSeats == true;
+          final showUpgradeCta =
+              !canAfford && _billing != null && usage.canUpgrade;
+          final trimmedNote = controller.text.trim();
+          final creditWord = cost == 1 ? 'credit' : 'credits';
+          final noticeText = usage == null
+              ? null
+              : usage.unlimited
+              ? t.stagingUnlimitedEditorNote
+              : needsMoreSeats
+              ? t.stagingBatchAddSeatsNote
+              : !canAfford
+              ? usage.remaining > 0
+                    ? t.stagingHdNeedsMoreCredits(cost, usage.remaining)
+                    : usage.isTrial
+                    ? t.stagingTrialUsedEditorPrompt(usage.limit)
+                    : t.stagingMonthlyUsedPrompt(usage.limit)
+              : usage.hasBonusCredits
+              ? t.stagingTotalRemainingEditorNote(usage.remaining)
+              : usage.isTrial
+              ? t.stagingTrialRemainingNote(usage.remaining)
+              : t.stagingMonthlyRemainingEditorNote(
+                  usage.remaining,
+                  usage.limit,
+                );
+          return KiviloDrawer(
+            title: const Text('Adjust this look'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Describe a small fix. Original walls, windows, and fixtures stay locked as reference.',
+                  style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
+                    color: sheetKivilo.inkSecondary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final preset in _adjustmentPresets)
+                      Material(
+                        color: isDark
+                            ? sheetKivilo.surfaceRaised
+                            : sheetKivilo.surface,
+                        shape: const StadiumBorder(),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            final existing = controller.text.trim();
+                            final next = existing.isEmpty
+                                ? preset.note
+                                : existing.toLowerCase().contains(
+                                        preset.note.toLowerCase(),
+                                      )
+                                ? existing
+                                : '$existing ${preset.note}';
+                            controller.text = next.length > 400
+                                ? next.substring(0, 400)
+                                : next;
+                            controller.selection = TextSelection.collapsed(
+                              offset: controller.text.length,
+                            );
+                            setSheetState(() {});
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 7,
+                            ),
+                            child: Text(
+                              preset.label,
+                              style: Theme.of(sheetContext).textTheme.labelSmall
+                                  ?.copyWith(
+                                    color: sheetKivilo.ink,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: controller,
+                  minLines: 2,
+                  maxLines: 4,
+                  maxLength: 400,
+                  textInputAction: TextInputAction.newline,
+                  onChanged: (_) => setSheetState(() {}),
+                  decoration: const InputDecoration(
+                    labelText: 'What should we adjust?',
+                    hintText:
+                        'e.g. Match the window grille color to the original gate',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Quality',
+                  style: Theme.of(sheetContext).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 6),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: MarketingQualityOptionCard(
+                          title: t.stagingQualityStandardTitle,
+                          subtitle: t.stagingQualityStandardSubtitle,
+                          selected: chosenQuality == 'STANDARD' && canStandard,
+                          enabled: canStandard,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setSheetState(() => chosenQuality = 'STANDARD');
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: MarketingQualityOptionCard(
+                          title: t.stagingQualityHdTitle,
+                          subtitle: canHd
+                              ? t.stagingQualityHdSubtitle
+                              : t.stagingQualityHdNeedsCredits,
+                          selected: chosenQuality == 'STUDIO_HD' && canHd,
+                          enabled: canHd,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setSheetState(() => chosenQuality = 'STUDIO_HD');
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Saved as a new look beside your current version.',
+                  style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
+                    color: sheetKivilo.inkSecondary,
+                  ),
+                ),
+                if (noticeText != null) ...[
+                  const SizedBox(height: 8),
+                  KiviloNotice(
+                    tone: !canAfford
+                        ? KiviloTone.warning
+                        : usage!.unlimited
+                        ? KiviloTone.success
+                        : KiviloTone.info,
+                    child: Text(
+                      noticeText,
+                      style: Theme.of(sheetContext).textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(sheetContext).pop(),
+                child: Text(t.cancel),
+              ),
+              if (showUpgradeCta)
+                FilledButton(
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    unawaited(_openUpgrade());
+                  },
+                  child: Text(
+                    t.upgradeToPro,
+                    textAlign: TextAlign.center,
+                  ),
+                )
+              else
+                FilledButton(
+                  onPressed: (!canAfford || trimmedNote.length < 3)
+                      ? null
+                      : () => Navigator.of(sheetContext).pop(
+                          (trimmedNote, chosenQuality),
+                        ),
+                  child: Text(
+                    'Apply adjustment ($cost $creditWord)',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+    controller.dispose();
+    if (picked == null || !mounted) return;
+    final (note, selectedQuality) = picked;
+    _stagingQuality = selectedQuality;
+    await _runAdjustment(staged, note, selectedQuality);
+  }
+
+  Future<void> _runAdjustment(
+    MarketingAsset stagedLook,
+    String adjustmentNote,
+    String selectedQuality,
+  ) async {
+    if (!mounted || _busyMessage != null) return;
+    setState(() => _busyMessage = 'Applying adjustment...');
+    try {
+      final created = await widget.api.stageMarketingAsset(
+        widget.propertyId,
+        stagedLook.id,
+        style: stagedLook.stagingStyle ?? _stagingStyle,
+        quality: selectedQuality,
+        adjustmentNote: adjustmentNote,
+      );
+      if (!mounted) return;
+      await _syncWorkspace(preferAssetId: created.id);
+      if (!mounted) return;
+      final loaded = _currentGroup.allLooks
+          .where((a) => a.id == created.id)
+          .firstOrNull;
+      if (loaded != null) await _precacheAsset(loaded);
+      if (!mounted) return;
+      setState(() {
+        _compareMode = true;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Adjusted look saved alongside your previous version.'),
+        ),
+      );
+    } catch (error) {
+      final is403 = error is ApiFailure && error.statusCode == 403;
+      if (is403) {
+        await _syncWorkspace();
+      }
+      if (mounted) {
+        final canUpgrade = _workspace.stagingUsage?.canUpgrade ?? false;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(plainError(error)),
+            action: is403
+                ? (canUpgrade && _billing != null
+                      ? SnackBarAction(
+                          label: t.upgradeShort,
+                          onPressed: () => unawaited(_openUpgrade()),
+                        )
+                      : null)
+                : SnackBarAction(
+                    label: t.retry,
+                    onPressed: () => unawaited(
+                      _runAdjustment(
+                        stagedLook,
+                        adjustmentNote,
+                        selectedQuality,
+                      ),
+                    ),
+                  ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busyMessage = null);
+      }
+    }
+  }
+
   Future<void> _runStage(
     MarketingAsset activeOriginal,
     String selectedStyle,
@@ -1296,6 +1616,35 @@ class _PhotoStudioEditorScreenState extends State<PhotoStudioEditorScreen>
                   ),
                 ],
               ),
+              if (selected.isStaged && _workspace.stagingEnabled) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: const Color(0xFF242833),
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor: const Color(
+                      0xFF242833,
+                    ).withValues(alpha: 0.45),
+                    disabledForegroundColor: Colors.white54,
+                    side: BorderSide.none,
+                    minimumSize: const Size(0, 44),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    shape: const StadiumBorder(),
+                  ),
+                  onPressed: (busy || activeBgJob != null)
+                      ? null
+                      : _openAdjustSheet,
+                  icon: const Icon(Icons.edit_outlined, size: 17),
+                  label: const Text(
+                    'Adjust this look',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
               const SizedBox(height: 8),
               FilledButton(
                 style: FilledButton.styleFrom(
