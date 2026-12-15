@@ -30,7 +30,7 @@ export default function TermsPage() {
     <main className="mx-auto max-w-3xl px-6 py-12 text-gray-800">
       <Link href="/" className="text-sm text-brand-600 hover:underline">← Kivilo</Link>
       <h1 className="mt-8 text-3xl font-semibold">Terms of service</h1>
-      <p className="mt-2 text-sm text-gray-500">Last updated 12 December 2026</p>
+      <p className="mt-2 text-sm text-gray-500">Last updated 15 December 2026</p>
 
       <p className="mt-6 leading-relaxed">
         These terms are an agreement between you and NotTooSweetLabs Pte. Ltd., the Singapore
@@ -190,7 +190,8 @@ export default function TermsPage() {
       <Section title="Law">
         <p>
           These terms are governed by the laws of Singapore, and the courts of Singapore have
-          jurisdiction over any dispute about them.
+          jurisdiction over any dispute about them. Nothing in these terms limits any mandatory
+          consumer or data-protection rights under the laws of the country where you live.
         </p>
       </Section>
 

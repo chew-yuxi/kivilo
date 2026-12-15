@@ -14,7 +14,7 @@ export default function PrivacyPage() {
     <main className="mx-auto max-w-3xl px-6 py-12 text-gray-800">
       <Link href="/" className="text-sm text-brand-600 hover:underline">← Kivilo</Link>
       <h1 className="mt-8 text-3xl font-semibold">Privacy policy</h1>
-      <p className="mt-2 text-sm text-gray-500">Last updated 12 December 2026</p>
+      <p className="mt-2 text-sm text-gray-500">Last updated 15 December 2026</p>
 
       <p className="mt-6 leading-relaxed">
         Kivilo is operated by NotTooSweetLabs Pte. Ltd. in Singapore. For privacy
@@ -72,12 +72,14 @@ export default function PrivacyPage() {
         </p>
         <p>
           When an agent uses Marketing Studio or publishes a public property listing page
-          (<code className="text-sm">/l/[slug]</code>), we handle uploaded listing photos,
-          enhanced or virtually staged variants, generated copy, floor plans, optional agent
-          contact details, aggregated page interaction counts, and enquiries submitted by
-          prospective viewers (their name, contact details, message and a one-way network
-          address hash for abuse rate limiting). When a signed-in user contacts in-app support,
-          we keep those support messages and troubleshooting context to respond to the request.
+          (<code className="text-sm">/l/[slug]</code>) or an unbranded co-broke link
+          (<code className="text-sm">/l/cb/[token]</code>), we handle uploaded listing photos,
+          enhanced or virtually staged variants (including follow-up refinement requests),
+          generated copy, floor plans, optional agent contact details (omitted on co-broke links),
+          aggregated page interaction counts, and enquiries submitted by prospective viewers
+          (their name, contact details, message and a one-way network address hash for abuse
+          rate limiting). When a signed-in user contacts in-app support, we keep those support
+          messages and troubleshooting context to respond to the request.
         </p>
       </section>
 
@@ -139,7 +141,10 @@ export default function PrivacyPage() {
           Google Gemini powers optional Marketing Studio features (virtual staging, lighting
           enhancement, room detection and listing copy suggestions) and first-line in-app support
           replies when an agent chooses to use them; signed condition reports are not sent to AI
-          unless a user explicitly adds content in Marketing Studio or support chat. Firebase Cloud
+          unless a user explicitly adds content in Marketing Studio or support chat. Google Places
+          API (New) assists with Malaysian property address autocomplete and geocoding; only
+          property search queries and addresses are sent, never tenant or landlord personal
+          details. Firebase Cloud
           Messaging and Apple Push Notification service route optional mobile notifications;
           Firebase may process data globally. Dilisense, in Switzerland, receives a client&apos;s name and date of birth for each
           client check to search its politically exposed persons records, and says it does not log
@@ -246,6 +251,110 @@ export default function PrivacyPage() {
           Kivilo&apos;s app storage or uninstall it to remove them from that device;
           doing so permanently discards any evidence that has not uploaded.
         </p>
+      </section>
+
+      <section id="malaysia-pdpa" className="mt-10 space-y-4 border-t border-gray-200 pt-8 leading-relaxed">
+        <h2 className="text-xl font-semibold">
+          Malaysia Personal Data Protection Notice / Notis Perlindungan Data Peribadi Malaysia
+        </h2>
+        <p className="text-sm text-gray-600">
+          Provided in English and Bahasa Malaysia in accordance with Section 7(3) of the Personal
+          Data Protection Act 2010 (as amended).
+        </p>
+
+        <div className="space-y-3">
+          <h3 className="text-base font-semibold">English</h3>
+          <p>
+            NotTooSweetLabs Pte. Ltd. operates Kivilo from Singapore. When you, your property agent,
+            landlord or tenant use Kivilo for a Malaysian property, we process account details
+            (name, email address for 6-digit OTP sign-in, optional phone number and REN details),
+            property and tenancy records (Malaysian address and postcode, unit details, Ringgit
+            Malaysia rent, deposit and repair caps, room inventories, photos, videos, annotations,
+            utility meter notes, electronic signatures, signing IP addresses, repair cases and
+            uploaded tenancy documents), optional Marketing Studio assets and listing enquiries
+            (including branded <code className="text-sm">/l/[slug]</code> and unbranded co-broke{' '}
+            <code className="text-sm">/l/cb/[token]</code> views), and device, offline-queue,
+            diagnostic and store or Airwallex billing identifiers. Kivilo&apos;s Singapore CEA
+            client check module is disabled on Malaysian properties.
+          </p>
+          <p>
+            An email address is required to sign in, and a property address plus landlord and tenant
+            names are needed to create a condition report. Financial figures, supporting documents,
+            push notifications and Marketing Studio uploads are optional, though skipping them
+            limits those features.
+          </p>
+          <p>
+            Under PDPA Section 129, your data may be processed outside Malaysia under contractual
+            safeguards by our primary database (PlanetScale) and web API (Vercel) in Singapore,
+            private media storage (Cloudflare R2), service email delivery (Resend in the United
+            States), Malaysian address lookup (Google Places API (New), receiving property search
+            queries and addresses only), optional AI image and copy processing (Google Gemini,
+            never on signed condition reports), push routing (Firebase and Apple Push Notification
+            service) and payment providers (Airwallex, Apple and Google).
+          </p>
+          <p>
+            You may request access to or correction of your personal data, request data portability
+            under PDPA Section 43A (via direct signed PDF export or by requesting a portable export),
+            withdraw consent for optional processing, limit direct marketing, or request account
+            deletion at{' '}
+            <Link href="/delete-account" className="text-brand-600 underline">
+              /delete-account
+            </Link>{' '}
+            or by emailing our privacy contact at{' '}
+            <a className="text-brand-600 underline" href="mailto:support@kivilo.app">
+              support@kivilo.app
+            </a>. Shared records and statutory retention items may remain after account closure
+            where counterparties hold joint access or legal retention applies.
+          </p>
+        </div>
+
+        <div className="space-y-3 pt-2" lang="ms">
+          <h3 className="text-base font-semibold">Bahasa Malaysia</h3>
+          <p>
+            NotTooSweetLabs Pte. Ltd. mengendalikan Kivilo dari Singapura. Apabila anda, ejen
+            hartanah, pemilik rumah atau penyewa menggunakan Kivilo bagi hartanah di Malaysia, kami
+            memproses rekod akaun (nama, alamat e-mel untuk log masuk kod OTP 6 digit, nombor
+            telefon pilihan dan butiran REN), rekod hartanah dan penyewaan (alamat dan poskod
+            Malaysia, butiran unit, sewa, deposit dan had pembaikan dalam Ringgit Malaysia,
+            inventori bilik, gambar, video, anotasi, bacaan meter utiliti, tandatangan elektronik,
+            alamat IP tandatangan, rekod pembaikan dan dokumen penyewaan yang dimuat naik), aset
+            Marketing Studio pilihan serta pertanyaan penyenaraian (termasuk tontonan pautan
+            berjenama <code className="text-sm">/l/[slug]</code> dan pautan co-broke tanpa jenama{' '}
+            <code className="text-sm">/l/cb/[token]</code>), serta rekod peranti, barisan luar
+            talian, diagnostik dan pengenal pengebilan kedai aplikasi atau Airwallex. Modul semakan
+            pelanggan CEA Singapura dinyahaktifkan bagi hartanah di Malaysia.
+          </p>
+          <p>
+            Alamat e-mel diperlukan untuk log masuk, manakala alamat hartanah serta nama pemilik
+            dan penyewa diperlukan untuk mencipta laporan keadaan rumah. Butiran kewangan, dokumen
+            sokongan, pemberitahuan peranti dan muat naik Marketing Studio adalah pilihan, namun
+            melangkauinya akan mengehadkan ciri berkaitan.
+          </p>
+          <p>
+            Di bawah Seksyen 129 PDPA, data anda boleh diproses di luar Malaysia di bawah
+            perlindungan keselamatan data berasaskan kontrak oleh pangkalan data utama kami
+            (PlanetScale) dan API web (Vercel) di Singapura, storan media peribadi (Cloudflare R2),
+            penghantaran e-mel perkhidmatan (Resend di Amerika Syarikat), carian alamat Malaysia
+            (Google Places API (New), yang hanya menerima carian dan alamat hartanah), pemprosesan
+            imej dan teks AI pilihan (Google Gemini, tidak pernah pada laporan keadaan yang telah
+            ditandatangani), pemberitahuan (Firebase dan Apple Push Notification service) serta
+            penyedia pembayaran (Airwallex, Apple dan Google).
+          </p>
+          <p>
+            Anda berhak memohon akses atau pembetulan data peribadi, memohon mudah alih data di
+            bawah Seksyen 43A PDPA (melalui eksport PDF bertandatangan secara terus atau permintaan
+            eksport mudah alih), menarik balik persetujuan bagi pemprosesan pilihan, mengehadkan
+            pemasaran langsung, atau memohon pemadaman akaun di{' '}
+            <Link href="/delete-account" className="text-brand-600 underline">
+              /delete-account
+            </Link>{' '}
+            atau melalui e-mel ke hubungan privasi kami di{' '}
+            <a className="text-brand-600 underline" href="mailto:support@kivilo.app">
+              support@kivilo.app
+            </a>. Rekod yang telah dikongsi dengan pihak lain atau rekod yang perlu dikekalkan di
+            bawah kewajipan undang-undang boleh terus disimpan selepas penutupan akaun.
+          </p>
+        </div>
       </section>
 
       <p className="mt-10 border-t border-gray-200 pt-6 text-sm">

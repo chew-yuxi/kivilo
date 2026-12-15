@@ -138,6 +138,56 @@ describe('Malaysia plug-in condo geocoder and fallback lookup', () => {
     expect(matches[1]?.suggestedPropertyType).toBe('PRIVATE_NON_LANDED')
   })
 
+  it('ranks residential condo towers ahead of podium malls unless the query asks for a mall', async () => {
+    const placesPayload = {
+      places: [
+        {
+          displayName: { text: 'IOI Mall Damansara' },
+          formattedAddress: 'Persiaran Surian, Tropicana Indah, 47810 Petaling Jaya, Selangor, Malaysia',
+          addressComponents: [{ longText: '47810', types: ['postal_code'] }],
+          location: { latitude: 3.1511, longitude: 101.5942 },
+          primaryType: 'shopping_mall',
+          types: ['shopping_mall'],
+        },
+        {
+          displayName: { text: 'Tropicana Gardens Arnica Serviced Residences' },
+          formattedAddress: 'Persiaran Surian, Tropicana Indah, 47810 Petaling Jaya, Selangor, Malaysia',
+          addressComponents: [{ longText: '47810', types: ['postal_code'] }],
+          location: { latitude: 3.1516, longitude: 101.5947 },
+          primaryType: 'condominium_complex',
+          types: ['condominium_complex'],
+        },
+        {
+          displayName: { text: 'The Troika' },
+          formattedAddress: '19 Persiaran KLCC, 50450 Kuala Lumpur, Malaysia',
+          addressComponents: [{ longText: '50450', types: ['postal_code'] }],
+          location: { latitude: 3.1584, longitude: 101.7176 },
+          primaryType: 'condominium_complex',
+          types: ['condominium_complex'],
+        },
+      ],
+    }
+
+    const condoFetcher = vi.fn().mockImplementation(
+      async () => new Response(JSON.stringify(placesPayload), { status: 200 }),
+    )
+
+    const residentialHits = await searchMalaysiaAddresses('my-rank-condo', 'Tropicana Gardens', {
+      env: { GOOGLE_PLACES_API_KEY: 'gp-test' },
+      fetcher: condoFetcher as unknown as typeof fetch,
+    })
+    expect(residentialHits[0]?.building).toBe('Tropicana Gardens Arnica Serviced Residences')
+    expect(residentialHits[1]?.building).toBe('The Troika')
+    expect(residentialHits[1]?.suggestedPropertyType).toBe('PRIVATE_NON_LANDED')
+    expect(residentialHits[2]?.building).toBe('IOI Mall Damansara')
+
+    const mallHits = await searchMalaysiaAddresses('my-rank-mall', 'IOI Mall Damansara', {
+      env: { GOOGLE_PLACES_API_KEY: 'gp-test' },
+      fetcher: condoFetcher as unknown as typeof fetch,
+    })
+    expect(mallHits[0]?.building).toBe('IOI Mall Damansara')
+  })
+
   it('parses HERE Geocode results and falls back to offline postcodes when providers fail', async () => {
     const hereFetcher = vi.fn().mockResolvedValue(
       new Response(

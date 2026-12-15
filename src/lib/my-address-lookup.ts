@@ -24,6 +24,57 @@ export type MyAddressLookupDeps = {
 type ProviderCandidate = AddressMatch & {
   lat: number
   lng: number
+  isCommercialPoi?: boolean
+}
+
+const GOOGLE_RESIDENTIAL_TYPES = new Set([
+  'condominium_complex',
+  'apartment_building',
+  'apartment_complex',
+  'housing_complex',
+  'residential_area',
+])
+
+const GOOGLE_NON_RESIDENTIAL_POI_TYPES = new Set([
+  'shopping_mall',
+  'department_store',
+  'supermarket',
+  'grocery_store',
+  'restaurant',
+  'cafe',
+  'coffee_shop',
+  'bar',
+  'store',
+  'convenience_store',
+  'movie_theater',
+  'gym',
+  'parking',
+  'gas_station',
+  'bank',
+  'atm',
+  'hospital',
+  'pharmacy',
+  'hotel',
+  'lodging',
+])
+
+const EXPLICIT_COMMERCIAL_QUERY_RE =
+  /\b(mall|shop|shoplot|shophouse|office|plaza|retail|industrial|business park|factory|warehouse|hotel|restaurant|cafe)\b/i
+
+function rankMalaysiaCandidates(
+  query: string,
+  candidates: ProviderCandidate[],
+): ProviderCandidate[] {
+  if (candidates.length <= 1 || EXPLICIT_COMMERCIAL_QUERY_RE.test(query)) {
+    return candidates
+  }
+  return candidates
+    .map((candidate, index) => ({ candidate, index }))
+    .sort((a, b) => {
+      const rankDiff = (a.candidate.isCommercialPoi ? 1 : 0) - (b.candidate.isCommercialPoi ? 1 : 0)
+      return rankDiff !== 0 ? rankDiff : a.index - b.index
+    })
+    .map(({ candidate }) => candidate)
 }
 
 const POSTCODES = postcodesData as Record<string, CompactPostcodeRecord>
@@ -224,7 +275,7 @@ async function queryGooglePlaces(
       'Content-Type': 'application/json',
       'X-Goog-Api-Key': apiKey,
       'X-Goog-FieldMask':
-        'places.displayName,places.formattedAddress,places.addressComponents,places.location',
+        'places.displayName,places.formattedAddress,places.addressComponents,places.location,places.primaryType,places.types',
     },
     body: JSON.stringify({
       textQuery: query,
@@ -263,6 +314,8 @@ async function queryGooglePlaces(
                 longitude: z.number(),
               })
               .optional(),
+            primaryType: z.string().optional(),
+            types: z.array(z.string()).optional(),
           }),
         )
         .default([]),
@@ -290,13 +343,33 @@ async function queryGooglePlaces(
     const line1 = cleanFormattedLine1(formatted, postalCode, building)
     if (!line1) continue
 
-    const hint = classifyMalaysiaPropertyHint(`${building ?? ''} ${line1}`)
+    const placeTypes = [place.primaryType, ...(place.types ?? [])].filter(
+      (t): t is string => Boolean(t),
+    )
+    const hasResidentialType = placeTypes.some((t) => GOOGLE_RESIDENTIAL_TYPES.has(t))
+    const hasCommercialPoiType =
+      !hasResidentialType && placeTypes.some((t) => GOOGLE_NON_RESIDENTIAL_POI_TYPES.has(t))
+
+    let hint = classifyMalaysiaPropertyHint(`${building ?? ''} ${line1}`)
+    if (!hint.suggestedPropertyType && hasResidentialType) {
+      hint = {
+        suggestedPropertyType: 'PRIVATE_NON_LANDED',
+        suggestedSubType: 'CONDO',
+        suggestedBedrooms: null,
+        suggestedBathrooms: null,
+        suggestionReason: 'Condo or serviced residence',
+      }
+    }
+    const isCommercialPoi =
+      hasCommercialPoiType || (!hasResidentialType && hint.suggestedPropertyType === 'COMMERCIAL')
+
     results.push({
       line1,
       postalCode,
       building,
       lat,
       lng,
+      isCommercialPoi,
       ...hint,
     })
   }
@@ -379,6 +452,7 @@ async function queryHereGeocode(
       building,
       lat,
       lng,
+      isCommercialPoi: hint.suggestedPropertyType === 'COMMERCIAL',
       ...hint,
     })
   }
@@ -395,7 +469,7 @@ async function queryConfiguredProviders(
   if (googleKey) {
     try {
       const hits = await queryGooglePlaces(query, googleKey, fetcher)
-      if (hits.length > 0) return hits
+      if (hits.length > 0) return rankMalaysiaCandidates(query, hits)
     } catch {
       // Fall back to HERE or offline postcodes when Google Places fails.
     }
@@ -404,7 +478,7 @@ async function queryConfiguredProviders(
   if (hereKey) {
     try {
       const hits = await queryHereGeocode(query, hereKey, fetcher)
-      if (hits.length > 0) return hits
+      if (hits.length > 0) return rankMalaysiaCandidates(query, hits)
     } catch {
       // Fall back to offline postcodes when HERE fails.
     }
