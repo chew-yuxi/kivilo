@@ -1067,7 +1067,7 @@ export const verifyStagingArchitectureWithGemini: StagingArchitectureVerifier = 
   ])
 
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 12_000)
+  const timeout = setTimeout(() => controller.abort(), 20_000)
   try {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_STAGING_VERIFIER_MODEL}:generateContent`
     const response = await fetch(endpoint, {
