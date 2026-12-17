@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../l10n/l10n.dart';
 import '../services/api.dart';
@@ -10,6 +11,7 @@ import '../services/play_billing.dart';
 import '../services/read_cache.dart';
 import '../services/store_billing.dart';
 import '../models/agency.dart';
+import '../models/agreement_extract.dart';
 import '../models/property_work.dart';
 import 'billing_screen.dart';
 import 'contact_picker_screen.dart';
@@ -35,6 +37,8 @@ class NewInspectionScreen extends StatefulWidget {
     this.freeChecksLeft,
     this.country = 'SG',
     this.billing,
+    this.initialAgreement,
+    this.initialAgreementFiles,
   });
 
   /// Where the agent works, which a new property is made in. Fixed once it is made.
@@ -54,6 +58,8 @@ class NewInspectionScreen extends StatefulWidget {
   final Api? api;
   final ReadCache? cache;
   final StoreBilling? billing;
+  final AgreementExtractResult? initialAgreement;
+  final List<XFile>? initialAgreementFiles;
 
   @override
   State<NewInspectionScreen> createState() => _NewInspectionScreenState();
@@ -275,10 +281,109 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
         ..addAll(initial.rooms);
       _furnishingLevel ??= initial.furnishingLevel;
       _sameLandlord = initial.lastLandlordName != null;
+      _applyInitialAgreement();
       unawaited(_loadTeam());
       unawaited(_hydrateInitialProperty());
+    } else if (widget.initialAgreement != null) {
+      _applyInitialAgreement();
+      unawaited(_loadTeam());
     } else {
       unawaited(_restoreDraft().then((_) => _loadTeam()));
+    }
+  }
+
+  void _applyInitialAgreement() {
+    final data = widget.initialAgreement?.extracted;
+    if (data == null) return;
+    _restoringDraft = true;
+    try {
+      if (widget.initialProperty == null) {
+        if (data.addressLine1 != null) _fields['line1']!.text = data.addressLine1!;
+        if (data.unit != null) _fields['unit']!.text = data.unit!;
+        if (data.postalCode != null) {
+          _fields['postalCode']!.text = data.postalCode!;
+        }
+        if (data.propertyType != null) {
+          _applyProfile(
+            WalkthroughProfile.fromSuggestion(
+              propertyType: data.propertyType,
+              allowHdb: !_malaysia,
+            ),
+            suggestedBedrooms: widget.initialBedrooms,
+            suggestedBathrooms: widget.initialBathrooms,
+          );
+        }
+      }
+      if (data.landlordName != null && _fields['landlordName']!.text.isEmpty) {
+        _fields['landlordName']!.text = data.landlordName!;
+      }
+      if (data.landlordEmail != null && _fields['landlordEmail']!.text.isEmpty) {
+        _fields['landlordEmail']!.text = data.landlordEmail!;
+      }
+      if (data.tenantName != null) _fields['tenantName']!.text = data.tenantName!;
+      if (data.tenantEmail != null) {
+        _fields['tenantEmail']!.text = data.tenantEmail!;
+      }
+      final rent = AgreementExtractedData.formatAmount(data.monthlyRent);
+      if (rent != null) _fields['monthlyRent']!.text = rent;
+      final dep = AgreementExtractedData.formatAmount(data.deposit);
+      if (dep != null) _fields['deposit']!.text = dep;
+      final parsedStart = AgreementExtractedData.parseIsoDate(data.startDate);
+      final parsedEnd = AgreementExtractedData.parseIsoDate(data.endDate);
+      if (parsedStart != null) {
+        _startDate = parsedStart;
+        if (parsedEnd != null && parsedEnd.isAfter(parsedStart)) {
+          _endDate = parsedEnd;
+          _termYears = matchingTenancyYears(_startDate, _endDate);
+        } else {
+          _endDate = tenancyEndDate(_startDate, _termYears);
+        }
+      } else if (parsedEnd != null && parsedEnd.isAfter(_startDate)) {
+        _endDate = parsedEnd;
+        _termYears = matchingTenancyYears(_startDate, _endDate);
+      }
+    } finally {
+      _restoringDraft = false;
+    }
+  }
+
+  Future<void> _attachInitialAgreement(String inspectionId) async {
+    final files = widget.initialAgreementFiles;
+    if (files == null || files.isEmpty) return;
+    if (files.length > 1) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Saved. Upload the full PDF agreement in Supporting documents when ready.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    var attached = false;
+    try {
+      final detail = await _api.inspection(inspectionId);
+      final tenancyId = detail.tenancyRecordId;
+      if (tenancyId != null && tenancyId.isNotEmpty) {
+        attached = await _api.attachAgreementFileBestEffort(
+          tenancyId: tenancyId,
+          file: files.first,
+          clientId: newCaptureId(),
+        );
+      }
+    } catch (error) {
+      debugPrint('Could not attach initial agreement to check-in: $error');
+    }
+    if (!attached && mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Saved. Attach the agreement PDF in Supporting documents when ready.',
+          ),
+        ),
+      );
     }
   }
 
@@ -767,6 +872,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
         // The check-in exists; a stale local draft must not look like a failed create.
         debugPrint('Could not clear the check-in draft: $error');
       }
+      await _attachInitialAgreement(id);
       if (mounted) Navigator.pop(context, id);
     } catch (error) {
       if (mounted) {
@@ -842,6 +948,11 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                   t.setUpThePropertyTheTenancyAnd,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
+                if (widget.initialAgreement case final agreement?
+                    when agreement.flags.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  _AgreementHeadsUpBanner(agreement: agreement),
+                ],
                 const SizedBox(height: 20),
                 OutlinedButton(
                   onPressed: _busy || _existing != null
@@ -1670,6 +1781,7 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                         color: kivilo.ink,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
@@ -1683,6 +1795,89 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _AgreementHeadsUpBanner extends StatelessWidget {
+  const _AgreementHeadsUpBanner({required this.agreement});
+
+  final AgreementExtractResult agreement;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return KiviloNotice(
+      tone: KiviloTone.warning,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.warning_amber_outlined, size: 18, color: kivilo.amber),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Heads up from agreement',
+                  style: text.titleSmall?.copyWith(
+                    color: kivilo.amber,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (var i = 0; i < agreement.flags.length; i++) ...[
+            if (i > 0) const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  agreement.flags[i].title,
+                  style: text.titleSmall?.copyWith(
+                    color: kivilo.ink,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (agreement.flags[i].clauseRef != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: kivilo.amber.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      agreement.flags[i].clauseRef!,
+                      style: text.labelSmall?.copyWith(
+                        color: kivilo.amber,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            if (agreement.flags[i].detail.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                agreement.flags[i].detail,
+                style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+              ),
+            ],
+          ],
+          const SizedBox(height: 10),
+          Text(
+            agreement.disclaimer,
+            style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+          ),
+        ],
       ),
     );
   }

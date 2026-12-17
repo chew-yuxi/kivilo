@@ -52,7 +52,6 @@ import 'profile_branding_screen.dart';
 import 'properties_screen.dart';
 import 'property_card.dart';
 import 'property_screen.dart';
-import 'service_directory_screen.dart';
 import 'settings_screen.dart';
 
 class _HomeSnapshot {
@@ -430,6 +429,8 @@ class _HomeScreenState extends State<HomeScreen> {
     } on StateError {
       return (const <PropertyWorkItem>[], null);
     } catch (error) {
+      // Nothing saved on this phone yet: an empty instant view, not a bug.
+      if (_api.readingSavedCopy) return (const <PropertyWorkItem>[], null);
       return (const <PropertyWorkItem>[], plainError(error));
     }
   }
@@ -452,6 +453,9 @@ class _HomeScreenState extends State<HomeScreen> {
       if (errors.isNotEmpty && errors.every((e) => e is StateError)) {
         return (const <TenancySummary>[], const <OwnedPropertySummary>[], null);
       }
+      if (_api.readingSavedCopy) {
+        return (const <TenancySummary>[], const <OwnedPropertySummary>[], null);
+      }
       return (
         const <TenancySummary>[],
         const <OwnedPropertySummary>[],
@@ -460,6 +464,9 @@ class _HomeScreenState extends State<HomeScreen> {
     } on StateError {
       return (const <TenancySummary>[], const <OwnedPropertySummary>[], null);
     } catch (error) {
+      if (_api.readingSavedCopy) {
+        return (const <TenancySummary>[], const <OwnedPropertySummary>[], null);
+      }
       return (
         const <TenancySummary>[],
         const <OwnedPropertySummary>[],
@@ -509,15 +516,6 @@ class _HomeScreenState extends State<HomeScreen> {
       MaterialPageRoute(builder: (_) => NotificationsScreen(api: _api)),
     );
     if (mounted) await _refresh();
-  }
-
-  void _openServices() {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) =>
-            ServiceDirectoryScreen(country: _workspace.profile?.country ?? 'SG'),
-      ),
-    );
   }
 
   Future<void> _openMaintenance({bool logNew = false}) async {
@@ -778,6 +776,7 @@ class _HomeScreenState extends State<HomeScreen> {
               propertyAddress: result.address,
               api: _api,
               billing: _billing,
+              promptUploadOnOpen: true,
             ),
           ),
         );
@@ -790,6 +789,8 @@ class _HomeScreenState extends State<HomeScreen> {
               initialProperty: result.toStartableProperty(),
               initialBedrooms: result.bedrooms,
               initialBathrooms: result.bathrooms,
+              initialAgreement: result.extractedAgreement,
+              initialAgreementFiles: result.agreementFiles,
               offerVerification:
                   _showClientChecks &&
                   (_freeChecksLeft == null || _freeChecksLeft! >= 2),
@@ -827,6 +828,8 @@ class _HomeScreenState extends State<HomeScreen> {
               propertyId: result.id,
               postalCode: result.postalCode,
               propertyType: result.propertyType,
+              initialAgreement: result.extractedAgreement,
+              initialAgreementFiles: result.agreementFiles,
             ),
           ),
         );
@@ -860,6 +863,8 @@ class _HomeScreenState extends State<HomeScreen> {
               currency: currencyFor(result.country),
               defaultLandlordName: result.landlordName,
               defaultLandlordEmail: result.landlordEmail,
+              initialAgreement: result.extractedAgreement,
+              initialAgreementFiles: result.agreementFiles,
             ),
           ),
         );
@@ -1127,7 +1132,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTeams: _teams,
                 onClientChecks: _clientChecks,
                 onNotifications: _openNotifications,
-                onServices: _openServices,
                 onHelp: _openHelp,
               ),
               body: Stack(

@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../models/agency.dart';
+import '../models/agreement_extract.dart';
 import '../services/api.dart';
 import '../services/apple_billing.dart';
 import '../services/capture_queue.dart';
@@ -34,6 +35,8 @@ class MoveOutScreen extends StatefulWidget {
     this.cache,
     this.queue,
     this.billing,
+    this.initialAgreement,
+    this.initialAgreementFiles,
   });
   final Api api;
   final AgencySummary? agency;
@@ -45,6 +48,8 @@ class MoveOutScreen extends StatefulWidget {
   final ReadCache? cache;
   final CaptureQueue? queue;
   final StoreBilling? billing;
+  final AgreementExtractResult? initialAgreement;
+  final List<XFile>? initialAgreementFiles;
   @override
   State<MoveOutScreen> createState() => _MoveOutScreenState();
 }
@@ -87,6 +92,93 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
         error = null;
         _upgradeableError = false;
       });
+    }
+  }
+
+  void _applyInitialAgreementDetails() {
+    final extracted = widget.initialAgreement?.extracted;
+    if (extracted == null) return;
+    void fill(String fieldKey, String? value) {
+      if ((details[fieldKey] ?? '').trim().isEmpty &&
+          value != null &&
+          value.trim().isNotEmpty) {
+        details[fieldKey] = value.trim();
+      }
+    }
+
+    if (address.trim().isEmpty && extracted.addressLine1 != null) {
+      address = [
+        if (extracted.unit != null) extracted.unit!,
+        extracted.addressLine1!,
+      ].join(', ');
+    }
+    fill('postalCode', extracted.postalCode);
+    if (extracted.propertyType != null) {
+      final allowed = widget.country == 'SG'
+          ? const {'HDB', 'PRIVATE_NON_LANDED', 'LANDED', 'COMMERCIAL'}
+          : const {'PRIVATE_NON_LANDED', 'LANDED', 'COMMERCIAL'};
+      if (allowed.contains(extracted.propertyType)) {
+        fill('propertyType', extracted.propertyType);
+      }
+    }
+    fill('landlordName', extracted.landlordName);
+    fill('landlordEmail', extracted.landlordEmail);
+    fill('tenantName', extracted.tenantName);
+    fill('tenantEmail', extracted.tenantEmail);
+    if (AgreementExtractedData.parseIsoDate(extracted.startDate) != null) {
+      fill('startDate', extracted.startDate);
+    }
+    if (AgreementExtractedData.parseIsoDate(extracted.endDate) != null) {
+      fill('endDate', extracted.endDate);
+    }
+    fill(
+      'monthlyRent',
+      AgreementExtractedData.formatAmount(extracted.monthlyRent),
+    );
+    fill('deposit', AgreementExtractedData.formatAmount(extracted.deposit));
+  }
+
+  Future<void> _attachInitialAgreement(String inspectionId) async {
+    final files = widget.initialAgreementFiles;
+    if (files == null || files.isEmpty) return;
+    if (files.length > 1) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Saved. Upload the full PDF agreement in Supporting documents when ready.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    var attached = false;
+    try {
+      String? tenancyId = term.isNotEmpty ? term : null;
+      if (tenancyId == null) {
+        final detail = await widget.api.inspection(inspectionId);
+        tenancyId = detail.tenancyRecordId;
+      }
+      if (tenancyId != null && tenancyId.isNotEmpty) {
+        attached = await widget.api.attachAgreementFileBestEffort(
+          tenancyId: tenancyId,
+          file: files.first,
+          clientId: newCaptureId(),
+          ownerId: owner,
+        );
+      }
+    } catch (e) {
+      debugPrint('Could not attach initial agreement to check-out: $e');
+    }
+    if (!attached && mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Saved. Attach the agreement PDF in Supporting documents when ready.',
+          ),
+        ),
+      );
     }
   }
   String get key =>
@@ -152,6 +244,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
           visitedAt = DateTime.now().toUtc().toIso8601String();
         }
       }
+      _applyInitialAgreementDetails();
       if (!mounted) return;
       setState(() => loaded = true);
       if (widget.propertyId == null) {
@@ -523,7 +616,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                 'tenantEmail': (details['tenantEmail'] ?? '').trim().isEmpty
                     ? null
                     : details['tenantEmail']!.trim(),
-                'monthlyRent': '',
+                'monthlyRent': details['monthlyRent'] ?? '',
                 'deposit': details['deposit'] ?? '',
                 'preservesBlankAmounts': true,
                 'moveOut': visit,
@@ -532,6 +625,7 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
     await _persist();
     await queue.attachMoveOutPhotos(owner!, stage, id);
     await cache.deleteForOwner(owner!, key);
+    await _attachInitialAgreement(id);
     if (mounted) Navigator.pop(context, id);
   }
 
@@ -612,19 +706,29 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                   ? DateTime(start.year, start.month, start.day + 1)
                   : DateTime(1970);
               final initial = DateTime.tryParse(field.value ?? '') ?? now;
-              final last = DateTime(now.year + 30, 12, 31);
+              final clampedInitial = initial.isBefore(first) ? first : initial;
+              final baseLast = DateTime(now.year + 30, 12, 31);
+              final last = first.isAfter(baseLast) ? first : baseLast;
+              final effectiveLast = clampedInitial.isAfter(last)
+                  ? clampedInitial
+                  : last;
               final day = await showDatePicker(
                 context: context,
-                initialDate: initial.isBefore(first) ? first : initial,
+                initialDate: clampedInitial,
                 firstDate: first,
-                lastDate: first.isAfter(last) ? first : last,
+                lastDate: effectiveLast,
               );
               if (day == null || !mounted || !field.mounted) return;
               final value = day.toIso8601String().substring(0, 10);
               field.didChange(value);
               _change(() => details[name] = value);
             },
-            child: Text('$label: ${field.value ?? 'Choose date'}'),
+            child: Text(
+              '$label: ${field.value ?? 'Choose date'}',
+              style: const TextStyle(
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
           ),
           if (field.hasError)
             Semantics(
@@ -1024,6 +1128,11 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
                                 'No issues observed during this visit.',
                               ),
                             if (term.isEmpty) ...[
+                              if (widget.initialAgreement case final agreement?
+                                  when agreement.flags.isNotEmpty)
+                                _MoveOutAgreementHeadsUpBanner(
+                                  agreement: agreement,
+                                ),
                               Text(
                                 'Tenancy details for the report',
                                 style: Theme.of(context).textTheme.titleMedium,
@@ -1141,6 +1250,89 @@ class _MoveOutScreenState extends State<MoveOutScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MoveOutAgreementHeadsUpBanner extends StatelessWidget {
+  const _MoveOutAgreementHeadsUpBanner({required this.agreement});
+
+  final AgreementExtractResult agreement;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return KiviloNotice(
+      tone: KiviloTone.warning,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.warning_amber_outlined, size: 18, color: kivilo.amber),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Heads up from agreement',
+                  style: text.titleSmall?.copyWith(
+                    color: kivilo.amber,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (var i = 0; i < agreement.flags.length; i++) ...[
+            if (i > 0) const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  agreement.flags[i].title,
+                  style: text.titleSmall?.copyWith(
+                    color: kivilo.ink,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (agreement.flags[i].clauseRef != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: kivilo.amber.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      agreement.flags[i].clauseRef!,
+                      style: text.labelSmall?.copyWith(
+                        color: kivilo.amber,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            if (agreement.flags[i].detail.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                agreement.flags[i].detail,
+                style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+              ),
+            ],
+          ],
+          const SizedBox(height: 10),
+          Text(
+            agreement.disclaimer,
+            style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+          ),
+        ],
       ),
     );
   }

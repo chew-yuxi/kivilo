@@ -34,6 +34,10 @@ class _WorkspaceApi extends Api {
   Completer<AgencyIndex>? directoryPending;
   final scopes = <(String?, bool)>[];
   final saved = <Map<String, dynamic>>[];
+
+  /// The real phone cache signals "nothing saved" with its own exception, not a
+  /// StateError, so Home's StateError branches never see it.
+  bool savedPassLikePhone = false;
   @override
   Future<String?> workspacePreference() async => preference;
   @override
@@ -82,7 +86,9 @@ class _WorkspaceApi extends Api {
     bool personal = false,
     String state = 'active',
   }) async {
-    if (readingSavedCopy) throw StateError('nothing saved');
+    if (readingSavedCopy) {
+      throw savedPassLikePhone ? Exception('nothing saved') : StateError('nothing saved');
+    }
     scopes.add((agencyId, personal));
     return [];
   }
@@ -138,6 +144,24 @@ Future<void> _open(WidgetTester tester, Widget home) async {
 }
 
 void main() {
+  testWidgets('Home reports nothing when this phone has no saved copy yet', (
+    tester,
+  ) async {
+    // plainError prints before it reports, so a printed line is a report.
+    final printed = <String?>[];
+    final original = debugPrint;
+    debugPrint = (message, {wrapWidth}) => printed.add(message);
+    try {
+      await _open(
+        tester,
+        HomeScreen(api: _WorkspaceApi()..savedPassLikePhone = true),
+      );
+    } finally {
+      debugPrint = original;
+    }
+    expect(printed, isNot(contains('Exception: nothing saved')));
+  });
+
   test(
     'default stays All properties after joining a team; an explicit Personal choice stays personal',
     () async {

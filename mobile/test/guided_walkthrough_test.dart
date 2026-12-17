@@ -25,7 +25,10 @@ class _AddressApi extends Api {
   final List<AddressMatch> results;
 
   @override
-  Future<List<AddressMatch>> searchAddresses(String query) async => results;
+  Future<List<AddressMatch>> searchAddresses(
+    String query, {
+    String country = 'SG',
+  }) async => results;
 }
 
 class _WalkthroughRoomApi extends Api {

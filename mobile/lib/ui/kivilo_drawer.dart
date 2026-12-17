@@ -23,7 +23,6 @@ class KiviloAccountDrawer extends StatelessWidget {
     required this.onTeams,
     required this.onClientChecks,
     required this.onNotifications,
-    required this.onServices,
     required this.onHelp,
   });
 
@@ -37,7 +36,6 @@ class KiviloAccountDrawer extends StatelessWidget {
   final VoidCallback onTeams;
   final VoidCallback onClientChecks;
   final VoidCallback onNotifications;
-  final VoidCallback onServices;
   final VoidCallback onHelp;
 
   @override
@@ -177,16 +175,6 @@ class KiviloAccountDrawer extends StatelessWidget {
                       label: t.notifications,
                       onTap: () => navigate(onNotifications),
                     ),
-                    if (work)
-                      _DrawerNavItem(
-                        icon: Icon(
-                          Icons.home_repair_service_outlined,
-                          size: 20,
-                          color: kivilo.ink,
-                        ),
-                        label: t.homeUrgentServices,
-                        onTap: () => navigate(onServices),
-                      ),
                     const Spacer(),
                     const SizedBox(height: 16),
                     _DrawerNavItem(

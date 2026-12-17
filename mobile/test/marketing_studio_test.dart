@@ -966,6 +966,24 @@ void main() {
     await tester.tap(find.text('Harbour Homes'));
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
+    expect(find.text('What are you doing today?'), findsOneWidget);
+    expect(find.text('Market & stage a unit'), findsOneWidget);
+    expect(find.text('Start a check-in'), findsOneWidget);
+    expect(find.text('Just save property'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create & add photos'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start a check-in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Do you already have the Tenancy Agreement?'), findsOneWidget);
+    await tester.tap(find.text('Not yet, enter manually'));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextField, 'Street address'),
       '8 Scotts Road',
@@ -976,21 +994,7 @@ void main() {
     );
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    expect(find.text('What would you like to do next?'), findsOneWidget);
-    expect(find.text('Marketing & listing'), findsOneWidget);
-    expect(find.text('Check-in report'), findsOneWidget);
-    expect(find.text('Property record only'), findsOneWidget);
-    expect(find.text('Create & open Marketing'), findsOneWidget);
-
-    await tester.tap(find.text('Check-in report'));
-    await tester.pumpAndSettle();
     expect(find.text('Create & start check-in'), findsOneWidget);
-
-    await tester.tap(find.text('Property record only'));
-    await tester.pumpAndSettle();
-    expect(find.text('Create property'), findsOneWidget);
   });
 
   testWidgets(
@@ -2182,6 +2186,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Add new property'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Start a check-out'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Not yet, enter manually'));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextField, 'Street address'),
         '8 Scotts Road',
@@ -2191,10 +2201,6 @@ void main() {
         '228238',
       );
       await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Check-out report'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Create & start check-out'));
       await tester.pumpAndSettle();
@@ -2228,6 +2234,12 @@ void main() {
 
       await tester.tap(find.text('Try on your own photo (1 free)'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Start a check-in'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Not yet, enter manually'));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextField, 'Street address'),
         '8 Scotts Road',
@@ -2240,10 +2252,6 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const ValueKey('unit-beds')), '3');
       await tester.enterText(find.byKey(const ValueKey('unit-baths')), '2');
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Check-in report'));
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Create & start check-in'));
       await tester.pumpAndSettle();
 

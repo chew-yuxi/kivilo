@@ -51,6 +51,7 @@ class MarketingPhotosScreen extends StatefulWidget {
     this.billing,
     this.initialTab = 0,
     this.promptListingCopy = false,
+    this.promptUploadOnOpen = false,
     this.imageProviderBuilder,
     this.bytesLoader,
     this.photoSaver,
@@ -65,6 +66,7 @@ class MarketingPhotosScreen extends StatefulWidget {
   final StoreBilling? billing;
   final int initialTab;
   final bool promptListingCopy;
+  final bool promptUploadOnOpen;
   final MarketingImageProviderBuilder? imageProviderBuilder;
   final MarketingBytesLoader? bytesLoader;
   final PhotoLibrarySaver? photoSaver;
@@ -111,6 +113,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
   String? _agentName;
   late int _activeTab = widget.initialTab.clamp(0, 1);
   bool _draftSavedInSession = false;
+  bool _uploadPromptDismissed = false;
   int _listingRevision = 0;
 
   @override
@@ -251,6 +254,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
     propertyAddress:
         _loading.latest?.propertyAddress ?? widget.propertyAddress ?? '',
     country: _loading.latest?.country ?? 'SG',
+    agencyId: _loading.latest?.agencyId,
     stagingEnabled: _loading.latest?.stagingEnabled ?? true,
     stagingUsage: batch.stagingUsage ?? _loading.latest?.stagingUsage,
     assets: _loading.latest?.assets ?? const [],
@@ -485,6 +489,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
   Future<void> _pickAndUpload({
     required bool camera,
     String roomLabel = marketingAutoRoomLabel,
+    bool openComposerForSingle = false,
   }) async {
     if (_uploading || _savingAll) return;
     final picker = widget.picker ?? ImagePicker();
@@ -501,10 +506,12 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
     if (files.isEmpty || !mounted) return;
 
     final workspace = _loading.latest;
-    if (!camera &&
-        files.length >= 2 &&
+    final openComposer =
+        !camera &&
         workspace != null &&
-        workspace.stagingEnabled) {
+        workspace.stagingEnabled &&
+        (files.length >= 2 || (openComposerForSingle && files.isNotEmpty));
+    if (openComposer) {
       final baseSortOrder =
           (workspace.assets.fold<int>(
                 -1,
@@ -520,6 +527,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
             api: _api,
             imageFor: _imageFor,
             onUpgrade: _billing != null ? _openUpgrade : null,
+            onUpgradeInline: _billing != null ? _openUpgradeInline : null,
             initialFiles: files.take(30).toList(),
             uploadFile: (file, sortOrder) =>
                 _uploadSingleFile(file, roomLabel, sortOrder: sortOrder),
@@ -1002,10 +1010,31 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
     if (billing == null || !mounted) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => BillingScreen(api: _api, billing: billing),
+        builder: (_) => BillingScreen(
+          api: _api,
+          billing: billing,
+          initialWorkspace: _loading.latest?.agencyId ?? 'personal',
+        ),
       ),
     );
     if (mounted) await _refresh();
+  }
+
+  Future<StagingUsage?> _openUpgradeInline() async {
+    final billing = _billing;
+    if (billing == null || !mounted) return null;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => BillingScreen(
+          api: _api,
+          billing: billing,
+          initialWorkspace: _loading.latest?.agencyId ?? 'personal',
+        ),
+      ),
+    );
+    if (!mounted) return null;
+    final fresh = await _refresh();
+    return fresh?.stagingUsage;
   }
 
   Future<void> _openBatchComposer(
@@ -1032,6 +1061,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
           api: _api,
           imageFor: _imageFor,
           onUpgrade: _billing != null ? _openUpgrade : null,
+          onUpgradeInline: _billing != null ? _openUpgradeInline : null,
           initialGroups: allGroups,
           preselectedIds: preselectedIds,
           initialStyle: _batchStyle,
@@ -1269,6 +1299,13 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                   final allGroups = workspace == null
                       ? const <StudioPhotoGroup>[]
                       : buildStudioPhotoGroups(workspace.assets);
+                  final showUploadOnboarding =
+                      widget.promptUploadOnOpen &&
+                      !_uploadPromptDismissed &&
+                      (workspace == null || allGroups.isEmpty);
+                  if (showUploadOnboarding) {
+                    return const SizedBox.shrink();
+                  }
                   return DecoratedBox(
                     decoration: BoxDecoration(
                       color: kivilo.canvas,
@@ -1443,6 +1480,10 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                         final usage = workspace.stagingUsage;
                         final batchSummary = _latestBatchSummary(workspace);
                         final jobsBySource = _latestJobsBySource(workspace);
+                        final showUploadOnboarding =
+                            widget.promptUploadOnOpen &&
+                            !_uploadPromptDismissed &&
+                            allGroups.isEmpty;
 
                         return RefreshIndicator(
                           onRefresh: _refresh,
@@ -1450,6 +1491,109 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                             physics: const AlwaysScrollableScrollPhysics(),
                             padding: kiviloScreenPadding,
                             children: [
+                              if (showUploadOnboarding) ...[
+                                Card(
+                                  color: kivilo.surface,
+                                  elevation: 0,
+                                  margin: EdgeInsets.zero,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(20),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        Icon(
+                                          Icons.add_photo_alternate_outlined,
+                                          size: 36,
+                                          color: kivilo.accent,
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          'Add your listing photos',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleLarge
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'Pick up to 30 photos at once. Kivilo detects each room automatically so you can stage in one tap.',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium
+                                              ?.copyWith(
+                                                color: kivilo.inkSecondary,
+                                              ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        const SizedBox(height: 18),
+                                        FilledButton.icon(
+                                          onPressed: (_uploading || _savingAll)
+                                              ? null
+                                              : () => _pickAndUpload(
+                                                  camera: false,
+                                                  openComposerForSingle: true,
+                                                ),
+                                          icon: const Icon(
+                                            Icons.add_photo_alternate_outlined,
+                                            size: 18,
+                                          ),
+                                          label: Text(
+                                            _uploading
+                                                ? _uploadButtonLabel
+                                                : 'Pick photos (up to 30)',
+                                          ),
+                                        ),
+                                        const SizedBox(height: 10),
+                                        OutlinedButton.icon(
+                                          style: OutlinedButton.styleFrom(
+                                            side: BorderSide(
+                                              color: kivilo.hairline,
+                                            ),
+                                          ),
+                                          onPressed: (_uploading || _savingAll)
+                                              ? null
+                                              : () => _pickAndUpload(
+                                                  camera: true,
+                                                ),
+                                          icon: const Icon(
+                                            Icons.camera_alt_outlined,
+                                            size: 18,
+                                          ),
+                                          label: const Text('Take a photo'),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Center(
+                                          child: TextButton(
+                                            style: TextButton.styleFrom(
+                                              backgroundColor:
+                                                  Colors.transparent,
+                                              foregroundColor:
+                                                  kivilo.inkSecondary,
+                                              minimumSize: const Size(44, 44),
+                                              tapTargetSize:
+                                                  MaterialTapTargetSize
+                                                      .shrinkWrap,
+                                            ),
+                                            onPressed: () => setState(
+                                              () => _uploadPromptDismissed =
+                                                  true,
+                                            ),
+                                            child: const Text('Skip for now'),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                              ],
                               // Quiet gallery header row: status on left, Save all on right
                               if (_selectMode)
                                 Container(
@@ -1568,7 +1712,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                                     ],
                                   ),
                                 )
-                              else
+                              else if (!showUploadOnboarding)
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
@@ -1598,7 +1742,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                                             [
                                               if (usage != null)
                                                 _usageSummary(usage),
-                                              'HDR free',
+                                              'Lighting enhance free',
                                             ].join(', '),
                                             style: Theme.of(context)
                                                 .textTheme
@@ -1772,7 +1916,7 @@ class _MarketingPhotosScreenState extends State<MarketingPhotosScreen>
                                 ),
                               ],
                               const SizedBox(height: 16),
-                              if (visible.isEmpty)
+                              if (visible.isEmpty && !showUploadOnboarding)
                                 Card(
                                   child: Padding(
                                     padding: const EdgeInsets.all(24),

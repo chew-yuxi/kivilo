@@ -32,7 +32,10 @@ class _CheckInApi extends Api {
   var lookups = 0;
 
   @override
-  Future<List<AddressMatch>> searchAddresses(String query) async {
+  Future<List<AddressMatch>> searchAddresses(
+    String query, {
+    String country = 'SG',
+  }) async {
     lookups++;
     return const [];
   }
