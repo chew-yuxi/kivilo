@@ -774,7 +774,8 @@ form makes Singapore properties only; every page a landlord or tenant reads rend
 
 A plan belongs to a selected operational `Agency`, the agent's personal workspace,
 or an existing billing-only `Team` (`plans/billing.md`, `plans/google-play-billing.md`).
-Free holds 5 active properties; Pro is per seat with 25 each, pooled. A property counts once
+Free holds 2 active properties, counted once across Personal and every Free team the
+agent owns or manages; Pro has no property limit. A property counts once
 against its Agency's pool for team work, or its lead's personal/legacy billing pool
 for personal work. Sharing does not charge the collaborator's workspace. **`src/lib/plan-limits.ts` holds the shared limits;
 `src/lib/plan.ts` enforces them**, and `createInspection`, the only place a property
