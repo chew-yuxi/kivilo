@@ -52,7 +52,6 @@ import 'profile_branding_screen.dart';
 import 'properties_screen.dart';
 import 'property_card.dart';
 import 'property_screen.dart';
-import 'service_directory_screen.dart';
 import 'settings_screen.dart';
 
 class _HomeSnapshot {
@@ -509,15 +508,6 @@ class _HomeScreenState extends State<HomeScreen> {
       MaterialPageRoute(builder: (_) => NotificationsScreen(api: _api)),
     );
     if (mounted) await _refresh();
-  }
-
-  void _openServices() {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) =>
-            ServiceDirectoryScreen(country: _workspace.profile?.country ?? 'SG'),
-      ),
-    );
   }
 
   Future<void> _openMaintenance({bool logNew = false}) async {
@@ -1127,8 +1117,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTeams: _teams,
                 onClientChecks: _clientChecks,
                 onNotifications: _openNotifications,
-                onRepairs: _openMaintenance,
-                onServices: _openServices,
                 onHelp: _openHelp,
               ),
               body: Stack(

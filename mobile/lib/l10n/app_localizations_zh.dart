@@ -548,9 +548,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notifications => '通知';
 
   @override
-  String get drawerMaintenance => '物业维护';
-
-  @override
   String get homeUrgentServices => '紧急服务';
 
   @override

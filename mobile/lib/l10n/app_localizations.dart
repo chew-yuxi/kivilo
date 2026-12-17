@@ -1058,12 +1058,6 @@ abstract class AppLocalizations {
   /// **'Notifications'**
   String get notifications;
 
-  /// No description provided for @drawerMaintenance.
-  ///
-  /// In en, this message translates to:
-  /// **'Maintenance'**
-  String get drawerMaintenance;
-
   /// No description provided for @homeUrgentServices.
   ///
   /// In en, this message translates to:
