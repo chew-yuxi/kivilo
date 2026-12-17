@@ -429,6 +429,8 @@ class _HomeScreenState extends State<HomeScreen> {
     } on StateError {
       return (const <PropertyWorkItem>[], null);
     } catch (error) {
+      // Nothing saved on this phone yet: an empty instant view, not a bug.
+      if (_api.readingSavedCopy) return (const <PropertyWorkItem>[], null);
       return (const <PropertyWorkItem>[], plainError(error));
     }
   }
@@ -451,6 +453,9 @@ class _HomeScreenState extends State<HomeScreen> {
       if (errors.isNotEmpty && errors.every((e) => e is StateError)) {
         return (const <TenancySummary>[], const <OwnedPropertySummary>[], null);
       }
+      if (_api.readingSavedCopy) {
+        return (const <TenancySummary>[], const <OwnedPropertySummary>[], null);
+      }
       return (
         const <TenancySummary>[],
         const <OwnedPropertySummary>[],
@@ -459,6 +464,9 @@ class _HomeScreenState extends State<HomeScreen> {
     } on StateError {
       return (const <TenancySummary>[], const <OwnedPropertySummary>[], null);
     } catch (error) {
+      if (_api.readingSavedCopy) {
+        return (const <TenancySummary>[], const <OwnedPropertySummary>[], null);
+      }
       return (
         const <TenancySummary>[],
         const <OwnedPropertySummary>[],
