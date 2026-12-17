@@ -980,7 +980,13 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
         icon: const Icon(Icons.description_outlined, size: 20),
         label: const Text('Upload PDF'),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 6),
+      Text(
+        'Works with Files, iCloud, OneDrive, Google Drive or Dropbox. Tap Browse at the top left to switch drives.',
+        textAlign: TextAlign.center,
+        style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+      ),
+      const SizedBox(height: 14),
       OutlinedButton.icon(
         onPressed: _saving ? null : _pickAndExtractPhotos,
         icon: const Icon(Icons.photo_camera_outlined, size: 20),
@@ -1141,7 +1147,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                   _GoalCard(
                     icon: Icons.key_outlined,
                     title: 'Track an active tenancy',
-                    subtitle: 'Repairs, documents and lease reminders',
+                    subtitle: 'Renewals, repairs, documents and lease reminders',
                     selected: _goal == NewPropertyGoal.ongoingTenancy,
                     onTap: _saving
                         ? null
