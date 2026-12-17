@@ -248,6 +248,123 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
     }
   }
 
+  Future<void> _showCloudDriveHelp(BuildContext context) async {
+    final isIos = Theme.of(context).platform == TargetPlatform.iOS;
+    final steps = isIos
+        ? const [
+            ('1', 'Tap Open Files now below', 'Opens your iPhone Files picker.'),
+            (
+              '2',
+              'Tap Browse at the top left',
+              'Shows iCloud, OneDrive, Google Drive and Dropbox.',
+            ),
+            (
+              '3',
+              'Still missing your drive?',
+              'Tap ... at the top right, tap Edit, and switch OneDrive or Google Drive on. You only do this once.',
+            ),
+          ]
+        : const [
+            ('1', 'Tap Open Files now below', 'Opens your phone file picker.'),
+            (
+              '2',
+              'Tap the menu at the top left',
+              'Choose OneDrive, Google Drive or Dropbox from the sidebar.',
+            ),
+            (
+              '3',
+              'Pick your agreement PDF',
+              'Make sure the OneDrive or Google Drive app is signed in on this phone.',
+            ),
+          ];
+
+    final openNow = await showKiviloDrawer<bool>(
+      context: context,
+      builder: (drawerContext) {
+        final kivilo = drawerContext.kivilo;
+        final text = Theme.of(drawerContext).textTheme;
+        final isDark = Theme.of(drawerContext).brightness == Brightness.dark;
+        return KiviloDrawer(
+          title: const Text('Upload from OneDrive or Google Drive'),
+          content: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: isDark ? kivilo.surfaceRaised : kivilo.surface,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < steps.length; i++) ...[
+                  if (i > 0) ...[
+                    const SizedBox(height: 12),
+                    Divider(height: 1, color: kivilo.hairline),
+                    const SizedBox(height: 12),
+                  ],
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 24,
+                        height: 24,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: kivilo.roseBlush,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          steps[i].$1,
+                          style: text.labelMedium?.copyWith(
+                            color: kivilo.accent,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              steps[i].$2,
+                              style: text.titleSmall?.copyWith(
+                                color: kivilo.ink,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              steps[i].$3,
+                              style: text.bodySmall?.copyWith(
+                                color: kivilo.inkSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            FilledButton.icon(
+              onPressed: () => Navigator.of(drawerContext).pop(true),
+              icon: const Icon(Icons.description_outlined, size: 18),
+              label: const Text('Open Files now'),
+            ),
+          ],
+        );
+      },
+    );
+    if (openNow == true && mounted) {
+      await _pickAndExtractPdf();
+    }
+  }
+
   Future<void> _pickAndExtractPhotos() async {
     if (_extracting || _saving) return;
     setState(() => _error = null);
@@ -982,7 +1099,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
       ),
       const SizedBox(height: 6),
       Text(
-        'Works with Files, iCloud, OneDrive, Google Drive or Dropbox. Tap Browse at the top left to switch drives.',
+        'Works with iCloud, OneDrive, Google Drive and Dropbox.',
         textAlign: TextAlign.center,
         style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
       ),
@@ -992,7 +1109,20 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
         icon: const Icon(Icons.photo_camera_outlined, size: 20),
         label: const Text('Scan printed pages (photos)'),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 8),
+      Center(
+        child: TextButton(
+          style: TextButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            foregroundColor: kivilo.inkSecondary,
+            minimumSize: const Size(44, 44),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          onPressed: _saving ? null : () => _showCloudDriveHelp(context),
+          child: const Text('Can\'t find OneDrive or Google Drive?'),
+        ),
+      ),
+      const SizedBox(height: 8),
       Center(
         child: TextButton(
           style: kiviloTertiaryStyle(context),

@@ -1127,4 +1127,71 @@ void main() {
       await tester.pumpAndSettle();
     },
   );
+
+  testWidgets(
+    'Cloud-drive help drawer opens at 320x640 1.5x with zero overflow and Open Files now launches PDF picker',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      addTearDown(tester.view.reset);
+
+      var pdfPickedCount = 0;
+      final api = _TestApi();
+
+      for (final theme in [buildKiviloDarkTheme(), buildKiviloTheme()]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey(theme.brightness),
+            theme: theme.copyWith(platform: TargetPlatform.iOS),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: const TextScaler.linear(1.5),
+              ),
+              child: child!,
+            ),
+            home: NewPropertyScreen(
+              api: api,
+              country: 'SG',
+              initialGoal: NewPropertyGoal.ongoingTenancy,
+              pickAgreementPdf: () async {
+                pdfPickedCount++;
+                return null;
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await _tapText(tester, 'Next');
+        final hintFinder = find.text(
+          'Works with iCloud, OneDrive, Google Drive and Dropbox.',
+        );
+        await tester.dragUntilVisible(
+          hintFinder,
+          find.byType(ListView),
+          const Offset(0, -150),
+        );
+        expect(hintFinder, findsOneWidget);
+        final helpLink = find.text('Can\'t find OneDrive or Google Drive?');
+        await tester.dragUntilVisible(
+          helpLink,
+          find.byType(ListView),
+          const Offset(0, -150),
+        );
+        await tester.tap(helpLink);
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Upload from OneDrive or Google Drive'),
+          findsOneWidget,
+        );
+        expect(find.text('Tap Browse at the top left'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await _tapText(tester, 'Open Files now');
+        expect(tester.takeException(), isNull);
+      }
+
+      expect(pdfPickedCount, 2);
+    },
+  );
 }
