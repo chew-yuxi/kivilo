@@ -1848,7 +1848,20 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Stage 1 photo (2 credits)'));
       await tester.pumpAndSettle();
-      expect(find.text('1 photo, 1 credit'), findsOneWidget);
+      expect(
+        find.textContaining('0 credits left'),
+        findsOneWidget,
+      );
+      expect(find.text('Stage 1 photo (2 credits)'), findsNothing);
+      final hdCard = tester.widget<MarketingQualityOptionCard>(
+        find.byWidgetPredicate(
+          (w) =>
+              w is MarketingQualityOptionCard &&
+              w.title == t.stagingQualityHdTitle,
+        ),
+      );
+      expect(hdCard.selected, isFalse);
+      expect(hdCard.enabled, isFalse);
     });
 
     testWidgets('visual polish regressions: bonus copy, WhatsApp signing banner, Copy icon, 320px/1.5x layout safety', (

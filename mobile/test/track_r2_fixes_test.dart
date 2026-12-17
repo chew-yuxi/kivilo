@@ -955,6 +955,13 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await tester.dragUntilVisible(
+          find.text('Just save property'),
+          find.byType(ListView),
+          const Offset(0, -180),
+        );
+        await tester.tap(find.text('Just save property'));
+        await tester.pumpAndSettle();
         await tester.enterText(
           find.widgetWithText(TextField, 'Street address'),
           '12 Marina Way',

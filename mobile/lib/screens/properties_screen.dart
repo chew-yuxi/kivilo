@@ -297,6 +297,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 propertyAddress: result.address,
                 api: _api,
                 billing: AppleBilling.current ?? PlayBilling.current,
+                promptUploadOnOpen: true,
               ),
             ),
           );
@@ -311,6 +312,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 initialBathrooms: result.bathrooms,
                 initialAgency: agency,
                 country: result.country,
+                initialAgreement: result.extractedAgreement,
+                initialAgreementFiles: result.agreementFiles,
               ),
             ),
           );
@@ -340,6 +343,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 propertyId: result.id,
                 postalCode: result.postalCode,
                 propertyType: result.propertyType,
+                initialAgreement: result.extractedAgreement,
+                initialAgreementFiles: result.agreementFiles,
               ),
             ),
           );
@@ -373,6 +378,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 currency: currencyFor(result.country),
                 defaultLandlordName: result.landlordName,
                 defaultLandlordEmail: result.landlordEmail,
+                initialAgreement: result.extractedAgreement,
+                initialAgreementFiles: result.agreementFiles,
               ),
             ),
           );

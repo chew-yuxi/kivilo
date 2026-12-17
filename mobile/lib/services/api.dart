@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'kivilo_auth.dart';
 
@@ -9,6 +10,7 @@ import '../l10n/l10n.dart';
 import '../config.dart';
 import '../models/addenda.dart';
 import '../models/agency.dart';
+import '../models/agreement_extract.dart';
 import '../models/billing.dart';
 import '../models/cdd.dart';
 import '../models/floor_plan.dart';
@@ -1530,15 +1532,149 @@ class Api {
   }
 
   /// Never saved on the phone: a lookup is only useful with a connection.
-  Future<List<AddressMatch>> searchAddresses(String query) async {
+  Future<List<AddressMatch>> searchAddresses(
+    String query, {
+    String country = 'SG',
+  }) async {
     final response = await _get<List<dynamic>>(
       '/api/v1/addresses',
-      queryParameters: {'q': query},
+      queryParameters: {'q': query, 'country': country},
     );
     return response.data!
         .map((json) => AddressMatch.fromJson(json as Map<String, dynamic>))
         .toList();
   }
+
+  static const _agreementMaxAttachBytes = 10 * 1024 * 1024;
+  static const _supportingDocumentMimes = {
+    'application/pdf',
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+  };
+
+  static String? _mimeFromAgreementExtension(String name) {
+    final lower = name.trim().toLowerCase();
+    if (lower.endsWith('.pdf')) return 'application/pdf';
+    if (lower.endsWith('.heic')) return 'image/heic';
+    if (lower.endsWith('.heif')) return 'image/heif';
+    if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+    if (lower.endsWith('.png')) return 'image/png';
+    if (lower.endsWith('.webp')) return 'image/webp';
+    return null;
+  }
+
+  static String? _sniffAgreementMime(Uint8List bytes) {
+    if (bytes.length >= 5 &&
+        bytes[0] == 0x25 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x44 &&
+        bytes[3] == 0x46 &&
+        bytes[4] == 0x2D) {
+      return 'application/pdf';
+    }
+    if (bytes.length >= 3 &&
+        bytes[0] == 0xFF &&
+        bytes[1] == 0xD8 &&
+        bytes[2] == 0xFF) {
+      return 'image/jpeg';
+    }
+    if (bytes.length >= 4 &&
+        bytes[0] == 0x89 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x4E &&
+        bytes[3] == 0x47) {
+      return 'image/png';
+    }
+    if (bytes.length >= 12 &&
+        bytes[0] == 0x52 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x46 &&
+        bytes[8] == 0x57 &&
+        bytes[9] == 0x45 &&
+        bytes[10] == 0x42 &&
+        bytes[11] == 0x50) {
+      return 'image/webp';
+    }
+    if (bytes.length >= 12 &&
+        bytes[4] == 0x66 &&
+        bytes[5] == 0x74 &&
+        bytes[6] == 0x79 &&
+        bytes[7] == 0x70) {
+      final brand = String.fromCharCodes(bytes.sublist(8, 12)).toLowerCase();
+      if (brand == 'mif1' || brand == 'msf1' || brand == 'heif') {
+        return 'image/heif';
+      }
+      return 'image/heic';
+    }
+    return null;
+  }
+
+  static String _extensionForAgreementMime(String mime) => switch (mime) {
+    'application/pdf' => '.pdf',
+    'image/heic' => '.heic',
+    'image/heif' => '.heif',
+    'image/png' => '.png',
+    'image/webp' => '.webp',
+    'image/jpeg' => '.jpg',
+    _ => '.bin',
+  };
+
+  static ({String name, String? mime}) _detectAgreementFile(
+    XFile file,
+    Uint8List bytes,
+    String fallbackStem,
+  ) {
+    final declared = file.mimeType?.trim().toLowerCase().split(';').first.trim();
+    String? mime;
+    if (declared != null && declared.isNotEmpty) {
+      mime = declared == 'image/jpg' ? 'image/jpeg' : declared;
+    }
+    mime ??=
+        _mimeFromAgreementExtension(file.name) ??
+        _mimeFromAgreementExtension(file.path) ??
+        _sniffAgreementMime(bytes);
+    final rawName = file.name.trim();
+    final name = rawName.isNotEmpty
+        ? rawName
+        : '$fallbackStem${mime != null ? _extensionForAgreementMime(mime) : '.bin'}';
+    return (name: name, mime: mime);
+  }
+
+  /// Extracts property, party, lease amounts, dates, and clause flags from an
+  /// uploaded Tenancy Agreement PDF or up to 6 page photos.
+  Future<AgreementExtractResult> extractTenancyAgreement({
+    required List<XFile> files,
+    String country = 'SG',
+    CancelToken? cancelToken,
+  }) => _call(() async {
+    final formData = FormData();
+    formData.fields.add(MapEntry('country', country));
+    for (var i = 0; i < files.length; i++) {
+      final file = files[i];
+      final bytes = await file.readAsBytes();
+      final detected = _detectAgreementFile(file, bytes, 'agreement-${i + 1}');
+      final mime = detected.mime ?? 'application/octet-stream';
+      formData.files.add(
+        MapEntry(
+          'files',
+          MultipartFile.fromBytes(
+            bytes,
+            filename: detected.name,
+            contentType: DioMediaType.parse(mime),
+          ),
+        ),
+      );
+    }
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/agreements/extract',
+      data: formData,
+      cancelToken: cancelToken,
+      options: Options(receiveTimeout: const Duration(seconds: 90)),
+    );
+    return AgreementExtractResult.fromJson(response.data!);
+  });
 
   Future<List<Contact>> contacts() async {
     const route = '/api/v1/contacts';
@@ -1796,6 +1932,111 @@ class Api {
     _checkOwner(ownerId);
     return SupportingDocuments.fromJson(response.data!);
   });
+
+  Future<SupportingDocuments> prepareAgreementUpload(
+    String tenancyId, {
+    required String? ownerId,
+  }) => _call(() async {
+    _checkOwner(ownerId);
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/tenancies/$tenancyId/documents/agreement',
+      data: const <String, dynamic>{},
+      options: Options(extra: {'expectedOwnerId': ?ownerId}),
+    );
+    _checkOwner(ownerId);
+    return SupportingDocuments.fromJson(response.data!);
+  });
+
+  /// Direct signed-URL upload for a PDF or image into the tenancy's
+  /// agreement slot.
+  Future<SupportingDocuments> uploadAgreementBytes(
+    String tenancyId, {
+    required String clientId,
+    required String fileName,
+    required String mimeType,
+    required Uint8List bytes,
+    required String? ownerId,
+  }) => _call(() async {
+    _checkOwner(ownerId);
+    final prepared = await prepareAgreementUpload(
+      tenancyId,
+      ownerId: ownerId,
+    );
+    final requestId = prepared.agreement.requestId;
+    if (requestId == null) {
+      throw const ApiFailure('Could not prepare tenancy agreement upload.', null);
+    }
+    final metadata = {
+      'clientId': clientId,
+      'fileName': fileName,
+      'mimeType': mimeType,
+      'byteSize': bytes.length,
+    };
+    final uploadRes = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/tenancies/$tenancyId/documents/$requestId/upload-url',
+      data: metadata,
+      options: Options(extra: {'expectedOwnerId': ?ownerId}),
+    );
+    _checkOwner(ownerId);
+    final permission = uploadRes.data!;
+    if (permission['alreadyRegistered'] != true) {
+      if (permission['alreadyUploaded'] != true) {
+        final signedUrl = permission['signedUrl'] as String?;
+        if (signedUrl == null) {
+          throw const ApiFailure('Could not start upload. Try again.', null);
+        }
+        final client = _signedUrlClient();
+        try {
+          await client.put<void>(
+            signedUrl,
+            data: bytes,
+            options: Options(headers: {'Content-Type': mimeType}),
+          );
+        } finally {
+          client.close(force: true);
+        }
+      }
+      await _dio.post<Map<String, dynamic>>(
+        '/api/v1/tenancies/$tenancyId/documents/$requestId/files',
+        data: metadata,
+        options: Options(extra: {'expectedOwnerId': ?ownerId}),
+      );
+    }
+    return supportingDocuments(tenancyId, ownerId: ownerId);
+  });
+
+  /// Best-effort upload of a picked tenancy agreement file into the tenancy's
+  /// agreement slot. Never throws so tenancy creation cannot fail if upload does.
+  Future<bool> attachAgreementFileBestEffort({
+    required String tenancyId,
+    required XFile file,
+    required String clientId,
+    String? ownerId,
+  }) async {
+    try {
+      final bytes = await file.readAsBytes();
+      if (bytes.isEmpty || bytes.length > _agreementMaxAttachBytes) {
+        return false;
+      }
+      final detected = _detectAgreementFile(file, bytes, 'tenancy-agreement');
+      final mimeType = detected.mime;
+      if (mimeType == null || !_supportingDocumentMimes.contains(mimeType)) {
+        return false;
+      }
+      await uploadAgreementBytes(
+        tenancyId,
+        clientId: clientId,
+        fileName: detected.name,
+        mimeType: mimeType,
+        bytes: bytes,
+        ownerId: ownerId ?? currentOwnerId,
+      );
+      return true;
+    } catch (error) {
+      debugPrint('Best-effort agreement attach skipped: $error');
+      return false;
+    }
+  }
 
   Future<SupportingDocuments> preparePriorConditionReport(
     String tenancyId, {

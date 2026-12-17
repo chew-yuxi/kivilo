@@ -13,7 +13,10 @@ class _Api extends Api {
   final answers = <String, Completer<List<AddressMatch>>>{};
 
   @override
-  Future<List<AddressMatch>> searchAddresses(String query) =>
+  Future<List<AddressMatch>> searchAddresses(
+    String query, {
+    String country = 'SG',
+  }) =>
       (answers[query] ??= Completer()).future;
 }
 

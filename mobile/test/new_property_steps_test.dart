@@ -28,7 +28,10 @@ class _PropertyApi extends Api {
   @override
   Future<List<Contact>> contacts() async => contactList;
   @override
-  Future<List<AddressMatch>> searchAddresses(String query) async => [
+  Future<List<AddressMatch>> searchAddresses(
+    String query, {
+    String country = 'SG',
+  }) async => [
     const AddressMatch(
       line1: '8 Scotts Road',
       postalCode: '228238',
@@ -123,12 +126,12 @@ Finder _field(String label) => find.byWidgetPredicate(
 );
 void main() {
   testWidgets(
-    'team first, address lookup and backtracking keep inputs until the final choice',
+    'team first, intent-first goal, address lookup and backtracking keep inputs until submission',
     (t) async {
       final api = _PropertyApi();
       NewPropertyResult? created;
       await _open(t, api, onResult: (v) => created = v);
-      expect(find.text('Step 1 of 4'), findsOneWidget);
+      expect(find.text('Step 1 of 3'), findsOneWidget);
       expect(find.text('Are you working with a team?'), findsOneWidget);
       expect(
         t
@@ -146,6 +149,11 @@ void main() {
       );
       expect(_field('Street address'), findsNothing);
       await _tap(t, 'Next');
+      // Goal step -> pick Check-in -> skip agreement -> Address -> Details
+      expect(find.text('What are you doing today?'), findsOneWidget);
+      await _tap(t, 'Start a check-in');
+      await _tap(t, 'Next');
+      await _tap(t, 'Not yet, enter manually');
       await _tap(t, 'Next');
       expect(find.text('Enter the street address.'), findsOneWidget);
       await t.enterText(_field('Search address or postal code'), 'Scotts');
@@ -181,12 +189,16 @@ void main() {
       );
       await t.tap(find.byType(BackButton));
       await t.pumpAndSettle();
+      await t.tap(find.byType(BackButton));
+      await t.pumpAndSettle();
+      await t.tap(find.byType(BackButton));
+      await t.pumpAndSettle();
       await _tap(t, 'No team (Personal)');
       await _tap(t, 'Next');
       await _tap(t, 'Next');
+      await _tap(t, 'Not yet, enter manually');
       await _tap(t, 'Next');
       expect(api.submissions, isEmpty);
-      await _tap(t, 'Check-in report');
       await _tap(t, 'Create & start check-in');
       expect(api.submissions.single, {
         'line1': '8 Scotts Road',
@@ -206,19 +218,18 @@ void main() {
     (t) async {
       final api = _PropertyApi()..failOnce = true;
       await _open(t, api, country: 'MY', hasTeam: false);
-      expect(find.text('Step 1 of 3'), findsOneWidget);
+      expect(find.text('Step 1 of 2'), findsNothing);
       expect(find.text('No team (Personal)'), findsNothing);
+      await _tap(t, 'Just save property');
+      expect(find.text('Step 2 of 3'), findsOneWidget);
       await t.enterText(_field('Street address'), '8 Jalan Ampang');
       await t.enterText(_field('Postcode'), '1234');
       await _tap(t, 'Next');
       expect(find.text('Enter the 5-digit postcode.'), findsOneWidget);
       await t.enterText(_field('Postcode'), '50450');
       await _tap(t, 'Next');
-      expect(find.text('Step 2 of 3'), findsOneWidget);
-      expect(find.text('HDB'), findsNothing);
-      await _tap(t, 'Next');
       expect(find.text('Step 3 of 3'), findsOneWidget);
-      await _tap(t, 'Property record only');
+      expect(find.text('HDB'), findsNothing);
       await _tap(t, 'Create property');
       expect(find.text('Step 3 of 3'), findsOneWidget);
       await _tap(t, 'Create property');
@@ -233,6 +244,9 @@ void main() {
       final api = _PropertyApi();
       NewPropertyResult? created;
       await _open(t, api, hasTeam: false, onResult: (v) => created = v);
+      await _tap(t, 'Track an active tenancy');
+      await _tap(t, 'Next');
+      await _tap(t, 'Not yet, enter manually');
       await t.enterText(_field('Street address'), '18 Cairnhill Circle');
       await t.enterText(_field('Postal code'), '229767');
       await _tap(t, 'Next');
@@ -242,8 +256,6 @@ void main() {
       final landlordEmailField = _field('Landlord email');
       await t.ensureVisible(landlordEmailField);
       await t.enterText(landlordEmailField, 'Owner@Example.com');
-      await _tap(t, 'Next');
-      await _tap(t, 'Ongoing tenancy');
       await _tap(t, 'Create & add tenancy');
       expect(api.submissions.single, {
         'line1': '18 Cairnhill Circle',
@@ -260,10 +272,11 @@ void main() {
     },
   );
   testWidgets(
-    'tapping Choose from your contacts fills Step 2 landlord fields',
+    'tapping Choose from your contacts fills landlord fields on Details step',
     (t) async {
       final api = _PropertyApi();
       await _open(t, api, hasTeam: false);
+      await _tap(t, 'Just save property');
       await t.enterText(_field('Street address'), '25 Orchard Road');
       await t.enterText(_field('Postal code'), '238801');
       await _tap(t, 'Next');
@@ -273,8 +286,6 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.text('Owner Lim'));
       await t.pumpAndSettle();
-      await _tap(t, 'Next');
-      await _tap(t, 'Property record only');
       await _tap(t, 'Create property');
       expect(api.submissions.single, {
         'line1': '25 Orchard Road',

@@ -38,6 +38,7 @@ class BatchStagingComposerScreen extends StatefulWidget {
     required this.api,
     required this.imageFor,
     this.onUpgrade,
+    this.onUpgradeInline,
     this.initialFiles,
     this.uploadFile,
     this.initialSortOrder = 0,
@@ -53,8 +54,9 @@ class BatchStagingComposerScreen extends StatefulWidget {
   final Api api;
   final ImageProvider Function(String url) imageFor;
   final Future<void> Function()? onUpgrade;
+  final Future<StagingUsage?> Function()? onUpgradeInline;
 
-  /// Non-empty when invoked directly after picking 2+ photos from the phone.
+  /// Non-empty when invoked directly after picking photos from the phone.
   final List<XFile>? initialFiles;
   final Future<MarketingAsset> Function(XFile file, int sortOrder)? uploadFile;
   final int initialSortOrder;
@@ -116,6 +118,8 @@ class _BatchStagingComposerScreenState
   late bool _smartMode;
   _ExistingScope _scope = _ExistingScope.unstaged;
   bool _autoSubmitArmed = false;
+  bool _finishOriginalsWhenUploaded = false;
+  bool _upgradingInline = false;
   bool _submitting = false;
 
   final List<_ComposerSlot> _slots = <_ComposerSlot>[];
@@ -205,12 +209,37 @@ class _BatchStagingComposerScreenState
 
   Future<void> _runUploadWorkers() => _uploadSlots(_slots.toList());
 
+  bool _canAffordCurrentSelection() {
+    final usage = _usageOverride ?? widget.workspace.stagingUsage;
+    final unlimited = usage == null || usage.unlimited;
+    final remaining = usage?.remaining ?? 999;
+    final canHd = usage == null || usage.unlimited || usage.remaining >= 2;
+    final effectiveQuality =
+        (_quality == 'STUDIO_HD' && !canHd) ? 'STANDARD' : _quality;
+    final costPerPhoto = marketingQualityCreditCost(effectiveQuality);
+    final targetCount = math.min(
+      _slots
+          .where((s) => s.uploadState != _UploadState.error && s.stage)
+          .length,
+      _maxBatch,
+    );
+    final totalCost = targetCount * costPerPhoto;
+    return targetCount > 0 && (unlimited || remaining >= totalCost);
+  }
+
+  void _disarmIfUnaffordable() {
+    if (_autoSubmitArmed && !_canAffordCurrentSelection()) {
+      _autoSubmitArmed = false;
+    }
+  }
+
   void _retryFailedUploads() {
     final failed = _slots
         .where((s) => s.uploadState == _UploadState.error && s.file != null)
         .toList();
     if (failed.isEmpty) return;
     setState(() {
+      _autoSubmitArmed = false;
       _uploadFinishedCount = math.max(0, _uploadFinishedCount - failed.length);
       for (final slot in failed) {
         slot.uploadState = _UploadState.uploading;
@@ -302,8 +331,25 @@ class _BatchStagingComposerScreenState
     final stillUploading = _slots.any(
       (s) => s.uploadState == _UploadState.uploading,
     );
-    if (!stillUploading && _autoSubmitArmed && mounted) {
-      unawaited(_submitBatch());
+    if (!stillUploading && mounted) {
+      if (_finishOriginalsWhenUploaded) {
+        final hasFailures = _slots.any(
+          (s) => s.uploadState == _UploadState.error,
+        );
+        if (hasFailures) {
+          setState(() => _finishOriginalsWhenUploaded = false);
+          return;
+        }
+        Navigator.pop(context);
+        return;
+      }
+      if (_autoSubmitArmed) {
+        if (_canAffordCurrentSelection()) {
+          unawaited(_submitBatch());
+        } else {
+          setState(() => _autoSubmitArmed = false);
+        }
+      }
     }
   }
 
@@ -358,6 +404,7 @@ class _BatchStagingComposerScreenState
         }
         slot.style = nextStyle;
       }
+      _disarmIfUnaffordable();
     });
   }
 
@@ -374,6 +421,7 @@ class _BatchStagingComposerScreenState
           slot.style = _defaultStyle;
           slot.reason = null;
         }
+        _disarmIfUnaffordable();
         return;
       }
       final readyRooms = _slots
@@ -399,6 +447,7 @@ class _BatchStagingComposerScreenState
           slot.reason = decision.reason;
         }
       }
+      _disarmIfUnaffordable();
     });
   }
 
@@ -465,7 +514,91 @@ class _BatchStagingComposerScreenState
       slot.stage = choice.$1;
       if (choice.$2 != null) slot.style = choice.$2!;
       slot.reason = choice.$1 ? null : 'Skipped';
+      _disarmIfUnaffordable();
     });
+  }
+
+  Future<void> _confirmLeaveWhileUploading() async {
+    if (_submitting) return;
+    final uploadingCount = _slots
+        .where((s) => s.uploadState == _UploadState.uploading)
+        .length;
+    if (uploadingCount == 0) {
+      if (mounted) Navigator.pop(context);
+      return;
+    }
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Leave while uploading?'),
+        content: Text(
+          '$uploadingCount ${uploadingCount == 1 ? 'photo is' : 'photos are'} still uploading. Leaving now will stop queueing this batch.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Keep uploading'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Leave anyway'),
+          ),
+        ],
+      ),
+    );
+    if (leave == true && mounted) {
+      Navigator.pop(context);
+    }
+  }
+
+  void _keepOriginalsOnly() {
+    final uploadingCount = _slots
+        .where((s) => s.uploadState == _UploadState.uploading)
+        .length;
+    if (uploadingCount == 0) {
+      if (mounted) Navigator.pop(context);
+      return;
+    }
+    HapticFeedback.selectionClick();
+    setState(() {
+      _autoSubmitArmed = false;
+      _finishOriginalsWhenUploaded = true;
+    });
+  }
+
+  Future<void> _handleInlineUpgrade() async {
+    if (_upgradingInline) return;
+    if (widget.onUpgradeInline != null) {
+      setState(() => _upgradingInline = true);
+      try {
+        final fresh = await widget.onUpgradeInline!();
+        if (!mounted) return;
+        if (fresh != null) {
+          setState(() {
+            _usageOverride = fresh;
+            if (_quality == 'STUDIO_HD' &&
+                !fresh.unlimited &&
+                fresh.remaining < 2) {
+              _quality = 'STANDARD';
+            }
+            _disarmIfUnaffordable();
+          });
+        }
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(plainError(error))),
+          );
+        }
+      } finally {
+        if (mounted) setState(() => _upgradingInline = false);
+      }
+      return;
+    }
+    if (widget.onUpgrade != null && mounted) {
+      Navigator.pop(context);
+      unawaited(widget.onUpgrade!());
+    }
   }
 
   Future<void> _submitBatch() async {
@@ -475,7 +608,10 @@ class _BatchStagingComposerScreenState
         .length;
     if (uploadingCount > 0) {
       HapticFeedback.selectionClick();
-      setState(() => _autoSubmitArmed = !_autoSubmitArmed);
+      setState(() {
+        _autoSubmitArmed = !_autoSubmitArmed;
+        if (_autoSubmitArmed) _finishOriginalsWhenUploaded = false;
+      });
       return;
     }
 
@@ -488,6 +624,9 @@ class _BatchStagingComposerScreenState
     ].take(_maxBatch).toList();
 
     if (items.isEmpty) {
+      if (_autoSubmitArmed) {
+        setState(() => _autoSubmitArmed = false);
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('No uploaded photos selected to stage.'),
@@ -547,17 +686,16 @@ class _BatchStagingComposerScreenState
       }
       final latestUsage = _usageOverride ?? widget.workspace.stagingUsage;
       final canUpgrade = latestUsage?.canUpgrade ?? false;
+      final hasUpgrade =
+          canUpgrade &&
+          (widget.onUpgradeInline != null || widget.onUpgrade != null);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(plainError(error)),
-          action: is403 && canUpgrade && widget.onUpgrade != null
+          action: is403 && hasUpgrade
               ? SnackBarAction(
                   label: t.upgradeShort,
-                  onPressed: () {
-                    if (!mounted) return;
-                    Navigator.pop(context);
-                    unawaited(widget.onUpgrade!());
-                  },
+                  onPressed: () => unawaited(_handleInlineUpgrade()),
                 )
               : null,
         ),
@@ -603,6 +741,10 @@ class _BatchStagingComposerScreenState
         .where((s) => s.uploadState != _UploadState.error && !s.stage)
         .length;
     final canUpgrade = usage?.canUpgrade ?? false;
+    final hasUpgradeAction =
+        canUpgrade &&
+        (widget.onUpgradeInline != null || widget.onUpgrade != null);
+    final canCapToAffordable = maxAffordable > 0 && !needsMoreSeats;
 
     final selectedScopeCount = widget.preselectedIds?.length ?? 0;
     final unstagedScopeCount = widget.initialGroups
@@ -613,24 +755,41 @@ class _BatchStagingComposerScreenState
     final photoWord = targetCount == 1 ? 'photo' : 'photos';
     final creditWord = totalCost == 1 ? 'credit' : 'credits';
 
-    return Scaffold(
+    return PopScope<BatchComposerOutcome>(
+      canPop: !_submitting && uploadingCount == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || _submitting) return;
+        if (uploadingCount > 0) {
+          unawaited(_confirmLeaveWhileUploading());
+        }
+      },
+      child: Scaffold(
       backgroundColor: kivilo.canvas,
       appBar: AppBar(
         centerTitle: false,
         leading: IconButton(
           tooltip: t.cancel,
           icon: const Icon(Icons.close),
-          onPressed: () => Navigator.pop(context),
+          onPressed: _submitting ? null : _confirmLeaveWhileUploading,
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Batch virtual staging'),
+            const Text(
+              'Batch virtual staging',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             Text(
               uploadingCount > 0
-                  ? 'Uploading ${_uploadFinishedCount + 1} of ${_slots.length}... pick styles now'
+                  ? 'Uploading ${math.min(_uploadFinishedCount + 1, _slots.length)} of ${_slots.length}... pick styles now'
                   : 'Runs in background, safe to leave',
-              style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.bodySmall?.copyWith(
+                color: kivilo.inkSecondary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ],
         ),
@@ -643,126 +802,193 @@ class _BatchStagingComposerScreenState
           ),
         ),
         child: KiviloActionFooter(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (hasShortfall) ...[
-                KiviloNotice(
-                  tone: KiviloTone.warning,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        needsMoreSeats
-                            ? t.stagingBatchAddSeatsNote
-                            : maxAffordable > 0
-                            ? t.stagingBatchNeedsCredits(totalCost, remaining)
-                            : usage.isTrial && remaining <= 0
-                            ? t.stagingTrialUsedBatchPrompt(usage.limit)
-                            : t.stagingBatchNeedsPerPhoto(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.56,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (hasShortfall) ...[
+                    KiviloNotice(
+                      tone: KiviloTone.warning,
+                      child: needsMoreSeats
+                          ? Text(
+                              t.stagingBatchAddSeatsNote,
+                              style: text.bodySmall?.copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            )
+                          : maxAffordable > 0
+                          ? Text(
+                              t.stagingBatchNeedsCredits(
+                                totalCost,
+                                remaining,
+                              ),
+                              style: text.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            )
+                          : remaining <= 0
+                          ? Text(
+                              canUpgrade
+                                  ? '0 credits left. Upgrade to stage these rooms, or keep the originals for free.'
+                                  : '0 credits left for this cycle. Keep the originals for free or check Account.',
+                              style: text.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            )
+                          : Text(
+                              t.stagingBatchNeedsPerPhoto(
                                 costPerPhoto,
                                 remaining,
                               ),
-                      ),
-                      const SizedBox(height: 8),
-                      if (maxAffordable > 0 && !needsMoreSeats)
-                        OutlinedButton(
-                          onPressed: () => _capFirstN(maxAffordable),
-                          child: Text(
-                            t.stagingBatchStageFirst(maxAffordable),
+                              style: text.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  if (_autoSubmitArmed && uploadingCount > 0) ...[
+                    KiviloNotice(
+                      tone: KiviloTone.info,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        children: [
+                          Text(
+                            'Queued. Starting automatically after $uploadingCount remaining ${uploadingCount == 1 ? 'upload' : 'uploads'}.',
+                            style: const TextStyle(
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
                           ),
-                        )
-                      else if (canUpgrade && widget.onUpgrade != null)
-                        OutlinedButton(
-                          onPressed: () {
-                            if (!mounted) return;
-                            Navigator.pop(context);
-                            unawaited(widget.onUpgrade!());
-                          },
-                          child: Text(t.upgradeToPro),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-              ],
-              if (_autoSubmitArmed && uploadingCount > 0) ...[
-                KiviloNotice(
-                  tone: KiviloTone.info,
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    children: [
-                      Text(
-                        'Queued. Starting automatically after $uploadingCount remaining ${uploadingCount == 1 ? 'upload' : 'uploads'}.',
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              minimumSize: const Size(0, 32),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            onPressed: () =>
+                                setState(() => _autoSubmitArmed = false),
+                            child: const Text('Cancel auto-start'),
+                          ),
+                        ],
                       ),
-                      TextButton(
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  if (!hasShortfall) ...[
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        Text(
+                          [
+                            '$targetCount $photoWord, $totalCost $creditWord',
+                            if (skippedCount > 0) '$skippedCount skipped',
+                          ].join(', '),
+                          style: text.titleSmall?.copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          unlimited
+                              ? 'Unlimited plan'
+                              : '${math.max(0, remaining - totalCost)} left after',
+                          style: text.bodySmall?.copyWith(
+                            color: kivilo.inkSecondary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  if (hasShortfall && hasUpgradeAction)
+                    FilledButton(
+                      onPressed: _upgradingInline
+                          ? null
+                          : () => unawaited(_handleInlineUpgrade()),
+                      child: Text(
+                        _upgradingInline ? 'Checking plan...' : t.upgradeToPro,
+                      ),
+                    )
+                  else
+                    FilledButton.icon(
+                      onPressed: (_submitting || !canAffordAll)
+                          ? null
+                          : _submitBatch,
+                      icon: const Icon(Icons.bolt_outlined, size: 18),
+                      label: Text(
+                        _submitting
+                            ? 'Queueing batch...'
+                            : !canAffordAll
+                            ? (targetCount == 0
+                                  ? 'Select photos to stage'
+                                  : t.stagingNotEnoughCredits)
+                            : _autoSubmitArmed && uploadingCount > 0
+                            ? 'Queued: stage $targetCount $photoWord'
+                            : uploadingCount > 0
+                            ? 'Upload & stage $targetCount $photoWord'
+                            : unlimited
+                            ? 'Stage $targetCount $photoWord'
+                            : 'Stage $targetCount $photoWord ($totalCost $creditWord)',
+                      ),
+                    ),
+                  if (hasShortfall && canCapToAffordable) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: () => _capFirstN(maxAffordable),
+                      child: Text(t.stagingBatchStageFirst(maxAffordable)),
+                    ),
+                  ],
+                  if (_isDropMode) ...[
+                    const SizedBox(height: 4),
+                    Center(
+                      child: TextButton(
                         style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          minimumSize: const Size(0, 32),
+                          backgroundColor: Colors.transparent,
+                          foregroundColor: kivilo.inkSecondary,
+                          minimumSize: const Size(44, 44),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        onPressed: () =>
-                            setState(() => _autoSubmitArmed = false),
-                        child: const Text('Cancel auto-start'),
+                        onPressed:
+                            (_submitting ||
+                                (_finishOriginalsWhenUploaded &&
+                                    uploadingCount > 0))
+                            ? null
+                            : _keepOriginalsOnly,
+                        child: Text(
+                          _finishOriginalsWhenUploaded && uploadingCount > 0
+                              ? 'Finishing upload, then keeping originals...'
+                              : 'Keep originals only (free)',
+                          textAlign: TextAlign.center,
+                        ),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-              ],
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  Text(
-                    [
-                      '$targetCount $photoWord, $totalCost $creditWord',
-                      if (skippedCount > 0) '$skippedCount skipped',
-                    ].join(', '),
-                    style: text.titleSmall?.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                      fontWeight: FontWeight.w700,
                     ),
-                  ),
-                  Text(
-                    unlimited
-                        ? 'Unlimited plan'
-                        : '${math.max(0, remaining - totalCost)} left after',
-                    style: text.bodySmall?.copyWith(
-                      color: hasShortfall ? kivilo.amber : kivilo.inkSecondary,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  ],
                 ],
               ),
-              const SizedBox(height: 10),
-              FilledButton.icon(
-                onPressed: (_submitting || !canAffordAll) ? null : _submitBatch,
-                icon: const Icon(Icons.bolt_outlined, size: 18),
-                label: Text(
-                  _submitting
-                      ? 'Queueing batch...'
-                      : !canAffordAll
-                      ? (targetCount == 0
-                            ? 'Select photos to stage'
-                            : t.stagingNotEnoughCredits)
-                      : _autoSubmitArmed && uploadingCount > 0
-                      ? 'Armed: stage $targetCount $photoWord'
-                      : uploadingCount > 0
-                      ? 'Upload & stage $targetCount $photoWord'
-                      : unlimited
-                      ? 'Stage $targetCount $photoWord'
-                      : 'Stage $targetCount $photoWord ($totalCost $creditWord)',
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -771,16 +997,17 @@ class _BatchStagingComposerScreenState
         child: ListView(
           padding: kiviloScreenPadding,
           children: [
-            if (_isDropMode && _slots.isNotEmpty) ...[
+            if (_isDropMode && uploadingCount > 0) ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(99),
                 child: LinearProgressIndicator(
-                  value: uploadingCount == 0
-                      ? 1.0
-                      : (_uploadFinishedCount / _slots.length).clamp(0.05, 1.0),
+                  value: (_uploadFinishedCount / _slots.length).clamp(
+                    0.05,
+                    1.0,
+                  ),
                   minHeight: 4,
                   backgroundColor: kivilo.surfaceRaised,
-                  color: uploadingCount == 0 ? kivilo.green : kivilo.ctaBg,
+                  color: kivilo.ctaBg,
                 ),
               ),
               const SizedBox(height: 12),
@@ -898,7 +1125,7 @@ class _BatchStagingComposerScreenState
               ),
             ),
             const SizedBox(height: 14),
-            Text('Render quality', style: text.titleSmall),
+            Text('Photo quality', style: text.titleSmall),
             const SizedBox(height: 6),
             IntrinsicHeight(
               child: Row(
@@ -912,7 +1139,10 @@ class _BatchStagingComposerScreenState
                       enabled: canStandard,
                       onTap: () {
                         HapticFeedback.selectionClick();
-                        setState(() => _quality = 'STANDARD');
+                        setState(() {
+                          _quality = 'STANDARD';
+                          _disarmIfUnaffordable();
+                        });
                       },
                     ),
                   ),
@@ -927,7 +1157,10 @@ class _BatchStagingComposerScreenState
                       enabled: canHd,
                       onTap: () {
                         HapticFeedback.selectionClick();
-                        setState(() => _quality = 'STUDIO_HD');
+                        setState(() {
+                          _quality = 'STUDIO_HD';
+                          _disarmIfUnaffordable();
+                        });
                       },
                     ),
                   ),
@@ -935,7 +1168,12 @@ class _BatchStagingComposerScreenState
               ),
             ),
             const SizedBox(height: 16),
-            Text('Photos in this batch (${_slots.length})', style: text.titleSmall),
+            Text(
+              'Photos in this batch (${_slots.length})',
+              style: text.titleSmall?.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
             const SizedBox(height: 8),
             LayoutBuilder(
               builder: (context, constraints) {
@@ -978,6 +1216,7 @@ class _BatchStagingComposerScreenState
           ],
         ),
       ),
+      ),
     );
   }
 }
@@ -1000,10 +1239,9 @@ class _StylePillButton extends StatelessWidget {
     return Material(
       color: selected ? kivilo.roseBlush : kivilo.surface,
       shape: StadiumBorder(
-        side: BorderSide(
-          color: selected ? kivilo.accent : kivilo.hairline,
-          width: selected ? 1.5 : 1,
-        ),
+        side: selected
+            ? BorderSide(color: kivilo.accent, width: 1.5)
+            : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1044,10 +1282,9 @@ class _StyleOptionTile extends StatelessWidget {
       color: selected ? kivilo.roseBlush : kivilo.surfaceRaised,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: selected ? kivilo.accent : kivilo.hairline,
-          width: selected ? 1.5 : 1,
-        ),
+        side: selected
+            ? BorderSide(color: kivilo.accent, width: 1.5)
+            : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
