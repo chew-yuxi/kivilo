@@ -302,7 +302,8 @@ export async function enqueueMarketingStagingBatch(
       const recentDebits = await tx.stagingCreditLedger.count({
         where: {
           stakeholderId: actorId,
-          status: { in: ['RESERVED', 'COMMITTED'] },
+          // Attempts, not charges: a refunded failure still cost a render, so retrying
+          // a photo that keeps failing cannot run unbounded.
           delta: { lt: 0 },
           createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) },
         },

@@ -207,6 +207,19 @@ describe('marketing media integration', () => {
 
     // 4. Virtual staging with mocked transport (never calls live Gemini API)
     const stagedBytes = await sampleJpeg(180, 175, 165)
+    // A failed render is refunded but still counts toward the hourly limit below.
+    await expect(
+      stageMarketingAsset(property.id, registered.id, agent.id, { style: 'JAPANDI' }, {
+        transport: async () => {
+          throw new MarketingMediaError('staging_failed', 'Render failed')
+        },
+        hourlyLimit: 2,
+      }),
+    ).rejects.toMatchObject({ code: 'staging_failed' })
+    expect(await db.stagingCreditLedger.count({
+      where: { stakeholderId: agent.id, status: 'REFUNDED' },
+    })).toBe(1)
+
     const staged = await stageMarketingAsset(
       property.id,
       registered.id,
@@ -218,14 +231,14 @@ describe('marketing media integration', () => {
           expect(prompt).toContain('CRITICAL GEOMETRY, DIMENSION & SCALE LOCK')
           return { bytes: stagedBytes, mimeType: 'image/jpeg' }
         },
-        hourlyLimit: 1,
+        hourlyLimit: 2,
       },
     )
     expect(staged.variant).toBe('STAGED')
     expect(staged.stagingStyle).toBe('JAPANDI')
     expect(staged.sourceAssetId).toBe(registered.id)
 
-    // 5. Hourly per-agent rate limit enforced
+    // 5. Hourly per-agent rate limit enforced, counting the refunded attempt
     await expect(
       stageMarketingAsset(
         property.id,
@@ -234,10 +247,10 @@ describe('marketing media integration', () => {
         { style: 'MINIMALIST' },
         {
           transport: async () => ({ bytes: stagedBytes, mimeType: 'image/jpeg' }),
-          hourlyLimit: 1,
+          hourlyLimit: 2,
         },
       ),
-    ).rejects.toBeInstanceOf(MarketingMediaError)
+    ).rejects.toMatchObject({ code: 'staging_rate_limited' })
 
     // 6. Delete creates StoragePurge tombstones and PropertyEvent
     await deleteMarketingAsset(property.id, staged.id, agent.id)
