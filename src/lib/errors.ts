@@ -2,12 +2,14 @@ import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { sendErrorAlert } from '@/lib/email'
+import { alertErrors } from '@/lib/live-alerts'
 import type { ErrorSource } from '@/generated/prisma'
 
 /// Error tracking, in our own database. The server records what it throws through
 /// `src/instrumentation.ts` and `authed`; an agent's browser and the app post the rest to
 /// `/api/v1/errors`. Every occurrence is a row, grouped by fingerprint when read, and a
-/// cron emails each kind of error the first time it is seen.
+/// cron emails each kind of error the first time it is seen. `live-alerts.ts` pings the
+/// owner on Telegram as each one is recorded.
 
 const RETENTION_DAYS = 90
 
@@ -92,6 +94,7 @@ export async function recordClientErrors(stakeholderId: string, body: unknown, u
     }),
     skipDuplicates: true,
   })
+  if (count) await alertErrors(errors.map((error) => error.id))
   return count
 }
 
@@ -106,7 +109,7 @@ export async function recordServerError(
     : { name: 'NonError', message: String(error), stack: undefined }
   const path = redactPath(at.path)
   const message = redactSecrets(raw)
-  await db.errorEvent.create({
+  const { id } = await db.errorEvent.create({
     data: {
       source: 'SERVER',
       context: at.context,
@@ -123,7 +126,9 @@ export async function recordServerError(
       stakeholderId: at.stakeholderId ?? null,
       occurredAt: new Date(),
     },
+    select: { id: true },
   })
+  await alertErrors([id])
 }
 
 /// Emails each kind of error the first time it is seen, then stamps everything pending,

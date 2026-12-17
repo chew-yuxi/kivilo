@@ -12,6 +12,7 @@ import { rewardReferralIfEligible } from '@/lib/referrals'
 import { scheduleNotificationDelivery } from '@/lib/notification-outbox'
 import { downloadCapture, removeCaptures, uploadBytes } from '@/lib/storage'
 import { MarketingMediaError } from '@/lib/marketing-media-errors'
+import { alertStagingFailed } from '@/lib/live-alerts'
 import {
   expectedMarketingPath,
   lockMarketingProperty,
@@ -480,11 +481,12 @@ export async function notifyIfBatchComplete(batchId: string): Promise<boolean> {
 class StaleStagingLeaseError extends Error {}
 
 async function failClaimedJob(
-  jobId: string,
-  batchId: string,
+  job: { id: string; batchId: string; requestedById: string; propertyId: string },
   errorMessage: string,
   expectedAttempt?: number,
+  alertReason = errorMessage,
 ): Promise<boolean> {
+  const jobId = job.id
   const updatedCount = await db.$transaction(async (tx) => {
     const updated = await tx.marketingStagingJob.updateMany({
       where: {
@@ -510,7 +512,8 @@ async function failClaimedJob(
     return updated.count
   })
   if (updatedCount === 0) return false
-  await notifyIfBatchComplete(batchId).catch((err) => {
+  await alertStagingFailed({ actorId: job.requestedById, propertyId: job.propertyId, reason: alertReason })
+  await notifyIfBatchComplete(job.batchId).catch((err) => {
     console.error('Batch notification check failed:', err)
   })
   return true
@@ -650,7 +653,12 @@ async function executeClaimedStagingJob(
       error instanceof MarketingMediaError
         ? error.message
         : 'Virtual staging could not finish this photo. Your credit was refunded.'
-    await failClaimedJob(job.id, job.batchId, message, job.attempts)
+    await failClaimedJob(
+      job,
+      message,
+      job.attempts,
+      error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+    )
     return 'FAILED'
   }
 }
@@ -684,7 +692,7 @@ export async function processStagingJobs(
       status: 'PROCESSING',
       leaseUntil: { lt: now },
     },
-    select: { id: true, batchId: true, attempts: true },
+    select: { id: true, batchId: true, attempts: true, requestedById: true, propertyId: true },
     orderBy: { createdAt: 'asc' },
     take: 50,
   })
@@ -692,8 +700,7 @@ export async function processStagingJobs(
     try {
       if (job.attempts >= STAGING_JOB_MAX_ATTEMPTS) {
         const didTimeout = await failClaimedJob(
-          job.id,
-          job.batchId,
+          job,
           'Virtual staging timed out. Your credit was refunded.',
         )
         if (didTimeout) timedOut += 1

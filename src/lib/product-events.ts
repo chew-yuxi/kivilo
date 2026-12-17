@@ -1,5 +1,6 @@
 import { db } from '@/lib/db'
 import { productEventBatch } from '@/lib/product-event-keys'
+import { alertLimitHits } from '@/lib/live-alerts'
 
 export async function recordProductEvents(stakeholderId: string, body: unknown) {
   const { source, events } = productEventBatch.parse(body)
@@ -13,6 +14,7 @@ export async function recordProductEvents(stakeholderId: string, body: unknown) 
     })),
     skipDuplicates: true,
   })
+  if (count) await alertLimitHits(stakeholderId, events)
   return count
 }
 

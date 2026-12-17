@@ -688,7 +688,10 @@ file in place of `localStorage`: Flutter's and the platform's uncaught errors, a
 signal is not a bug. Signed storage URLs quote their token as a JWT, so `redactSecrets`
 cuts JWTs from every message and stack before they are stored or mailed.
 Every 15 minutes `/api/internal/errors` emails `ERROR_ALERT_TO` once per new fingerprint,
-then deletes anything over 90 days, as the privacy page promises. Never store a
+then deletes anything over 90 days, as the privacy page promises. The owner also gets a Telegram
+ping the moment it happens (`src/lib/live-alerts.ts`, through the existing support bot
+and chat): each recorded error whose kind was quiet for ten minutes, each refunded
+staging failure, and each free limit a person meets (once an hour per limit). Never store a
 `/reports/[token]` path unredacted: `redactPath` is the guard.
 
 Usage events use the strict screen-category allowlist in `product-event-keys.ts`, never

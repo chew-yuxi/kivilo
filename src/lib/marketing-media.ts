@@ -28,6 +28,7 @@ import {
   uploadBytes,
 } from '@/lib/storage'
 import { MarketingMediaError } from '@/lib/marketing-media-errors'
+import { alertStagingFailed } from '@/lib/live-alerts'
 import { rewardReferralIfEligible } from '@/lib/referrals'
 import type {
   MarketingAssetVariant,
@@ -2229,6 +2230,10 @@ export async function stageMarketingAsset(
     }
     if (uploadedPaths.length) {
       await removeCaptures(uploadedPaths).catch(() => {})
+    }
+    // Anything else is a 500, which the error ping already reports.
+    if (error instanceof MarketingMediaError) {
+      await alertStagingFailed({ actorId, propertyId, reason: error.message })
     }
     throw error
   }
