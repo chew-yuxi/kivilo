@@ -12,6 +12,7 @@ import {
   upsertPropertyListing,
 } from '@/lib/listings'
 import { stageMarketingAsset } from '@/lib/marketing-media'
+import { FREE_MONTHLY_STAGINGS } from '@/lib/plan-limits'
 import { recallOrReopenInspection } from '@/lib/actions'
 
 let activeAgent: { id: string; email: string } | null = null
@@ -193,10 +194,12 @@ describe('property-first, trackable listings, staging cap, and recall/reopen', (
     )
     const fakeTransport = async () => ({ bytes: fakeJpg, mimeType: 'image/jpeg' })
 
-    // 1 free staging credit succeeds
-    await stageMarketingAsset(prop.id, orig.id, agent.id, { style: 'MODERN_CONDO' }, { transport: fakeTransport })
+    // Every free staging credit succeeds
+    for (let i = 0; i < FREE_MONTHLY_STAGINGS; i += 1) {
+      await stageMarketingAsset(prop.id, orig.id, agent.id, { style: 'MODERN_CONDO' }, { transport: fakeTransport })
+    }
 
-    // 2nd staging hits the Free cap of 1 credit
+    // The next staging hits the Free cap
     await expect(
       stageMarketingAsset(prop.id, orig.id, agent.id, { style: 'JAPANDI' }, { transport: fakeTransport }),
     ).rejects.toThrow(/free staging credit/)

@@ -161,7 +161,7 @@ describe('Apple entitlement boundary', () => {
     for (const status of ['APPLE_ACTIVE', 'APPLE_CANCELED', 'APPLE_GRACE_PERIOD', 'APPLE_BILLING_RETRY']) {
       state.state = status
       await verifyApplePurchase(id)
-      await expect(startCheckout()).rejects.toThrow('Manage your existing app store subscription')
+      await expect(startCheckout()).rejects.toThrow('Manage your existing subscription before changing billing providers')
       await expect(preparePlayPurchase('kivilo_pro', null)).rejects.toMatchObject({ code: 'billing_conflict' })
     }
   })

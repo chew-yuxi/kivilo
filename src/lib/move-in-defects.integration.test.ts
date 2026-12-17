@@ -5,6 +5,8 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 vi.mock('@/lib/storage', () => ({
   captureExists: vi.fn(async () => true),
+  copyCapture: vi.fn(async (_from: string, to: string) => to),
+  removeCaptures: vi.fn(async () => {}),
   captureInfo: vi.fn(async (path: string) => ({
     size: 120,
     contentType: path.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg',

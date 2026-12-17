@@ -59,6 +59,17 @@ describe('API error mapping', () => {
     })
   })
 
+  it('answers the billing provider switch refusal as a 409, not a 500', async () => {
+    const message = 'Manage your existing subscription before changing billing providers'
+    const route = authed(async () => { throw new Error(message) })
+    const response = await route(new Request('https://kivilo.example/api/v1/synthetic'), {
+      params: Promise.resolve({}),
+    })
+
+    expect(response.status).toBe(409)
+    expect(await response.json()).toEqual({ error: 'invalid_state', message })
+  })
+
   it('maps previously unmapped validation and AI copy errors to verbose 4xx/5xx responses instead of 500', async () => {
     const validation = authed(async () => {
       throw new Error('The tenancy must end after it starts')

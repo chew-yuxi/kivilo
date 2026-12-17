@@ -1450,14 +1450,8 @@ export async function registerMaintenanceEvidence(caseId: string, stakeholderId:
     throw new Error('Uploaded file does not match its declared type.')
   }
 
-  let storedPath = input.storagePath
-  let copiedFinalPath: string | null = null
-  if (typeof copyCapture === 'function') {
-    const finalPath = `maintenance/${caseId}/verified-${randomUUID()}.${ext}`
-    await copyCapture(input.storagePath, finalPath, input.mimeType)
-    storedPath = finalPath
-    copiedFinalPath = finalPath
-  }
+  const storedPath = `maintenance/${caseId}/verified-${randomUUID()}.${ext}`
+  await copyCapture(input.storagePath, storedPath, input.mimeType)
 
   try {
     const result = await db.$transaction(async (tx) => {
@@ -1486,16 +1480,10 @@ export async function registerMaintenanceEvidence(caseId: string, stakeholderId:
       })
       return { outcome: { id: created.id, annotationsApplied: true }, createdNew: true }
     })
-    if (result.createdNew && copiedFinalPath) {
-      await cleanupPath(input.storagePath)
-    } else if (!result.createdNew && copiedFinalPath) {
-      await cleanupPath(copiedFinalPath)
-    }
+    await cleanupPath(result.createdNew ? input.storagePath : storedPath)
     return result.outcome
   } catch (error) {
-    if (copiedFinalPath) {
-      await cleanupPath(copiedFinalPath)
-    }
+    await cleanupPath(storedPath)
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       const raced = await db.maintenanceEvidence.findUnique({ where: { clientId: input.clientId } })
       if (raced) return existingResult(raced)

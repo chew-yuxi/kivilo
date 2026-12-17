@@ -12,7 +12,7 @@ import { currentStakeholder, requireAgent } from '@/lib/auth'
 import { createInspection } from '@/lib/actions'
 import { changeAgencyMember, respondAgencyInvitation } from '@/lib/agency-actions'
 import { createRenewal } from '@/lib/renewal-actions'
-import { resolveBillingWorkspace, workspacePlan } from '@/lib/plan'
+import { FREE_ACTIVE_PROPERTIES, resolveBillingWorkspace, workspacePlan } from '@/lib/plan'
 import { GET as planRoute } from '@/app/api/v1/me/plan/route'
 import type { AgencyRole, Stakeholder } from '@/generated/prisma'
 
@@ -79,8 +79,10 @@ describe('operational agency plans', () => {
     await property(owner, second.id)
     await db.subscription.create({ data: { agencyId: first.id, plan: 'PRO', seats: 2, status: 'comped', managedById: owner.id } })
 
-    expect(await workspacePlan(owner, null)).toMatchObject({ plan: 'FREE', active: 1 })
-    expect(await workspacePlan(owner, second.id)).toMatchObject({ plan: 'FREE', active: 1 })
+    // Free counts once across Personal and every Free team the owner manages (the
+    // second team here); the paid first team is its own pool.
+    expect(await workspacePlan(owner, null)).toMatchObject({ plan: 'FREE', active: 2 })
+    expect(await workspacePlan(owner, second.id)).toMatchObject({ plan: 'FREE', active: 2 })
     expect(await workspacePlan(owner, first.id)).toMatchObject({ plan: 'PRO', active: 2, unlimitedProperties: true, isManager: true })
     expect(await workspacePlan(colleague, first.id)).toMatchObject({ plan: 'PRO', active: 2, unlimitedProperties: true, isManager: false })
     expect(await resolveBillingWorkspace(colleague, first.id)).toMatchObject({ canManage: false, seatsNeeded: 2, workspaceKey: `agency:${first.id}` })
@@ -154,7 +156,7 @@ describe('operational agency plans', () => {
     const owner = await person()
     const office = await agency(owner)
     const current = await property(owner, office.id)
-    for (let i = 1; i < 5; i += 1) await property(owner, office.id)
+    for (let i = 1; i < FREE_ACTIVE_PROPERTIES; i += 1) await property(owner, office.id)
     const ended = await property(owner, office.id)
     await db.inspection.create({ data: { tenancyId: ended.tenancies[0].id, kind: 'CHECK_OUT', status: 'COMPLETED', conductedById: owner.id } })
     as(owner)
@@ -164,6 +166,6 @@ describe('operational agency plans', () => {
     await expect(createRenewal(current.tenancies[0].id, {
       startDate: '2099-02-01', endDate: '2100-01-01', monthlyRent: '3000', deposit: '6000',
     })).resolves.toEqual(expect.any(String))
-    expect(await workspacePlan(owner, office.id)).toMatchObject({ active: 5, limit: 5 })
+    expect(await workspacePlan(owner, office.id)).toMatchObject({ active: FREE_ACTIVE_PROPERTIES, limit: FREE_ACTIVE_PROPERTIES })
   })
 })

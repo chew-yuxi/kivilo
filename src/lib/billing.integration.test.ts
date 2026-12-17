@@ -832,7 +832,7 @@ describe('operational team billing', () => {
     paid(`sub_agency_${tag}`, { agencyId: agency.id }, owner.id, 3)
     await syncSubscription(`sub_agency_${tag}`)
     expect(await workspacePlan(teammate, agency.id)).toMatchObject({ plan: 'PRO', unlimitedProperties: true, isManager: false })
-    expect(await workspacePlan(owner, null)).toMatchObject({ plan: 'FREE', limit: 5 })
+    expect(await workspacePlan(owner, null)).toMatchObject({ plan: 'FREE', limit: FREE_ACTIVE_PROPERTIES })
     as(teammate)
     await expect(openBillingPortal(form)).rejects.toThrow('Not found')
     as(owner)

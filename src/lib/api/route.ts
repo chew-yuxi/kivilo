@@ -180,7 +180,7 @@ export function authed<P>(
       if (/move-in (?:defect window|notice|notices|defect)|repair was not recorded as a move-in/i.test(message)) {
         return Response.json({ error: 'invalid_state', message }, { status: 409 })
       }
-      if (/not awaiting signature|already countersigned|Report is not countersigned|already signed|no email on file|Only a completed check-in|Only a countersigned (?:report|check-in)|Complete the check-out inventory before publishing|Findings require a reviewed|Share link changed|Save your agency name|Tenancy details are fixed|Property details are fixed|Account is scheduled for deletion|Manage your existing app store subscription|This plan is already on Pro|Only the member who manages billing can subscribe|Pro is not on sale yet|Workspace already pays through an app store/i.test(message)) {
+      if (/not awaiting signature|already countersigned|Report is not countersigned|already signed|no email on file|Only a completed check-in|Only a countersigned (?:report|check-in)|Complete the check-out inventory before publishing|Findings require a reviewed|Share link changed|Save your agency name|Tenancy details are fixed|Property details are fixed|Account is scheduled for deletion|Manage your existing (?:app store )?subscription|This plan is already on Pro|Only the member who manages billing can subscribe|Pro is not on sale yet|Workspace already pays through an app store/i.test(message)) {
         return Response.json({ error: 'invalid_state', message }, { status: 409 })
       }
       console.error('API route failed:', error)
