@@ -379,6 +379,7 @@
   "open": "Open",
   "homeTitle": "Home",
   "notifications": "Notifications",
+  "drawerMaintenance": "Maintenance",
   "homeUrgentServices": "Urgent services",
   "homeInspections": "Inspections",
   "homeWorkspaceFailed": "Could not load your teams",

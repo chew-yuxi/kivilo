@@ -606,6 +606,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifications => 'Notifications';
 
   @override
+  String get drawerMaintenance => 'Maintenance';
+
+  @override
   String get homeUrgentServices => 'Urgent services';
 
   @override

@@ -23,6 +23,7 @@ class KiviloAccountDrawer extends StatelessWidget {
     required this.onTeams,
     required this.onClientChecks,
     required this.onNotifications,
+    required this.onRepairs,
     required this.onServices,
     required this.onHelp,
   });
@@ -37,6 +38,7 @@ class KiviloAccountDrawer extends StatelessWidget {
   final VoidCallback onTeams;
   final VoidCallback onClientChecks;
   final VoidCallback onNotifications;
+  final VoidCallback onRepairs;
   final VoidCallback onServices;
   final VoidCallback onHelp;
 
@@ -178,14 +180,33 @@ class KiviloAccountDrawer extends StatelessWidget {
                       onTap: () => navigate(onNotifications),
                     ),
                     if (work)
-                      _DrawerNavItem(
+                      _DrawerGroup(
                         icon: Icon(
                           Icons.home_repair_service_outlined,
                           size: 20,
                           color: kivilo.ink,
                         ),
-                        label: t.homeUrgentServices,
-                        onTap: () => navigate(onServices),
+                        label: t.drawerMaintenance,
+                        children: [
+                          _DrawerNavItem(
+                            icon: Icon(
+                              Icons.build_outlined,
+                              size: 20,
+                              color: kivilo.ink,
+                            ),
+                            label: t.repairs,
+                            onTap: () => navigate(onRepairs),
+                          ),
+                          _DrawerNavItem(
+                            icon: Icon(
+                              Icons.phone_in_talk_outlined,
+                              size: 20,
+                              color: kivilo.ink,
+                            ),
+                            label: t.homeUrgentServices,
+                            onTap: () => navigate(onServices),
+                          ),
+                        ],
                       ),
                     const Spacer(),
                     const SizedBox(height: 16),
@@ -226,6 +247,7 @@ class _DrawerNavItem extends StatelessWidget {
     required this.onTap,
     this.badgeCount = 0,
     this.textColor,
+    this.trailing,
   });
 
   final Widget icon;
@@ -233,6 +255,7 @@ class _DrawerNavItem extends StatelessWidget {
   final VoidCallback onTap;
   final int badgeCount;
   final Color? textColor;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -278,12 +301,75 @@ class _DrawerNavItem extends StatelessWidget {
                         ),
                       ),
                     ),
+                  ?trailing,
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A drawer row that opens to show related destinations beneath it, so a
+/// short label like "Urgent services" is read in the context it belongs to.
+class _DrawerGroup extends StatefulWidget {
+  const _DrawerGroup({
+    required this.icon,
+    required this.label,
+    required this.children,
+  });
+
+  final Widget icon;
+  final String label;
+  final List<Widget> children;
+
+  @override
+  State<_DrawerGroup> createState() => _DrawerGroupState();
+}
+
+class _DrawerGroupState extends State<_DrawerGroup> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          expanded: _open,
+          child: _DrawerNavItem(
+            icon: widget.icon,
+            label: widget.label,
+            onTap: () => setState(() => _open = !_open),
+            trailing: AnimatedRotation(
+              turns: _open ? 0.5 : 0,
+              duration: const Duration(milliseconds: 200),
+              child: Icon(
+                Icons.expand_more,
+                size: 22,
+                color: kivilo.inkSecondary,
+              ),
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: _open
+              ? Padding(
+                  padding: const EdgeInsets.only(left: 38),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: widget.children,
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ],
     );
   }
 }

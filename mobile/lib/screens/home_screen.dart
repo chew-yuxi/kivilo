@@ -1127,6 +1127,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTeams: _teams,
                 onClientChecks: _clientChecks,
                 onNotifications: _openNotifications,
+                onRepairs: _openMaintenance,
                 onServices: _openServices,
                 onHelp: _openHelp,
               ),

@@ -575,6 +575,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get notifications => 'การแจ้งเตือน';
 
   @override
+  String get drawerMaintenance => 'ซ่อมบำรุง';
+
+  @override
   String get homeUrgentServices => 'บริการเร่งด่วน';
 
   @override
