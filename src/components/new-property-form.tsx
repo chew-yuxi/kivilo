@@ -510,7 +510,7 @@ export function NewPropertyForm({
               ['marketing', 'Market & stage a unit', 'Upload photos, stage rooms, share listing'],
               ['check_in', 'Start a check-in', 'Walk rooms and collect signatures'],
               ['check_out', 'Start a check-out', 'Document move-out changes'],
-              ['active_tenancy', 'Track an active tenancy', 'Log lease, repairs, and documents'],
+              ['active_tenancy', 'Track an active tenancy', 'Log renewals, repairs, and documents'],
               ['property', 'Just save property', 'Save the address for later'],
             ] as const
           ).map(([key, title, desc], idx) => (
