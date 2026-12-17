@@ -14,7 +14,7 @@ export default function PrivacyPage() {
     <main className="mx-auto max-w-3xl px-6 py-12 text-gray-800">
       <Link href="/" className="text-sm text-brand-600 hover:underline">← Kivilo</Link>
       <h1 className="mt-8 text-3xl font-semibold">Privacy policy</h1>
-      <p className="mt-2 text-sm text-gray-500">Last updated 15 December 2026</p>
+      <p className="mt-2 text-sm text-gray-500">Last updated 17 December 2026</p>
 
       <p className="mt-6 leading-relaxed">
         Kivilo is operated by NotTooSweetLabs Pte. Ltd. in Singapore. For privacy
@@ -121,10 +121,18 @@ export default function PrivacyPage() {
           requests.
         </p>
         <p>
-          Kivilo can read text from an uploaded tenancy agreement to help locate
-          maintenance clauses. An agent or landlord reviews and confirms the terms
-          before they become a repair-proposal default. This uses PDF text extraction,
-          not an AI service. Scanned pages can be entered manually.
+          When an agent explicitly chooses to scan a Tenancy Agreement during setup,
+          the uploaded agreement pages (including party personal, contact, identity and
+          financial details written in the document) are sent transiently to Google
+          Gemini to pre-fill tenancy fields and highlight clauses for the agent to
+          review before saving. Kivilo does not store the scanned agreement pages
+          during setup scanning; once setup completes, a single uploaded agreement file
+          may be attached to the tenancy&apos;s Supporting Documents. Signed condition
+          reports are never sent to AI. Separately, Kivilo can read text from an
+          uploaded tenancy agreement PDF to help locate maintenance clauses for an
+          agent or landlord to review and confirm before they become a repair-proposal
+          default, using PDF text extraction rather than an AI service. Scanned pages
+          can be entered manually.
         </p>
       </section>
 
@@ -139,9 +147,13 @@ export default function PrivacyPage() {
           may process data in other countries. Resend delivers six-digit sign-in codes, report
           links, enquiry alerts and service emails and stores delivery logs in the United States.
           Google Gemini powers optional Marketing Studio features (virtual staging, lighting
-          enhancement, room detection and listing copy suggestions) and first-line in-app support
-          replies when an agent chooses to use them; signed condition reports are not sent to AI
-          unless a user explicitly adds content in Marketing Studio or support chat. Google Places
+          enhancement, room detection and listing copy suggestions), optional Tenancy Agreement
+          scanning during setup (receiving uploaded agreement pages, including party personal,
+          contact, identity and financial details written in the document, transiently to pre-fill
+          tenancy fields and highlight clauses for review, without Kivilo storing those files
+          during setup scanning; once setup completes, a single uploaded agreement file may be
+          attached to the tenancy&apos;s Supporting Documents), and first-line in-app support
+          replies when an agent chooses to use them; signed condition reports are never sent to AI. Google Places
           API (New) assists with Malaysian property address autocomplete and geocoding; only
           property search queries and addresses are sent, never tenant or landlord personal
           details. Firebase Cloud
@@ -179,6 +191,12 @@ export default function PrivacyPage() {
           resolve a related claim. We keep maintenance history and evidence while
           needed to coordinate or verify work or resolve a related claim. Supporting
           documents follow the same retention purposes as their related tenancy records.
+          When an agent opts in to scan a Tenancy Agreement during setup, the uploaded
+          agreement pages (including party personal, contact, identity and financial
+          details written in the document) are sent transiently to Google Gemini for
+          extraction and are not stored by Kivilo during setup scanning; once setup
+          completes, a single uploaded agreement file may be attached to the
+          tenancy&apos;s Supporting Documents and retained with that tenancy.
         </p>
         <p>
           We review those purposes when a tenancy ends, when we handle a deletion
@@ -288,9 +306,15 @@ export default function PrivacyPage() {
             safeguards by our primary database (PlanetScale) and web API (Vercel) in Singapore,
             private media storage (Cloudflare R2), service email delivery (Resend in the United
             States), Malaysian address lookup (Google Places API (New), receiving property search
-            queries and addresses only), optional AI image and copy processing (Google Gemini,
-            never on signed condition reports), push routing (Firebase and Apple Push Notification
-            service) and payment providers (Airwallex, Apple and Google).
+            queries and addresses only), optional AI processing when explicitly chosen by an agent
+            (Google Gemini for Marketing Studio image and copy features, first-line in-app support
+            replies, and optional Tenancy Agreement scanning during setup, where uploaded agreement
+            pages including party personal, contact, identity and financial details written in the
+            document are sent transiently to Google Gemini for extraction and are not stored by
+            Kivilo during setup scanning, though a single uploaded agreement file may be attached
+            to the tenancy&apos;s Supporting Documents once setup completes; signed condition
+            reports are never sent to AI), push routing (Firebase and
+            Apple Push Notification service) and payment providers (Airwallex, Apple and Google).
           </p>
           <p>
             You may request access to or correction of your personal data, request data portability
@@ -336,9 +360,16 @@ export default function PrivacyPage() {
             (PlanetScale) dan API web (Vercel) di Singapura, storan media peribadi (Cloudflare R2),
             penghantaran e-mel perkhidmatan (Resend di Amerika Syarikat), carian alamat Malaysia
             (Google Places API (New), yang hanya menerima carian dan alamat hartanah), pemprosesan
-            imej dan teks AI pilihan (Google Gemini, tidak pernah pada laporan keadaan yang telah
-            ditandatangani), pemberitahuan (Firebase dan Apple Push Notification service) serta
-            penyedia pembayaran (Airwallex, Apple dan Google).
+            AI pilihan apabila dipilih secara jelas oleh ejen (Google Gemini untuk ciri imej dan
+            teks Marketing Studio, balasan sokongan dalam aplikasi barisan pertama, serta imbasan
+            Perjanjian Penyewaan pilihan semasa persediaan, di mana halaman perjanjian yang dimuat
+            naik termasuk butiran peribadi, hubungan, identiti dan kewangan pihak yang tertulis
+            dalam dokumen dihantar secara sementara kepada Google Gemini untuk pengekstrakan dan
+            tidak disimpan oleh Kivilo semasa imbasan persediaan, namun satu fail perjanjian yang
+            dimuat naik boleh dilampirkan kepada Dokumen Sokongan penyewaan selepas persediaan
+            selesai; laporan keadaan yang telah ditandatangani tidak pernah dihantar kepada AI),
+            pemberitahuan (Firebase dan
+            Apple Push Notification service) serta penyedia pembayaran (Airwallex, Apple dan Google).
           </p>
           <p>
             Anda berhak memohon akses atau pembetulan data peribadi, memohon mudah alih data di

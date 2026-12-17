@@ -1,16 +1,31 @@
 'use client'
 
-import { TenancyPeriodFields } from './tenancy-period-fields'
 import Link from 'next/link'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { createInspection } from '@/lib/actions'
 import type { AddressMatch } from '@/lib/address-lookup'
+import {
+  clearAgreementHandoff,
+  readAgreementHandoff,
+  type AgreementHandoffFlag,
+} from '@/lib/agreement-handoff'
 import { currency } from '@/lib/country'
 import type { startableProperties } from '@/lib/property-work'
+import { tenancyEndDate } from '@/lib/tenancy-period'
 import type { PropertyType } from '@/generated/prisma'
 import { rememberWorkspace, type WorkspaceTeam } from '@/lib/web-workspace'
 import { usePwa } from '@/components/locale'
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+
+function isIsoDate(value: string | null | undefined): value is string {
+  return Boolean(value && ISO_DATE_RE.test(value))
+}
+
+function singaporeToday(): string {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' })
+}
 
 const PROPERTY_TYPES: PropertyType[] = ['PRIVATE_NON_LANDED', 'HDB', 'LANDED', 'COMMERCIAL']
 
@@ -52,10 +67,76 @@ export function NewInspectionForm({
   const [lookupMatches, setLookupMatches] = useState<AddressMatch[]>([])
   const [lookingUp, setLookingUp] = useState(false)
   const lookupSeq = useRef(0)
+  const [today] = useState(singaporeToday)
+  const [tenantName, setTenantName] = useState('')
+  const [tenantEmail, setTenantEmail] = useState('')
+  const [startDate, setStartDate] = useState(today)
+  const [periodYears, setPeriodYears] = useState(2)
+  const [endDate, setEndDate] = useState(() => tenancyEndDate(today, 2))
+  const [monthlyRent, setMonthlyRent] = useState('')
+  const [deposit, setDeposit] = useState('')
+  const [handoffFlags, setHandoffFlags] = useState<AgreementHandoffFlag[]>([])
+  const [handoffDisclaimer, setHandoffDisclaimer] = useState('')
+  const datesTouchedRef = useRef(false)
 
   useEffect(() => {
     if (rememberInitial) rememberWorkspace(agentId, initialWorkspace)
   }, [agentId, initialWorkspace, rememberInitial])
+
+  useEffect(() => {
+    const propertyId = selectedProperty?.id
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      if (cancelled) return
+      if (!propertyId) {
+        setHandoffFlags([])
+        setHandoffDisclaimer('')
+        return
+      }
+      const handoff = readAgreementHandoff(propertyId)
+      if (!handoff) {
+        setHandoffFlags([])
+        setHandoffDisclaimer('')
+        return
+      }
+      const { extracted, flags, disclaimer } = handoff
+      if (extracted.tenantName) {
+        setTenantName((cur) => (cur.trim() ? cur : extracted.tenantName!))
+      }
+      if (extracted.tenantEmail) {
+        setTenantEmail((cur) => (cur.trim() ? cur : extracted.tenantEmail!))
+      }
+      if (extracted.monthlyRent) {
+        setMonthlyRent((cur) => (cur.trim() ? cur : extracted.monthlyRent!))
+      }
+      if (extracted.deposit) {
+        setDeposit((cur) => (cur.trim() ? cur : extracted.deposit!))
+      }
+      if (!datesTouchedRef.current) {
+        const nextStart = isIsoDate(extracted.startDate) ? extracted.startDate : null
+        const nextEnd = isIsoDate(extracted.endDate) ? extracted.endDate : null
+        if (nextStart && nextEnd) {
+          setStartDate(nextStart)
+          setEndDate(nextEnd)
+          const matchedYears = [1, 2, 3].find((y) => tenancyEndDate(nextStart, y) === nextEnd) ?? 0
+          setPeriodYears(matchedYears)
+        } else if (nextStart) {
+          setStartDate(nextStart)
+          setPeriodYears(2)
+          setEndDate(tenancyEndDate(nextStart, 2))
+        } else if (nextEnd) {
+          setEndDate(nextEnd)
+          setPeriodYears(0)
+        }
+      }
+      setHandoffFlags(flags)
+      setHandoffDisclaimer(disclaimer)
+    }, 0)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [selectedProperty?.id])
 
   useEffect(() => {
     const query = lookupQuery.trim()
@@ -98,7 +179,6 @@ export function NewInspectionForm({
       setGuessedReason(match.suggestionReason ?? '')
     }
   }
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' })
   const plan = plans[workspace]
   const limited = plan.needsMoreSeats || (!plan.unlimitedProperties && plan.active >= plan.limit)
 
@@ -148,6 +228,9 @@ export function NewInspectionForm({
           monthlyRent: value('monthlyRent'),
           deposit: value('deposit'),
         })
+        if (selectedProperty?.id) {
+          clearAgreementHandoff(selectedProperty.id)
+        }
         router.push(`/inspections/${id}`)
       } catch (e) {
         setError(e instanceof Error ? e.message : w.createFailed)
@@ -337,6 +420,36 @@ export function NewInspectionForm({
         </fieldset>
       </fieldset>
 
+      {handoffFlags.length > 0 && (
+        <div
+          role="status"
+          className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-semibold">Heads up from this agreement</p>
+            <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-xs font-semibold tabular-nums text-amber-950">
+              {handoffFlags.length} {handoffFlags.length === 1 ? 'item' : 'items'}
+            </span>
+          </div>
+          <ul className="space-y-1.5">
+            {handoffFlags.map((flag, idx) => (
+              <li key={`${flag.title}-${idx}`} className="rounded-lg bg-white/80 px-2.5 py-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-semibold text-amber-950">{flag.title}</span>
+                  {flag.clauseRef && (
+                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">
+                      {flag.clauseRef}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-amber-900">{flag.detail}</p>
+              </li>
+            ))}
+          </ul>
+          {handoffDisclaimer && <p className="text-xs text-amber-900">{handoffDisclaimer}</p>}
+        </div>
+      )}
+
       <fieldset className="space-y-4">
         <legend className="text-sm font-medium">{w.parties}</legend>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -361,11 +474,24 @@ export function NewInspectionForm({
           </label>
           <label className="block text-xs font-medium text-gray-600">
             {w.tenant} <span className={requirement}>{w.required}</span>
-            <input name="tenantName" required placeholder={w.fullName} className={field} />
+            <input
+              name="tenantName"
+              required
+              value={tenantName}
+              onChange={(event) => setTenantName(event.target.value)}
+              placeholder={w.fullName}
+              className={field}
+            />
           </label>
           <label className="block text-xs font-medium text-gray-600">
             {w.tenantEmail} <span className={requirement}>{w.optional}</span>
-            <input name="tenantEmail" type="email" className={field} />
+            <input
+              name="tenantEmail"
+              type="email"
+              value={tenantEmail}
+              onChange={(event) => setTenantEmail(event.target.value)}
+              className={field}
+            />
           </label>
         </div>
       </fieldset>
@@ -373,12 +499,63 @@ export function NewInspectionForm({
       <fieldset className="space-y-4">
         <legend className="text-sm font-medium">{w.tenancy}</legend>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TenancyPeriodFields initialStart={today} field={field} />
+          <label className="block text-sm sm:col-span-2">
+            {w.tenancyLength}
+            <select
+              className={field}
+              value={periodYears}
+              onChange={(event) => {
+                datesTouchedRef.current = true
+                const next = Number(event.target.value)
+                setPeriodYears(next)
+                if (next) setEndDate(tenancyEndDate(startDate, next))
+              }}
+            >
+              <option value={1}>{w.oneYear}</option>
+              <option value={2}>{w.twoYears}</option>
+              <option value={3}>{w.threeYears}</option>
+              <option value={0}>{w.customDates}</option>
+            </select>
+          </label>
+          <label className="block text-sm">
+            {w.starts}
+            <input
+              name="startDate"
+              type="date"
+              required
+              value={startDate}
+              className={field}
+              onChange={(event) => {
+                datesTouchedRef.current = true
+                const next = event.target.value
+                setStartDate(next)
+                if (periodYears) setEndDate(tenancyEndDate(next, periodYears))
+              }}
+            />
+          </label>
+          <label className="block text-sm">
+            {w.ends}
+            <input
+              name="endDate"
+              type="date"
+              required
+              min={startDate || undefined}
+              value={endDate}
+              className={field}
+              onChange={(event) => {
+                datesTouchedRef.current = true
+                setPeriodYears(0)
+                setEndDate(event.target.value)
+              }}
+            />
+          </label>
           <label className="block text-xs font-medium text-gray-600">
             {w.monthlyRentLabel(activeCurrency)} <span className={requirement}>{w.optional}</span>
             <div className="group relative">
               <input
                 name="monthlyRent"
+                value={monthlyRent}
+                onChange={(event) => setMonthlyRent(event.target.value)}
                 pattern={String.raw`[0-9]{1,8}(\.[0-9]{1,2})?`}
                 inputMode="decimal"
                 placeholder="6800"
@@ -398,6 +575,8 @@ export function NewInspectionForm({
             <div className="group relative">
               <input
                 name="deposit"
+                value={deposit}
+                onChange={(event) => setDeposit(event.target.value)}
                 pattern={String.raw`[0-9]{1,8}(\.[0-9]{1,2})?`}
                 inputMode="decimal"
                 enterKeyHint="done"

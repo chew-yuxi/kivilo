@@ -20,12 +20,17 @@ export const metadata = { title: 'Property' }
 
 /// Everything at one address the viewer works, as the app's property page: every term's
 /// reports, newest first, and the way to its documents, history and settings.
-export default async function PropertyPage({ params }: PageProps<'/properties/[id]'>) {
+export default async function PropertyPage({
+  params,
+  searchParams,
+}: PageProps<'/properties/[id]'>) {
   const agent = await requireAgent()
   const m = messages(await requestLocale(agent))
   const w = m.pwa
   const shortDate = (iso: string) => new Date(iso).toLocaleDateString(m.intl, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Singapore' })
-  const { id } = await params
+  const [{ id }, query] = await Promise.all([params, searchParams])
+  const addTenancy = query.addTenancy === '1'
+  const nextAction = query.next === 'check_out' ? 'check_out' : undefined
   let property
   let contacts
   try {
@@ -153,6 +158,8 @@ export default async function PropertyPage({ params }: PageProps<'/properties/[i
           defaultLandlordName={property.landlordName}
           defaultLandlordEmail={property.landlordEmail}
           contacts={contacts}
+          initialOpen={addTenancy}
+          afterCreateNext={nextAction}
         />
       )}
 

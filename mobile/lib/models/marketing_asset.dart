@@ -263,6 +263,7 @@ class MarketingWorkspace {
     required this.country,
     required this.stagingEnabled,
     required this.assets,
+    this.agencyId,
     this.stagingJobs = const [],
     this.stagingUsage,
     this.branding,
@@ -276,6 +277,7 @@ class MarketingWorkspace {
   final String propertyId;
   final String propertyAddress;
   final String country;
+  final String? agencyId;
   final bool stagingEnabled;
   final StagingUsage? stagingUsage;
   final List<MarketingAsset> assets;
@@ -292,6 +294,7 @@ class MarketingWorkspace {
         propertyId: json['propertyId'] as String,
         propertyAddress: json['propertyAddress'] as String,
         country: json['country'] as String? ?? 'SG',
+        agencyId: json['agencyId'] as String?,
         stagingEnabled: json['stagingEnabled'] as bool? ?? false,
         stagingUsage: json['stagingUsage'] == null
             ? null

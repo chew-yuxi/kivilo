@@ -232,6 +232,7 @@ class _StudioScreenState extends State<StudioScreen> {
               propertyAddress: result.address,
               api: _api,
               billing: _billing,
+              promptUploadOnOpen: true,
             ),
           ),
         );
@@ -249,6 +250,8 @@ class _StudioScreenState extends State<StudioScreen> {
               initialBathrooms: result.bathrooms,
               initialAgency: agency,
               country: result.country,
+              initialAgreement: result.extractedAgreement,
+              initialAgreementFiles: result.agreementFiles,
             ),
           ),
         );
@@ -278,6 +281,8 @@ class _StudioScreenState extends State<StudioScreen> {
               propertyId: result.id,
               postalCode: result.postalCode,
               propertyType: result.propertyType,
+              initialAgreement: result.extractedAgreement,
+              initialAgreementFiles: result.agreementFiles,
             ),
           ),
         );
@@ -312,6 +317,8 @@ class _StudioScreenState extends State<StudioScreen> {
               currency: currencyFor(result.country),
               defaultLandlordName: result.landlordName,
               defaultLandlordEmail: result.landlordEmail,
+              initialAgreement: result.extractedAgreement,
+              initialAgreementFiles: result.agreementFiles,
             ),
           ),
         );

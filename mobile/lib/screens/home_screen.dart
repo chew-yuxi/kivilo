@@ -776,6 +776,7 @@ class _HomeScreenState extends State<HomeScreen> {
               propertyAddress: result.address,
               api: _api,
               billing: _billing,
+              promptUploadOnOpen: true,
             ),
           ),
         );
@@ -788,6 +789,8 @@ class _HomeScreenState extends State<HomeScreen> {
               initialProperty: result.toStartableProperty(),
               initialBedrooms: result.bedrooms,
               initialBathrooms: result.bathrooms,
+              initialAgreement: result.extractedAgreement,
+              initialAgreementFiles: result.agreementFiles,
               offerVerification:
                   _showClientChecks &&
                   (_freeChecksLeft == null || _freeChecksLeft! >= 2),
@@ -825,6 +828,8 @@ class _HomeScreenState extends State<HomeScreen> {
               propertyId: result.id,
               postalCode: result.postalCode,
               propertyType: result.propertyType,
+              initialAgreement: result.extractedAgreement,
+              initialAgreementFiles: result.agreementFiles,
             ),
           ),
         );
@@ -858,6 +863,8 @@ class _HomeScreenState extends State<HomeScreen> {
               currency: currencyFor(result.country),
               defaultLandlordName: result.landlordName,
               defaultLandlordEmail: result.landlordEmail,
+              initialAgreement: result.extractedAgreement,
+              initialAgreementFiles: result.agreementFiles,
             ),
           ),
         );

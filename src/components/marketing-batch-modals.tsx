@@ -172,7 +172,7 @@ export function BatchComposerModal({
             </div>
             <div>
               <label htmlFor="batch-quality" className="block text-xs font-medium text-gray-700">
-                Render quality
+                Photo quality
               </label>
               <select
                 id="batch-quality"
@@ -353,7 +353,7 @@ export function BatchComposerModal({
               </span>
               {' '}
               ({usage.unlimited ? 'Unlimited plan' : `${Math.max(0, usage.remaining - totalCredits)} left after`})
-              {skippedCount > 0 && ` | ${skippedCount} skipped`}
+              {skippedCount > 0 && `, ${skippedCount} skipped`}
             </div>
             <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:items-center">
               <button
@@ -377,13 +377,15 @@ export function BatchComposerModal({
               >
                 {submitting
                   ? 'Queueing batch...'
-                  : autoSubmitArmed && uploadingCount > 0
-                    ? `Armed: stage ${effectiveCount} ${photoWord}`
-                    : uploadingCount > 0
-                      ? `Upload & stage ${effectiveCount} ${photoWord}`
-                      : usage.unlimited
-                        ? `Stage ${effectiveCount} ${photoWord}`
-                        : `Stage ${effectiveCount} ${photoWord} (${totalCredits} ${creditWord})`}
+                  : effectiveCount === 0
+                    ? 'Select photos to stage'
+                    : autoSubmitArmed && uploadingCount > 0
+                      ? `Queued: stage ${effectiveCount} ${photoWord}`
+                      : uploadingCount > 0
+                        ? `Upload & stage ${effectiveCount} ${photoWord}`
+                        : usage.unlimited
+                          ? `Stage ${effectiveCount} ${photoWord}`
+                          : `Stage ${effectiveCount} ${photoWord} (${totalCredits} ${creditWord})`}
               </button>
             </div>
           </div>
@@ -651,7 +653,8 @@ export function BatchReviewModal({
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-800 px-5 py-3.5">
           <span className="text-xs text-gray-300 tabular-nums">
-            {includedAssets.length} of {pairs.length} included (watermarked CEA-safe JPEGs)
+            {includedAssets.length} of {pairs.length} included (
+            {country === 'MY' ? 'disclosure-labeled JPEGs' : 'watermarked CEA-safe JPEGs'})
           </span>
           <button
             type="button"

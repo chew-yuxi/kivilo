@@ -1,7 +1,18 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  clearAgreementHandoff,
+  readAgreementHandoff,
+  type AgreementHandoffFlag,
+} from '@/lib/agreement-handoff'
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+
+function isIsoDate(value: string | null | undefined): value is string {
+  return Boolean(value && ISO_DATE_RE.test(value))
+}
 
 function singaporeToday(): string {
   const sg = new Date(Date.now() + 8 * 3_600_000)
@@ -24,15 +35,19 @@ export function NewTenancyCard({
   defaultLandlordName,
   defaultLandlordEmail,
   contacts = [],
+  initialOpen = false,
+  afterCreateNext,
 }: {
   propertyId: string
   currency: string
   defaultLandlordName: string | null
   defaultLandlordEmail: string | null
   contacts?: ContactOption[]
+  initialOpen?: boolean
+  afterCreateNext?: 'check_out'
 }) {
   const router = useRouter()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(initialOpen)
   const [landlordName, setLandlordName] = useState(defaultLandlordName ?? '')
   const [landlordEmail, setLandlordEmail] = useState(defaultLandlordEmail ?? '')
   const [tenantName, setTenantName] = useState('')
@@ -42,8 +57,87 @@ export function NewTenancyCard({
   const [monthlyRent, setMonthlyRent] = useState('')
   const [deposit, setDeposit] = useState('')
   const [minorRepairCap, setMinorRepairCap] = useState('')
+  const [handoffFlags, setHandoffFlags] = useState<AgreementHandoffFlag[]>([])
+  const [handoffDisclaimer, setHandoffDisclaimer] = useState('')
+  const [createdTenancyId, setCreatedTenancyId] = useState<string | null>(null)
+  const [startingCheckOut, setStartingCheckOut] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const datesTouchedRef = useRef(false)
+
+  useEffect(() => {
+    if (!open) return
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      if (cancelled) return
+      const handoff = readAgreementHandoff(propertyId)
+      if (!handoff) {
+        setHandoffFlags([])
+        setHandoffDisclaimer('')
+        return
+      }
+      const { extracted, flags, disclaimer } = handoff
+      if (extracted.tenantName) {
+        setTenantName((cur) => (cur.trim() ? cur : extracted.tenantName!))
+      }
+      if (extracted.tenantEmail) {
+        setTenantEmail((cur) => (cur.trim() ? cur : extracted.tenantEmail!))
+      }
+      if (extracted.monthlyRent) {
+        setMonthlyRent((cur) => (cur.trim() ? cur : extracted.monthlyRent!))
+      }
+      if (extracted.deposit) {
+        setDeposit((cur) => (cur.trim() ? cur : extracted.deposit!))
+      }
+      if (extracted.minorRepairCap) {
+        setMinorRepairCap((cur) => (cur.trim() ? cur : extracted.minorRepairCap!))
+      }
+      if (!datesTouchedRef.current) {
+        const nextStart = isIsoDate(extracted.startDate) ? extracted.startDate : null
+        const nextEnd = isIsoDate(extracted.endDate) ? extracted.endDate : null
+        if (nextStart) {
+          setStartDate(nextStart)
+          if (!nextEnd) setEndDate(addLeaseYears(nextStart, 1))
+        }
+        if (nextEnd) {
+          setEndDate(nextEnd)
+        }
+      }
+      setHandoffFlags(flags)
+      setHandoffDisclaimer(disclaimer)
+    }, 0)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [open, propertyId])
+
+  async function startCheckOutForTenancy(tenancyId: string) {
+    setStartingCheckOut(true)
+    setError(null)
+    try {
+      const inspectRes = await fetch(`/api/v1/tenancies/${tenancyId}/inspections`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'CHECK_OUT' }),
+      })
+      const inspectPayload = (await inspectRes.json().catch(() => ({}))) as {
+        id?: string
+        message?: string
+      }
+      if (!inspectRes.ok || !inspectPayload.id) {
+        throw new Error(inspectPayload.message ?? 'Tenancy saved, but check-out could not start yet.')
+      }
+      router.push(`/inspections/${inspectPayload.id}`)
+    } catch (failure) {
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : 'Tenancy saved, but check-out could not start yet.',
+      )
+      setStartingCheckOut(false)
+    }
+  }
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
@@ -83,17 +177,74 @@ export function NewTenancyCard({
           preservesBlankAmounts: true,
         }),
       })
-      const payload = await response.json().catch(() => ({})) as { message?: string }
+      const payload = (await response.json().catch(() => ({}))) as {
+        id?: string
+        message?: string
+      }
       if (!response.ok) {
         throw new Error(payload.message ?? 'Could not add ongoing tenancy')
       }
+      clearAgreementHandoff(propertyId)
+      setHandoffFlags([])
+      setHandoffDisclaimer('')
+      if (afterCreateNext === 'check_out' && payload.id) {
+        setCreatedTenancyId(payload.id)
+        const inspectRes = await fetch(`/api/v1/tenancies/${payload.id}/inspections`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind: 'CHECK_OUT' }),
+        })
+        const inspectPayload = (await inspectRes.json().catch(() => ({}))) as {
+          id?: string
+          message?: string
+        }
+        if (inspectRes.ok && inspectPayload.id) {
+          router.push(`/inspections/${inspectPayload.id}`)
+          return
+        }
+        setError(
+          inspectPayload.message ?? 'Tenancy saved, but check-out could not start yet.',
+        )
+        router.replace(`/properties/${propertyId}`)
+        router.refresh()
+        return
+      }
       setOpen(false)
+      if (initialOpen) {
+        router.replace(`/properties/${propertyId}`)
+      }
       router.refresh()
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Could not add ongoing tenancy')
     } finally {
       setSaving(false)
     }
+  }
+
+  if (createdTenancyId) {
+    return (
+      <section aria-label="Tenancy saved" className="space-y-3 rounded-2xl bg-[#f5f5f7] p-5">
+        <h2 className="font-semibold text-ink">Tenancy saved</h2>
+        <p className="text-sm text-[#52525b]">
+          Your tenancy is ready. Start the check-out report whenever you are ready.
+        </p>
+        {error && (
+          <p role="alert" className="text-sm text-red-700">
+            {error}
+          </p>
+        )}
+        <div className="action-group pt-1">
+          <button
+            type="button"
+            disabled={startingCheckOut}
+            onClick={() => void startCheckOutForTenancy(createdTenancyId)}
+            className="action-primary"
+          >
+            {startingCheckOut ? 'Opening...' : 'Start check-out'}
+          </button>
+        </div>
+      </section>
+    )
   }
 
   if (!open) {
@@ -117,7 +268,9 @@ export function NewTenancyCard({
         <div>
           <h2 className="font-semibold text-ink">Add ongoing tenancy</h2>
           <p className="mt-1 text-sm text-[#52525b]">
-            Track repairs, documents, and renewals without needing a check-in report first.
+            {afterCreateNext === 'check_out'
+              ? 'Confirm the tenant and lease dates first, then Kivilo opens your check-out report right away.'
+              : 'Track repairs, documents, and renewals without needing a check-in report first.'}
           </p>
         </div>
         <button
@@ -131,6 +284,35 @@ export function NewTenancyCard({
       </div>
 
       <form onSubmit={(event) => void handleSubmit(event)} className="mt-4 space-y-4 border-t border-black/[0.06] pt-4">
+        {handoffFlags.length > 0 && (
+          <div
+            role="status"
+            className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-semibold">Heads up from this agreement</p>
+              <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-xs font-semibold tabular-nums text-amber-950">
+                {handoffFlags.length} {handoffFlags.length === 1 ? 'item' : 'items'}
+              </span>
+            </div>
+            <ul className="space-y-1.5">
+              {handoffFlags.map((flag, idx) => (
+                <li key={`${flag.title}-${idx}`} className="rounded-lg bg-white/80 px-2.5 py-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-semibold text-amber-950">{flag.title}</span>
+                    {flag.clauseRef && (
+                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">
+                        {flag.clauseRef}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-amber-900">{flag.detail}</p>
+                </li>
+              ))}
+            </ul>
+            {handoffDisclaimer && <p className="text-xs text-amber-900">{handoffDisclaimer}</p>}
+          </div>
+        )}
         {contacts.length > 0 && (
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -255,7 +437,10 @@ export function NewTenancyCard({
               required
               disabled={saving}
               value={startDate}
-              onChange={(event) => setStartDate(event.target.value)}
+              onChange={(event) => {
+                datesTouchedRef.current = true
+                setStartDate(event.target.value)
+              }}
               className="field mt-1 w-full bg-white"
             />
           </div>
@@ -269,7 +454,10 @@ export function NewTenancyCard({
               required
               disabled={saving}
               value={endDate}
-              onChange={(event) => setEndDate(event.target.value)}
+              onChange={(event) => {
+                datesTouchedRef.current = true
+                setEndDate(event.target.value)
+              }}
               className="field mt-1 w-full bg-white"
             />
           </div>
@@ -328,7 +516,11 @@ export function NewTenancyCard({
 
         <div className="action-group pt-1">
           <button type="submit" disabled={saving} className="action-primary">
-            {saving ? 'Saving...' : 'Save ongoing tenancy'}
+            {saving
+              ? 'Saving...'
+              : afterCreateNext === 'check_out'
+                ? 'Save & start check-out'
+                : 'Save ongoing tenancy'}
           </button>
           <button type="button" disabled={saving} className="action-secondary" onClick={() => setOpen(false)}>
             Cancel

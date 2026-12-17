@@ -8,7 +8,6 @@ import { usePwa } from '@/components/locale'
 import { buildSmartBatchPlan, smartBatchActionForRoom } from '@/lib/marketing-batch-defaults'
 import { buildStoreZip } from '@/lib/zip'
 import {
-  BatchComposerModal,
   BatchReviewModal,
   stagingStyleOptions,
   styleLabel,
@@ -71,6 +70,14 @@ const STAGING_ADJUSTMENT_PRESETS = [
 
 type StagingQuality = StagingQualityTier
 
+function friendlyError(err: unknown, fallback: string): string {
+  if (err instanceof TypeError) {
+    return 'Could not reach Kivilo. Check your internet connection and try again.'
+  }
+  if (err instanceof Error && err.message.trim()) return err.message
+  return fallback
+}
+
 function effectiveQualityFallback(q: StagingQuality, u: StagingUsageView): StagingQuality {
   const canHd = u.unlimited || u.remaining >= STAGING_CREDIT_COST.STUDIO_HD
   const canStd = u.unlimited || u.remaining >= STAGING_CREDIT_COST.STANDARD
@@ -82,6 +89,8 @@ export function MarketingStudio({
   propertyAddress,
   agentName,
   country,
+  agencyId = null,
+  promptUpload = false,
   initialAssets,
   initialStagingJobs = [],
   initialUsage,
@@ -94,6 +103,8 @@ export function MarketingStudio({
   propertyAddress: string
   agentName: string
   country: string
+  agencyId?: string | null
+  promptUpload?: boolean
   initialAssets: MarketingAssetView[]
   initialStagingJobs?: StagingJobView[]
   initialUsage: StagingUsageView
@@ -103,6 +114,9 @@ export function MarketingStudio({
   stagingEnabled: boolean
 }) {
   const w = usePwa()
+  const [workspaceAgencyId, setWorkspaceAgencyId] = useState<string | null>(agencyId)
+  const [uploadPromptDismissed, setUploadPromptDismissed] = useState(false)
+  const [refreshingCredits, setRefreshingCredits] = useState(false)
   const [assets, setAssets] = useState<MarketingAssetView[]>(initialAssets)
   const [floorPlans, setFloorPlans] = useState<PropertyFloorPlanView[]>(initialFloorPlans)
   const [includeFloorPlansInZip, setIncludeFloorPlansInZip] = useState(true)
@@ -143,9 +157,11 @@ export function MarketingStudio({
   const [adjustQuality, setAdjustQuality] = useState<StagingQuality>('STANDARD')
   const [dragActive, setDragActive] = useState(false)
   const [composerOpen, setComposerOpen] = useState(false)
+  const [composerDropMode, setComposerDropMode] = useState(false)
   const [composerSlots, setComposerSlots] = useState<ComposerSlot[]>([])
   const [composerSmartMode, setComposerSmartMode] = useState(true)
   const [autoSubmitArmed, setAutoSubmitArmed] = useState(false)
+  const [keepOriginalsArmed, setKeepOriginalsArmed] = useState(false)
   const [reviewOpen, setReviewOpen] = useState(false)
   const [reviewPairFilterIds, setReviewPairFilterIds] = useState<Set<string> | null>(null)
   const [zipProgress, setZipProgress] = useState<{ done: number; total: number } | null>(null)
@@ -156,6 +172,49 @@ export function MarketingStudio({
   const uploadingRef = useRef(false)
   const batchSubmittingRef = useRef(false)
   const actionLockRef = useRef(false)
+  const composerSmartModeRef = useRef(composerSmartMode)
+  const stagingStyleRef = useRef(stagingStyle)
+  const uploadSessionRef = useRef(0)
+  const composerSessionRef = useRef(0)
+
+  useEffect(() => {
+    composerSmartModeRef.current = composerSmartMode
+  }, [composerSmartMode])
+
+  useEffect(() => {
+    stagingStyleRef.current = stagingStyle
+  }, [stagingStyle])
+
+  const billingQuery = workspaceAgencyId
+    ? `?agencyId=${encodeURIComponent(workspaceAgencyId)}`
+    : ''
+  const proPlanHref = `/account${billingQuery}#pro-plan`
+  const topUpHref = `/account${billingQuery}#billing`
+  const showFocusedUploadPrompt =
+    promptUpload && assets.length === 0 && !uploadPromptDismissed
+
+  const refreshCredits = useCallback(async () => {
+    if (refreshingCredits) return
+    setRefreshingCredits(true)
+    setError(null)
+    try {
+      const res = await fetch(`/api/v1/properties/${propertyId}/marketing`)
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { message?: string }
+        throw new Error(data.message ?? 'Could not refresh credits right now.')
+      }
+      const fresh = (await res.json()) as MarketingWorkspaceView & { agencyId?: string | null }
+      setUsage(fresh.stagingUsage)
+      setStagingJobs(fresh.stagingJobs ?? [])
+      if ('agencyId' in fresh) {
+        setWorkspaceAgencyId(typeof fresh.agencyId === 'string' ? fresh.agencyId : null)
+      }
+    } catch (err) {
+      setError(friendlyError(err, 'Could not refresh credits right now.'))
+    } finally {
+      setRefreshingCredits(false)
+    }
+  }, [propertyId, refreshingCredits])
 
   const revokePreviewUrls = useCallback(() => {
     for (const url of previewUrlsRef.current) {
@@ -342,11 +401,14 @@ export function MarketingStudio({
       try {
         const res = await fetch(`/api/v1/properties/${propertyId}/marketing`)
         if (!res.ok || cancelled) return
-        const fresh = (await res.json()) as MarketingWorkspaceView
+        const fresh = (await res.json()) as MarketingWorkspaceView & { agencyId?: string | null }
         if (cancelled) return
         setAssets(fresh.assets)
         setStagingJobs(fresh.stagingJobs ?? [])
         setUsage(fresh.stagingUsage)
+        if ('agencyId' in fresh) {
+          setWorkspaceAgencyId(typeof fresh.agencyId === 'string' ? fresh.agencyId : null)
+        }
       } catch {
         // Silent retry on next interval.
       }
@@ -379,13 +441,18 @@ export function MarketingStudio({
     setError(null)
     setNotice(null)
 
-    const isMulti = fileList.length >= 2
+    const openDropComposer =
+      stagingEnabled && (fileList.length >= 2 || assets.length === 0)
+    const sessionId = ++uploadSessionRef.current
     const initialSort =
       assets.reduce((max, item) => Math.max(max, item.sortOrder), -1) + 1
     let initialSlots: ComposerSlot[] = []
 
-    if (isMulti) {
+    if (openDropComposer) {
       revokePreviewUrls()
+      composerSessionRef.current = sessionId
+      composerSmartModeRef.current = true
+      const currentStyle = stagingStyleRef.current
       initialSlots = fileList.map((file, idx) => {
         const previewUrl =
           typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : null
@@ -397,14 +464,16 @@ export function MarketingStudio({
           uploadStatus: 'uploading',
           roomLabel: activeRoomLabel === 'Auto' ? 'Detecting...' : activeRoomLabel,
           action: 'stage',
-          style: stagingStyle,
+          style: currentStyle,
           reason: null,
           manualOverride: false,
         }
       })
       setComposerSlots(initialSlots)
+      setComposerDropMode(true)
       setComposerSmartMode(true)
       setAutoSubmitArmed(false)
+      setKeepOriginalsArmed(false)
       setComposerOpen(true)
     }
 
@@ -460,7 +529,9 @@ export function MarketingStudio({
           const createdAsset = (await regResponse.json()) as MarketingAssetView
           createdByIndex.set(fileIndex, createdAsset)
           setAssets((current) => [...current, createdAsset])
-          if (slotId) {
+          if (slotId && composerSessionRef.current === sessionId) {
+            const liveSmartMode = composerSmartModeRef.current
+            const liveStyle = stagingStyleRef.current
             setComposerSlots((current) =>
               current.map((slot) => {
                 if (slot.slotId !== slotId) return slot
@@ -472,30 +543,31 @@ export function MarketingStudio({
                     roomLabel: createdAsset.roomLabel,
                   }
                 }
-                const smart = smartBatchActionForRoom(createdAsset.roomLabel, stagingStyle)
+                const smart = smartBatchActionForRoom(createdAsset.roomLabel, liveStyle)
                 return {
                   ...slot,
                   uploadStatus: 'ready',
                   asset: createdAsset,
                   roomLabel: createdAsset.roomLabel,
-                  action: composerSmartMode ? smart.action : 'stage',
-                  style: (composerSmartMode && smart.style) || stagingStyle,
-                  reason: composerSmartMode ? smart.reason : null,
+                  action: liveSmartMode ? smart.action : 'stage',
+                  style: (liveSmartMode && smart.style) || liveStyle,
+                  reason: liveSmartMode ? smart.reason : null,
                 }
               }),
             )
           }
         } catch (uploadErr) {
-          const message =
-            uploadErr instanceof Error ? uploadErr.message : 'Upload failed.'
+          const message = friendlyError(uploadErr, 'Upload failed.')
           if (slotId) {
-            setComposerSlots((current) =>
-              current.map((slot) =>
-                slot.slotId === slotId
-                  ? { ...slot, uploadStatus: 'error', uploadError: message }
-                  : slot,
-              ),
-            )
+            if (composerSessionRef.current === sessionId) {
+              setComposerSlots((current) =>
+                current.map((slot) =>
+                  slot.slotId === slotId
+                    ? { ...slot, uploadStatus: 'error', uploadError: message }
+                    : slot,
+                ),
+              )
+            }
           } else {
             throw uploadErr
           }
@@ -518,7 +590,7 @@ export function MarketingStudio({
         .sort((a, b) => a[0] - b[0])
         .map(([, item]) => item)
 
-      if (!isMulti && orderedCreated.length === 1) {
+      if (!openDropComposer && orderedCreated.length === 1) {
         const first = orderedCreated[0]
         const detection = first.roomDetection
         if (detection && detection.confidence === 'low') {
@@ -532,7 +604,8 @@ export function MarketingStudio({
         } else {
           setNotice(`Added 1 photo (${first.roomLabel}).`)
         }
-      } else if (isMulti) {
+      } else if (openDropComposer && composerSessionRef.current === sessionId) {
+        const liveStyle = stagingStyleRef.current
         setComposerSlots((current) => {
           const readySlots = current.filter((s) => s.uploadStatus === 'ready')
           if (
@@ -541,7 +614,7 @@ export function MarketingStudio({
           ) {
             return current.map((s) =>
               s.uploadStatus === 'ready' && !s.manualOverride
-                ? { ...s, action: 'stage', style: stagingStyle, reason: null }
+                ? { ...s, action: 'stage', style: liveStyle, reason: null }
                 : s,
             )
           }
@@ -549,7 +622,7 @@ export function MarketingStudio({
         })
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Upload failed. Please try again.')
+      setError(friendlyError(err, 'Upload failed. Please try again.'))
     } finally {
       uploadingRef.current = false
       setUploading(false)
@@ -581,7 +654,7 @@ export function MarketingStudio({
       setSliderPercent(50)
       setNotice('Enhanced lighting copy created. Original photo stays untouched.')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not enhance this photo.')
+      setError(friendlyError(err, 'Could not enhance this photo.'))
     } finally {
       actionLockRef.current = false
       setBusyId(null)
@@ -619,7 +692,7 @@ export function MarketingStudio({
       setNotice(`Room renamed to ${updated.roomLabel}.`)
       return updated.roomLabel
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not rename this room.')
+      setError(friendlyError(err, 'Could not rename this room.'))
       return null
     } finally {
       setBusyId(null)
@@ -699,7 +772,7 @@ export function MarketingStudio({
       setSliderPercent(50)
       setNotice('Adjusted look saved alongside your previous version.')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not adjust this staged photo.')
+      setError(friendlyError(err, 'Could not adjust this staged photo.'))
     } finally {
       actionLockRef.current = false
       setBusyId(null)
@@ -754,7 +827,7 @@ export function MarketingStudio({
         )
         return true
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Virtual staging failed.')
+        setError(friendlyError(err, 'Virtual staging failed.'))
         return false
       } finally {
         batchSubmittingRef.current = false
@@ -791,9 +864,13 @@ export function MarketingStudio({
 
     revokePreviewUrls()
     const useSmart = activeSelectedIds.length === 0
+    composerSessionRef.current = ++uploadSessionRef.current
+    composerSmartModeRef.current = useSmart
     const plan = buildSmartBatchPlan(roots, stagingStyle)
+    setComposerDropMode(false)
     setComposerSmartMode(useSmart)
     setAutoSubmitArmed(false)
+    setKeepOriginalsArmed(false)
     setComposerSlots(
       roots.map((root) => {
         const decision = plan[root.id]
@@ -814,15 +891,58 @@ export function MarketingStudio({
     setComposerOpen(true)
   }
 
-  function closeComposer() {
+  const closeComposer = useCallback(() => {
+    composerSessionRef.current = ++uploadSessionRef.current
     setComposerOpen(false)
+    setComposerDropMode(false)
     setAutoSubmitArmed(false)
+    setKeepOriginalsArmed(false)
     revokePreviewUrls()
-  }
+  }, [revokePreviewUrls])
 
-  const handleComposerSubmit = useCallback(async () => {
+  const finishKeepOriginals = useCallback(
+    (slots: ComposerSlot[]) => {
+      const readyCount = slots.filter((s) => s.uploadStatus === 'ready').length
+      const failedCount = slots.filter((s) => s.uploadStatus === 'error').length
+      closeComposer()
+      if (readyCount === 0) {
+        setError('None of the photos finished uploading. Please try again.')
+      } else if (failedCount > 0) {
+        setNotice(
+          `Saved ${readyCount} original ${readyCount === 1 ? 'photo' : 'photos'}. ${failedCount} failed to upload.`,
+        )
+      } else {
+        setNotice('Original photos saved to your gallery (free).')
+      }
+    },
+    [closeComposer],
+  )
+
+  const handleKeepOriginalsOnly = useCallback(() => {
     const uploadingCount = composerSlots.filter((s) => s.uploadStatus === 'uploading').length
     if (uploadingCount > 0) {
+      setAutoSubmitArmed(false)
+      setKeepOriginalsArmed(true)
+      return
+    }
+    finishKeepOriginals(composerSlots)
+  }, [composerSlots, finishKeepOriginals])
+
+  const handleComposerSubmit = useCallback(async () => {
+    const costPerPhoto = STAGING_CREDIT_COST[composerQuality]
+    const activeStageSlots = composerSlots.filter(
+      (s) => s.uploadStatus !== 'error' && s.action === 'stage',
+    )
+    const activeCount = Math.min(activeStageSlots.length, 30)
+    const neededCredits = activeCount * costPerPhoto
+    if (!usage.unlimited && activeCount > 0 && neededCredits > usage.remaining) {
+      setAutoSubmitArmed(false)
+      return
+    }
+
+    const uploadingCount = composerSlots.filter((s) => s.uploadStatus === 'uploading').length
+    if (uploadingCount > 0) {
+      setKeepOriginalsArmed(false)
       setAutoSubmitArmed(true)
       return
     }
@@ -832,21 +952,37 @@ export function MarketingStudio({
       .slice(0, 30)
       .map((s) => ({ assetId: s.asset!.id, style: s.style }))
     if (items.length === 0) return
+    if (!usage.unlimited && items.length * costPerPhoto > usage.remaining) {
+      return
+    }
     const ok = await submitBatchItems(items)
     if (ok) {
-      setComposerOpen(false)
-      revokePreviewUrls()
+      closeComposer()
     }
-  }, [composerSlots, revokePreviewUrls, submitBatchItems])
+  }, [closeComposer, composerQuality, composerSlots, submitBatchItems, usage.remaining, usage.unlimited])
 
   useEffect(() => {
-    if (!composerOpen || !autoSubmitArmed) return
+    if (!composerOpen) return
     if (composerSlots.some((s) => s.uploadStatus === 'uploading')) return
+    if (keepOriginalsArmed) {
+      const timer = window.setTimeout(() => {
+        finishKeepOriginals(composerSlots)
+      }, 0)
+      return () => window.clearTimeout(timer)
+    }
+    if (!autoSubmitArmed) return
     const timer = window.setTimeout(() => {
       void handleComposerSubmit()
     }, 0)
     return () => window.clearTimeout(timer)
-  }, [autoSubmitArmed, composerOpen, composerSlots, handleComposerSubmit])
+  }, [
+    autoSubmitArmed,
+    composerOpen,
+    composerSlots,
+    finishKeepOriginals,
+    handleComposerSubmit,
+    keepOriginalsArmed,
+  ])
 
   async function handleStage(asset: MarketingAssetView) {
     if (actionLockRef.current || batchSubmittingRef.current) return
@@ -909,7 +1045,7 @@ export function MarketingStudio({
         setCompareTargetId(null)
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not delete this photo.')
+      setError(friendlyError(err, 'Could not delete this photo.'))
     } finally {
       actionLockRef.current = false
       setBusyId(null)
@@ -1042,7 +1178,7 @@ export function MarketingStudio({
       link.click()
       URL.revokeObjectURL(dlUrl)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not export photo.')
+      setError(friendlyError(err, 'Could not export photo.'))
     } finally {
       setBusyId(null)
     }
@@ -1094,7 +1230,7 @@ export function MarketingStudio({
         : ''
       setNotice(`Downloaded ${includedAssets.length} staged ${includedAssets.length === 1 ? 'photo' : 'photos'}${fpNote} as ZIP.`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not build ZIP download.')
+      setError(friendlyError(err, 'Could not build ZIP download.'))
     } finally {
       setZipProgress(null)
     }
@@ -1115,7 +1251,7 @@ export function MarketingStudio({
       link.click()
       URL.revokeObjectURL(dlUrl)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not export floor plan.')
+      setError(friendlyError(err, 'Could not export floor plan.'))
     } finally {
       setBusyId(null)
     }
@@ -1141,7 +1277,7 @@ export function MarketingStudio({
               : `Virtual staging credits: ${usage.remaining} of ${usage.limit} left this month (${usage.plan})`}
         </p>
         {!usage.unlimited && usage.plan === 'FREE' && (
-          <Link href="/account#plans" className="text-link inline-flex min-h-11 items-center text-xs font-medium">
+          <Link href={proPlanHref} className="text-link inline-flex min-h-11 items-center text-xs font-medium">
             Upgrade to Pro ({PRO_MONTHLY_STAGINGS}/mo) or buy credits
           </Link>
         )}
@@ -1150,19 +1286,59 @@ export function MarketingStudio({
       {!usage.unlimited && usage.plan === 'FREE' && usage.used > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#111114] px-5 py-4 text-white">
           <div className="space-y-0.5">
-            <p className="text-sm font-semibold">
+            <p className="text-sm font-semibold tabular-nums">
               {usage.remaining > 0
                 ? `Like the staged result? ${usage.remaining} free ${usage.remaining === 1 ? 'credit' : 'credits'} left.`
                 : 'Your free staging credits are used.'}
             </p>
             <p className="text-xs text-gray-300">
-              Upgrade to Pro (S$49/mo) for {PRO_MONTHLY_STAGINGS} monthly credits plus unlimited active properties, or grab a S$24 credit pack.
+              Upgrade to Pro ({country === 'MY' ? 'RM 149.90/mo' : 'S$49/mo'}) for {PRO_MONTHLY_STAGINGS} monthly credits plus unlimited active properties, or grab a {country === 'MY' ? 'RM 74.90' : 'S$24'} credit pack.
             </p>
           </div>
-          <Link href="/account#plans" className="action-primary shrink-0">
-            See plans &amp; packs
-          </Link>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link href={proPlanHref} className="action-primary">
+              Upgrade to Pro
+            </Link>
+            <Link
+              href={topUpHref}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20"
+            >
+              Top up credits
+            </Link>
+          </div>
         </div>
+      )}
+
+      {showFocusedUploadPrompt && (
+        <section
+          aria-label="Add your listing photos"
+          className="rounded-2xl border border-gray-200 bg-white p-6 space-y-3"
+        >
+          <div className="space-y-1">
+            <h2 className="text-lg font-semibold text-ink">Add your listing photos</h2>
+            <p className="text-sm text-gray-600">
+              Pick up to 30 photos of this unit. Kivilo sorts rooms automatically so you can stage or export them right away.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => fileInputRef.current?.click()}
+              className="action-primary sm:w-auto"
+            >
+              {uploading ? 'Uploading...' : 'Choose up to 30 photos'}
+            </button>
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => setUploadPromptDismissed(true)}
+              className="action-secondary"
+            >
+              Skip for now
+            </button>
+          </div>
+        </section>
       )}
 
       {error && (
@@ -1221,7 +1397,7 @@ export function MarketingStudio({
               type="button"
               disabled={uploading}
               onClick={() => fileInputRef.current?.click()}
-              className={roomGroups.length === 0 ? 'action-primary' : 'action-secondary'}
+              className={roomGroups.length === 0 && !showFocusedUploadPrompt ? 'action-primary' : 'action-secondary'}
             >
               {uploading ? 'Uploading...' : w.marketingUploadPhotos}
             </button>
@@ -1292,12 +1468,16 @@ export function MarketingStudio({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
-              <span>Single-shot style:</span>
+              <span>Default style:</span>
               <select
                 id="marketing-style-select"
                 aria-label={w.marketingStagingStyle}
                 value={stagingStyle}
-                onChange={(event) => setStagingStyle(event.target.value as MarketingStagingStyle)}
+                onChange={(event) => {
+                  const nextStyle = event.target.value as MarketingStagingStyle
+                  stagingStyleRef.current = nextStyle
+                  setStagingStyle(nextStyle)
+                }}
                 className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-ink"
               >
                 {styleOptions.map((option) => (
@@ -1492,94 +1672,441 @@ export function MarketingStudio({
           </section>
         )}
 
-      <BatchComposerModal
-        open={composerOpen}
-        country={country}
-        slots={composerSlots}
-        defaultStyle={stagingStyle}
-        quality={composerQuality}
-        smartMode={composerSmartMode}
-        usage={usage}
-        stagingEnabled={stagingEnabled}
-        autoSubmitArmed={autoSubmitArmed}
-        submitting={busyId === 'stage:batch'}
-        error={error}
-        onChangeDefaultStyle={(nextStyle) => {
-          setStagingStyle(nextStyle)
-          setComposerSlots((current) =>
-            current.map((slot) => {
-              if (slot.manualOverride || slot.action !== 'stage') return slot
-              if (slot.reason === 'Exterior' && nextStyle !== 'DECLUTTER_ONLY') {
-                return slot
-              }
-              return { ...slot, style: nextStyle }
-            }),
-          )
-        }}
-        onChangeQuality={(nextQuality) => setStagingQuality(nextQuality)}
-        onToggleSmartMode={(smart) => {
-          setComposerSmartMode(smart)
-          setComposerSlots((current) => {
-            if (!smart) {
-              return current.map((slot) =>
-                slot.manualOverride
-                  ? slot
-                  : { ...slot, action: 'stage', style: stagingStyle, reason: null },
-              )
-            }
-            const readyList = current
-              .filter((s) => !s.manualOverride && s.uploadStatus === 'ready')
-              .map((s) => ({ id: s.slotId, roomLabel: s.roomLabel }))
-            const plan = buildSmartBatchPlan(readyList, stagingStyle)
-            return current.map((slot) => {
-              if (slot.manualOverride) return slot
-              const planned = plan[slot.slotId] ?? smartBatchActionForRoom(slot.roomLabel, stagingStyle)
-              return {
-                ...slot,
-                action: planned.action,
-                style: planned.style ?? stagingStyle,
-                reason: planned.reason,
-              }
-            })
-          })
-        }}
-        onUpdateSlot={(slotId, action, style) => {
-          setComposerSlots((current) =>
-            current.map((slot) =>
-              slot.slotId === slotId
-                ? {
-                    ...slot,
-                    action,
-                    style: style ?? slot.style,
-                    reason: action === 'skip' ? 'Skipped' : null,
-                    manualOverride: true,
-                  }
-                : slot,
-            ),
-          )
-        }}
-        onCapToAffordable={(maxAffordableCount) => {
-          let kept = 0
-          setComposerSlots((current) =>
-            current.map((slot) => {
-              if (slot.uploadStatus === 'error' || slot.action !== 'stage') return slot
-              if (kept < maxAffordableCount) {
-                kept += 1
-                return { ...slot, manualOverride: true }
-              }
-              return {
-                ...slot,
-                action: 'skip',
-                reason: 'Capped',
-                manualOverride: true,
-              }
-            }),
-          )
-        }}
-        onSubmit={() => void handleComposerSubmit()}
-        onDisarm={() => setAutoSubmitArmed(false)}
-        onClose={closeComposer}
-      />
+      {composerOpen && (() => {
+        const uploadingCount = composerSlots.filter((s) => s.uploadStatus === 'uploading').length
+        const failedUploadCount = composerSlots.filter((s) => s.uploadStatus === 'error').length
+        const enabledSlots = composerSlots.filter(
+          (s) => s.uploadStatus !== 'error' && s.action === 'stage',
+        )
+        const readyEnabledCount = enabledSlots.filter((s) => s.uploadStatus === 'ready').length
+        const skippedCount = composerSlots.filter(
+          (s) => s.uploadStatus !== 'error' && s.action === 'skip',
+        ).length
+        const effectiveCount = Math.min(enabledSlots.length, 30)
+        const costPerPhoto = STAGING_CREDIT_COST[composerQuality]
+        const totalCredits = effectiveCount * costPerPhoto
+        const canAffordStandard = usage.unlimited || usage.remaining >= STAGING_CREDIT_COST.STANDARD
+        const canAffordHd = usage.unlimited || usage.remaining >= STAGING_CREDIT_COST.STUDIO_HD
+        const maxAffordable = usage.unlimited ? 30 : Math.floor(usage.remaining / costPerPhoto)
+        const hasShortfall = !usage.unlimited && effectiveCount > 0 && totalCredits > usage.remaining
+        const shortfall = Math.max(0, totalCredits - usage.remaining)
+        const tooManySelected = enabledSlots.length > 30
+        const submittingBatch = busyId === 'stage:batch'
+        const photoWord = effectiveCount === 1 ? 'photo' : 'photos'
+        const roomWord = effectiveCount === 1 ? 'room' : 'rooms'
+        const creditWord = totalCredits === 1 ? 'credit' : 'credits'
+
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Batch virtual staging"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-6"
+          >
+            <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-5 py-4">
+                <div>
+                  <h2 className="text-lg font-semibold text-ink">Batch virtual staging</h2>
+                  <p className="text-xs text-gray-600 tabular-nums">
+                    {uploadingCount > 0
+                      ? `Uploading ${composerSlots.length - uploadingCount} of ${composerSlots.length} photos in background. Pick styles now and queue.`
+                      : 'Runs in the background. Safe to leave this page and come back later.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeComposer}
+                  className="text-link text-sm font-medium"
+                >
+                  Close
+                </button>
+              </div>
+
+              <div className="border-b border-gray-100 bg-gray-50 px-5 py-3.5">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <label htmlFor="batch-default-style" className="block text-xs font-medium text-gray-700">
+                      Default room style
+                    </label>
+                    <select
+                      id="batch-default-style"
+                      disabled={submittingBatch}
+                      value={stagingStyle}
+                      onChange={(event) => {
+                        const nextStyle = event.target.value as MarketingStagingStyle
+                        stagingStyleRef.current = nextStyle
+                        setStagingStyle(nextStyle)
+                        setAutoSubmitArmed(false)
+                        setComposerSlots((current) =>
+                          current.map((slot) => {
+                            if (slot.manualOverride || slot.action !== 'stage') return slot
+                            if (slot.reason === 'Exterior' && nextStyle !== 'DECLUTTER_ONLY') {
+                              return slot
+                            }
+                            return { ...slot, style: nextStyle }
+                          }),
+                        )
+                      }}
+                      className="field mt-1"
+                    >
+                      {styleOptions.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="batch-quality" className="block text-xs font-medium text-gray-700">
+                      Photo quality
+                    </label>
+                    <select
+                      id="batch-quality"
+                      disabled={submittingBatch}
+                      value={composerQuality}
+                      onChange={(event) => {
+                        setAutoSubmitArmed(false)
+                        setStagingQuality(event.target.value as StagingQuality)
+                      }}
+                      className="field mt-1"
+                    >
+                      <option value="STANDARD" disabled={!canAffordStandard}>
+                        Standard (Fast, 1 credit)
+                      </option>
+                      <option value="STUDIO_HD" disabled={!canAffordHd}>
+                        HD (2K detail, 2 credits){!canAffordHd ? ' (needs 2 credits)' : ''}
+                      </option>
+                    </select>
+                  </div>
+                  <div className="flex flex-col justify-between">
+                    <span className="text-xs font-medium text-gray-700">Room plan</span>
+                    <div className="mt-1 inline-flex rounded-xl border border-gray-200 bg-white p-1">
+                      <button
+                        type="button"
+                        disabled={submittingBatch}
+                        onClick={() => {
+                          composerSmartModeRef.current = true
+                          setComposerSmartMode(true)
+                          setAutoSubmitArmed(false)
+                          const liveStyle = stagingStyleRef.current
+                          setComposerSlots((current) => {
+                            const readyList = current
+                              .filter((s) => !s.manualOverride && s.uploadStatus === 'ready')
+                              .map((s) => ({ id: s.slotId, roomLabel: s.roomLabel }))
+                            const plan = buildSmartBatchPlan(readyList, liveStyle)
+                            return current.map((slot) => {
+                              if (slot.manualOverride) return slot
+                              const planned =
+                                plan[slot.slotId] ??
+                                smartBatchActionForRoom(slot.roomLabel, liveStyle)
+                              return {
+                                ...slot,
+                                action: planned.action,
+                                style: planned.style ?? liveStyle,
+                                reason: planned.reason,
+                              }
+                            })
+                          })
+                        }}
+                        className={`flex-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                          composerSmartMode ? 'bg-ink text-white' : 'text-gray-700 hover:bg-gray-100'
+                        }`}
+                      >
+                        Smart defaults
+                      </button>
+                      <button
+                        type="button"
+                        disabled={submittingBatch}
+                        onClick={() => {
+                          composerSmartModeRef.current = false
+                          setComposerSmartMode(false)
+                          setAutoSubmitArmed(false)
+                          const liveStyle = stagingStyleRef.current
+                          setComposerSlots((current) =>
+                            current.map((slot) =>
+                              slot.manualOverride
+                                ? slot
+                                : { ...slot, action: 'stage', style: liveStyle, reason: null },
+                            ),
+                          )
+                        }}
+                        className={`flex-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                          !composerSmartMode ? 'bg-ink text-white' : 'text-gray-700 hover:bg-gray-100'
+                        }`}
+                      >
+                        Stage all
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <p className="mt-2.5 text-xs text-gray-600">
+                  Smart defaults stages main living spaces and bedrooms, and skips bathrooms and utility shots to save credits.
+                </p>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-5">
+                {failedUploadCount > 0 && (
+                  <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
+                    {failedUploadCount} {failedUploadCount === 1 ? 'photo' : 'photos'} failed to upload and will be excluded from this batch.
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                  {composerSlots.map((slot) => {
+                    const previewUrl =
+                      slot.asset?.posterUrl ?? slot.asset?.url ?? slot.localPreviewUrl
+                    const isStage = slot.action === 'stage' && slot.uploadStatus !== 'error'
+                    const isUploading = slot.uploadStatus === 'uploading'
+                    const isError = slot.uploadStatus === 'error'
+                    const selectValue = isStage ? slot.style : '__SKIP__'
+
+                    return (
+                      <div
+                        key={slot.slotId}
+                        className={`overflow-hidden rounded-xl border bg-white transition ${
+                          isError
+                            ? 'border-red-300 opacity-60'
+                            : isStage
+                              ? 'border-brand-600 ring-2 ring-brand-600'
+                              : 'border-gray-200 opacity-75'
+                        }`}
+                      >
+                        <div className="relative aspect-[4/3] bg-gray-100">
+                          {previewUrl && (
+                            <img
+                              src={previewUrl}
+                              alt={slot.roomLabel}
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                          <span className="absolute top-2 left-2 max-w-[75%] truncate rounded-full bg-black/75 px-2 py-0.5 text-xs font-semibold text-white">
+                            {isUploading ? 'Detecting room...' : isError ? 'Upload failed' : slot.roomLabel}
+                          </span>
+                          {slot.reason && !isUploading && !isError && (
+                            <span className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2 py-0.5 text-xs font-semibold text-gray-800 shadow-sm">
+                              {slot.reason}
+                            </span>
+                          )}
+                        </div>
+                        <div className="p-2.5">
+                          {isError ? (
+                            <p className="text-xs text-red-700">{slot.uploadError ?? 'Failed'}</p>
+                          ) : (
+                            <select
+                              aria-label={`Action for ${slot.roomLabel}`}
+                              disabled={submittingBatch}
+                              value={selectValue}
+                              onChange={(event) => {
+                                const val = event.target.value
+                                setAutoSubmitArmed(false)
+                                setComposerSlots((current) =>
+                                  current.map((item) =>
+                                    item.slotId === slot.slotId
+                                      ? {
+                                          ...item,
+                                          action: val === '__SKIP__' ? 'skip' : 'stage',
+                                          style:
+                                            val === '__SKIP__'
+                                              ? item.style
+                                              : (val as MarketingStagingStyle),
+                                          reason: val === '__SKIP__' ? 'Skipped' : null,
+                                          manualOverride: true,
+                                        }
+                                      : item,
+                                  ),
+                                )
+                              }}
+                              className="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs font-medium text-ink"
+                            >
+                              {styleOptions.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                  {opt.label}
+                                </option>
+                              ))}
+                              <option value="__SKIP__">Skip (save credit)</option>
+                            </select>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-3 border-t border-gray-200 bg-white px-5 py-4">
+                {error && (
+                  <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800">
+                    {error}
+                  </div>
+                )}
+                {hasShortfall && (
+                  <div className="space-y-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm text-amber-950">
+                    <p className="font-semibold tabular-nums">
+                      {usage.needsMoreSeats
+                        ? 'Add seats for every active team member before staging more photos.'
+                        : usage.remaining <= 0
+                          ? `0 credits left. Need ${totalCredits} ${creditWord} for ${effectiveCount} ${roomWord}. Upgrade to Pro, top up credits, or keep originals for free.`
+                          : `You have ${usage.remaining} ${usage.remaining === 1 ? 'credit' : 'credits'}, need ${shortfall} more for ${effectiveCount} ${roomWord}.`}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {usage.plan !== 'PRO' && (
+                        <a
+                          href={proPlanHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="action-primary min-h-11 text-sm sm:w-auto"
+                        >
+                          Upgrade to Pro
+                        </a>
+                      )}
+                      <a
+                        href={topUpHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-amber-400 bg-white px-3.5 py-2 text-sm font-semibold text-amber-950 transition hover:bg-amber-100"
+                      >
+                        Top up credits
+                      </a>
+                      <button
+                        type="button"
+                        disabled={refreshingCredits || submittingBatch}
+                        onClick={() => void refreshCredits()}
+                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-amber-400 bg-white px-3.5 py-2 text-sm font-semibold text-amber-950 transition hover:bg-amber-100 disabled:opacity-60"
+                      >
+                        {refreshingCredits ? 'Refreshing...' : 'Refresh credits'}
+                      </button>
+                      {maxAffordable > 0 && !usage.needsMoreSeats && (
+                        <button
+                          type="button"
+                          disabled={submittingBatch}
+                          onClick={() => {
+                            setAutoSubmitArmed(false)
+                            setComposerSlots((current) => {
+                              let kept = 0
+                              return current.map((slot) => {
+                                if (slot.uploadStatus === 'error' || slot.action !== 'stage') {
+                                  return slot
+                                }
+                                if (kept < maxAffordable) {
+                                  kept += 1
+                                  return { ...slot, manualOverride: true }
+                                }
+                                return {
+                                  ...slot,
+                                  action: 'skip',
+                                  reason: 'Capped',
+                                  manualOverride: true,
+                                }
+                              })
+                            })
+                          }}
+                          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-amber-400 bg-white px-3.5 py-2 text-sm font-semibold text-amber-950 transition hover:bg-amber-100"
+                        >
+                          Stage first {maxAffordable} with your credits
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {tooManySelected && (
+                  <p className="text-xs text-amber-800">
+                    Only the first 30 active photos will be queued in this batch.
+                  </p>
+                )}
+
+                {keepOriginalsArmed && uploadingCount > 0 && (
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs text-ink">
+                    <span>
+                      Finishing {uploadingCount} remaining{' '}
+                      {uploadingCount === 1 ? 'upload' : 'uploads'}, then saving originals to your gallery.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setKeepOriginalsArmed(false)}
+                      className="text-link inline-flex min-h-11 items-center font-semibold"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
+
+                {autoSubmitArmed && uploadingCount > 0 && (
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-brand-200 bg-rose-50 px-3.5 py-2 text-xs text-ink">
+                    <span>
+                      Queued to start automatically once {uploadingCount} remaining{' '}
+                      {uploadingCount === 1 ? 'upload finishes' : 'uploads finish'}.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setAutoSubmitArmed(false)}
+                      className="text-link inline-flex min-h-11 items-center font-semibold"
+                    >
+                      Cancel auto-start
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs text-gray-700 tabular-nums">
+                    <span className="font-semibold text-ink">
+                      {effectiveCount} {photoWord}, {totalCredits} {creditWord}
+                    </span>{' '}
+                    ({usage.unlimited ? 'Unlimited plan' : `${Math.max(0, usage.remaining - totalCredits)} left after`})
+                    {skippedCount > 0 && `, ${skippedCount} skipped`}
+                  </div>
+                  <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:items-center">
+                    {composerDropMode ? (
+                      <button
+                        type="button"
+                        disabled={submittingBatch || (keepOriginalsArmed && uploadingCount > 0)}
+                        onClick={handleKeepOriginalsOnly}
+                        className="action-secondary w-full sm:w-auto"
+                      >
+                        {keepOriginalsArmed && uploadingCount > 0
+                          ? 'Finishing upload, then keeping originals...'
+                          : 'Keep originals only (free)'}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={closeComposer}
+                        className="action-secondary w-full sm:w-auto"
+                      >
+                        Cancel
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={
+                        submittingBatch ||
+                        !stagingEnabled ||
+                        hasShortfall ||
+                        effectiveCount === 0 ||
+                        (uploadingCount === 0 && readyEnabledCount === 0)
+                      }
+                      onClick={() => void handleComposerSubmit()}
+                      className="action-primary sm:w-auto"
+                    >
+                      {submittingBatch
+                        ? 'Queueing batch...'
+                        : effectiveCount === 0
+                          ? 'Select photos to stage'
+                          : autoSubmitArmed && uploadingCount > 0
+                            ? `Queued: stage ${effectiveCount} ${photoWord}`
+                            : uploadingCount > 0
+                              ? `Upload & stage ${effectiveCount} ${photoWord}`
+                              : usage.unlimited
+                                ? `Stage ${effectiveCount} ${photoWord}`
+                                : `Stage ${effectiveCount} ${photoWord} (${totalCredits} ${creditWord})`}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
 
       <BatchReviewModal
         open={reviewOpen}
@@ -1923,10 +2450,12 @@ export function MarketingStudio({
 
       {/* Room-grouped gallery */}
       {roomGroups.length === 0 ? (
-        <section className="rounded-2xl border border-gray-200 bg-white px-6 py-12 text-center">
-          <h2 className="text-base font-semibold text-ink">{w.marketingNoPhotosTitle}</h2>
-          <p className="mt-2 text-sm text-gray-600">{w.marketingNoPhotosBody}</p>
-        </section>
+        showFocusedUploadPrompt ? null : (
+          <section className="rounded-2xl border border-gray-200 bg-white px-6 py-12 text-center">
+            <h2 className="text-base font-semibold text-ink">{w.marketingNoPhotosTitle}</h2>
+            <p className="mt-2 text-sm text-gray-600">{w.marketingNoPhotosBody}</p>
+          </section>
+        )
       ) : (
         <div className="space-y-8">
           {roomGroups.map(([room, items]) => (

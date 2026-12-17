@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../l10n/l10n.dart';
+import '../models/agreement_extract.dart';
 import '../models/property_work.dart';
 import '../services/api.dart';
 import '../services/apple_billing.dart';
+import '../services/capture_queue.dart';
 import '../services/play_billing.dart';
 import '../services/store_billing.dart';
 import 'billing_screen.dart';
@@ -26,6 +29,8 @@ class NewTenancyScreen extends StatefulWidget {
     this.defaultLandlordEmail,
     this.billing,
     this.agencyId,
+    this.initialAgreement,
+    this.initialAgreementFiles,
   });
 
   final Api? api;
@@ -36,6 +41,8 @@ class NewTenancyScreen extends StatefulWidget {
   final String? defaultLandlordEmail;
   final StoreBilling? billing;
   final String? agencyId;
+  final AgreementExtractResult? initialAgreement;
+  final List<XFile>? initialAgreementFiles;
 
   @override
   State<NewTenancyScreen> createState() => _NewTenancyScreenState();
@@ -45,23 +52,63 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
   final _form = GlobalKey<FormState>();
   late final _api = widget.api ?? Api();
   late final _landlordName = TextEditingController(
-    text: widget.defaultLandlordName ?? '',
+    text: (widget.defaultLandlordName?.trim().isNotEmpty == true)
+        ? widget.defaultLandlordName!
+        : (widget.initialAgreement?.extracted.landlordName ?? ''),
   );
   late final _landlordEmail = TextEditingController(
-    text: widget.defaultLandlordEmail ?? '',
+    text: (widget.defaultLandlordEmail?.trim().isNotEmpty == true)
+        ? widget.defaultLandlordEmail!
+        : (widget.initialAgreement?.extracted.landlordEmail ?? ''),
   );
-  final _tenantName = TextEditingController();
-  final _tenantEmail = TextEditingController();
-  final _monthlyRent = TextEditingController();
-  final _deposit = TextEditingController();
-  final _minorRepairCap = TextEditingController();
+  late final _tenantName = TextEditingController(
+    text: widget.initialAgreement?.extracted.tenantName ?? '',
+  );
+  late final _tenantEmail = TextEditingController(
+    text: widget.initialAgreement?.extracted.tenantEmail ?? '',
+  );
+  late final _monthlyRent = TextEditingController(
+    text:
+        AgreementExtractedData.formatAmount(
+          widget.initialAgreement?.extracted.monthlyRent,
+        ) ??
+        '',
+  );
+  late final _deposit = TextEditingController(
+    text:
+        AgreementExtractedData.formatAmount(
+          widget.initialAgreement?.extracted.deposit,
+        ) ??
+        '',
+  );
+  late final _minorRepairCap = TextEditingController(
+    text:
+        AgreementExtractedData.formatAmount(
+          widget.initialAgreement?.extracted.minorRepairCap,
+        ) ??
+        '',
+  );
 
-  late DateTime _startDate = _today();
-  int _termYears = 1;
-  late DateTime _endDate = tenancyEndDate(_startDate, 1);
+  late DateTime _startDate =
+      AgreementExtractedData.parseIsoDate(
+        widget.initialAgreement?.extracted.startDate,
+      ) ??
+      _today();
+  late DateTime _endDate = _initialEndDate();
+  late int _termYears = matchingTenancyYears(_startDate, _endDate);
   bool _saving = false;
   String? _error;
   bool _planLimitError = false;
+
+  DateTime _initialEndDate() {
+    final parsedEnd = AgreementExtractedData.parseIsoDate(
+      widget.initialAgreement?.extracted.endDate,
+    );
+    if (parsedEnd != null && parsedEnd.isAfter(_startDate)) {
+      return parsedEnd;
+    }
+    return tenancyEndDate(_startDate, 1);
+  }
 
   StoreBilling? get _billing =>
       widget.billing ?? AppleBilling.current ?? PlayBilling.current;
@@ -191,7 +238,7 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
       _planLimitError = false;
     });
     try {
-      await _api.createOngoingTenancy(widget.propertyId, {
+      final created = await _api.createOngoingTenancy(widget.propertyId, {
         if (reuseLandlord) 'sameLandlord': true,
         if (!reuseLandlord) ...{
           'landlordName': landlordName,
@@ -207,6 +254,39 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
           'minorRepairCap': _minorRepairCap.text.trim(),
         'preservesBlankAmounts': true,
       });
+      final files = widget.initialAgreementFiles;
+      final tenancyId = created['id'] as String?;
+      if (files != null && files.isNotEmpty) {
+        if (files.length > 1) {
+          if (mounted) {
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Saved. Upload the full PDF agreement in Supporting documents when ready.',
+                ),
+              ),
+            );
+          }
+        } else {
+          final attached =
+              tenancyId != null &&
+              tenancyId.isNotEmpty &&
+              await _api.attachAgreementFileBestEffort(
+                tenancyId: tenancyId,
+                file: files.first,
+                clientId: newCaptureId(),
+              );
+          if (!attached && mounted) {
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Saved. Attach the agreement PDF in Supporting documents when ready.',
+                ),
+              ),
+            );
+          }
+        }
+      }
       if (mounted) Navigator.of(context).pop(true);
     } catch (error) {
       if (mounted) {
@@ -241,6 +321,11 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
                   'Track repairs, documents, and renewals without needing a check-in report first.',
                   style: text.bodySmall?.copyWith(color: palette.inkSecondary),
                 ),
+                if (widget.initialAgreement case final agreement?
+                    when agreement.flags.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  _TenancyAgreementHeadsUpBanner(agreement: agreement),
+                ],
                 const SizedBox(height: 20),
                 const KiviloSectionHeading(title: 'Landlord & tenant'),
                 const SizedBox(height: 12),
@@ -339,24 +424,38 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _DatePickButton(
-                        label: 'Starts',
-                        value: _iso(_startDate),
-                        onPressed: _saving ? null : () => _pickDate(true),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _DatePickButton(
-                        label: 'Ends',
-                        value: _iso(_endDate),
-                        onPressed: _saving ? null : () => _pickDate(false),
-                      ),
-                    ),
-                  ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final scale =
+                        MediaQuery.textScalerOf(context).scale(14) / 14;
+                    final startsBtn = _DatePickButton(
+                      label: 'Starts',
+                      value: _iso(_startDate),
+                      onPressed: _saving ? null : () => _pickDate(true),
+                    );
+                    final endsBtn = _DatePickButton(
+                      label: 'Ends',
+                      value: _iso(_endDate),
+                      onPressed: _saving ? null : () => _pickDate(false),
+                    );
+                    if (constraints.maxWidth < 330 || scale >= 1.35) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          startsBtn,
+                          const SizedBox(height: 12),
+                          endsBtn,
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: startsBtn),
+                        const SizedBox(width: 12),
+                        Expanded(child: endsBtn),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 28),
                 const KiviloSectionHeading(title: 'Lease amounts (optional)'),
@@ -455,9 +554,97 @@ class _DatePickButton extends StatelessWidget {
         children: [
           Text(label),
           const SizedBox(height: 2),
-          Text(value),
+          Text(
+            value,
+            style: const TextStyle(
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
         ],
       ),
     ),
   );
+}
+
+class _TenancyAgreementHeadsUpBanner extends StatelessWidget {
+  const _TenancyAgreementHeadsUpBanner({required this.agreement});
+
+  final AgreementExtractResult agreement;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return KiviloNotice(
+      tone: KiviloTone.warning,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.warning_amber_outlined, size: 18, color: kivilo.amber),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Heads up from agreement',
+                  style: text.titleSmall?.copyWith(
+                    color: kivilo.amber,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (var i = 0; i < agreement.flags.length; i++) ...[
+            if (i > 0) const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  agreement.flags[i].title,
+                  style: text.titleSmall?.copyWith(
+                    color: kivilo.ink,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (agreement.flags[i].clauseRef != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: kivilo.amber.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      agreement.flags[i].clauseRef!,
+                      style: text.labelSmall?.copyWith(
+                        color: kivilo.amber,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            if (agreement.flags[i].detail.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                agreement.flags[i].detail,
+                style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+              ),
+            ],
+          ],
+          const SizedBox(height: 10),
+          Text(
+            agreement.disclaimer,
+            style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+          ),
+        ],
+      ),
+    );
+  }
 }

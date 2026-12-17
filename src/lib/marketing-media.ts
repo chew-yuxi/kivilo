@@ -204,6 +204,7 @@ export type MarketingWorkspaceView = {
   propertyId: string
   propertyAddress: string
   country: string
+  agencyId?: string | null
   stagingEnabled: boolean
   stagingUsage: StagingUsageView
   assets: MarketingAssetView[]
@@ -1401,6 +1402,7 @@ export async function listMarketingAssets(
     propertyId: property.id,
     propertyAddress: propertyLabel(property),
     country: property.country,
+    agencyId: property.effectiveAgency?.id ?? property.agencyId ?? null,
     stagingEnabled: Boolean(process.env.GEMINI_API_KEY?.trim()),
     stagingUsage,
     assets: await signAssets(rows),

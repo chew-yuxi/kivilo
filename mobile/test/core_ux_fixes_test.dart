@@ -465,8 +465,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // Skip team step if default -> Next, fill Address -> Next, reach Details.
-    await tester.tap(find.text('Next'));
+    // Goal step first -> tap Just save property -> Address -> Details.
+    await tester.dragUntilVisible(
+      find.text('Just save property'),
+      find.byType(ListView),
+      const Offset(0, -180),
+    );
+    await tester.tap(find.text('Just save property'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byWidgetPredicate(
@@ -487,26 +492,10 @@ void main() {
       find.byKey(const ValueKey('unit-sqft')),
       '12',
     );
-    await tester.tap(find.text('Next'));
+    await tester.tap(find.text('Create property'));
     await tester.pumpAndSettle();
     expect(find.text('Enter 100 to 100000.'), findsOneWidget);
     expect(tester.takeException(), isNull);
-
-    await tester.enterText(
-      find.byKey(const ValueKey('unit-sqft')),
-      '',
-    );
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    await tester.dragUntilVisible(
-      find.text('Save the address and decide what to do next.'),
-      find.byType(ListView),
-      const Offset(0, -180),
-    );
-    expect(
-      find.text('Save the address and decide what to do next.'),
-      findsOneWidget,
-    );
   });
 
   testWidgets('MoveOutScreen prefills propertyId, isolates drafts, keeps Cancel after photos, deletes issue & photo, shows Postcode for MY', (

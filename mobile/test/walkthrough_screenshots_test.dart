@@ -90,7 +90,10 @@ class _ScreenshotApi extends Api {
   }
 
   @override
-  Future<List<AddressMatch>> searchAddresses(String query) async => const [
+  Future<List<AddressMatch>> searchAddresses(
+    String query, {
+    String country = 'SG',
+  }) async => const [
     AddressMatch(
       line1: '18 Nassim Road',
       postalCode: '258394',

@@ -23,6 +23,7 @@ export default async function PropertyMarketingPage({
   const w = m.pwa
   const [{ id }, query] = await Promise.all([params, searchParams])
   const tab = query.tab === 'listing' ? 'listing' : 'photos'
+  const promptUpload = query.promptUpload === '1'
 
   let workspace
   let listingWorkspace
@@ -35,6 +36,11 @@ export default async function PropertyMarketingPage({
     if (error instanceof Error && /not found/i.test(error.message)) notFound()
     throw error
   }
+
+  const workspaceAgencyId =
+    'agencyId' in workspace && typeof workspace.agencyId === 'string'
+      ? workspace.agencyId
+      : null
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
@@ -87,7 +93,7 @@ export default async function PropertyMarketingPage({
             country={workspace.country}
             currency={listingWorkspace.currency}
             hasDescription={workspace.hasListingDescription}
-            autoOpen={query.kickoff === '1'}
+            autoOpen={query.kickoff === '1' && !promptUpload}
             initialListingType={workspace.listingType}
             initialAskingPrice={workspace.listingAskingPrice}
           />
@@ -96,6 +102,8 @@ export default async function PropertyMarketingPage({
             propertyAddress={workspace.propertyAddress}
             agentName={agent.name}
             country={workspace.country}
+            agencyId={workspaceAgencyId}
+            promptUpload={promptUpload}
             initialAssets={workspace.assets}
             initialStagingJobs={workspace.stagingJobs}
             initialUsage={workspace.stagingUsage}

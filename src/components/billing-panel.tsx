@@ -148,7 +148,7 @@ export function BillingPanel(props: BillingPanelProps) {
 
       {/* Active or Past-Due Airwallex / Stripe Web Subscription Controls */}
       {(props.pro || props.airwallexCanResume) && props.provider === 'airwallex' && props.canManageOwnWebSub && (
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4">
+        <section id="pro-plan" className="scroll-mt-6 rounded-2xl border border-gray-200 bg-white p-5 space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-sm font-semibold text-gray-900">Manage Pro billing</h2>
             <span className="text-xs text-gray-500">
@@ -226,7 +226,7 @@ export function BillingPanel(props: BillingPanelProps) {
       )}
 
       {(props.pro || props.stripeCanResume) && props.provider === 'stripe' && props.stripePortalAvailable && (
-        <section className="rounded-2xl border border-gray-200 bg-white p-5">
+        <section id="pro-plan" className="scroll-mt-6 rounded-2xl border border-gray-200 bg-white p-5">
           <h2 className="text-sm font-semibold text-gray-900">Manage Pro billing</h2>
           <p className="mt-1 text-xs text-gray-500">
             Update seats, download invoices, or manage renewal in your billing portal.
@@ -248,7 +248,7 @@ export function BillingPanel(props: BillingPanelProps) {
 
       {/* Pro Upgrade Card (No-Brainer Anchor) */}
       {canBuyPro && (
-        <section className="rounded-2xl bg-[#111114] p-6 text-white">
+        <section id="pro-plan" className="scroll-mt-6 rounded-2xl bg-[#111114] p-6 text-white">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-[#f59bc0]">
