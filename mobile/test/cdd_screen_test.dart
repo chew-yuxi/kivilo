@@ -1005,16 +1005,16 @@ void main() {
       );
       expect(find.text('Form U6: Enhanced due diligence'), findsOneWidget);
       await _tap(tester, find.text('Investment'));
-      await _tap(tester, find.widgetWithText(FilterChip, 'Personal Savings'));
-      await _tap(tester, find.widgetWithText(FilterChip, 'Bank Statements'));
-      await _tap(tester, find.widgetWithText(FilterChip, 'Business Ownership'));
+      await _tap(tester, find.widgetWithText(ChoiceChip, 'Personal Savings'));
+      await _tap(tester, find.widgetWithText(ChoiceChip, 'Bank Statements'));
+      await _tap(tester, find.widgetWithText(ChoiceChip, 'Business Ownership'));
       await tester.enterText(
         find.widgetWithText(TextField, 'Estimated net worth (S\$)'),
         '2500000',
       );
       await _tap(
         tester,
-        find.widgetWithText(FilterChip, 'Company Financial Statements'),
+        find.widgetWithText(ChoiceChip, 'Company Financial Statements'),
       );
       await tester.enterText(
         find.widgetWithText(TextField, 'Basis for higher-risk rating'),

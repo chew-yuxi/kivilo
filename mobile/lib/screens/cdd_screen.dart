@@ -2580,9 +2580,10 @@ class _CddRiskScreenState extends State<CddRiskScreen> {
           runSpacing: 8,
           children: [
             for (final option in options)
-              FilterChip(
+              ChoiceChip(
                 label: Text(option),
                 selected: selected.contains(option),
+                showCheckmark: false,
                 onSelected: _saving
                     ? null
                     : (picked) => setState(() {
