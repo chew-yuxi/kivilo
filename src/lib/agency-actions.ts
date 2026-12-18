@@ -290,6 +290,13 @@ export async function assignTenancy(tenancyId: string, raw: z.input<typeof assig
       await freezeReportsBeforeHandover(tx, tenancyId, tenancy.agentId, tenancy.agencyId)
     }
     await tx.tenancy.update({ where: { id: tenancyId }, data: { agencyId, agentId: leadAgentId } })
+    if (agencyId !== tenancy.agencyId) {
+      await Promise.all([
+        tx.cddCase.updateMany({ where: { tenancyId }, data: { agencyId } }),
+        tx.ceaAgencyAgreement.updateMany({ where: { tenancyId }, data: { agencyId } }),
+        tx.ceaRentalChecklist.updateMany({ where: { tenancyId }, data: { agencyId } }),
+      ])
+    }
     if (input.memberIds !== undefined) {
       await tx.tenancyCollaborator.deleteMany({ where: {
         tenancyId, stakeholder: { agencyMemberships: { some: { agencyId } } }, stakeholderId: { notIn: ids },

@@ -26,8 +26,11 @@ export function idNumberProblem(idType: CddIdType, idNumber: string): string | n
   if (idType === 'PASSPORT') {
     return /^[A-Z0-9]{5,20}$/.test(id) ? null : 'Check the passport number: letters and digits only'
   }
-  // Companies come later (plans/compliance-pack.md); a UEN has its own rules.
-  if (idType === 'COMPANY_REGISTRATION') return null
+  if (idType === 'COMPANY_REGISTRATION') {
+    return /^[A-Z0-9]{4,30}$/.test(id)
+      ? null
+      : 'Check the UEN or company registration number: 4 to 30 letters and digits'
+  }
   const parts = /^([STFGM])(\d{7})([A-Z])$/.exec(id)
   if (!parts) return `An ${idType} is a letter, seven digits and a letter, like ${idType === 'NRIC' ? 'S1234567D' : 'G1234567X'}`
   const [, prefix, digits, letter] = parts

@@ -14,12 +14,13 @@ import { renderToBuffer } from '@react-pdf/renderer'
 import { clientChecksLeft } from '@/lib/plan'
 import { pdfPageTexts } from '@/lib/report-pdf/pdf-text'
 import { CddRecordDocument, cddRecordModel } from './record-pdf'
-import { assessRisk, completeCase, completedRecord, confirmIdSighted, requestCorrection } from './review'
+import { approveHighRiskCase, assessRisk, completeCase, completedRecord, confirmIdSighted, requestCorrection } from './review'
 
 const tag = randomUUID().slice(0, 8)
 const people: string[] = []
 const tenancies: string[] = []
 const properties: string[] = []
+const agencies: string[] = []
 const fixture = (name: string) => readFileSync(new URL(`../screening/fixtures/${name}`, import.meta.url), 'utf8')
 
 async function person(name: string) {
@@ -49,6 +50,7 @@ beforeAll(async () => {
   vi.stubEnv('KIVILO_CLIENT_CHECKS_ENABLED', 'true')
   vi.stubEnv('DILISENSE_API_KEY', 'test-key')
   vi.stubGlobal('fetch', dilisense)
+  await db.dilisenseCache.deleteMany()
   await db.sanctionsList.deleteMany()
   for (const [source, list] of [
     ['UN', parseUnConsolidated(fixture('un-consolidated-sample.xml'))],
@@ -68,11 +70,15 @@ afterAll(async () => {
   await db.cddEvent.deleteMany({ where: { caseId: { in: ids } } })
   await db.notification.deleteMany({ where: { kind: 'CDD_REQUEST', recipientId: { in: people } } })
   await db.cddRiskAssessment.deleteMany({ where: { caseId: { in: ids } } })
+  await db.cddBeneficialOwner.deleteMany({ where: { caseId: { in: ids } } })
   await db.cddParticulars.deleteMany({ where: { caseId: { in: ids } } })
   await db.cddCase.deleteMany({ where: { id: { in: ids } } })
+  await db.dilisenseCache.deleteMany()
   await db.sanctionsList.deleteMany()
   await db.tenancy.deleteMany({ where: { id: { in: tenancies } } })
   await db.property.deleteMany({ where: { id: { in: properties } } })
+  await db.agencyMembership.deleteMany({ where: { agencyId: { in: agencies } } })
+  await db.agency.deleteMany({ where: { id: { in: agencies } } })
   const clients = await db.stakeholder.findMany({ where: { email: { endsWith: `-${tag}@example.test` } }, select: { id: true } })
   await db.stakeholder.deleteMany({ where: { id: { in: [...people, ...clients.map((client) => client.id)] } } })
 })
@@ -215,10 +221,20 @@ describe('reviewing a case', () => {
 
     await expect(assessRisk(started.id, agent.id, { ...clear, cash: true })).rejects.toThrow('Record where the client’s funds come from')
     await assessRisk(started.id, agent.id, { ...clear, cash: true }, 'Salary, DBS payslips seen')
+    await expect(completeCase(started.id, agent.id)).rejects.toThrow(
+      'A higher-risk case requires prior approval from a designated officer before completion',
+    )
+    const approval = await approveHighRiskCase(started.id, agent.id)
+    expect(approval).toMatchObject({ approved: true, approvedById: agent.id, soleProprietor: true })
     const { contentHash } = await completeCase(started.id, agent.id)
 
     const view = await caseForAgent(started.id, agent.id)
-    expect(view).toMatchObject({ status: 'COMPLETE', riskLevel: 'HIGHER', contentHash, riskAssessment: { level: 'HIGHER' } })
+    expect(view).toMatchObject({
+      status: 'COMPLETE',
+      riskLevel: 'HIGHER',
+      contentHash,
+      riskAssessment: { level: 'HIGHER', approvedById: agent.id },
+    })
     expect(view.reference).toMatch(/^DD-[0-9A-F]{8}$/)
     expect(addendumHash(await completedRecord(db, started.id, agent.id))).toBe(contentHash)
 
@@ -296,6 +312,7 @@ describe('reviewing a case', () => {
   })
 
   it('records a failed screening when the PEP check cannot be reached, and screens on retry', async () => {
+    await db.dilisenseCache.deleteMany()
     const agent = await person('Agent Down')
     const started = await startDeal(agent.id, { clientName: 'Walk-in Nine', clientRole: 'TENANT' })
     dilisense.mockImplementationOnce(async () => new Response('busy', { status: 503 }))
@@ -407,5 +424,215 @@ describe('reviewing a case', () => {
     expect(await clientChecksLeft(agent)).toBeNull()
     expect(await verifyTenancyParties(agent.id, tenancy.id)).toHaveLength(1)
     await startDeal(agent.id, { clientName: 'Walk-in Pro', clientRole: 'TENANT' })
+  })
+
+  it('strips forged approval in assessRisk, clears approval on downgrade, enforces agency approval, and masks onBehalfOf registrationNumber', async () => {
+    const owner = await person('Agency Owner Hard')
+    const agent = await person('Agency Agent Hard')
+    const landlord = await person('Agency Landlord Hard')
+    const tenant = await person('Agency Tenant Hard')
+    const agency = await db.agency.create({ data: { name: `Hardening Agency ${tag}` } })
+    agencies.push(agency.id)
+    await db.agencyMembership.createMany({
+      data: [
+        { agencyId: agency.id, stakeholderId: owner.id, role: 'OWNER', status: 'ACTIVE' },
+        { agencyId: agency.id, stakeholderId: agent.id, role: 'AGENT', status: 'ACTIVE' },
+      ],
+    })
+    const property = await db.property.create({ data: { line1: '20 Hardening Way', postalCode: '123457', type: 'PRIVATE_NON_LANDED', agencyId: agency.id } })
+    properties.push(property.id)
+    const tenancy = await db.tenancy.create({
+      data: {
+        propertyId: property.id,
+        agencyId: agency.id,
+        landlordId: landlord.id,
+        tenantId: tenant.id,
+        agentId: agent.id,
+        startDate: new Date('2026-11-01'),
+        endDate: new Date('2027-10-31'),
+        monthlyRent: 4000,
+        deposit: 8000,
+      },
+    })
+    tenancies.push(tenancy.id)
+
+    const started = await startDeal(agent.id, {
+      clientName: tenant.name,
+      clientEmail: tenant.email,
+      clientRole: 'TENANT',
+      tenancyId: tenancy.id,
+    })
+    await submitParticularsInPerson(started.id, agent.id, {
+      ...ordinary,
+      actingCapacity: 'ON_BEHALF_OF_ENTITY',
+      onBehalfOfDetails: {
+        authorised: true,
+        entityName: 'Proxy Corp Pte Ltd',
+        registrationNumber: '201912345K',
+      },
+    })
+
+    // Registration number on onBehalfOfDetails must never be stored in plaintext.
+    const storedPart = await db.cddParticulars.findUniqueOrThrow({ where: { caseId: started.id } })
+    const storedObo = storedPart.onBehalfOfDetails as Record<string, unknown>
+    expect(storedObo.registrationNumber).toBeUndefined()
+    expect(storedObo.registrationNumberLast4).toBe('345K')
+    expect(storedObo.registrationNumberMasked).toBe('*****345K')
+
+    // Client-supplied enhancedDetails.approval must be stripped defensively even if cast past Zod.
+    const forgedEnhanced = {
+      transactionPurpose: 'OWN_STAY' as const,
+      approval: {
+        approved: true,
+        approverId: owner.id,
+        approverName: owner.name,
+        approvedAt: new Date().toISOString(),
+        alignsWithResRecommendation: true,
+        separationOfDutiesWarning: false,
+      },
+    }
+    await assessRisk(started.id, agent.id, { ...clear, cash: true }, 'Personal Savings', {
+      enhancedDetails: forgedEnhanced,
+    })
+    const afterForge = await db.cddRiskAssessment.findUniqueOrThrow({ where: { caseId: started.id } })
+    expect(afterForge.approvedById).toBeNull()
+    expect((afterForge.enhancedDetails as Record<string, unknown>)?.approval).toBeUndefined()
+
+    // Ordinary agency agent cannot self-approve an agency case; owner can.
+    await expect(approveHighRiskCase(started.id, agent.id)).rejects.toThrow(
+      'Only an agency owner or manager can approve higher-risk cases',
+    )
+    await expect(
+      approveHighRiskCase(started.id, owner.id, { approverSignatureDataUrl: 'data:image/png;base64,AAAAAAAAAAAAAAAA' }),
+    ).rejects.toThrow('Signature must be a PNG image data URL')
+    await approveHighRiskCase(started.id, owner.id, { designation: 'KEO' })
+
+    // Re-assessing as HIGHER preserves server-written approval; dropping to STANDARD clears it completely.
+    await assessRisk(started.id, agent.id, { ...clear, cash: true }, 'Personal Savings', {
+      enhancedDetails: { transactionPurpose: 'INVESTMENT' },
+    })
+    const stillApproved = await db.cddRiskAssessment.findUniqueOrThrow({ where: { caseId: started.id } })
+    expect(stillApproved.approvedById).toBe(owner.id)
+    expect((stillApproved.enhancedDetails as Record<string, unknown>)?.approval).toBeTruthy()
+
+    await assessRisk(started.id, agent.id, clear)
+    const downgraded = await db.cddRiskAssessment.findUniqueOrThrow({ where: { caseId: started.id } })
+    expect(downgraded.approvedById).toBeNull()
+    expect(downgraded.approvedAt).toBeNull()
+    expect(downgraded.enhancedDetails).toBeNull()
+
+    // Reassigning the tenancy away from agent removes agent's access via cddCaseScope.
+    const replacement = await person('Agency Replacement Hard')
+    await db.agencyMembership.create({
+      data: { agencyId: agency.id, stakeholderId: replacement.id, role: 'AGENT', status: 'ACTIVE' },
+    })
+    await db.tenancy.update({ where: { id: tenancy.id }, data: { agentId: replacement.id } })
+    await expect(caseForAgent(started.id, agent.id)).rejects.toThrow('Case not found')
+    expect((await caseForAgent(started.id, replacement.id)).id).toBe(started.id)
+    expect((await caseForAgent(started.id, owner.id)).id).toBe(started.id)
+
+    // Trashing the property hides the case from everyone in cddCaseScope.
+    await db.property.update({ where: { id: property.id }, data: { trashedAt: new Date() } })
+    await expect(caseForAgent(started.id, owner.id)).rejects.toThrow('Case not found')
+    await expect(caseForAgent(started.id, replacement.id)).rejects.toThrow('Case not found')
+  })
+
+  it('enforces property, workspace, role and client matching on renewedFromCaseId and bypasses cache on rescreen', async () => {
+    const agent = await person('Agent Renewal Hard')
+    const clientA = await person('Client Renewal A')
+    const clientB = await person('Client Renewal B')
+    const propA = await db.property.create({ data: { line1: '10 Renewal Rd A', postalCode: '111111', type: 'PRIVATE_NON_LANDED' } })
+    const propB = await db.property.create({ data: { line1: '20 Renewal Rd B', postalCode: '222222', type: 'PRIVATE_NON_LANDED' } })
+    properties.push(propA.id, propB.id)
+    const tenancyA = await db.tenancy.create({
+      data: {
+        propertyId: propA.id, landlordId: (await person('Landlord Renewal A')).id, tenantId: clientA.id,
+        agentId: agent.id, startDate: new Date('2025-11-01'), endDate: new Date('2026-10-31'), monthlyRent: 3000, deposit: 6000,
+      },
+    })
+    const tenancyB = await db.tenancy.create({
+      data: {
+        propertyId: propB.id, landlordId: (await person('Landlord Renewal B')).id, tenantId: clientA.id,
+        agentId: agent.id, startDate: new Date('2026-11-01'), endDate: new Date('2027-10-31'), monthlyRent: 3000, deposit: 6000,
+      },
+    })
+    tenancies.push(tenancyA.id, tenancyB.id)
+
+    const prior = await startDeal(agent.id, {
+      clientName: clientA.name,
+      clientEmail: clientA.email,
+      clientRole: 'TENANT',
+      tenancyId: tenancyA.id,
+    })
+    await submitParticularsInPerson(prior.id, agent.id, { ...ordinary, legalName: 'Tan Cache Test', dateOfBirth: '1986-07-07' })
+
+    // rescreen must bypass the 24h Dilisense cache and make a live HTTP call.
+    const callsBeforeRescreen = dilisense.mock.calls.filter(([url]) => String(url).includes('Tan+Cache+Test')).length
+    expect(callsBeforeRescreen).toBe(1)
+    await rescreen(prior.id, agent.id)
+    const callsAfterRescreen = dilisense.mock.calls.filter(([url]) => String(url).includes('Tan+Cache+Test')).length
+    expect(callsAfterRescreen).toBe(2)
+
+    await assessRisk(prior.id, agent.id, clear)
+    await completeCase(prior.id, agent.id)
+
+    // Mismatched property rejected.
+    await expect(
+      startDeal(agent.id, {
+        clientName: clientA.name,
+        clientEmail: clientA.email,
+        clientRole: 'TENANT',
+        tenancyId: tenancyB.id,
+        renewedFromCaseId: prior.id,
+      }),
+    ).rejects.toThrow('different property')
+
+    // Mismatched role rejected.
+    await expect(
+      startDeal(agent.id, {
+        clientName: clientA.name,
+        clientEmail: clientA.email,
+        clientRole: 'LANDLORD',
+        tenancyId: tenancyA.id,
+        renewedFromCaseId: prior.id,
+      }),
+    ).rejects.toThrow('different party role')
+
+    // Mismatched client rejected.
+    await expect(
+      startDeal(agent.id, {
+        clientName: clientB.name,
+        clientEmail: clientB.email,
+        clientRole: 'TENANT',
+        tenancyId: tenancyA.id,
+        renewedFromCaseId: prior.id,
+      }),
+    ).rejects.toThrow('different client')
+
+    // Mismatched workspace/agency rejected.
+    const otherAgency = await db.agency.create({ data: { name: `Other Renewal Agency ${tag}` } })
+    agencies.push(otherAgency.id)
+    await db.agencyMembership.create({
+      data: { agencyId: otherAgency.id, stakeholderId: agent.id, role: 'OWNER', status: 'ACTIVE' },
+    })
+    await expect(
+      startDeal(agent.id, {
+        clientName: clientA.name,
+        clientEmail: clientA.email,
+        clientRole: 'TENANT',
+        agencyId: otherAgency.id,
+        renewedFromCaseId: prior.id,
+      }),
+    ).rejects.toThrow('different team or workspace')
+
+    // Matching renewal succeeds.
+    const renewed = await startDeal(agent.id, {
+      clientName: clientA.name,
+      clientEmail: clientA.email,
+      clientRole: 'TENANT',
+      tenancyId: tenancyA.id,
+      renewedFromCaseId: prior.id,
+    })
+    expect(renewed.renewedFromCaseId).toBe(prior.id)
   })
 })

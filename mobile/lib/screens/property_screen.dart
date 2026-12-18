@@ -22,6 +22,7 @@ import '../ui/marketing_icon.dart';
 import '../ui/page_context_title.dart';
 import '../widgets/floor_plan_map.dart';
 import 'cdd_screen.dart';
+import 'cea_compliance_screen.dart';
 import 'inspection_screen.dart';
 import 'marketing_photos_screen.dart';
 import 'new_inspection_screen.dart';
@@ -262,6 +263,7 @@ class _PropertyScreenState extends State<PropertyScreen> {
           propertyId: property.id,
           address: property.address,
           currency: property.currency,
+          country: property.country,
           defaultLandlordName: property.landlordName,
           defaultLandlordEmail: property.landlordEmail,
         ),
@@ -294,7 +296,11 @@ class _PropertyScreenState extends State<PropertyScreen> {
         ),
       ),
     );
-    if (!mounted || inspectionId == null) return;
+    if (!mounted) return;
+    if (inspectionId == null) {
+      await _refresh();
+      return;
+    }
     await _open(InspectionScreen(id: inspectionId, api: _api));
   }
 
@@ -1336,6 +1342,31 @@ class _PropertyScreenState extends State<PropertyScreen> {
       );
     }
     // CEA due diligence on each party, where the deal is (operators' preview).
+    final canWorkTerm =
+        term.tenancy?.role == 'AGENT' ||
+        term.canEditDetails ||
+        term.canRenew ||
+        term.canStartCheckIn ||
+        term.canStartCheckOut;
+    if (property.country == 'SG' && canWorkTerm) {
+      addRow(
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 4,
+          ),
+          leading: const Icon(Icons.fact_check_outlined),
+          title: const Text('CEA Forms & Compliance'),
+          subtitle: const Text(
+            'Forms 3/4/7/8, occupier pass check and client due diligence',
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _open(
+            CeaComplianceScreen(tenancyId: term.tenancyId, api: _api),
+          ),
+        ),
+      );
+    }
     if (term.verification case final verification?) {
       for (final (role, name, check) in [
         ('LANDLORD', term.landlord, verification.landlord),

@@ -1,14 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const txInspectionCreateMock = vi.fn()
+const txTenancyCreateMock = vi.fn()
 const txFindUniqueOrThrowMock = vi.fn()
 const txStakeholderFindUniqueOrThrowMock = vi.fn()
+const mockRecordEvent = vi.fn()
 
 vi.mock('@/lib/db', () => ({
   db: {
     $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) =>
       fn({
-        tenancy: { findUniqueOrThrow: (...args: unknown[]) => txFindUniqueOrThrowMock(...args) },
+        tenancy: {
+          findUniqueOrThrow: (...args: unknown[]) => txFindUniqueOrThrowMock(...args),
+          create: (...args: unknown[]) => txTenancyCreateMock(...args),
+        },
         stakeholder: { findUniqueOrThrow: (...args: unknown[]) => txStakeholderFindUniqueOrThrowMock(...args) },
         inspection: { create: (...args: unknown[]) => txInspectionCreateMock(...args) },
       }),
@@ -32,6 +37,10 @@ vi.mock('@/lib/plan', () => ({
 
 vi.mock('@/lib/starter-rooms', () => ({
   createStarterRooms: vi.fn(async () => undefined),
+}))
+
+vi.mock('@/lib/property-history', () => ({
+  recordEvent: (...args: unknown[]) => mockRecordEvent(...args),
 }))
 
 vi.mock('next/cache', () => ({
@@ -103,6 +112,7 @@ describe('createRenewal blank amounts handling', () => {
         data: expect.objectContaining({
           tenancy: {
             create: expect.objectContaining({
+              isRenewal: true,
               monthlyRent: '0',
               deposit: '0',
               monthlyRentEntered: false,
@@ -124,5 +134,59 @@ describe('createRenewal blank amounts handling', () => {
         deposit: '',
       }),
     ).rejects.toThrow()
+  })
+
+  it('creates a renewed ongoing tenancy without a check-in inspection when mode is ONGOING', async () => {
+    txFindUniqueOrThrowMock.mockResolvedValue({
+      id: 'ten-1',
+      propertyId: 'prop-1',
+      landlordId: 'll-1',
+      tenantId: 'tn-1',
+      agentId: 'agent-1',
+      agencyId: null,
+      endDate: new Date('2026-12-31T00:00:00Z'),
+      monthlyRent: '3500',
+      deposit: '7000',
+      monthlyRentEntered: true,
+      depositEntered: true,
+      minorRepairCap: '150',
+      agentMayAgreeCosts: true,
+      renewedAs: null,
+      inspections: [],
+      collaborators: [{ stakeholderId: 'collab-1' }],
+    })
+    txTenancyCreateMock.mockResolvedValue({ id: 'ten-renewal-2' })
+
+    const res = await createRenewal('ten-1', {
+      mode: 'ONGOING',
+      startDate: '2027-01-01',
+      endDate: '2028-12-31',
+      keepCollaborators: true,
+    })
+
+    expect(res).toEqual({ tenancyId: 'ten-renewal-2', inspectionId: null })
+    expect(txInspectionCreateMock).not.toHaveBeenCalled()
+    expect(txTenancyCreateMock).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        renewedFromId: 'ten-1',
+        isRenewal: true,
+        landlordId: 'll-1',
+        tenantId: 'tn-1',
+        monthlyRent: '3500',
+        deposit: '7000',
+        collaborators: {
+          create: [{ stakeholderId: 'collab-1', grantedById: 'agent-1' }],
+        },
+      }),
+    }))
+    expect(mockRecordEvent).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        propertyId: 'prop-1',
+        tenancyId: 'ten-renewal-2',
+        inspectionId: null,
+        kind: 'TENANCY_RENEWED',
+      }),
+    )
   })
 })

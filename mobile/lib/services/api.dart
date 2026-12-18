@@ -13,6 +13,7 @@ import '../models/agency.dart';
 import '../models/agreement_extract.dart';
 import '../models/billing.dart';
 import '../models/cdd.dart';
+import '../models/cea.dart';
 import '../models/floor_plan.dart';
 import '../models/property_history.dart';
 import '../models/property_work.dart';
@@ -622,8 +623,215 @@ class Api {
           '/api/v1/renewals/$tenancyId',
           data: data,
         );
-        return response.data!['id'] as String;
+        final payload = response.data!;
+        return (payload['id'] ?? payload['tenancyId']) as String;
       });
+
+  Future<RenewalCreateResult> createRenewalWithMode(
+    String tenancyId,
+    Map<String, dynamic> data, {
+    String mode = 'CHECK_IN',
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/renewals/$tenancyId',
+      data: {...data, 'mode': mode},
+    );
+    final payload = response.data!;
+    if (payload.containsKey('tenancyId')) {
+      return RenewalCreateResult(
+        tenancyId: payload['tenancyId'] as String,
+        inspectionId: payload['inspectionId'] as String?,
+      );
+    }
+    return RenewalCreateResult(
+      tenancyId: tenancyId,
+      inspectionId: payload['id'] as String?,
+    );
+  });
+
+  // Singapore CEA Compliance Pack (Packs 1, 2, and 3). Read with `_get` so masked IDs
+  // and statutory particulars are never persisted into offline disk caches.
+  Future<TenancyCeaPack> tenancyCeaPack(String tenancyId) async {
+    final data =
+        (await _get<Map<String, dynamic>>('/api/v1/tenancies/$tenancyId/cea'))
+            .data!;
+    return TenancyCeaPack.fromJson(data);
+  }
+
+  Future<CeaAgencyAgreement> createCeaAgreement(
+    String tenancyId,
+    Map<String, dynamic> body,
+  ) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/tenancies/$tenancyId/cea/agreements',
+      data: body,
+    );
+    return CeaAgencyAgreement.fromJson(
+      (response.data!['agreement'] as Map).cast<String, dynamic>(),
+    );
+  });
+
+  Future<CeaAgencyAgreement> ceaAgreement(String id) async {
+    final data =
+        (await _get<Map<String, dynamic>>('/api/v1/cea/agreements/$id')).data!;
+    return CeaAgencyAgreement.fromJson(
+      (data['agreement'] as Map).cast<String, dynamic>(),
+    );
+  }
+
+  Future<CeaAgencyAgreement> updateCeaAgreement(
+    String id,
+    Map<String, dynamic> body,
+  ) => _call(() async {
+    final response = await _dio.patch<Map<String, dynamic>>(
+      '/api/v1/cea/agreements/$id',
+      data: body,
+    );
+    return CeaAgencyAgreement.fromJson(
+      (response.data!['agreement'] as Map).cast<String, dynamic>(),
+    );
+  });
+
+  Future<({CeaAgencyAgreement agreement, List<CeaSigningLink> signingLinks})>
+  sendCeaAgreement(String id) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/cea/agreements/$id/send',
+    );
+    final data = response.data!;
+    return (
+      agreement: CeaAgencyAgreement.fromJson(
+        (data['agreement'] as Map).cast<String, dynamic>(),
+      ),
+      signingLinks: [
+        for (final raw in (data['signingLinks'] as List?) ?? const [])
+          CeaSigningLink.fromJson((raw as Map).cast<String, dynamic>()),
+      ],
+    );
+  });
+
+  Future<CeaAgencyAgreement> signCeaAgreement(
+    String id,
+    Map<String, dynamic> body,
+  ) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/cea/agreements/$id/sign',
+      data: body,
+    );
+    return CeaAgencyAgreement.fromJson(
+      (response.data!['agreement'] as Map).cast<String, dynamic>(),
+    );
+  });
+
+  Future<CeaPdfLink> ceaAgreementPdfUrl(String id) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/cea/agreements/$id/pdf',
+    );
+    return CeaPdfLink.fromJson(response.data!);
+  });
+
+  Future<CeaRentalChecklist?> ceaChecklist(String tenancyId) async {
+    final data =
+        (await _get<Map<String, dynamic>>(
+          '/api/v1/tenancies/$tenancyId/cea/checklist',
+        )).data!;
+    final raw = (data['checklist'] as Map?)?.cast<String, dynamic>();
+    return raw == null ? null : CeaRentalChecklist.fromJson(raw);
+  }
+
+  Future<CeaRentalChecklist> saveCeaChecklist(
+    String tenancyId,
+    Map<String, dynamic> body,
+  ) => _call(() async {
+    final response = await _dio.put<Map<String, dynamic>>(
+      '/api/v1/tenancies/$tenancyId/cea/checklist',
+      data: body,
+    );
+    return CeaRentalChecklist.fromJson(
+      (response.data!['checklist'] as Map).cast<String, dynamic>(),
+    );
+  });
+
+  Future<CeaChecklistEvidenceUploadTarget> ceaChecklistEvidenceUploadUrl(
+    String tenancyId,
+    Map<String, dynamic> body,
+  ) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/tenancies/$tenancyId/cea/checklist/evidence-url',
+      data: body,
+    );
+    return CeaChecklistEvidenceUploadTarget.fromJson(response.data!);
+  });
+
+  Future<CeaRentalChecklist> registerCeaChecklistEvidence(
+    String tenancyId,
+    Map<String, dynamic> body,
+  ) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/tenancies/$tenancyId/cea/checklist/evidence',
+      data: body,
+    );
+    return CeaRentalChecklist.fromJson(
+      (response.data!['checklist'] as Map).cast<String, dynamic>(),
+    );
+  });
+
+  Future<CeaRentalChecklist> deleteCeaChecklistEvidence(
+    String tenancyId,
+    String evidenceId,
+  ) => _call(() async {
+    final response = await _dio.delete<Map<String, dynamic>>(
+      '/api/v1/tenancies/$tenancyId/cea/checklist/evidence',
+      data: {'evidenceId': evidenceId},
+    );
+    return CeaRentalChecklist.fromJson(
+      (response.data!['checklist'] as Map).cast<String, dynamic>(),
+    );
+  });
+
+  Future<({CeaRentalChecklist checklist, List<CeaSigningLink> signingLinks})>
+  signCeaChecklist(String tenancyId, Map<String, dynamic> body) =>
+      _call(() async {
+        final response = await _dio.post<Map<String, dynamic>>(
+          '/api/v1/tenancies/$tenancyId/cea/checklist/sign',
+          data: body,
+        );
+        final data = response.data!;
+        return (
+          checklist: CeaRentalChecklist.fromJson(
+            (data['checklist'] as Map).cast<String, dynamic>(),
+          ),
+          signingLinks: [
+            for (final raw in (data['signingLinks'] as List?) ?? const [])
+              CeaSigningLink.fromJson((raw as Map).cast<String, dynamic>()),
+          ],
+        );
+      });
+
+  Future<CeaPdfLink> ceaChecklistPdfUrl(String tenancyId) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/tenancies/$tenancyId/cea/checklist/pdf',
+    );
+    return CeaPdfLink.fromJson(response.data!);
+  });
+
+  Future<Map<String, dynamic>> approveCddCase(
+    String id, {
+    bool approved = true,
+    String? designation,
+    bool alignsWithResRecommendation = true,
+    String? reason,
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/cdd/$id/approve',
+      data: {
+        'approved': approved,
+        'designation': ?designation,
+        'alignsWithResRecommendation': alignsWithResRecommendation,
+        'reason': ?reason,
+      },
+    );
+    return response.data!;
+  });
 
   // Due diligence (plans/compliance-pack.md). Read with `_get`, never `_read`: clients'
   // names, addresses and masked IDs are not kept in this phone's saved copies.
@@ -645,6 +853,10 @@ class Api {
     required String clientName,
     String? clientEmail,
     required String clientRole,
+    String? partyRelation,
+    String? tenancyId,
+    String? agencyId,
+    String? renewedFromCaseId,
   }) => _call(() async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/cdd',
@@ -652,6 +864,10 @@ class Api {
         'clientName': clientName,
         'clientEmail': ?clientEmail,
         'clientRole': clientRole,
+        'partyRelation': ?partyRelation,
+        'tenancyId': ?tenancyId,
+        'agencyId': ?agencyId,
+        'renewedFromCaseId': ?renewedFromCaseId,
       },
     );
     return response.data!['id'] as String;

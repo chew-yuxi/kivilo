@@ -36,5 +36,7 @@ export const PATCH = authed<{ tenancyId: string }>(async (_agent, { tenancyId },
 })
 
 export const POST = authed<{ tenancyId: string }>(async (_agent, { tenancyId }, request) => {
-  return { id: await createRenewal(tenancyId, await request.json()) }
+  const result = await createRenewal(tenancyId, await request.json())
+  if (typeof result === 'string') return { id: result }
+  return result
 })

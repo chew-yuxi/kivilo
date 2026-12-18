@@ -250,6 +250,22 @@ describe('createOngoingTenancy', () => {
       endDate: '2026-12-31',
     })).rejects.toThrow('The landlord and tenant need different email addresses')
   })
+
+  it('persists isRenewal on standalone ongoing renewal tenancies', async () => {
+    const result = await createOngoingTenancy('prop-1', 'agent-1', {
+      sameLandlord: true,
+      tenantName: 'Tenant Ng',
+      startDate: '2027-01-01',
+      endDate: '2028-12-31',
+      isRenewal: true,
+    })
+    expect(mockCreateTenancy).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        isRenewal: true,
+      }),
+    }))
+    expect(result.isRenewal).toBe(true)
+  })
 })
 
 describe('startTenancyInspection', () => {

@@ -21,6 +21,7 @@ enum _PropertyStep { team, goal, agreement, address, details }
 
 enum NewPropertyGoal {
   marketing,
+  renewal,
   ongoingTenancy,
   checkIn,
   checkOut,
@@ -108,6 +109,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
   bool get _hasAgreementStep =>
       _goal == NewPropertyGoal.checkIn ||
       _goal == NewPropertyGoal.checkOut ||
+      _goal == NewPropertyGoal.renewal ||
       _goal == NewPropertyGoal.ongoingTenancy;
 
   bool get _skipsDetailsStep => _goal == NewPropertyGoal.marketing;
@@ -459,6 +461,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
       final nextHasAgreement =
           next == NewPropertyGoal.checkIn ||
           next == NewPropertyGoal.checkOut ||
+          next == NewPropertyGoal.renewal ||
           next == NewPropertyGoal.ongoingTenancy;
       if (!nextHasAgreement &&
           (_extractResult != null || _agreementFiles != null)) {
@@ -651,6 +654,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
 
   String get _submitLabel => switch (_goal) {
     NewPropertyGoal.marketing => 'Create & add photos',
+    NewPropertyGoal.renewal => 'Create & add renewal',
     NewPropertyGoal.ongoingTenancy => 'Create & add tenancy',
     NewPropertyGoal.checkIn => 'Create & start check-in',
     NewPropertyGoal.checkOut => 'Create & start check-out',
@@ -836,8 +840,10 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
 
     if (_extracting) {
       return [
-        const KiviloSectionHeading(
-          title: 'Do you already have the Tenancy Agreement?',
+        KiviloSectionHeading(
+          title: _goal == NewPropertyGoal.renewal
+              ? 'Have the renewal tenancy agreement?'
+              : 'Do you already have the Tenancy Agreement?',
         ),
         const SizedBox(height: 16),
         Container(
@@ -1086,8 +1092,10 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
     }
 
     return [
-      const KiviloSectionHeading(
-        title: 'Do you already have the Tenancy Agreement?',
+      KiviloSectionHeading(
+        title: _goal == NewPropertyGoal.renewal
+            ? 'Have the renewal tenancy agreement?'
+            : 'Do you already have the Tenancy Agreement?',
         subtitle:
             'Upload the PDF or photos of the pages. Kivilo uses AI to fill in the address, parties, dates, rent and flag key clauses for you to review.',
       ),
@@ -1191,10 +1199,12 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
           maxWidth: 720,
           child: Form(
             key: _formKey,
-            child: ListView(
+            child: SingleChildScrollView(
               key: ValueKey(_step),
               padding: kiviloScreenPadding,
-              children: [
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                 if (_step != _PropertyStep.goal) ...[
                   Text(
                     'Step $stepNumber of ${_steps.length}',
@@ -1275,9 +1285,19 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                   ),
                   const SizedBox(height: 10),
                   _GoalCard(
+                    icon: Icons.sync,
+                    title: 'Renew a tenancy',
+                    subtitle: 'Upload renewal agreement and prepare lease forms',
+                    selected: _goal == NewPropertyGoal.renewal,
+                    onTap: _saving
+                        ? null
+                        : () => _selectGoal(NewPropertyGoal.renewal),
+                  ),
+                  const SizedBox(height: 10),
+                  _GoalCard(
                     icon: Icons.key_outlined,
                     title: 'Track an active tenancy',
-                    subtitle: 'Renewals, repairs, documents and lease reminders',
+                    subtitle: 'Ongoing lease, repairs, documents and reminders',
                     selected: _goal == NewPropertyGoal.ongoingTenancy,
                     onTap: _saving
                         ? null
@@ -1481,6 +1501,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                   KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
                 ],
               ],
+              ),
             ),
           ),
         ),

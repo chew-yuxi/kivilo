@@ -1,14 +1,42 @@
-import type { CddIdType } from '@/generated/prisma'
+import type { CddActingCapacity, CddIdType } from '@/generated/prisma'
 import { COUNTRIES } from '@/lib/countries'
 import { idNumberProblem, normalizeIdNumber } from './id-number'
 
-/// Every rule an individual's particulars must meet before they are stored and screened.
-/// Pure, so the client's form and the agent's in-person form (ported to Dart in
+/// Every rule an individual's or entity's particulars must meet before they are stored and
+/// screened. Pure, so the client's form and the agent's in-person form (ported to Dart in
 /// `mobile/lib/models/cdd.dart`) run the same checks as the server, which stays the
 /// authority. Anything that cannot be right is refused with what to fix, never stored.
 
-export type ParticularsField = 'legalName' | 'dateOfBirth' | 'nationality' | 'address' | 'idNumber' | 'pepDetails'
+export type ParticularsField =
+  | 'legalName'
+  | 'dateOfBirth'
+  | 'nationality'
+  | 'address'
+  | 'occupation'
+  | 'actingCapacity'
+  | 'idNumber'
+  | 'pepDetails'
+  | 'clientSignatureDataUrl'
+  | 'entityDetails'
+  | 'beneficialOwners'
+
 export type ParticularsProblem = { field: ParticularsField; message: string }
+
+export type OnBehalfOfDetails = {
+  authorised?: boolean
+  name?: string | null
+  idType?: CddIdType | null
+  idNumberLast4?: string | null
+  nationality?: string | null
+  dateOfBirth?: string | null
+  address?: string | null
+  occupation?: string | null
+  entityName?: string | null
+  registrationNumber?: string | null
+  registrationNumberLast4?: string | null
+  registrationNumberMasked?: string | null
+  notes?: string | null
+}
 
 export type IndividualParticulars = {
   legalName: string
@@ -17,7 +45,68 @@ export type IndividualParticulars = {
   nationality: string
   dateOfBirth?: string | null
   address: string
+  occupation?: string | null
+  actingCapacity?: CddActingCapacity
+  onBehalfOfDetails?: OnBehalfOfDetails | null
+  clientSignatureDataUrl?: string | null
   pepDeclared: boolean
+  pepDetails?: string | null
+}
+
+export type EntityType =
+  | 'LIMITED_PARTNERSHIP'
+  | 'LIMITED_LIABILITY_PARTNERSHIP'
+  | 'COMPANY'
+  | 'CORPORATION'
+  | 'TRUST'
+  | 'OTHERS'
+
+export type SeniorManagementPerson = {
+  designation: string
+  fullName: string
+  idType?: 'NRIC' | 'FIN' | 'PASSPORT' | null
+  idNumber?: string | null
+  idNumberLast4?: string | null
+  nationality: string
+}
+
+export type EntityDetails = {
+  entityName: string
+  registrationNumber: string
+  registeredAddress: string
+  principalBusinessAddress?: string | null
+  telephone?: string | null
+  email?: string | null
+  incorporationDate: string
+  countryOfIncorporation: string
+  businessActivity: string
+  entityType: EntityType
+  entityTypeOther?: string | null
+  representativeAuthorised: boolean
+  representativeName?: string | null
+  seniorManagementAreBeneficialOwners?: boolean
+  seniorManagement: SeniorManagementPerson[]
+}
+
+export type BeneficialOwnerInput = {
+  legalName: string
+  idType: 'NRIC' | 'FIN' | 'PASSPORT'
+  idNumber: string
+  nationality: string
+  dateOfBirth: string
+  address?: string | null
+  occupation?: string | null
+  ownershipPercent?: number | null
+  pepDeclared: boolean
+}
+
+export type EntityParticulars = {
+  entityDetails: EntityDetails
+  beneficialOwners: BeneficialOwnerInput[]
+  actingCapacity?: CddActingCapacity
+  onBehalfOfDetails?: OnBehalfOfDetails | null
+  clientSignatureDataUrl?: string | null
+  pepDeclared?: boolean
   pepDetails?: string | null
 }
 
@@ -25,6 +114,41 @@ const COUNTRY_NAMES = new Set<string>(COUNTRIES)
 // Letters in any script, marks, spaces and the punctuation names carry: O'Brien, Siti
 // binte Ali, Tan Ah Kow @ Tan Kow, s/o, d/o, Lim (Lin), Jean-Luc.
 const NAME = /^[\p{L}\p{M}][\p{L}\p{M} .,'’@/()-]*$/u
+const PNG_DATA_URL = /^data:image\/png;base64,([A-Za-z0-9+/=\s]+)$/
+const PNG_MAGIC_HEADER = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const
+const MAX_SIGNATURE_BYTES = 2 * 1024 * 1024
+
+/// Validates an optional PNG signature data URL (must be valid PNG base64 with an
+/// 8-byte PNG magic header and <= 2 MB decoded).
+export function signatureDataUrlProblem(dataUrl: string | null | undefined): string | null {
+  if (!dataUrl) return null
+  const match = PNG_DATA_URL.exec(dataUrl.trim())
+  if (!match) return 'Signature must be a PNG image data URL'
+  const base64 = match[1].replace(/\s+/g, '')
+  if (base64.length < 12 || base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
+    return 'Signature must be a PNG image data URL'
+  }
+  const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0
+  const decodedBytes = Math.floor((base64.length * 3) / 4) - padding
+  if (decodedBytes < PNG_MAGIC_HEADER.length || decodedBytes > MAX_SIGNATURE_BYTES) {
+    return 'Signature image must be 2 MB or smaller'
+  }
+  let headerBytes: string
+  try {
+    headerBytes = atob(base64.slice(0, 12))
+  } catch {
+    return 'Signature must be a PNG image data URL'
+  }
+  if (headerBytes.length < PNG_MAGIC_HEADER.length) {
+    return 'Signature must be a PNG image data URL'
+  }
+  for (let i = 0; i < PNG_MAGIC_HEADER.length; i++) {
+    if (headerBytes.charCodeAt(i) !== PNG_MAGIC_HEADER[i]) {
+      return 'Signature must be a PNG image data URL'
+    }
+  }
+  return null
+}
 
 /// The client's age in whole years on `today`, from an ISO date.
 function ageOn(born: Date, today: Date) {
@@ -32,6 +156,13 @@ function ageOn(born: Date, today: Date) {
   const before = today.getUTCMonth() < born.getUTCMonth()
     || (today.getUTCMonth() === born.getUTCMonth() && today.getUTCDate() < born.getUTCDate())
   return before ? age - 1 : age
+}
+
+function parseIsoDate(iso: string | null | undefined): Date | null {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null
+  const parsed = new Date(`${iso}T00:00:00Z`)
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== iso) return null
+  return parsed
 }
 
 /// The first problem, field by field in the order the form asks, or null.
@@ -44,9 +175,8 @@ export function particularsProblem(input: IndividualParticulars, today = new Dat
     return { field: 'legalName', message: 'The name can only have letters, spaces and . , \' - @ / ( )' }
   }
 
-  const iso = input.dateOfBirth ?? ''
-  const born = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T00:00:00Z`) : null
-  if (!born || Number.isNaN(born.getTime()) || born.toISOString().slice(0, 10) !== iso) {
+  const born = parseIsoDate(input.dateOfBirth)
+  if (!born) {
     return { field: 'dateOfBirth', message: 'Enter the date of birth as it appears on the ID' }
   }
   const age = ageOn(born, today)
@@ -56,6 +186,10 @@ export function particularsProblem(input: IndividualParticulars, today = new Dat
 
   if (!COUNTRY_NAMES.has(input.nationality)) {
     return { field: 'nationality', message: 'Choose the nationality from the list' }
+  }
+
+  if (input.occupation && input.occupation.trim().length > 120) {
+    return { field: 'occupation', message: 'Occupation must be 120 characters or fewer' }
   }
 
   const address = input.address.trim()
@@ -83,5 +217,115 @@ export function particularsProblem(input: IndividualParticulars, today = new Dat
   if (input.pepDeclared && (input.pepDetails?.trim().length ?? 0) < 5) {
     return { field: 'pepDetails', message: 'Say which public position is held, and by whom' }
   }
+
+  const sigProblem = signatureDataUrlProblem(input.clientSignatureDataUrl)
+  if (sigProblem) return { field: 'clientSignatureDataUrl', message: sigProblem }
+
+  return null
+}
+
+const VALID_ENTITY_TYPES = new Set<EntityType>([
+  'LIMITED_PARTNERSHIP',
+  'LIMITED_LIABILITY_PARTNERSHIP',
+  'COMPANY',
+  'CORPORATION',
+  'TRUST',
+  'OTHERS',
+])
+
+/// Validates Form A2 / U2 company/entity particulars and every beneficial owner.
+export function entityParticularsProblem(input: EntityParticulars, today = new Date()): ParticularsProblem | null {
+  const e = input.entityDetails
+  const entityName = e.entityName.trim()
+  if (entityName.length < 2 || entityName.length > 200) {
+    return { field: 'entityDetails', message: 'Enter the full name of the entity as per ACRA records' }
+  }
+  const uenProblem = idNumberProblem('COMPANY_REGISTRATION', e.registrationNumber)
+  if (uenProblem) return { field: 'entityDetails', message: uenProblem }
+
+  const regAddr = e.registeredAddress.trim()
+  if (regAddr.length < 10 || !/\p{L}/u.test(regAddr) || !/\d/.test(regAddr)) {
+    return { field: 'entityDetails', message: 'Enter the full registered office address' }
+  }
+
+  const incDate = parseIsoDate(e.incorporationDate)
+  if (!incDate || incDate > today) {
+    return { field: 'entityDetails', message: 'Enter a valid date of incorporation or registration' }
+  }
+
+  if (!COUNTRY_NAMES.has(e.countryOfIncorporation)) {
+    return { field: 'entityDetails', message: 'Choose the country or territory of incorporation from the list' }
+  }
+
+  if (e.businessActivity.trim().length < 2 || e.businessActivity.trim().length > 200) {
+    return { field: 'entityDetails', message: 'Enter the main business activity of the entity' }
+  }
+
+  if (!VALID_ENTITY_TYPES.has(e.entityType)) {
+    return { field: 'entityDetails', message: 'Choose a valid entity or legal arrangement type' }
+  }
+  if (e.entityType === 'OTHERS' && !e.entityTypeOther?.trim()) {
+    return { field: 'entityDetails', message: 'Specify the entity or legal arrangement type' }
+  }
+
+  for (let i = 0; i < e.seniorManagement.length; i++) {
+    const sm = e.seniorManagement[i]
+    if (sm.fullName.trim().length < 2 || sm.designation.trim().length < 2) {
+      return { field: 'entityDetails', message: `Enter the full name and designation for senior management person ${i + 1}` }
+    }
+    if (!COUNTRY_NAMES.has(sm.nationality)) {
+      return { field: 'entityDetails', message: `Choose the nationality for senior management person ${i + 1}` }
+    }
+  }
+
+  if (!Array.isArray(input.beneficialOwners) || input.beneficialOwners.length === 0) {
+    return { field: 'beneficialOwners', message: 'Add at least one beneficial owner for this entity' }
+  }
+
+  for (let i = 0; i < input.beneficialOwners.length; i++) {
+    const bo = input.beneficialOwners[i]
+    const label = `Beneficial owner ${i + 1}`
+    const boName = bo.legalName.trim()
+    if (boName.length < 2 || [...boName.matchAll(/\p{L}/gu)].length < 2 || !NAME.test(boName) || boName.length > 120) {
+      return { field: 'beneficialOwners', message: `${label}: enter the full name as on the ID` }
+    }
+    const born = parseIsoDate(bo.dateOfBirth)
+    if (!born || born > today) {
+      return { field: 'beneficialOwners', message: `${label}: enter a valid date of birth` }
+    }
+    const age = ageOn(born, today)
+    if (age < 18 || age > 120) {
+      return { field: 'beneficialOwners', message: `${label}: check the date of birth` }
+    }
+    if (!COUNTRY_NAMES.has(bo.nationality)) {
+      return { field: 'beneficialOwners', message: `${label}: choose the nationality from the list` }
+    }
+    const boIdProblem = idNumberProblem(bo.idType, bo.idNumber)
+    if (boIdProblem) {
+      return { field: 'beneficialOwners', message: `${label}: ${boIdProblem}` }
+    }
+    const boId = normalizeIdNumber(bo.idNumber)
+    if (bo.idType === 'NRIC') {
+      const bornIn2000s = born.getUTCFullYear() >= 2000
+      if (boId[0] === 'S' && bornIn2000s) {
+        return { field: 'beneficialOwners', message: `${label}: NRIC starting with S must match a birth year before 2000` }
+      }
+      if (boId[0] === 'T' && !bornIn2000s) {
+        return { field: 'beneficialOwners', message: `${label}: NRIC starting with T must match a birth year from 2000 onwards` }
+      }
+    }
+    if (bo.idType === 'FIN' && bo.nationality === 'Singapore') {
+      return { field: 'beneficialOwners', message: `${label}: a Singapore citizen uses their NRIC, not a FIN` }
+    }
+    if (bo.ownershipPercent !== null && bo.ownershipPercent !== undefined) {
+      if (Number.isNaN(bo.ownershipPercent) || bo.ownershipPercent <= 0 || bo.ownershipPercent > 100) {
+        return { field: 'beneficialOwners', message: `${label}: ownership percentage must be between 0 and 100` }
+      }
+    }
+  }
+
+  const sigProblem = signatureDataUrlProblem(input.clientSignatureDataUrl)
+  if (sigProblem) return { field: 'clientSignatureDataUrl', message: sigProblem }
+
   return null
 }

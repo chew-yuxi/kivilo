@@ -30,6 +30,7 @@ export default async function PropertyPage({
   const shortDate = (iso: string) => new Date(iso).toLocaleDateString(m.intl, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Singapore' })
   const [{ id }, query] = await Promise.all([params, searchParams])
   const addTenancy = query.addTenancy === '1'
+  const isRenewalGoal = query.goal === 'renewal'
   const nextAction = query.next === 'check_out' ? 'check_out' : undefined
   let property
   let contacts
@@ -151,14 +152,16 @@ export default async function PropertyPage({
         </section>
       )}
 
-      {!current && property.state === 'ACTIVE' && (
+      {(!current || isRenewalGoal) && property.state === 'ACTIVE' && (
         <NewTenancyCard
           propertyId={property.id}
+          country={property.country}
           currency={property.currency}
           defaultLandlordName={property.landlordName}
           defaultLandlordEmail={property.landlordEmail}
           contacts={contacts}
-          initialOpen={addTenancy}
+          initialOpen={addTenancy || isRenewalGoal}
+          initialIsRenewal={isRenewalGoal}
           afterCreateNext={nextAction}
         />
       )}
@@ -225,6 +228,14 @@ export default async function PropertyPage({
             ) : null}
             {term.canOpenDocuments && (
               <Link href={`/tenancies/${term.tenancyId}/documents`} className="action-secondary">{w.documents}</Link>
+            )}
+            {property.country === 'SG' && property.state !== 'TRASHED' && term.monthlyRent !== null && (
+              <Link
+                href={`/properties/${property.id}/cea?tenancyId=${encodeURIComponent(term.tenancyId)}`}
+                className="action-secondary"
+              >
+                CEA Forms &amp; Compliance
+              </Link>
             )}
           </div>
         </section>

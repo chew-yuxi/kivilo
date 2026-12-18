@@ -358,6 +358,7 @@ exports.Prisma.TenancyScalarFieldEnum = {
   renewalDecision: 'renewalDecision',
   renewalSnoozedUntil: 'renewalSnoozedUntil',
   renewedFromId: 'renewedFromId',
+  isRenewal: 'isRenewal',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -903,6 +904,8 @@ exports.Prisma.CddCaseScalarFieldEnum = {
   agentId: 'agentId',
   clientId: 'clientId',
   clientRole: 'clientRole',
+  partyRelation: 'partyRelation',
+  renewedFromCaseId: 'renewedFromCaseId',
   propertyId: 'propertyId',
   tenancyId: 'tenancyId',
   agencyId: 'agencyId',
@@ -926,6 +929,11 @@ exports.Prisma.CddParticularsScalarFieldEnum = {
   nationality: 'nationality',
   dateOfBirth: 'dateOfBirth',
   address: 'address',
+  occupation: 'occupation',
+  actingCapacity: 'actingCapacity',
+  onBehalfOfDetails: 'onBehalfOfDetails',
+  entityDetails: 'entityDetails',
+  clientSignatureDataUrl: 'clientSignatureDataUrl',
   pepDeclared: 'pepDeclared',
   pepDetails: 'pepDetails',
   submittedById: 'submittedById',
@@ -978,6 +986,10 @@ exports.Prisma.CddRiskAssessmentScalarFieldEnum = {
   caseId: 'caseId',
   checklistVersion: 'checklistVersion',
   answers: 'answers',
+  redFlags: 'redFlags',
+  enhancedDetails: 'enhancedDetails',
+  ongoingReview: 'ongoingReview',
+  resSignatureDataUrl: 'resSignatureDataUrl',
   level: 'level',
   assessedById: 'assessedById',
   assessedAt: 'assessedAt',
@@ -1002,6 +1014,65 @@ exports.Prisma.SanctionsListScalarFieldEnum = {
   entryCount: 'entryCount',
   entries: 'entries',
   fetchedAt: 'fetchedAt'
+};
+
+exports.Prisma.DilisenseCacheScalarFieldEnum = {
+  queryHash: 'queryHash',
+  normalizedName: 'normalizedName',
+  dobIso: 'dobIso',
+  entries: 'entries',
+  checksum: 'checksum',
+  fetchedAt: 'fetchedAt',
+  expiresAt: 'expiresAt'
+};
+
+exports.Prisma.CeaAgencyAgreementScalarFieldEnum = {
+  id: 'id',
+  tenancyId: 'tenancyId',
+  propertyId: 'propertyId',
+  agentId: 'agentId',
+  agencyId: 'agencyId',
+  formCode: 'formCode',
+  status: 'status',
+  isRenewalAgreement: 'isRenewalAgreement',
+  renewalOrdinal: 'renewalOrdinal',
+  agreementDate: 'agreementDate',
+  commencementDate: 'commencementDate',
+  expiryDate: 'expiryDate',
+  payload: 'payload',
+  salespersonSignature: 'salespersonSignature',
+  clientSignatures: 'clientSignatures',
+  signingRound: 'signingRound',
+  contentHash: 'contentHash',
+  pdfPath: 'pdfPath',
+  sentAt: 'sentAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CeaRentalChecklistScalarFieldEnum = {
+  id: 'id',
+  tenancyId: 'tenancyId',
+  propertyId: 'propertyId',
+  agentId: 'agentId',
+  agencyId: 'agencyId',
+  status: 'status',
+  hasScSpr: 'hasScSpr',
+  hasForeigner: 'hasForeigner',
+  checks: 'checks',
+  occupiers: 'occupiers',
+  evidenceFiles: 'evidenceFiles',
+  landlordResSignature: 'landlordResSignature',
+  tenantResSignature: 'tenantResSignature',
+  landlordAcknowledgement: 'landlordAcknowledgement',
+  tenantAcknowledgement: 'tenantAcknowledgement',
+  signingRound: 'signingRound',
+  contentHash: 'contentHash',
+  pdfPath: 'pdfPath',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.MarketingAssetScalarFieldEnum = {
@@ -1533,6 +1604,11 @@ exports.CddClientRole = exports.$Enums.CddClientRole = {
   TENANT: 'TENANT'
 };
 
+exports.CddPartyRelation = exports.$Enums.CddPartyRelation = {
+  CLIENT: 'CLIENT',
+  UNREPRESENTED_COUNTERPARTY: 'UNREPRESENTED_COUNTERPARTY'
+};
+
 exports.CddStatus = exports.$Enums.CddStatus = {
   WAITING_FOR_CLIENT: 'WAITING_FOR_CLIENT',
   NEEDS_REVIEW: 'NEEDS_REVIEW',
@@ -1552,6 +1628,12 @@ exports.CddIdType = exports.$Enums.CddIdType = {
   COMPANY_REGISTRATION: 'COMPANY_REGISTRATION'
 };
 
+exports.CddActingCapacity = exports.$Enums.CddActingCapacity = {
+  SELF: 'SELF',
+  ON_BEHALF_OF_INDIVIDUAL: 'ON_BEHALF_OF_INDIVIDUAL',
+  ON_BEHALF_OF_ENTITY: 'ON_BEHALF_OF_ENTITY'
+};
+
 exports.SanctionsSource = exports.$Enums.SanctionsSource = {
   UN: 'UN',
   SG: 'SG',
@@ -1561,6 +1643,20 @@ exports.SanctionsSource = exports.$Enums.SanctionsSource = {
 exports.ScreeningDecision = exports.$Enums.ScreeningDecision = {
   NOT_A_MATCH: 'NOT_A_MATCH',
   CONFIRMED_MATCH: 'CONFIRMED_MATCH'
+};
+
+exports.CeaAgencyFormCode = exports.$Enums.CeaAgencyFormCode = {
+  FORM_3: 'FORM_3',
+  FORM_4: 'FORM_4',
+  FORM_7: 'FORM_7',
+  FORM_8: 'FORM_8'
+};
+
+exports.CeaDocumentStatus = exports.$Enums.CeaDocumentStatus = {
+  DRAFT: 'DRAFT',
+  AWAITING_SIGNATURE: 'AWAITING_SIGNATURE',
+  COMPLETED: 'COMPLETED',
+  VOIDED: 'VOIDED'
 };
 
 exports.MarketingAssetVariant = exports.$Enums.MarketingAssetVariant = {
@@ -1658,6 +1754,9 @@ exports.Prisma.ModelName = {
   CddRiskAssessment: 'CddRiskAssessment',
   CddEvent: 'CddEvent',
   SanctionsList: 'SanctionsList',
+  DilisenseCache: 'DilisenseCache',
+  CeaAgencyAgreement: 'CeaAgencyAgreement',
+  CeaRentalChecklist: 'CeaRentalChecklist',
   MarketingAsset: 'MarketingAsset',
   PropertyListing: 'PropertyListing',
   ListingEvent: 'ListingEvent',

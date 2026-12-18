@@ -11,6 +11,32 @@ export { PropertyLifecycleError } from '@/lib/property-errors'
 export const protectedPropertyHistory: Prisma.PropertyWhereInput = {
   OR: [
     { assets: { some: {} } },
+    { ceaAgencyAgreements: { some: { status: { in: ['AWAITING_SIGNATURE', 'COMPLETED'] } } } },
+    { ceaRentalChecklists: { some: { status: { in: ['AWAITING_SIGNATURE', 'COMPLETED'] } } } },
+    {
+      cddCases: {
+        some: {
+          OR: [
+            { status: { in: ['COMPLETE', 'ESCALATED'] } },
+            { particulars: { isNot: null } },
+          ],
+        },
+      },
+    },
+    {
+      tenancies: {
+        some: {
+          cddCases: {
+            some: {
+              OR: [
+                { status: { in: ['COMPLETE', 'ESCALATED'] } },
+                { particulars: { isNot: null } },
+              ],
+            },
+          },
+        },
+      },
+    },
     { tenancies: { some: { maintenanceCases: { some: {} } } } },
     { tenancies: { some: { supportingDocumentRequests: { some: { files: { some: { submittedAt: { not: null } } } } } } } },
     { tenancies: { some: { inspections: { some: { OR: [

@@ -57,6 +57,7 @@ type PropertyGoal =
   | 'marketing'
   | 'check_in'
   | 'check_out'
+  | 'renewal'
   | 'active_tenancy'
   | 'property'
 
@@ -165,7 +166,7 @@ export function NewPropertyForm({
   const [error, setError] = useState<string | null>(null)
 
   const isTenancyGoal =
-    goal === 'check_in' || goal === 'check_out' || goal === 'active_tenancy'
+    goal === 'check_in' || goal === 'check_out' || goal === 'renewal' || goal === 'active_tenancy'
 
   useEffect(() => {
     if (skipSearchRef.current) {
@@ -455,11 +456,12 @@ export function NewPropertyForm({
         setError(data.message || 'Check the address and postal code and try again.')
         return
       }
-      if (taLeasePreview || taFlags.length > 0) {
+      if (taLeasePreview || taFlags.length > 0 || goal === 'renewal') {
         saveAgreementHandoff(data.id, {
           extracted: taLeasePreview ?? EMPTY_LEASE_PREVIEW,
           flags: taFlags,
           disclaimer: taDisclaimer ?? '',
+          isRenewal: goal === 'renewal',
         })
       }
       const workspace = agencyId || 'personal'
@@ -469,6 +471,8 @@ export function NewPropertyForm({
         router.push(
           `/inspections/new?propertyId=${encodeURIComponent(data.id)}&workspace=${encodeURIComponent(workspace)}`,
         )
+      } else if (goal === 'renewal') {
+        router.push(`/properties/${data.id}?addTenancy=1&goal=renewal`)
       } else if (goal === 'active_tenancy') {
         router.push(`/properties/${data.id}?addTenancy=1`)
       } else if (goal === 'check_out') {
@@ -491,9 +495,11 @@ export function NewPropertyForm({
         ? 'Create & start check-in'
         : goal === 'check_out'
           ? 'Create & prepare check-out'
-          : goal === 'active_tenancy'
-            ? 'Create & track tenancy'
-            : 'Save property'
+          : goal === 'renewal'
+            ? 'Create & set up renewal'
+            : goal === 'active_tenancy'
+              ? 'Create & track tenancy'
+              : 'Save property'
 
   const workspaceParam = agencyId || 'personal'
 
@@ -510,10 +516,11 @@ export function NewPropertyForm({
               ['marketing', 'Market & stage a unit', 'Upload photos, stage rooms, share listing'],
               ['check_in', 'Start a check-in', 'Walk rooms and collect signatures'],
               ['check_out', 'Start a check-out', 'Document move-out changes'],
-              ['active_tenancy', 'Track an active tenancy', 'Log renewals, repairs, and documents'],
+              ['renewal', 'Renew a tenancy', 'Upload renewal agreement and prepare lease forms'],
+              ['active_tenancy', 'Track an active tenancy', 'Ongoing lease, repairs, documents and reminders'],
               ['property', 'Just save property', 'Save the address for later'],
             ] as const
-          ).map(([key, title, desc], idx) => (
+          ).map(([key, title, desc]) => (
             <button
               key={key}
               type="button"
@@ -525,8 +532,6 @@ export function NewPropertyForm({
               }}
               aria-pressed={goal === key}
               className={`rounded-xl border p-3 text-left transition ${
-                idx === 4 ? 'sm:col-span-2' : ''
-              } ${
                 goal === key
                   ? 'border-brand-600 bg-brand-50 text-brand-800'
                   : 'border-gray-200 bg-[#f5f5f7] text-gray-800 hover:bg-gray-100'

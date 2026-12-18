@@ -58,4 +58,65 @@ describe('particularsProblem', () => {
     expect(check({ pepDeclared: true, pepDetails: ' ' })?.field).toBe('pepDetails')
     expect(check({ pepDeclared: true, pepDetails: 'My uncle is a Member of Parliament' })).toBeNull()
   })
+
+  it('accepts 2025 CEA occupation, actingCapacity, and valid PNG signature data URLs', () => {
+    const validPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+    expect(check({ occupation: 'Software Engineer', actingCapacity: 'SELF', clientSignatureDataUrl: validPng })).toBeNull()
+    expect(check({ occupation: 'x'.repeat(121) })?.field).toBe('occupation')
+    expect(check({ clientSignatureDataUrl: 'data:image/jpeg;base64,AAAA' })?.field).toBe('clientSignatureDataUrl')
+    // Non-PNG bytes masquerading as image/png (e.g. SVG or arbitrary bytes) must fail 8-byte PNG header check.
+    expect(check({ clientSignatureDataUrl: 'data:image/png;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=' })?.field).toBe('clientSignatureDataUrl')
+    expect(check({ clientSignatureDataUrl: 'data:image/png;base64,AAAAAAAAAAAAAAAA' })?.field).toBe('clientSignatureDataUrl')
+    // Invalid base64 length (not a multiple of 4).
+    expect(check({ clientSignatureDataUrl: 'data:image/png;base64,iVBORw0KGgo' })?.field).toBe('clientSignatureDataUrl')
+    // Valid PNG magic header exceeding 2 MB limit.
+    expect(check({ clientSignatureDataUrl: `data:image/png;base64,iVBORw0KGgoA${'A'.repeat(3_000_000)}` })?.field).toBe('clientSignatureDataUrl')
+  })
+})
+
+describe('entityParticularsProblem (Form A2 / U2)', () => {
+  const validEntity = {
+    entityDetails: {
+      entityName: 'Kivilo Holdings Pte Ltd',
+      registrationNumber: '202012345K',
+      registeredAddress: '10 Marina Boulevard, #39-01, Singapore 018983',
+      incorporationDate: '2020-05-01',
+      countryOfIncorporation: 'Singapore',
+      businessActivity: 'Real Estate Investment',
+      entityType: 'COMPANY' as const,
+      representativeAuthorised: true,
+      seniorManagement: [
+        { designation: 'Director', fullName: 'Tan Wei Ling', nationality: 'Singapore' },
+      ],
+    },
+    beneficialOwners: [
+      {
+        legalName: 'Tan Wei Ling',
+        idType: 'NRIC' as const,
+        idNumber: 'S1234567D',
+        nationality: 'Singapore',
+        dateOfBirth: '1985-04-12',
+        ownershipPercent: 100,
+        pepDeclared: false,
+      },
+    ],
+  }
+
+  it('accepts valid entity particulars with beneficial owners', async () => {
+    const { entityParticularsProblem } = await import('./particulars-rules')
+    expect(entityParticularsProblem(validEntity, today)).toBeNull()
+  })
+
+  it('requires at least one valid beneficial owner and valid UEN', async () => {
+    const { entityParticularsProblem } = await import('./particulars-rules')
+    expect(entityParticularsProblem({ ...validEntity, beneficialOwners: [] }, today)?.field).toBe('beneficialOwners')
+    expect(entityParticularsProblem({
+      ...validEntity,
+      entityDetails: { ...validEntity.entityDetails, registrationNumber: '12' },
+    }, today)?.field).toBe('entityDetails')
+    expect(entityParticularsProblem({
+      ...validEntity,
+      beneficialOwners: [{ ...validEntity.beneficialOwners[0], idNumber: 'S1234567A' }],
+    }, today)?.field).toBe('beneficialOwners')
+  })
 })

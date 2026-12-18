@@ -25,7 +25,10 @@ class SignatureScreen extends StatefulWidget {
     required this.name,
     required this.role,
     this.api,
-  }) : savedSignature = null;
+  }) : savedSignature = null,
+       customTitle = null,
+       customPrompt = null,
+       onSignatureCaptured = null;
 
   /// The signed-in landlord or tenant signing their own report on their own phone.
   const SignatureScreen.own({
@@ -36,7 +39,25 @@ class SignatureScreen extends StatefulWidget {
     required this.role,
     required SavedSignature this.savedSignature,
     this.api,
-  }) : stakeholderId = null;
+  }) : stakeholderId = null,
+       customTitle = null,
+       customPrompt = null,
+       onSignatureCaptured = null;
+
+  /// Reusable signature pad for statutory CEA forms and checklists.
+  /// Calls [onSignatureCaptured] with the base64 PNG data URL before popping `true`.
+  const SignatureScreen.capture({
+    super.key,
+    required this.name,
+    required this.role,
+    required this.onSignatureCaptured,
+    this.customTitle,
+    this.customPrompt,
+    this.api,
+  }) : inspectionId = '',
+       signingRound = 0,
+       stakeholderId = null,
+       savedSignature = null;
 
   final String inspectionId;
   final int signingRound;
@@ -46,6 +67,9 @@ class SignatureScreen extends StatefulWidget {
   final String? stakeholderId;
   final String name;
   final String role;
+  final String? customTitle;
+  final String? customPrompt;
+  final Future<void> Function(String imageData)? onSignatureCaptured;
 
   /// The signer's own saved signature, offered instead of the pad and replaced by the
   /// one they draw. Only [SignatureScreen.own] takes one. On the agent's phone the
@@ -132,7 +156,10 @@ class _SignatureScreenState extends State<SignatureScreen> {
         png = data.buffer.asUint8List();
       }
       final imageData = 'data:image/png;base64,${base64Encode(png)}';
-      if (stakeholderId == null) {
+      final customSubmit = widget.onSignatureCaptured;
+      if (customSubmit != null) {
+        await customSubmit(imageData);
+      } else if (stakeholderId == null) {
         await _api.signOwnReport(
           widget.inspectionId,
           imageData,
@@ -167,7 +194,11 @@ class _SignatureScreenState extends State<SignatureScreen> {
     return PopScope<void>(
     canPop: !_busy,
     child: Scaffold(
-      appBar: AppBar(title: Text(t.roleSignature(t.partyRole(widget.role)))),
+      appBar: AppBar(
+        title: Text(
+          widget.customTitle ?? t.roleSignature(t.partyRole(widget.role)),
+        ),
+      ),
       body: KiviloContent(
         maxWidth: 720,
         child: ListView(
@@ -176,9 +207,10 @@ class _SignatureScreenState extends State<SignatureScreen> {
             Text(widget.name, style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 8),
             Text(
-              widget.stakeholderId == null
-                  ? t.ownSignatureConfirms
-                  : t.partySignatureConfirms,
+              widget.customPrompt ??
+                  (widget.stakeholderId == null
+                      ? t.ownSignatureConfirms
+                      : t.partySignatureConfirms),
             ),
             const SizedBox(height: 16),
             if (_reading)

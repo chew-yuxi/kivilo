@@ -27,6 +27,7 @@ import 'inspection_screen.dart';
 import 'marketing_photos_screen.dart';
 import 'move_out_screen.dart';
 import 'new_inspection_screen.dart';
+import 'cea_compliance_screen.dart';
 import 'new_property_screen.dart';
 import 'new_tenancy_screen.dart';
 import 'property_screen.dart';
@@ -305,8 +306,9 @@ class _StudioScreenState extends State<StudioScreen> {
             ),
           ),
         );
+      case NewPropertyGoal.renewal:
       case NewPropertyGoal.ongoingTenancy:
-        await Navigator.of(context).push<bool>(
+        final created = await Navigator.of(context).push<Object?>(
           kiviloModalRoute(
             (_) => NewTenancyScreen(
               api: _api,
@@ -315,6 +317,8 @@ class _StudioScreenState extends State<StudioScreen> {
               propertyId: result.propertyId,
               address: result.address,
               currency: currencyFor(result.country),
+              country: result.country,
+              isRenewal: result.goal == NewPropertyGoal.renewal,
               defaultLandlordName: result.landlordName,
               defaultLandlordEmail: result.landlordEmail,
               initialAgreement: result.extractedAgreement,
@@ -323,7 +327,8 @@ class _StudioScreenState extends State<StudioScreen> {
           ),
         );
         if (!mounted) return;
-        await Navigator.of(context).push<void>(
+        final nav = Navigator.of(context);
+        final propertyFuture = nav.push<void>(
           MaterialPageRoute(
             builder: (_) => PropertyScreen(
               propertyId: result.propertyId,
@@ -332,6 +337,20 @@ class _StudioScreenState extends State<StudioScreen> {
             ),
           ),
         );
+        if (result.goal == NewPropertyGoal.renewal &&
+            result.country == 'SG' &&
+            created is String &&
+            created.isNotEmpty) {
+          await nav.push<void>(
+            MaterialPageRoute(
+              builder: (_) => CeaComplianceScreen(
+                tenancyId: created,
+                api: _api,
+              ),
+            ),
+          );
+        }
+        await propertyFuture;
     }
     if (mounted) await _refresh();
   }

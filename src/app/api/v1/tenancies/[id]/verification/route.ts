@@ -8,6 +8,22 @@ import { db } from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
 
+const partyRelationEnum = z.enum(['CLIENT', 'UNREPRESENTED_COUNTERPARTY'])
+
+const verifyPartiesInput = z.object({
+  roles: z.array(z.enum(['LANDLORD', 'TENANT'])).min(1).optional(),
+  partyRelation: partyRelationEnum.optional(),
+  partyRelations: z.object({
+    LANDLORD: partyRelationEnum.optional(),
+    TENANT: partyRelationEnum.optional(),
+  }).strict().optional(),
+  renewedFromCaseId: z.string().min(1).nullable().optional(),
+  renewedFromCaseIds: z.object({
+    LANDLORD: z.string().min(1).nullable().optional(),
+    TENANT: z.string().min(1).nullable().optional(),
+  }).strict().optional(),
+}).strict()
+
 /// The landlord's and tenant's due-diligence checks on this tenancy. `enabled` is false on
 /// a Malaysian property, where CEA due diligence does not apply; every app build shows
 /// nothing then, as it did during the operators' preview. A tenancy this agent does not
@@ -23,6 +39,14 @@ export const GET = authed(async (agent, { id }: { id: string }) => {
 export const POST = authed(async (agent, { id }: { id: string }, request) => {
   const rawBody = await request.text()
   const parsed: unknown = rawBody.trim() ? JSON.parse(rawBody) : {}
-  const { roles } = z.object({ roles: z.array(z.enum(['LANDLORD', 'TENANT'])).min(1).optional() }).strict().parse(parsed)
-  return { started: await verifyTenancyParties(agent.id, id, roles) }
+  const { roles, partyRelation, partyRelations, renewedFromCaseId, renewedFromCaseIds } =
+    verifyPartiesInput.parse(parsed)
+  return {
+    started: await verifyTenancyParties(agent.id, id, roles, {
+      partyRelation,
+      partyRelations,
+      renewedFromCaseId,
+      renewedFromCaseIds,
+    }),
+  }
 })

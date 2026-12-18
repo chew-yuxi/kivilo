@@ -21,6 +21,7 @@ export type AgreementHandoffRecord = {
   extracted: AgreementHandoffExtracted
   flags: AgreementHandoffFlag[]
   disclaimer: string
+  isRenewal?: boolean
   savedAt: number
 }
 
@@ -28,6 +29,7 @@ export type AgreementHandoffInput = {
   extracted: AgreementHandoffExtracted
   flags: AgreementHandoffFlag[]
   disclaimer: string
+  isRenewal?: boolean
 }
 
 const STORAGE_KEY_PREFIX = 'kivilo:ta-handoff:'
@@ -99,6 +101,7 @@ export function saveAgreementHandoff(
     extracted: payload.extracted,
     flags: payload.flags,
     disclaimer: payload.disclaimer,
+    ...(payload.isRenewal ? { isRenewal: true } : {}),
     savedAt: Date.now(),
   }
   try {
@@ -144,6 +147,7 @@ export function readAgreementHandoff(propertyId: string): AgreementHandoffRecord
       extracted,
       flags,
       disclaimer,
+      ...(parsed.isRenewal === true ? { isRenewal: true } : {}),
       savedAt,
     }
   } catch {
@@ -166,4 +170,10 @@ export function clearAgreementHandoff(propertyId: string): void {
   } catch {
     // Ignore blocked storage errors.
   }
+}
+
+export function consumeAgreementHandoff(propertyId: string): AgreementHandoffRecord | null {
+  const record = readAgreementHandoff(propertyId)
+  if (record) clearAgreementHandoff(propertyId)
+  return record
 }

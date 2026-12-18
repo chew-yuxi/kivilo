@@ -35,6 +35,7 @@ export const createTenancyInput = z.object({
   deposit: optionalTenancyAmount.optional().default(''),
   minorRepairCap: optionalTenancyAmount.nullable().optional(),
   preservesBlankAmounts: z.boolean().optional(),
+  isRenewal: z.boolean().optional().default(false),
   memberIds: z.array(z.string().min(1)).max(50).optional(),
 })
 
@@ -111,7 +112,9 @@ export async function createOngoingTenancy(propertyId: string, actorId: string, 
       await requireAgencyMembership(expectedAgencyId, actorId, tx)
     }
 
-    await tx.$queryRaw`SELECT "id" FROM "Property" WHERE "id" = ${propertyId} FOR KEY SHARE`
+    // Use FOR NO KEY UPDATE because this transaction may sync Property.landlordId below,
+    // avoiding a concurrent FOR KEY SHARE -> FOR NO KEY UPDATE lock-upgrade deadlock.
+    await tx.$queryRaw`SELECT "id" FROM "Property" WHERE "id" = ${propertyId} FOR NO KEY UPDATE`
 
     const [property, actor] = await Promise.all([
       tx.property.findFirst({
@@ -196,6 +199,7 @@ export async function createOngoingTenancy(propertyId: string, actorId: string, 
         monthlyRentEntered: amountEntered(monthlyRent, input.preservesBlankAmounts === true),
         depositEntered: amountEntered(deposit, input.preservesBlankAmounts === true),
         minorRepairCap,
+        isRenewal: input.isRenewal,
       },
       select: {
         id: true,
@@ -260,7 +264,7 @@ export async function createOngoingTenancy(propertyId: string, actorId: string, 
       inspectionId: null,
       actorId,
       kind: 'TENANCY_CREATED',
-      summary: `added ongoing tenancy with ${tenant.name}`,
+      summary: input.isRenewal ? `added renewal tenancy with ${tenant.name}` : `added ongoing tenancy with ${tenant.name}`,
     })
 
     return {
@@ -269,6 +273,7 @@ export async function createOngoingTenancy(propertyId: string, actorId: string, 
       address: propertyLabel(property),
       landlord: landlord.name,
       tenant: tenant.name,
+      isRenewal: input.isRenewal,
       startDate: created.startDate.toISOString(),
       endDate: created.endDate.toISOString(),
     }

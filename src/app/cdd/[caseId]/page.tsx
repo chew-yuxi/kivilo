@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { currentStakeholder } from '@/lib/auth'
-import { caseForClient } from '@/lib/cdd/cases'
+import { caseForClient, casePartyRelationForClient } from '@/lib/cdd/cases'
 import { createDownloadUrl } from '@/lib/storage'
 import { CddParticularsForm } from '@/components/cdd-particulars-form'
 import { KiviloMark } from '@/components/kivilo-mark'
@@ -15,10 +15,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
 }
 
-/// Where a client fills in their CEA due-diligence particulars, from the agent's email or
-/// WhatsApp link. Like `/sign`, the link is not a credential: the visitor signs in as
-/// themselves first. Outside `(app)`, so there is no install prompt or upload queue. It
-/// says only whether the form is still wanted, never anything about screening.
+/// Where a client or unrepresented counterparty fills in their CEA due-diligence particulars,
+/// from the agent's email or WhatsApp link. Like `/sign`, the link is not a credential: the
+/// visitor signs in as themselves first. Outside `(app)`, so there is no install prompt or
+/// upload queue. It says only whether the form is still wanted, never anything about screening.
 export default async function ParticularsPage({ params, searchParams }: PageProps<'/cdd/[caseId]'>) {
   const { caseId } = await params
   const { email } = await searchParams
@@ -33,6 +33,8 @@ export default async function ParticularsPage({ params, searchParams }: PageProp
     if (error.message === 'Case not found') return null
     throw error
   })
+  const partyRelation = found ? await casePartyRelationForClient(caseId, client.id) : 'CLIENT'
+  const isUcp = partyRelation === 'UNREPRESENTED_COUNTERPARTY'
   const logoUrl = found?.logoPath ? await createDownloadUrl(found.logoPath, 60 * 60) : null
   const requestedBy = found && [found.agentName, found.agencyName].filter(Boolean).join(', ')
 
@@ -42,7 +44,7 @@ export default async function ParticularsPage({ params, searchParams }: PageProp
         {found && (
           <header className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4">
             {logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- a signed storage URL
+              // eslint-disable-next-line @next/next/no-img-element
               <img src={logoUrl} alt="" className="size-12 shrink-0 rounded-xl object-contain" />
             ) : (
               <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-lg font-bold text-brand-700">
@@ -107,9 +109,9 @@ export default async function ParticularsPage({ params, searchParams }: PageProp
               </p>
             )}
             <p className="mt-2 text-gray-600">
-              {found.agentName} is your agent{found.property ? ` for ${found.property}` : ''}, acting for you as
-              the {found.clientRole === 'LANDLORD' ? 'landlord' : 'tenant'}. Singapore law requires property
-              agents to verify who their clients are before a deal. It takes about three minutes.
+              {isUcp
+                ? `${found.agentName} is the property agent handling this rental${found.property ? ` for ${found.property}` : ''}. Under Singapore law, property agents must verify unrepresented counterparties before a deal. It takes about three minutes.`
+                : `${found.agentName} is your agent${found.property ? ` for ${found.property}` : ''}, acting for you as the ${found.clientRole === 'LANDLORD' ? 'landlord' : 'tenant'}. Singapore law requires property agents to verify who their clients are before a deal. It takes about three minutes.`}
             </p>
             <ul className="mt-5 grid grid-cols-3 gap-2 text-center text-xs text-gray-600">
               <Trust icon="lock" text="Your ID number is encrypted" />
@@ -117,11 +119,14 @@ export default async function ParticularsPage({ params, searchParams }: PageProp
               <Trust icon="shield" text="Kept 5 years, as the law requires" />
             </ul>
             <div className="mt-6">
-              <CddParticularsForm caseId={found.id} agentName={found.agentName} />
+              <CddParticularsForm
+                caseId={found.id}
+                agentName={found.agentName}
+                partyRelation={partyRelation}
+              />
             </div>
             <p className="mt-6 text-center text-xs text-gray-400">
-              Signed in as {client.email ?? client.name}. Renting as a company? Ask {found.agentName} to
-              complete this with you.{' '}
+              Signed in as {client.email ?? client.name}.{' '}
               <Link href="/privacy#client-checks" className="underline">How your details are handled</Link>.
             </p>
           </section>

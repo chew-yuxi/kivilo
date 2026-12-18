@@ -31,6 +31,19 @@ export async function purgeExpiredProperty(propertyId: string, now = new Date())
     const marketingAssets = await tx.marketingAsset.findMany({
       where: { propertyId }, select: { storagePath: true, posterPath: true },
     })
+    const draftAgreements = await tx.ceaAgencyAgreement.findMany({
+      where: { propertyId }, select: { id: true, pdfPath: true },
+    })
+    const draftChecklists = await tx.ceaRentalChecklist.findMany({
+      where: { propertyId }, select: { id: true, pdfPath: true, evidenceFiles: true },
+    })
+    const checklistEvidencePaths = draftChecklists.flatMap(({ evidenceFiles }) =>
+      Array.isArray(evidenceFiles)
+        ? evidenceFiles
+            .map((entry) => (entry && typeof entry === 'object' ? (entry as { storagePath?: unknown }).storagePath : null))
+            .filter((p): p is string => typeof p === 'string' && p.length > 0)
+        : [],
+    )
     const readyAt = new Date(now.getTime() + 3 * 3600_000)
     await tx.storagePurge.createMany({
       data: [
@@ -47,9 +60,18 @@ export async function purgeExpiredProperty(propertyId: string, now = new Date())
           { path: storagePath, isPrefix: false, readyAt },
           ...(posterPath ? [{ path: posterPath, isPrefix: false, readyAt }] : []),
         ]),
+        ...draftAgreements.flatMap(({ pdfPath }) => (pdfPath ? [{ path: pdfPath, isPrefix: false, readyAt }] : [])),
+        ...draftChecklists.flatMap(({ pdfPath }) => (pdfPath ? [{ path: pdfPath, isPrefix: false, readyAt }] : [])),
+        ...checklistEvidencePaths.map((storagePath) => ({ path: storagePath, isPrefix: false, readyAt })),
       ],
       skipDuplicates: true,
     })
+    if (draftAgreements.length > 0) {
+      await tx.ceaAgencyAgreement.deleteMany({ where: { propertyId } })
+    }
+    if (draftChecklists.length > 0) {
+      await tx.ceaRentalChecklist.deleteMany({ where: { propertyId } })
+    }
     await tx.property.delete({ where: { id: propertyId } })
     return 'deleted' as const
   }, { timeout: 15000 })
@@ -88,6 +110,8 @@ export async function emptyExpiredPropertyTrash(now = new Date()) {
   // A bin item past its 30 days can no longer be restored. Its media tombstones fall
   // due at the same moment and are removed below like any other.
   result.binExpired = (await db.binItem.deleteMany({ where: { expiresAt: { lte: now } } })).count
+  // Purge expired 24-hour Dilisense PEP cache rows to bound PII retention.
+  await db.dilisenseCache.deleteMany({ where: { expiresAt: { lte: now } } })
   const cutoff = new Date(now.getTime() - 3 * 3600_000)
   let mediaCursor: string | undefined
   for (let page = 0; page < 10; page++) {

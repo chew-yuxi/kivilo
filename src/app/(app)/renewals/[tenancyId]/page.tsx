@@ -23,7 +23,14 @@ export default async function RenewalPage({ params }: PageProps<'/renewals/[tena
     if (error instanceof Error && error.message === 'Tenancy not found') notFound()
     throw error
   }
-  if (tenancy.renewedAs) redirect(`/inspections/${tenancy.renewedAs.inspections[0].id}`)
+  if (tenancy.renewedAs) {
+    const nextInspection = tenancy.renewedAs.inspections[0]
+    if (nextInspection) redirect(`/inspections/${nextInspection.id}`)
+    if (tenancy.property.country === 'SG') {
+      redirect(`/properties/${tenancy.propertyId}/cea?tenancyId=${encodeURIComponent(tenancy.renewedAs.id)}`)
+    }
+    redirect(`/properties/${tenancy.propertyId}`)
+  }
   const access = await tenancyAccess(tenancyId, agent.id)
   const start = new Date(tenancy.endDate)
   start.setUTCDate(start.getUTCDate() + 1)
@@ -36,6 +43,8 @@ export default async function RenewalPage({ params }: PageProps<'/renewals/[tena
       <p className="mt-1 text-sm text-gray-500">{tenancy.landlord.name}, {tenancy.tenant.name}</p>
       <RenewalForm
         tenancyId={tenancy.id}
+        propertyId={tenancy.propertyId}
+        country={tenancy.property.country}
         startDate={start.toISOString().slice(0, 10)}
         monthlyRent={recordedAmount(tenancy.monthlyRent, tenancy.monthlyRentEntered) ?? ''}
         deposit={recordedAmount(tenancy.deposit, tenancy.depositEntered) ?? ''}

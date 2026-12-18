@@ -1,6 +1,15 @@
 import { clientChecksEnabled, requireClientChecksEnabled } from './availability'
 import { createHash } from 'node:crypto'
-import type { CddClientRole, CddIdType, CddParticulars, CddStatus, Prisma, ScreeningDecision, StakeholderKind } from '@/generated/prisma'
+import type {
+  CddActingCapacity,
+  CddClientRole,
+  CddIdType,
+  CddParticulars,
+  CddPartyRelation,
+  CddStatus,
+  Prisma,
+  ScreeningDecision,
+} from '@/generated/prisma'
 import { actsAsAgent } from '@/lib/auth'
 import { lockAgencyTenancy, requireAgencyMembership } from '@/lib/agency'
 import { db } from '@/lib/db'
@@ -13,12 +22,20 @@ import { dueDiligenceApplies } from '@/lib/country'
 import { assertCanStartClientChecks, hasActiveProTeam } from '@/lib/plan'
 import { decryptIdNumber, encryptIdNumber, maskIdNumber } from './crypto'
 import { CddInputError, CddStateError } from './errors'
-import { particularsProblem } from './particulars-rules'
+import { normalizeIdNumber } from './id-number'
+import {
+  entityParticularsProblem,
+  particularsProblem,
+  type EntityDetails,
+  type EntityParticulars,
+  type IndividualParticulars,
+  type OnBehalfOfDetails,
+} from './particulars-rules'
 import { RISK_QUESTIONS } from './risk'
 
 export { CddInputError, CddStateError }
 
-/// CEA customer due diligence for one client of one deal (plans/compliance-pack.md).
+/// CEA customer due diligence for one client or unrepresented counterparty of one deal.
 /// Every function takes the acting person explicitly and refuses with the same "Case not
 /// found" as a missing row, so ids cannot be probed. The client is never told anything
 /// about screening: telling someone they are the subject of a report is an offence.
@@ -26,17 +43,78 @@ export { CddInputError, CddStateError }
 const NOT_FOUND = 'Case not found'
 const NOT_SINGAPORE = 'Client checks are CEA due diligence, for Singapore properties only'
 
-
 /// Who works a case: the agent who started it, anyone working its linked tenancy, and the
-/// owners and managers of its agency.
+/// owners and managers of its agency. Excludes trashed properties and prevents removed
+/// agency agents from retaining access to reassigned tenancies.
 export function cddCaseScope(actorId: string): Prisma.CddCaseWhereInput {
   return {
-    OR: [
-      { agentId: actorId, agencyId: null, OR: [{ tenancyId: null }, { tenancy: actsAsAgent(actorId) }] },
-      { agentId: actorId, agency: { members: { some: { stakeholderId: actorId, status: 'ACTIVE' } } } },
-      { tenancy: actsAsAgent(actorId) },
-      { agency: { members: { some: { stakeholderId: actorId, status: 'ACTIVE', role: { in: ['OWNER', 'MANAGER'] } } } } },
+    AND: [
+      { OR: [{ propertyId: null }, { property: { trashedAt: null } }] },
+      { OR: [{ tenancyId: null }, { tenancy: { property: { trashedAt: null } } }] },
+      {
+        OR: [
+          { agentId: actorId, agencyId: null, OR: [{ tenancyId: null }, { tenancy: actsAsAgent(actorId) }] },
+          { tenancyId: null, agentId: actorId, agency: { members: { some: { stakeholderId: actorId, status: 'ACTIVE' } } } },
+          { tenancy: actsAsAgent(actorId) },
+          { agency: { members: { some: { stakeholderId: actorId, status: 'ACTIVE', role: { in: ['OWNER', 'MANAGER'] } } } } },
+        ],
+      },
     ],
+  }
+}
+
+/// Acquires locks in canonical order: Agency FOR SHARE -> Property FOR KEY SHARE ->
+/// Tenancy FOR UPDATE -> CddCase FOR UPDATE, then verifies the linkage did not change
+/// concurrently before callers recheck authorization.
+export async function lockCddCaseInOrder(
+  tx: Prisma.TransactionClient,
+  caseId: string,
+  notFoundMessage = NOT_FOUND,
+) {
+  const before = await tx.cddCase.findUnique({
+    where: { id: caseId },
+    select: {
+      agencyId: true,
+      propertyId: true,
+      tenancyId: true,
+      tenancy: { select: { agencyId: true, propertyId: true } },
+    },
+  })
+  if (!before) throw new Error(notFoundMessage)
+  const agencyIds = [
+    ...new Set([before.tenancy?.agencyId, before.agencyId].filter((id): id is string => Boolean(id))),
+  ].sort()
+  for (const agencyId of agencyIds) {
+    await tx.$queryRaw`SELECT "id" FROM "Agency" WHERE "id" = ${agencyId} FOR SHARE`
+  }
+  const propertyIds = [
+    ...new Set([before.tenancy?.propertyId, before.propertyId].filter((id): id is string => Boolean(id))),
+  ].sort()
+  for (const propertyId of propertyIds) {
+    await tx.$queryRaw`SELECT "id" FROM "Property" WHERE "id" = ${propertyId} FOR KEY SHARE`
+  }
+  if (before.tenancyId) {
+    await tx.$queryRaw`SELECT "id" FROM "Tenancy" WHERE "id" = ${before.tenancyId} FOR UPDATE`
+  }
+  await tx.$queryRaw`SELECT "id" FROM "CddCase" WHERE "id" = ${caseId} FOR UPDATE`
+  const current = await tx.cddCase.findUnique({
+    where: { id: caseId },
+    select: {
+      agencyId: true,
+      propertyId: true,
+      tenancyId: true,
+      tenancy: { select: { agencyId: true, propertyId: true } },
+    },
+  })
+  if (
+    !current ||
+    current.agencyId !== before.agencyId ||
+    current.propertyId !== before.propertyId ||
+    current.tenancyId !== before.tenancyId ||
+    current.tenancy?.agencyId !== before.tenancy?.agencyId ||
+    current.tenancy?.propertyId !== before.tenancy?.propertyId
+  ) {
+    throw new Error(notFoundMessage)
   }
 }
 
@@ -46,10 +124,48 @@ export async function caseInScope(caseId: string, actorId: string, client: Prism
   return found
 }
 
+async function validateRenewedFromCase(
+  tx: Prisma.TransactionClient,
+  actorId: string,
+  renewedFromCaseId: string,
+  target: {
+    propertyId?: string | null
+    agencyId: string | null
+    clientRole: CddClientRole
+    clientId?: string | null
+  },
+) {
+  const prior = await tx.cddCase.findFirst({
+    where: { id: renewedFromCaseId, ...cddCaseScope(actorId) },
+    include: { tenancy: { select: { propertyId: true, agencyId: true } } },
+  })
+  if (!prior) throw new Error(NOT_FOUND)
+  if (prior.status !== 'COMPLETE') {
+    throw new CddInputError('The prior due diligence case must be completed before starting an ongoing review')
+  }
+  const priorPropertyId = prior.tenancy?.propertyId ?? prior.propertyId
+  if (target.propertyId && priorPropertyId && priorPropertyId !== target.propertyId) {
+    throw new CddInputError('The prior due diligence case belongs to a different property')
+  }
+  const priorAgencyId = prior.tenancy?.agencyId ?? prior.agencyId
+  if (priorAgencyId !== target.agencyId) {
+    throw new CddInputError('The prior due diligence case belongs to a different team or workspace')
+  }
+  if (prior.clientRole !== target.clientRole) {
+    throw new CddInputError('The prior due diligence case is for a different party role')
+  }
+  if (target.clientId && prior.clientId !== target.clientId) {
+    throw new CddInputError('The prior due diligence case belongs to a different client')
+  }
+  return { ...prior, effectivePropertyId: priorPropertyId }
+}
+
 export type StartDeal = {
   clientName: string
   clientEmail?: string | null
   clientRole: CddClientRole
+  partyRelation?: CddPartyRelation
+  renewedFromCaseId?: string | null
   tenancyId?: string | null
   agencyId?: string | null
 }
@@ -61,9 +177,11 @@ export async function startDeal(actorId: string, input: StartDeal) {
   const name = input.clientName.trim()
   if (!name) throw new CddInputError('Enter the client’s name')
   const email = input.clientEmail?.trim().toLowerCase() || null
+  const partyRelation: CddPartyRelation = input.partyRelation ?? 'CLIENT'
   return db.$transaction(async (tx) => {
     let tenancy: { id: string; propertyId: string; agencyId: string | null } | null = null
     if (input.tenancyId) {
+      await lockAgencyTenancy(input.tenancyId, tx)
       const found = await tx.tenancy.findFirst({
         where: { id: input.tenancyId, ...actsAsAgent(actorId) },
         select: { id: true, propertyId: true, agencyId: true, property: { select: { country: true } } },
@@ -73,7 +191,31 @@ export async function startDeal(actorId: string, input: StartDeal) {
       tenancy = found
     }
     const agencyId = tenancy?.agencyId ?? input.agencyId ?? null
-    if (agencyId && !tenancy) await requireAgencyMembership(agencyId, actorId, tx)
+    if (agencyId && !tenancy) {
+      await tx.$queryRaw`SELECT "id" FROM "Agency" WHERE "id" = ${agencyId} FOR SHARE`
+      await requireAgencyMembership(agencyId, actorId, tx)
+    }
+    const existingClient = email
+      ? await tx.stakeholder.findUnique({ where: { email }, select: { id: true } })
+      : null
+    let priorPropertyId: string | null = null
+    if (input.renewedFromCaseId) {
+      const prior = await validateRenewedFromCase(tx, actorId, input.renewedFromCaseId, {
+        propertyId: tenancy?.propertyId ?? null,
+        agencyId,
+        clientRole: input.clientRole,
+        clientId: existingClient?.id ?? null,
+      })
+      priorPropertyId = prior.effectivePropertyId
+      if (!tenancy && priorPropertyId) {
+        await tx.$queryRaw`SELECT "id" FROM "Property" WHERE "id" = ${priorPropertyId} FOR KEY SHARE`
+        const prop = await tx.property.findUnique({
+          where: { id: priorPropertyId },
+          select: { trashedAt: true },
+        })
+        if (!prop || prop.trashedAt) throw new Error(NOT_FOUND)
+      }
+    }
     if (agencyId || !(await hasActiveProTeam(actorId, tx))) {
       await assertCanStartClientChecks(await tx.stakeholder.findUniqueOrThrow({ where: { id: actorId } }), agencyId, 1, tx)
     }
@@ -85,21 +227,46 @@ export async function startDeal(actorId: string, input: StartDeal) {
         agentId: actorId,
         clientId: client.id,
         clientRole: input.clientRole,
+        partyRelation,
+        renewedFromCaseId: input.renewedFromCaseId ?? null,
         tenancyId: tenancy?.id,
-        propertyId: tenancy?.propertyId,
+        propertyId: tenancy?.propertyId ?? priorPropertyId,
         agencyId,
       },
     })
-    await tx.cddEvent.create({ data: { caseId: created.id, actorId, kind: 'STARTED', detail: { clientRole: input.clientRole } } })
+    await tx.cddEvent.create({
+      data: {
+        caseId: created.id,
+        actorId,
+        kind: 'STARTED',
+        detail: {
+          clientRole: input.clientRole,
+          partyRelation,
+          ...(input.renewedFromCaseId ? { renewedFromCaseId: input.renewedFromCaseId } : {}),
+        },
+      },
+    })
     return created
   })
+}
+
+export type VerifyTenancyPartiesOptions = {
+  partyRelation?: CddPartyRelation
+  partyRelations?: Partial<Record<CddClientRole, CddPartyRelation>>
+  renewedFromCaseId?: string | null
+  renewedFromCaseIds?: Partial<Record<CddClientRole, string | null>>
 }
 
 /// Starts due diligence on a tenancy's landlord and tenant, as the people already on it,
 /// and emails each one with an address. A party who already has a case on this tenancy is
 /// skipped, so a retried create or a second tap never starts anything twice; the tenancy
 /// row lock serializes two taps at once.
-export async function verifyTenancyParties(actorId: string, tenancyId: string, roles: CddClientRole[] = ['LANDLORD', 'TENANT']) {
+export async function verifyTenancyParties(
+  actorId: string,
+  tenancyId: string,
+  roles: CddClientRole[] = ['LANDLORD', 'TENANT'],
+  options: VerifyTenancyPartiesOptions = {},
+) {
   requireClientChecksEnabled()
   const uniqueRoles = [...new Set(roles)]
   const started = await db.$transaction(async (tx) => {
@@ -118,21 +285,46 @@ export async function verifyTenancyParties(actorId: string, tenancyId: string, r
     if (missing.length) {
       await assertCanStartClientChecks(await tx.stakeholder.findUniqueOrThrow({ where: { id: actorId } }), tenancy.agencyId, missing.length, tx)
     }
-    const created: { role: CddClientRole; caseId: string }[] = []
+    const created: { role: CddClientRole; caseId: string; partyRelation: CddPartyRelation }[] = []
     for (const role of uniqueRoles) {
       if (tenancy.cddCases.some((existing) => existing.clientRole === role)) continue
+      const partyRelation: CddPartyRelation = options.partyRelations?.[role] ?? options.partyRelation ?? 'CLIENT'
+      const renewedFromCaseId = options.renewedFromCaseIds?.[role] ?? options.renewedFromCaseId ?? null
+      const targetClientId = role === 'LANDLORD' ? tenancy.landlordId : tenancy.tenantId
+      if (renewedFromCaseId) {
+        await validateRenewedFromCase(tx, actorId, renewedFromCaseId, {
+          propertyId: tenancy.propertyId,
+          agencyId: tenancy.agencyId,
+          clientRole: role,
+          clientId: targetClientId,
+        })
+      }
       const found = await tx.cddCase.create({
         data: {
           agentId: actorId,
-          clientId: role === 'LANDLORD' ? tenancy.landlordId : tenancy.tenantId,
+          clientId: targetClientId,
           clientRole: role,
+          partyRelation,
+          renewedFromCaseId,
           tenancyId: tenancy.id,
           propertyId: tenancy.propertyId,
           agencyId: tenancy.agencyId,
         },
       })
-      await tx.cddEvent.create({ data: { caseId: found.id, actorId, kind: 'STARTED', detail: { clientRole: role, fromTenancy: true } } })
-      created.push({ role, caseId: found.id })
+      await tx.cddEvent.create({
+        data: {
+          caseId: found.id,
+          actorId,
+          kind: 'STARTED',
+          detail: {
+            clientRole: role,
+            partyRelation,
+            fromTenancy: true,
+            ...(renewedFromCaseId ? { renewedFromCaseId } : {}),
+          },
+        },
+      })
+      created.push({ role, caseId: found.id, partyRelation })
     }
     return created
   })
@@ -143,6 +335,7 @@ export async function verifyTenancyParties(actorId: string, tenancyId: string, r
 export type PartyCheck = {
   caseId: string
   status: CddStatus
+  partyRelation: CddPartyRelation
   needsCorrection: boolean
   requestedAt: Date | null
   completedAt: Date | null
@@ -169,6 +362,7 @@ export async function partyChecks(tenancyIds: string[], actorId: string) {
     entry[key] = {
       caseId: found.id,
       status: found.status,
+      partyRelation: found.partyRelation,
       needsCorrection: Boolean(found.particulars && found.status !== 'COMPLETE' && storedParticularsProblem(found.particulars)),
       requestedAt: found.events[0]?.createdAt ?? null,
       completedAt: found.completedAt,
@@ -177,22 +371,156 @@ export async function partyChecks(tenancyIds: string[], actorId: string) {
   return checks
 }
 
-export type Particulars = {
-  kind: StakeholderKind
-  legalName: string
-  idType: CddIdType
-  idNumber: string
-  nationality: string
-  dateOfBirth?: string | null
-  address: string
-  pepDeclared: boolean
-  pepDetails?: string | null
+export type IndividualParticularsSubmission = IndividualParticulars & {
+  kind?: 'INDIVIDUAL'
 }
 
-function checkedParticulars(input: Particulars) {
-  // Companies and their owners come later (plans/compliance-pack.md); only individuals
-  // reach here today, and everything about them must be right before it is stored.
-  if (input.kind !== 'INDIVIDUAL') throw new CddInputError('Only individuals can send particulars for now')
+export type EntityParticularsSubmission = EntityParticulars & {
+  kind: 'COMPANY' | 'ENTITY'
+}
+
+export type Particulars = IndividualParticularsSubmission | EntityParticularsSubmission
+
+function isEntityParticulars(input: Particulars): input is EntityParticularsSubmission {
+  return input.kind === 'COMPANY' || input.kind === 'ENTITY'
+}
+
+function sanitizeOnBehalfOfDetails(details: OnBehalfOfDetails | null | undefined): Prisma.InputJsonValue | undefined {
+  if (!details) return undefined
+  const regSource = details.registrationNumber?.trim() || details.registrationNumberLast4?.trim() || null
+  const registrationNumberLast4 = regSource ? normalizeIdNumber(regSource).slice(-4) : null
+  const registrationNumberMasked = registrationNumberLast4 ? maskIdNumber(registrationNumberLast4) : null
+  return {
+    authorised: Boolean(details.authorised),
+    name: details.name?.trim() || null,
+    idType: details.idType ?? null,
+    idNumberLast4: details.idNumberLast4 ? normalizeIdNumber(details.idNumberLast4).slice(-4) : null,
+    nationality: details.nationality?.trim() || null,
+    dateOfBirth: details.dateOfBirth?.trim() || null,
+    address: details.address?.trim() || null,
+    occupation: details.occupation?.trim() || null,
+    entityName: details.entityName?.trim() || null,
+    registrationNumberLast4,
+    registrationNumberMasked,
+    notes: details.notes?.trim() || null,
+  }
+}
+
+function sanitizeEntityDetails(
+  entity: EntityDetails,
+  registrationLast4: string,
+  boExtras: Array<{ legalName: string; address: string | null; occupation: string | null }>,
+): Prisma.InputJsonValue {
+  return {
+    entityName: entity.entityName.trim(),
+    registrationNumberMasked: maskIdNumber(registrationLast4),
+    registeredAddress: entity.registeredAddress.trim(),
+    principalBusinessAddress: entity.principalBusinessAddress?.trim() || null,
+    telephone: entity.telephone?.trim() || null,
+    email: entity.email?.trim() || null,
+    incorporationDate: entity.incorporationDate,
+    countryOfIncorporation: entity.countryOfIncorporation,
+    businessActivity: entity.businessActivity.trim(),
+    entityType: entity.entityType,
+    entityTypeOther: entity.entityType === 'OTHERS' ? entity.entityTypeOther?.trim() || null : null,
+    representativeAuthorised: Boolean(entity.representativeAuthorised),
+    representativeName: entity.representativeName?.trim() || null,
+    seniorManagementAreBeneficialOwners: Boolean(entity.seniorManagementAreBeneficialOwners),
+    seniorManagement: entity.seniorManagement.map((sm) => {
+      const last4 = sm.idNumber?.trim()
+        ? normalizeIdNumber(sm.idNumber).slice(-4)
+        : sm.idNumberLast4?.trim()
+          ? normalizeIdNumber(sm.idNumberLast4).slice(-4)
+          : null
+      return {
+        designation: sm.designation.trim(),
+        fullName: sm.fullName.trim(),
+        idType: sm.idType ?? null,
+        idNumberMasked: last4 ? maskIdNumber(last4) : null,
+        nationality: sm.nationality,
+      }
+    }),
+    beneficialOwnerExtras: boExtras,
+  }
+}
+
+type PreparedBeneficialOwner = {
+  legalName: string
+  idType: CddIdType
+  idNumberEncrypted: string
+  idNumberLast4: string
+  nationality: string
+  dateOfBirth: Date
+  ownershipPercent: number | null
+  pepDeclared: boolean
+}
+
+function checkedParticulars(input: Particulars): {
+  particulars: {
+    kind: 'INDIVIDUAL' | 'ENTITY'
+    legalName: string
+    idType: CddIdType
+    idNumberEncrypted: string
+    idNumberLast4: string
+    nationality: string
+    dateOfBirth: Date | null
+    address: string
+    occupation: string | null
+    actingCapacity: CddActingCapacity
+    onBehalfOfDetails?: Prisma.InputJsonValue
+    entityDetails?: Prisma.InputJsonValue
+    clientSignatureDataUrl: string | null
+    pepDeclared: boolean
+    pepDetails: string | null
+  }
+  beneficialOwners: PreparedBeneficialOwner[]
+} {
+  if (isEntityParticulars(input)) {
+    const problem = entityParticularsProblem(input)
+    if (problem) throw new CddInputError(problem.message)
+    const entity = input.entityDetails
+    const { encrypted, last4 } = encryptIdNumber(entity.registrationNumber)
+    const beneficialOwners: PreparedBeneficialOwner[] = input.beneficialOwners.map((bo) => {
+      const boEnc = encryptIdNumber(bo.idNumber)
+      return {
+        legalName: bo.legalName.trim(),
+        idType: bo.idType,
+        idNumberEncrypted: boEnc.encrypted,
+        idNumberLast4: boEnc.last4,
+        nationality: bo.nationality,
+        dateOfBirth: new Date(`${bo.dateOfBirth}T00:00:00Z`),
+        ownershipPercent: bo.ownershipPercent ?? null,
+        pepDeclared: Boolean(bo.pepDeclared),
+      }
+    })
+    const boExtras = input.beneficialOwners.map((bo) => ({
+      legalName: bo.legalName.trim(),
+      address: bo.address?.trim() || null,
+      occupation: bo.occupation?.trim() || null,
+    }))
+    const pepDeclared = Boolean(input.pepDeclared || beneficialOwners.some((bo) => bo.pepDeclared))
+    return {
+      particulars: {
+        kind: 'ENTITY',
+        legalName: entity.entityName.trim(),
+        idType: 'COMPANY_REGISTRATION',
+        idNumberEncrypted: encrypted,
+        idNumberLast4: last4,
+        nationality: entity.countryOfIncorporation,
+        dateOfBirth: null,
+        address: entity.registeredAddress.trim(),
+        occupation: entity.businessActivity.trim(),
+        actingCapacity: input.actingCapacity ?? 'SELF',
+        onBehalfOfDetails: sanitizeOnBehalfOfDetails(input.onBehalfOfDetails),
+        entityDetails: sanitizeEntityDetails(entity, last4, boExtras),
+        clientSignatureDataUrl: input.clientSignatureDataUrl?.trim() || null,
+        pepDeclared,
+        pepDetails: pepDeclared ? input.pepDetails?.trim() || null : null,
+      },
+      beneficialOwners,
+    }
+  }
+
   const problem = particularsProblem(input)
   if (problem) throw new CddInputError(problem.message)
   const legalName = input.legalName.trim()
@@ -201,16 +529,23 @@ function checkedParticulars(input: Particulars) {
   const dateOfBirth = new Date(`${input.dateOfBirth}T00:00:00Z`)
   const { encrypted, last4 } = encryptIdNumber(input.idNumber)
   return {
-    kind: input.kind,
-    legalName,
-    idType: input.idType,
-    idNumberEncrypted: encrypted,
-    idNumberLast4: last4,
-    nationality,
-    dateOfBirth,
-    address,
-    pepDeclared: input.pepDeclared,
-    pepDetails: input.pepDeclared ? input.pepDetails!.trim() : null,
+    particulars: {
+      kind: 'INDIVIDUAL',
+      legalName,
+      idType: input.idType,
+      idNumberEncrypted: encrypted,
+      idNumberLast4: last4,
+      nationality,
+      dateOfBirth,
+      address,
+      occupation: input.occupation?.trim() || null,
+      actingCapacity: input.actingCapacity ?? 'SELF',
+      onBehalfOfDetails: sanitizeOnBehalfOfDetails(input.onBehalfOfDetails),
+      clientSignatureDataUrl: input.clientSignatureDataUrl?.trim() || null,
+      pepDeclared: input.pepDeclared,
+      pepDetails: input.pepDeclared ? input.pepDetails!.trim() : null,
+    },
+    beneficialOwners: [],
   }
 }
 
@@ -225,7 +560,7 @@ export function particularsPath(caseId: string, email?: string | null) {
 export async function requestParticulars(caseId: string, agentId: string, options: { reminder?: boolean; now?: Date } = {}) {
   requireClientChecksEnabled()
   return db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT "id" FROM "CddCase" WHERE "id" = ${caseId} FOR UPDATE`
+    await lockCddCaseInOrder(tx, caseId)
     const found = await caseInScope(caseId, agentId, tx)
     if (found.status !== 'WAITING_FOR_CLIENT') throw new CddStateError('The client has already sent their particulars')
     const [client, agent] = await Promise.all([
@@ -260,8 +595,6 @@ export async function particularsStillWanted(caseId: string) {
   return (await db.cddCase.count({ where: { id: caseId, status: 'WAITING_FOR_CLIENT', particulars: null } })) > 0
 }
 
-/// The client's own submission, signed in as themselves: refused for anyone else, and once
-/// submitted. They learn only that it was received.
 /// Stored particulars measured against today's rules. Rules only tighten, so particulars
 /// accepted under an older rule can fail a newer one; the case then needs them corrected
 /// before any review step (`openCase` in review.ts) and says so to the agent.
@@ -274,20 +607,54 @@ export function storedParticularsProblem(p: CddParticulars) {
     nationality: p.nationality,
     dateOfBirth: p.dateOfBirth?.toISOString().slice(0, 10) ?? null,
     address: p.address,
+    occupation: p.occupation,
+    actingCapacity: p.actingCapacity,
+    clientSignatureDataUrl: p.clientSignatureDataUrl,
     pepDeclared: p.pepDeclared,
     pepDetails: p.pepDetails,
   }, p.submittedAt)
 }
 
+/// Current beneficial owners for the active submission (ignores historical BOs retained for FK audit).
+export async function currentBeneficialOwners(
+  caseId: string,
+  submittedAt: Date,
+  client: Prisma.TransactionClient = db,
+) {
+  const all = await client.cddBeneficialOwner.findMany({
+    where: { caseId },
+    orderBy: { createdAt: 'asc' },
+  })
+  const fresh = all.filter((bo) => bo.createdAt.getTime() >= submittedAt.getTime() - 1000)
+  return fresh.length > 0 ? fresh : all
+}
+
+/// The client's own submission, signed in as themselves: refused for anyone else, and once
+/// submitted. They learn only that it was received.
 export async function submitOwnParticulars(caseId: string, clientId: string, input: Particulars) {
-  const data = checkedParticulars(input)
+  const { particulars, beneficialOwners } = checkedParticulars(input)
+  const submittedAt = new Date()
   await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "id" FROM "CddCase" WHERE "id" = ${caseId} FOR UPDATE`
     const found = await tx.cddCase.findFirst({ where: { id: caseId, clientId, status: 'WAITING_FOR_CLIENT', particulars: null } })
     if (!found) throw new Error(NOT_FOUND)
-    await tx.cddParticulars.create({ data: { ...data, caseId, submittedById: clientId, submittedInPerson: false } })
+    await tx.cddParticulars.create({
+      data: { ...particulars, caseId, submittedById: clientId, submittedInPerson: false, submittedAt },
+    })
+    if (beneficialOwners.length > 0) {
+      await tx.cddBeneficialOwner.createMany({
+        data: beneficialOwners.map((bo) => ({ ...bo, caseId, createdAt: submittedAt })),
+      })
+    }
     await tx.cddCase.update({ where: { id: caseId }, data: { status: 'NEEDS_REVIEW' } })
-    await tx.cddEvent.create({ data: { caseId, actorId: clientId, kind: 'PARTICULARS_SUBMITTED', detail: { inPerson: false } } })
+    await tx.cddEvent.create({
+      data: {
+        caseId,
+        actorId: clientId,
+        kind: 'PARTICULARS_SUBMITTED',
+        detail: { inPerson: false, kind: particulars.kind, beneficialOwners: beneficialOwners.length },
+      },
+    })
   })
   await screenAfterSubmission(caseId)
   return { submitted: true as const }
@@ -295,16 +662,37 @@ export async function submitOwnParticulars(caseId: string, clientId: string, inp
 
 /// The agent filling the particulars in with the client present, having seen the ID.
 export async function submitParticularsInPerson(caseId: string, agentId: string, input: Particulars) {
-  const data = checkedParticulars(input)
+  const { particulars, beneficialOwners } = checkedParticulars(input)
+  const submittedAt = new Date()
   await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT "id" FROM "CddCase" WHERE "id" = ${caseId} FOR UPDATE`
+    await lockCddCaseInOrder(tx, caseId)
     const found = await caseInScope(caseId, agentId, tx)
     if (found.status !== 'WAITING_FOR_CLIENT') throw new CddStateError('Particulars are already in')
     await tx.cddParticulars.create({
-      data: { ...data, caseId, submittedById: agentId, submittedInPerson: true, idSightedById: agentId, idSightedAt: new Date() },
+      data: {
+        ...particulars,
+        caseId,
+        submittedById: agentId,
+        submittedInPerson: true,
+        idSightedById: agentId,
+        idSightedAt: submittedAt,
+        submittedAt,
+      },
     })
+    if (beneficialOwners.length > 0) {
+      await tx.cddBeneficialOwner.createMany({
+        data: beneficialOwners.map((bo) => ({ ...bo, caseId, createdAt: submittedAt })),
+      })
+    }
     await tx.cddCase.update({ where: { id: caseId }, data: { status: 'NEEDS_REVIEW' } })
-    await tx.cddEvent.create({ data: { caseId, actorId: agentId, kind: 'PARTICULARS_SUBMITTED', detail: { inPerson: true } } })
+    await tx.cddEvent.create({
+      data: {
+        caseId,
+        actorId: agentId,
+        kind: 'PARTICULARS_SUBMITTED',
+        detail: { inPerson: true, kind: particulars.kind, beneficialOwners: beneficialOwners.length },
+      },
+    })
   })
   await screenAfterSubmission(caseId)
 }
@@ -322,16 +710,66 @@ async function screenAfterSubmission(caseId: string) {
   }
 }
 
-/// Screens the client against every list in force. Run on submission, by the agent's retry,
-/// and again at renewal; each run records the exact list versions it used.
-export async function screenCase(caseId: string) {
+/// Screens the client (and every beneficial owner for entities) against every list in force.
+/// Run on submission, by the agent's retry, and again at renewal; each run records the exact
+/// list versions it used.
+export async function screenCase(caseId: string, options: { skipCache?: boolean } = {}) {
   const particulars = await db.cddParticulars.findUniqueOrThrow({ where: { caseId } })
   const expectedSubmittedAt = particulars.submittedAt.getTime()
+  const beneficialOwners = await currentBeneficialOwners(caseId, particulars.submittedAt, db)
   const { entries, versions } = await currentSanctionsLists()
-  // One run covers both checks, so a case is never screened against one and not the other.
-  const pep = await pepEntries(particulars.legalName, particulars.dateOfBirth)
-  const birthYear = particulars.dateOfBirth?.getUTCFullYear() ?? null
-  const candidates = screen({ kind: particulars.kind, name: particulars.legalName, birthYear }, [...entries, ...pep.entries])
+
+  // Primary subject screening.
+  const primaryBirthYear = particulars.dateOfBirth?.getUTCFullYear() ?? null
+  let primaryProvider: string
+  let primaryVersions: Prisma.InputJsonValue
+  let primaryCandidates: ReturnType<typeof screen>
+
+  if (particulars.kind === 'INDIVIDUAL') {
+    const pep = await pepEntries(particulars.legalName, particulars.dateOfBirth, undefined, {
+      skipCache: options.skipCache,
+    })
+    primaryCandidates = screen(
+      { kind: 'INDIVIDUAL', name: particulars.legalName, birthYear: primaryBirthYear },
+      [...entries, ...pep.entries],
+    )
+    primaryProvider = 'kivilo-lists+dilisense'
+    primaryVersions = [...versions, pep.version] as unknown as Prisma.InputJsonValue
+  } else {
+    primaryCandidates = screen(
+      { kind: 'ENTITY', name: particulars.legalName, birthYear: null },
+      entries,
+    )
+    primaryProvider = 'kivilo-lists'
+    primaryVersions = versions as unknown as Prisma.InputJsonValue
+  }
+
+  // Beneficial owner screening (UN + SG TSOFA + 24h-cached Dilisense PEP for every BO).
+  const boResults: Array<{
+    beneficialOwnerId: string
+    subjectName: string
+    subjectBirthYear: number | null
+    listVersions: Prisma.InputJsonValue
+    candidates: ReturnType<typeof screen>
+  }> = []
+  for (const bo of beneficialOwners) {
+    const boBirthYear = bo.dateOfBirth?.getUTCFullYear() ?? null
+    const boPep = await pepEntries(bo.legalName, bo.dateOfBirth, undefined, {
+      skipCache: options.skipCache,
+    })
+    const boCandidates = screen(
+      { kind: 'INDIVIDUAL', name: bo.legalName, birthYear: boBirthYear },
+      [...entries, ...boPep.entries],
+    )
+    boResults.push({
+      beneficialOwnerId: bo.id,
+      subjectName: bo.legalName,
+      subjectBirthYear: boBirthYear,
+      listVersions: [...versions, boPep.version] as unknown as Prisma.InputJsonValue,
+      candidates: boCandidates,
+    })
+  }
+
   await db.$transaction(async (tx) => {
     const locked = await tx.$queryRaw<{ status: CddStatus }[]>`
       SELECT "status" FROM "CddCase" WHERE "id" = ${caseId} FOR UPDATE
@@ -347,19 +785,12 @@ export async function screenCase(caseId: string) {
     if (!currentParticulars || currentParticulars.submittedAt.getTime() !== expectedSubmittedAt) {
       throw new CddStateError('Client particulars changed during screening')
     }
-    const run = await tx.screeningRun.create({
-      data: {
-        caseId,
-        subjectName: particulars.legalName,
-        subjectBirthYear: birthYear,
-        provider: 'kivilo-lists+dilisense',
-        listVersions: [...versions, pep.version],
-      },
-    })
-    if (candidates.length) {
+
+    const createCandidates = async (runId: string, candidates: ReturnType<typeof screen>) => {
+      if (!candidates.length) return
       await tx.screeningCandidate.createMany({
         data: candidates.map((candidate) => ({
-          runId: run.id,
+          runId,
           source: candidate.entry.list,
           reference: candidate.entry.reference,
           matchedName: candidate.matchedName,
@@ -377,7 +808,46 @@ export async function screenCase(caseId: string) {
         })),
       })
     }
-    await tx.cddEvent.create({ data: { caseId, kind: 'SCREENED', detail: { runId: run.id, candidates: candidates.length } } })
+
+    const run = await tx.screeningRun.create({
+      data: {
+        caseId,
+        beneficialOwnerId: null,
+        subjectName: particulars.legalName,
+        subjectBirthYear: primaryBirthYear,
+        provider: primaryProvider,
+        listVersions: primaryVersions,
+      },
+    })
+    await createCandidates(run.id, primaryCandidates)
+
+    let totalCandidates = primaryCandidates.length
+    for (const boRun of boResults) {
+      const createdBoRun = await tx.screeningRun.create({
+        data: {
+          caseId,
+          beneficialOwnerId: boRun.beneficialOwnerId,
+          subjectName: boRun.subjectName,
+          subjectBirthYear: boRun.subjectBirthYear,
+          provider: 'kivilo-lists+dilisense',
+          listVersions: boRun.listVersions,
+        },
+      })
+      await createCandidates(createdBoRun.id, boRun.candidates)
+      totalCandidates += boRun.candidates.length
+    }
+
+    await tx.cddEvent.create({
+      data: {
+        caseId,
+        kind: 'SCREENED',
+        detail: {
+          runId: run.id,
+          candidates: totalCandidates,
+          beneficialOwnersScreened: boResults.length,
+        },
+      },
+    })
   })
 }
 
@@ -391,7 +861,7 @@ export async function rescreen(caseId: string, agentId: string) {
   if (particulars && storedParticularsProblem(particulars)) {
     throw new CddStateError('The particulars need correcting first')
   }
-  await screenCase(caseId)
+  await screenCase(caseId, { skipCache: true })
 }
 
 /// The agent's decision on one possible match, with their reason. Final once made. A
@@ -402,18 +872,14 @@ export async function decideCandidate(candidateId: string, agentId: string, deci
   await db.$transaction(async (tx) => {
     const candidate = await tx.screeningCandidate.findUnique({
       where: { id: candidateId },
-      select: { id: true, source: true, runId: true, run: { select: { caseId: true } } },
+      select: { id: true, source: true, runId: true, run: { select: { caseId: true, beneficialOwnerId: true } } },
     })
     if (!candidate) throw new Error('Match not found')
     const caseId = candidate.run.caseId
-    await tx.$queryRaw`SELECT "id" FROM "CddCase" WHERE "id" = ${caseId} FOR UPDATE`
+    await lockCddCaseInOrder(tx, caseId, 'Match not found')
     const found = await tx.cddCase.findFirst({
       where: { id: caseId, ...cddCaseScope(agentId) },
-      select: {
-        id: true,
-        status: true,
-        screeningRuns: { orderBy: { ranAt: 'desc' }, take: 1, select: { id: true } },
-      },
+      select: { id: true, status: true },
     })
     if (!found) throw new Error('Match not found')
     if (found.status !== 'NEEDS_REVIEW') {
@@ -425,7 +891,12 @@ export async function decideCandidate(candidateId: string, agentId: string, deci
             : 'The client has not sent their particulars yet',
       )
     }
-    if (found.screeningRuns[0]?.id !== candidate.runId) {
+    const latestForSubject = await tx.screeningRun.findFirst({
+      where: { caseId, beneficialOwnerId: candidate.run.beneficialOwnerId },
+      orderBy: { ranAt: 'desc' },
+      select: { id: true },
+    })
+    if (latestForSubject?.id !== candidate.runId) {
       throw new CddStateError('A newer screening run has superseded this match')
     }
     const updated = await tx.screeningCandidate.updateMany({
@@ -445,6 +916,20 @@ export async function decideCandidate(candidateId: string, agentId: string, deci
 
 const ATTENTION: Record<string, number> = { ESCALATED: 0, NEEDS_REVIEW: 1, WAITING_FOR_CLIENT: 2, COMPLETE: 3 }
 
+function countOpenMatchesAcrossSubjects(
+  runs: Array<{ beneficialOwnerId: string | null; candidates: Array<{ id: string }> }>,
+) {
+  const seen = new Set<string>()
+  let count = 0
+  for (const run of runs) {
+    const key = run.beneficialOwnerId ?? '__PRIMARY__'
+    if (seen.has(key)) continue
+    seen.add(key)
+    count += run.candidates.length
+  }
+  return count
+}
+
 /// The agent's cases, those needing them first: escalated, then needing review, then
 /// waiting for the client, then complete; newest first within each.
 export async function casesForAgent(agentId: string) {
@@ -453,15 +938,24 @@ export async function casesForAgent(agentId: string) {
     orderBy: { updatedAt: 'desc' },
     take: 200,
     select: {
-      id: true, status: true, clientRole: true, createdAt: true, updatedAt: true,
+      id: true,
+      status: true,
+      clientRole: true,
+      partyRelation: true,
+      renewedFromCaseId: true,
+      createdAt: true,
+      updatedAt: true,
       client: { select: { name: true } },
       particulars: true,
-      riskAssessment: { select: { level: true } },
-      tenancy: { select: { id: true, property: { select: { line1: true, unit: true } } } },
+      riskAssessment: { select: { level: true, approvedById: true, approvedAt: true } },
+      property: { select: { type: true } },
+      tenancy: { select: { id: true, property: { select: { line1: true, unit: true, type: true } } } },
       screeningRuns: {
         orderBy: { ranAt: 'desc' },
-        take: 1,
-        select: { candidates: { where: { decision: null }, select: { id: true } } },
+        select: {
+          beneficialOwnerId: true,
+          candidates: { where: { decision: null }, select: { id: true } },
+        },
       },
     },
   })
@@ -470,15 +964,19 @@ export async function casesForAgent(agentId: string) {
       id: found.id,
       status: found.status,
       clientRole: found.clientRole,
+      partyRelation: found.partyRelation,
+      renewedFromCaseId: found.renewedFromCaseId,
+      isHdbExemptHint: (found.tenancy?.property.type ?? found.property?.type) === 'HDB',
       clientName: found.particulars?.legalName ?? found.client.name,
       property: found.tenancy ? [found.tenancy.property.unit, found.tenancy.property.line1].filter(Boolean).join(', ') : null,
       tenancyId: found.tenancy?.id ?? null,
-      openMatches: found.screeningRuns[0]?.candidates.length ?? 0,
+      openMatches: countOpenMatchesAcrossSubjects(found.screeningRuns),
       screened: found.screeningRuns.length > 0,
       particularsIn: found.particulars !== null,
       needsCorrection: Boolean(found.particulars && found.status !== 'COMPLETE' && storedParticularsProblem(found.particulars)),
       idSighted: Boolean(found.particulars?.idSightedAt),
       riskAssessed: found.riskAssessment !== null,
+      approvedAt: found.riskAssessment?.approvedAt ?? null,
       createdAt: found.createdAt,
       updatedAt: found.updatedAt,
     }))
@@ -493,25 +991,58 @@ export async function caseForAgent(caseId: string, agentId: string) {
     where: { id: caseId },
     include: {
       client: { select: { id: true, name: true, email: true } },
+      property: { select: { type: true } },
+      tenancy: { select: { property: { select: { type: true } } } },
       particulars: true,
+      beneficialOwners: { orderBy: { createdAt: 'asc' } },
       riskAssessment: true,
       events: { where: { kind: 'REQUEST_SENT' }, orderBy: { createdAt: 'desc' }, take: 1, select: { createdAt: true } },
       screeningRuns: { orderBy: { ranAt: 'desc' }, include: { candidates: { orderBy: { score: 'desc' } } } },
     },
   })
-  const { particulars, riskAssessment, events, ...rest } = found
+  const approver = found.riskAssessment?.approvedById
+    ? await db.stakeholder.findUnique({
+        where: { id: found.riskAssessment.approvedById },
+        select: { id: true, name: true },
+      })
+    : null
+  const { particulars, beneficialOwners, riskAssessment, events, property, tenancy, ...rest } = found
+  const activeBos = particulars
+    ? (() => {
+        const fresh = beneficialOwners.filter((bo) => bo.createdAt.getTime() >= particulars.submittedAt.getTime() - 1000)
+        return fresh.length > 0 ? fresh : beneficialOwners
+      })()
+    : []
   return {
     ...rest,
     reference: caseReference(found.id),
+    isHdbExemptHint: (tenancy?.property.type ?? property?.type) === 'HDB',
     /// When the form was last emailed to the client, so the agent knows it went.
     requestedAt: events[0]?.createdAt ?? null,
     /// Set when the stored particulars fail today's rules and must be corrected.
     particularsProblem: particulars && found.status !== 'COMPLETE' ? storedParticularsProblem(particulars) : null,
+    beneficialOwners: activeBos.map((bo) => ({
+      id: bo.id,
+      legalName: bo.legalName,
+      idType: bo.idType,
+      idNumber: maskIdNumber(bo.idNumberLast4),
+      nationality: bo.nationality,
+      dateOfBirth: bo.dateOfBirth?.toISOString().slice(0, 10) ?? null,
+      ownershipPercent: bo.ownershipPercent !== null ? Number(bo.ownershipPercent) : null,
+      pepDeclared: bo.pepDeclared,
+    })),
     riskAssessment: riskAssessment && {
       checklistVersion: riskAssessment.checklistVersion,
       answers: riskAssessment.answers,
+      redFlags: riskAssessment.redFlags,
+      enhancedDetails: riskAssessment.enhancedDetails,
+      ongoingReview: riskAssessment.ongoingReview,
+      hasResSignature: Boolean(riskAssessment.resSignatureDataUrl),
       level: riskAssessment.level,
       assessedAt: riskAssessment.assessedAt,
+      approvedById: riskAssessment.approvedById,
+      approvedBy: approver?.name ?? null,
+      approvedAt: riskAssessment.approvedAt,
     },
     /// The questions the app asks, so the checklist changes in one place.
     riskQuestions: RISK_QUESTIONS,
@@ -523,6 +1054,11 @@ export async function caseForAgent(caseId: string, agentId: string) {
       nationality: particulars.nationality,
       dateOfBirth: particulars.dateOfBirth?.toISOString().slice(0, 10) ?? null,
       address: particulars.address,
+      occupation: particulars.occupation,
+      actingCapacity: particulars.actingCapacity,
+      onBehalfOfDetails: particulars.onBehalfOfDetails,
+      entityDetails: particulars.entityDetails,
+      hasClientSignature: Boolean(particulars.clientSignatureDataUrl),
       pepDeclared: particulars.pepDeclared,
       pepDetails: particulars.pepDetails,
       submittedInPerson: particulars.submittedInPerson,
@@ -573,6 +1109,16 @@ export async function caseForClient(caseId: string, clientId: string) {
     /// About their own entry only, never about screening.
     correction: found.particulars ? null : ((found.events[0]?.detail as { reason?: string } | null)?.reason ?? null),
   }
+}
+
+/// Reads whether the signed-in visitor is a client or unrepresented counterparty,
+/// strictly scoped to their own case, with zero screening or status leakage.
+export async function casePartyRelationForClient(caseId: string, clientId: string): Promise<CddPartyRelation> {
+  const found = await db.cddCase.findFirst({
+    where: { id: caseId, clientId },
+    select: { partyRelation: true },
+  })
+  return found?.partyRelation ?? 'CLIENT'
 }
 
 /// What the client and the agent quote to each other about a case: short, and not the id.

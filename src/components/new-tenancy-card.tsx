@@ -31,23 +31,28 @@ type ContactOption = { name: string; email: string | null; roles: string[] }
 
 export function NewTenancyCard({
   propertyId,
+  country,
   currency,
   defaultLandlordName,
   defaultLandlordEmail,
   contacts = [],
   initialOpen = false,
+  initialIsRenewal = false,
   afterCreateNext,
 }: {
   propertyId: string
+  country?: 'SG' | 'MY'
   currency: string
   defaultLandlordName: string | null
   defaultLandlordEmail: string | null
   contacts?: ContactOption[]
   initialOpen?: boolean
+  initialIsRenewal?: boolean
   afterCreateNext?: 'check_out'
 }) {
   const router = useRouter()
   const [open, setOpen] = useState(initialOpen)
+  const [isRenewal, setIsRenewal] = useState(initialIsRenewal)
   const [landlordName, setLandlordName] = useState(defaultLandlordName ?? '')
   const [landlordEmail, setLandlordEmail] = useState(defaultLandlordEmail ?? '')
   const [tenantName, setTenantName] = useState('')
@@ -77,6 +82,9 @@ export function NewTenancyCard({
         return
       }
       const { extracted, flags, disclaimer } = handoff
+      if (handoff.isRenewal) {
+        setIsRenewal(true)
+      }
       if (extracted.tenantName) {
         setTenantName((cur) => (cur.trim() ? cur : extracted.tenantName!))
       }
@@ -175,6 +183,7 @@ export function NewTenancyCard({
           deposit: deposit.trim(),
           minorRepairCap: minorRepairCap.trim() || null,
           preservesBlankAmounts: true,
+          isRenewal,
         }),
       })
       const payload = (await response.json().catch(() => ({}))) as {
@@ -187,6 +196,10 @@ export function NewTenancyCard({
       clearAgreementHandoff(propertyId)
       setHandoffFlags([])
       setHandoffDisclaimer('')
+      if (isRenewal && country === 'SG' && payload.id) {
+        router.push(`/properties/${propertyId}/cea?tenancyId=${encodeURIComponent(payload.id)}`)
+        return
+      }
       if (afterCreateNext === 'check_out' && payload.id) {
         setCreatedTenancyId(payload.id)
         const inspectRes = await fetch(`/api/v1/tenancies/${payload.id}/inspections`, {
@@ -263,14 +276,18 @@ export function NewTenancyCard({
   }
 
   return (
-    <section aria-label="Add ongoing tenancy" className="rounded-2xl bg-[#f5f5f7] p-5">
+    <section aria-label={isRenewal ? 'Renewal tenancy' : 'Add ongoing tenancy'} className="rounded-2xl bg-[#f5f5f7] p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="font-semibold text-ink">Add ongoing tenancy</h2>
+          <h2 className="font-semibold text-ink">{isRenewal ? 'Renewal tenancy' : 'Add ongoing tenancy'}</h2>
           <p className="mt-1 text-sm text-[#52525b]">
-            {afterCreateNext === 'check_out'
-              ? 'Confirm the tenant and lease dates first, then Kivilo opens your check-out report right away.'
-              : 'Track repairs, documents, and renewals without needing a check-in report first.'}
+            {isRenewal
+              ? country === 'SG'
+                ? 'Confirm the renewal lease details first, then Kivilo opens your Singapore CEA forms and checks.'
+                : 'Confirm the renewal lease dates and terms to track repairs, documents, and reminders.'
+              : afterCreateNext === 'check_out'
+                ? 'Confirm the tenant and lease dates first, then Kivilo opens your check-out report right away.'
+                : 'Track repairs, documents, and renewals without needing a check-in report first.'}
           </p>
         </div>
         <button
@@ -518,9 +535,13 @@ export function NewTenancyCard({
           <button type="submit" disabled={saving} className="action-primary">
             {saving
               ? 'Saving...'
-              : afterCreateNext === 'check_out'
-                ? 'Save & start check-out'
-                : 'Save ongoing tenancy'}
+              : isRenewal
+                ? country === 'SG'
+                  ? 'Save & open CEA forms'
+                  : 'Save renewal tenancy'
+                : afterCreateNext === 'check_out'
+                  ? 'Save & start check-out'
+                  : 'Save ongoing tenancy'}
           </button>
           <button type="button" disabled={saving} className="action-secondary" onClick={() => setOpen(false)}>
             Cancel

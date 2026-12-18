@@ -90,6 +90,8 @@ model Stakeholder {
   appleBillingAccounts        AppleBillingAccount[]
   cddCasesAsAgent             CddCase[]                   @relation("CddCaseAgent")
   cddCasesAsClient            CddCase[]                   @relation("CddCaseClient")
+  ceaAgencyAgreements         CeaAgencyAgreement[]        @relation("CeaAgreementAgent")
+  ceaRentalChecklists         CeaRentalChecklist[]        @relation("CeaChecklistAgent")
   marketingAssets             MarketingAsset[]            @relation("MarketingAssetUploader")
   stagingJobsRequested        MarketingStagingJob[]       @relation("StagingJobRequester")
   stagingCreditLedger         StagingCreditLedger[]
@@ -158,18 +160,20 @@ enum AgencyMembershipStatus {
 
 /// Operational membership is separate from the existing billing-only Team.
 model Agency {
-  id                String             @id @default(cuid())
-  name              String
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
-  members           AgencyMembership[]
-  tenancies         Tenancy[]
-  activity          AgencyActivity[]
-  branding          AgencyBranding?
-  subscription      Subscription?
-  reportInspections Inspection[]       @relation("InspectionReportAgency")
-  cddCases          CddCase[]
-  properties        Property[]         @relation("AgencyProperties")
+  id                  String               @id @default(cuid())
+  name                String
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  members             AgencyMembership[]
+  tenancies           Tenancy[]
+  activity            AgencyActivity[]
+  branding            AgencyBranding?
+  subscription        Subscription?
+  reportInspections   Inspection[]         @relation("InspectionReportAgency")
+  cddCases            CddCase[]
+  ceaAgencyAgreements CeaAgencyAgreement[]
+  ceaRentalChecklists CeaRentalChecklist[]
+  properties          Property[]           @relation("AgencyProperties")
 }
 
 /// The shared identity on reports prepared in this operational team's workspace.
@@ -395,18 +399,20 @@ model Property {
   trashExpiresAt DateTime?
   trashedById    String?
 
-  createdBy       Stakeholder?          @relation("PropertyCreator", fields: [createdById], references: [id], onDelete: SetNull)
-  landlord        Stakeholder?          @relation("OwnedProperties", fields: [landlordId], references: [id], onDelete: SetNull)
-  agency          Agency?               @relation("AgencyProperties", fields: [agencyId], references: [id], onDelete: SetNull)
-  tenancies       Tenancy[]
-  assets          PropertyAsset[]
-  floorPlans      PropertyFloorPlan[]
-  events          PropertyEvent[]
-  bin             BinItem[]
-  cddCases        CddCase[]
-  marketingAssets MarketingAsset[]
-  stagingJobs     MarketingStagingJob[]
-  listing         PropertyListing?
+  createdBy           Stakeholder?          @relation("PropertyCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  landlord            Stakeholder?          @relation("OwnedProperties", fields: [landlordId], references: [id], onDelete: SetNull)
+  agency              Agency?               @relation("AgencyProperties", fields: [agencyId], references: [id], onDelete: SetNull)
+  tenancies           Tenancy[]
+  assets              PropertyAsset[]
+  floorPlans          PropertyFloorPlan[]
+  events              PropertyEvent[]
+  bin                 BinItem[]
+  cddCases            CddCase[]
+  ceaAgencyAgreements CeaAgencyAgreement[]
+  ceaRentalChecklists CeaRentalChecklist[]
+  marketingAssets     MarketingAsset[]
+  stagingJobs         MarketingStagingJob[]
+  listing             PropertyListing?
 
   @@index([postalCode])
   @@index([createdById])
@@ -495,6 +501,8 @@ model Tenancy {
   renewalSnoozedUntil DateTime?
   /// A renewal is a new term on the same property, never an edit to the signed term.
   renewedFromId       String?          @unique
+  /// True when entered as a renewal lease (including standalone renewals without a prior term in Kivilo).
+  isRenewal           Boolean          @default(false)
   createdAt           DateTime         @default(now())
   updatedAt           DateTime         @updatedAt
 
@@ -512,6 +520,8 @@ model Tenancy {
   renewedFrom                Tenancy?                    @relation("TenancyRenewal", fields: [renewedFromId], references: [id], onDelete: SetNull)
   renewedAs                  Tenancy?                    @relation("TenancyRenewal")
   cddCases                   CddCase[]
+  ceaAgencyAgreements        CeaAgencyAgreement[]
+  ceaRentalChecklist         CeaRentalChecklist?
 
   @@index([propertyId])
   @@index([agencyId])
@@ -1788,26 +1798,55 @@ enum SanctionsSource {
   PEP
 }
 
+enum CddPartyRelation {
+  CLIENT
+  UNREPRESENTED_COUNTERPARTY
+}
+
+enum CddActingCapacity {
+  SELF
+  ON_BEHALF_OF_INDIVIDUAL
+  ON_BEHALF_OF_ENTITY
+}
+
+enum CeaAgencyFormCode {
+  FORM_3
+  FORM_4
+  FORM_7
+  FORM_8
+}
+
+enum CeaDocumentStatus {
+  DRAFT
+  AWAITING_SIGNATURE
+  COMPLETED
+  VOIDED
+}
+
 /// One client's due diligence for one deal. Starts before any tenancy exists ("Start a
 /// deal"), and is linked to the tenancy once the check-in creates it.
 model CddCase {
-  id          String        @id @default(cuid())
-  agentId     String
-  clientId    String
-  clientRole  CddClientRole
-  propertyId  String?
-  tenancyId   String?
-  agencyId    String?
-  country     String        @default("SG")
-  status      CddStatus     @default(WAITING_FOR_CLIENT)
-  riskLevel   CddRiskLevel?
+  id                String           @id @default(cuid())
+  agentId           String
+  clientId          String
+  clientRole        CddClientRole
+  /// Client vs unrepresented counterparty (CEA PMLPFTF July 2025 amendments: Annex F vs Annex G).
+  partyRelation     CddPartyRelation @default(CLIENT)
+  /// Links an ongoing/renewal review (Form D) to the prior completed CDD case.
+  renewedFromCaseId String?
+  propertyId        String?
+  tenancyId         String?
+  agencyId          String?
+  country           String           @default("SG")
+  status            CddStatus        @default(WAITING_FOR_CLIENT)
+  riskLevel         CddRiskLevel?
   /// Bumped when a completed case is reopened; earlier versions stay in CddEvent.
-  version     Int           @default(1)
+  version           Int              @default(1)
   /// SHA-256 over the completed record, like a signature's content fingerprint.
-  contentHash String?
-  completedAt DateTime?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  contentHash       String?
+  completedAt       DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
 
   agent    Stakeholder @relation("CddCaseAgent", fields: [agentId], references: [id], onDelete: Restrict)
   client   Stakeholder @relation("CddCaseClient", fields: [clientId], references: [id], onDelete: Restrict)
@@ -1830,23 +1869,32 @@ model CddCase {
 /// What the client gave, as on their ID. The ID number is encrypted in the application
 /// (src/lib/cdd/crypto.ts) and only ever shown masked.
 model CddParticulars {
-  caseId            String          @id
-  kind              StakeholderKind
-  legalName         String
-  idType            CddIdType
-  idNumberEncrypted String
-  idNumberLast4     String
-  nationality       String
-  dateOfBirth       DateTime?       @db.Date
-  address           String
-  pepDeclared       Boolean
-  pepDetails        String?
-  submittedById     String
-  submittedInPerson Boolean
+  caseId                 String            @id
+  kind                   StakeholderKind
+  legalName              String
+  idType                 CddIdType
+  idNumberEncrypted      String
+  idNumberLast4          String
+  nationality            String
+  dateOfBirth            DateTime?         @db.Date
+  address                String
+  /// Required on official CEA Form A1 / U1 (30 June 2025).
+  occupation             String?
+  actingCapacity         CddActingCapacity @default(SELF)
+  /// Optional particulars when acting on behalf of another individual/entity (Forms A3/A4/U3/U4).
+  onBehalfOfDetails      Json?
+  /// Structured corporate particulars for Form A2 / U2 (UEN, incorporation, business activity, senior management).
+  entityDetails          Json?
+  /// Optional drawn signature PNG data URL for the verbatim Client/UCP Acknowledgement.
+  clientSignatureDataUrl String?
+  pepDeclared            Boolean
+  pepDetails             String?
+  submittedById          String
+  submittedInPerson      Boolean
   /// The agent's attestation that they saw the ID, in person or by video call.
-  idSightedById     String?
-  idSightedAt       DateTime?
-  submittedAt       DateTime        @default(now())
+  idSightedById          String?
+  idSightedAt            DateTime?
+  submittedAt            DateTime          @default(now())
 
   case CddCase @relation(fields: [caseId], references: [id], onDelete: Restrict)
 }
@@ -1910,15 +1958,23 @@ model ScreeningCandidate {
 }
 
 model CddRiskAssessment {
-  caseId           String       @id
-  checklistVersion String
-  answers          Json
-  level            CddRiskLevel
-  assessedById     String
-  assessedAt       DateTime     @default(now())
+  caseId              String       @id
+  checklistVersion    String
+  answers             Json
+  /// Structured Form B / U5 Section 2 red-flag indicators and RES risk conclusion.
+  redFlags            Json?
+  /// Structured Form C / U6 Enhanced CDD (Source of Funds, Source of Wealth, recommendation, approving officer designation).
+  enhancedDetails     Json?
+  /// Structured Form D Ongoing Due Diligence fields for renewals.
+  ongoingReview       Json?
+  /// Optional drawn signature PNG data URL for the RES declaration.
+  resSignatureDataUrl String?
+  level               CddRiskLevel
+  assessedById        String
+  assessedAt          DateTime     @default(now())
   /// Higher risk needs an agency owner's or manager's approval.
-  approvedById     String?
-  approvedAt       DateTime?
+  approvedById        String?
+  approvedAt          DateTime?
 
   case CddCase @relation(fields: [caseId], references: [id], onDelete: Restrict)
 }
@@ -1951,6 +2007,100 @@ model SanctionsList {
 
   @@unique([source, checksum])
   @@index([source, fetchedAt])
+}
+
+/// 24-hour deduplication cache for Dilisense PEP queries keyed by normalized (name, dob).
+/// Avoids duplicate paid API calls on retries or multi-unit checks the same day while always
+/// running fresh screening for lease renewals after 24 hours.
+model DilisenseCache {
+  queryHash      String   @id
+  normalizedName String
+  dobIso         String?
+  entries        Json
+  checksum       String
+  fetchedAt      DateTime @default(now())
+  expiresAt      DateTime
+
+  @@index([expiresAt])
+}
+
+/// Pack 1: Official Singapore CEA Prescribed Estate Agency Agreements (Forms 3, 4, 7, 8)
+/// under Estate Agents (Estate Agency Work) Regulations 2010. Kept 5+ years for CEA records.
+model CeaAgencyAgreement {
+  id                   String            @id @default(cuid())
+  tenancyId            String?
+  propertyId           String
+  agentId              String
+  agencyId             String?
+  formCode             CeaAgencyFormCode
+  status               CeaDocumentStatus @default(DRAFT)
+  /// Exclusive Forms 7 and 8 header: ORIGINAL vs RENEWAL OF AGREEMENT.
+  isRenewalAgreement   Boolean           @default(false)
+  renewalOrdinal       String?
+  agreementDate        DateTime          @db.Date
+  /// Exclusive Forms 7 and 8 validity period (statutory maximum 3 calendar months).
+  commencementDate     DateTime?         @db.Date
+  expiryDate           DateTime?         @db.Date
+  /// Structured form fields (clients 1..4 with encrypted IDs, commission, GST, conflict, co-broking, warranty, additional terms, salesperson details).
+  payload              Json
+  salespersonSignature Json?
+  /// Array of client signatures & initials (supporting 1..4 Landlords/Tenants).
+  clientSignatures     Json?
+  signingRound         Int               @default(1)
+  contentHash          String?
+  pdfPath              String?
+  sentAt               DateTime?
+  completedAt          DateTime?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  tenancy  Tenancy?    @relation(fields: [tenancyId], references: [id], onDelete: SetNull)
+  property Property    @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  agent    Stakeholder @relation("CeaAgreementAgent", fields: [agentId], references: [id], onDelete: Restrict)
+  agency   Agency?     @relation(fields: [agencyId], references: [id], onDelete: SetNull)
+
+  @@index([tenancyId])
+  @@index([propertyId])
+  @@index([agentId])
+  @@index([agencyId])
+}
+
+/// Pack 2: Official CEA Annex A Checklist for Lease of Residential Properties
+/// (Women's Charter 1961 and Immigration Act 1959, PGD 24 March 2023). One per tenancy term.
+model CeaRentalChecklist {
+  id                      String            @id @default(cuid())
+  tenancyId               String            @unique
+  propertyId              String
+  agentId                 String
+  agencyId                String?
+  status                  CeaDocumentStatus @default(DRAFT)
+  hasScSpr                Boolean           @default(false)
+  hasForeigner            Boolean           @default(false)
+  /// Exact 6 statutory Annex A checks (sc1..sc3, fg1..fg3) with checked ('YES'|'NO'|'NA') and remarks.
+  checks                  Json
+  /// Structured roster of all tenants and occupiers with pass types, expiry dates, and verification portals.
+  occupiers               Json
+  /// Private R2 stored verification proof files (ICA/MOM/FileSG screenshots, 5-year retention).
+  evidenceFiles           Json
+  landlordResSignature    Json?
+  tenantResSignature      Json?
+  landlordAcknowledgement Json?
+  tenantAcknowledgement   Json?
+  signingRound            Int               @default(1)
+  contentHash             String?
+  pdfPath                 String?
+  completedAt             DateTime?
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+
+  tenancy  Tenancy     @relation(fields: [tenancyId], references: [id], onDelete: Restrict)
+  property Property    @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  agent    Stakeholder @relation("CeaChecklistAgent", fields: [agentId], references: [id], onDelete: Restrict)
+  agency   Agency?     @relation(fields: [agencyId], references: [id], onDelete: SetNull)
+
+  @@index([propertyId])
+  @@index([agentId])
+  @@index([agencyId])
 }
 
 // ---------------------------------------------------------------------------

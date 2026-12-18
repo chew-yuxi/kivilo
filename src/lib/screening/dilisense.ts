@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto'
+import type { Prisma } from '@/generated/prisma'
+import { db } from '@/lib/db'
 import type { ListEntry } from './un-list'
 
 /// Politically exposed persons from Dilisense (plans/compliance-pack.md, tested 30 October
@@ -7,6 +9,8 @@ import type { ListEntry } from './un-list'
 /// loads itself. Its records go through Kivilo's own matcher like any list entry, so a
 /// common name returns the few close matches rather than hundreds.
 const API = () => process.env.DILISENSE_BASE_URL ?? 'https://api.dilisense.com'
+
+export const DILISENSE_CACHE_TTL_MS = 24 * 60 * 60 * 1000
 
 type DilisenseRecord = {
   id: string
@@ -20,6 +24,35 @@ type DilisenseRecord = {
 }
 
 export type PepEntry = ListEntry & { pepType: string | null; positions: string[] }
+
+export type PepVersion = {
+  source: 'PEP'
+  publishedAt: null
+  checksum: string
+  fetchedAt: string
+  cached: boolean
+}
+
+export type DilisenseCacheRecord = {
+  queryHash: string
+  normalizedName: string
+  dobIso: string | null
+  entries: PepEntry[]
+  checksum: string
+  fetchedAt: Date
+  expiresAt: Date
+}
+
+export type DilisenseCacheAdapter = {
+  get(queryHash: string, now: Date): Promise<DilisenseCacheRecord | null>
+  set(record: DilisenseCacheRecord): Promise<void>
+}
+
+export type PepEntriesOptions = {
+  cache?: DilisenseCacheAdapter | null
+  now?: Date
+  skipCache?: boolean
+}
 
 const YEAR_IN_DATE = /\b(1\d{3}|2\d{3})\b/
 
@@ -35,14 +68,97 @@ const cleanStrings = (values: unknown) =>
     ? values.filter((value): value is string => typeof value === 'string' && value.trim().length > 0)
     : []
 
-export async function pepEntries(name: string, dateOfBirth: Date | null, fetcher: typeof fetch = fetch) {
+/// Canonical key for 24-hour Dilisense PEP deduplication: normalized whitespace/case plus UTC YYYY-MM-DD DOB.
+export function normalizeDilisenseQuery(name: string, dateOfBirth: Date | null) {
+  const normalizedName = name.trim().replace(/\s+/g, ' ').toLowerCase()
+  const dobIso = dateOfBirth && !Number.isNaN(dateOfBirth.getTime())
+    ? dateOfBirth.toISOString().slice(0, 10)
+    : null
+  const queryHash = createHash('sha256')
+    .update(`${normalizedName}|${dobIso ?? ''}`)
+    .digest('hex')
+  return { normalizedName, dobIso, queryHash }
+}
+
+const prismaCacheAdapter: DilisenseCacheAdapter = {
+  async get(queryHash, now) {
+    const row = await db.dilisenseCache.findUnique({ where: { queryHash } })
+    if (!row || row.expiresAt <= now) return null
+    return {
+      queryHash: row.queryHash,
+      normalizedName: row.normalizedName,
+      dobIso: row.dobIso,
+      entries: Array.isArray(row.entries) ? (row.entries as unknown as PepEntry[]) : [],
+      checksum: row.checksum,
+      fetchedAt: row.fetchedAt,
+      expiresAt: row.expiresAt,
+    }
+  },
+  async set(record) {
+    await db.dilisenseCache.upsert({
+      where: { queryHash: record.queryHash },
+      create: {
+        queryHash: record.queryHash,
+        normalizedName: record.normalizedName,
+        dobIso: record.dobIso,
+        entries: record.entries as unknown as Prisma.InputJsonValue,
+        checksum: record.checksum,
+        fetchedAt: record.fetchedAt,
+        expiresAt: record.expiresAt,
+      },
+      update: {
+        normalizedName: record.normalizedName,
+        dobIso: record.dobIso,
+        entries: record.entries as unknown as Prisma.InputJsonValue,
+        checksum: record.checksum,
+        fetchedAt: record.fetchedAt,
+        expiresAt: record.expiresAt,
+      },
+    })
+  },
+}
+
+function defaultCacheAdapter(): DilisenseCacheAdapter | null {
+  if (!process.env.DATABASE_URL) return null
+  const candidate = db as unknown as { dilisenseCache?: { findUnique?: unknown; upsert?: unknown } } | null
+  if (typeof candidate?.dilisenseCache?.findUnique !== 'function' || typeof candidate?.dilisenseCache?.upsert !== 'function') {
+    return null
+  }
+  return prismaCacheAdapter
+}
+
+export async function pepEntries(
+  name: string,
+  dateOfBirth: Date | null,
+  fetcher: typeof fetch = fetch,
+  options: PepEntriesOptions = {},
+): Promise<{ entries: PepEntry[]; version: PepVersion }> {
+  const now = options.now ?? new Date()
+  const { normalizedName, dobIso, queryHash } = normalizeDilisenseQuery(name, dateOfBirth)
+  const cache = options.cache !== undefined ? options.cache : defaultCacheAdapter()
+
+  if (cache && !options.skipCache) {
+    const hit = await cache.get(queryHash, now)
+    if (hit) {
+      return {
+        entries: hit.entries,
+        version: {
+          source: 'PEP' as const,
+          publishedAt: null,
+          checksum: hit.checksum,
+          fetchedAt: hit.fetchedAt.toISOString(),
+          cached: true,
+        },
+      }
+    }
+  }
+
   const key = process.env.DILISENSE_API_KEY
   if (!key) throw new Error('DILISENSE_API_KEY must be set to check politically exposed persons')
   const url = new URL('/v1/checkIndividual', API())
-  url.searchParams.set('names', name)
-  if (dateOfBirth) {
-    const iso = dateOfBirth.toISOString()
-    url.searchParams.set('dob', `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`)
+  url.searchParams.set('names', name.trim().replace(/\s+/g, ' '))
+  if (dobIso) {
+    url.searchParams.set('dob', `${dobIso.slice(8, 10)}/${dobIso.slice(5, 7)}/${dobIso.slice(0, 4)}`)
   }
   const response = await fetcher(url, {
     headers: { 'x-api-key': key },
@@ -56,7 +172,10 @@ export async function pepEntries(name: string, dateOfBirth: Date | null, fetcher
   } catch {
     throw new Error('Dilisense returned invalid JSON')
   }
-  const rawRecords = Array.isArray(body?.found_records) ? body.found_records : []
+  if (!body || typeof body !== 'object' || !Array.isArray(body.found_records)) {
+    throw new Error('Dilisense returned an unexpected response payload')
+  }
+  const rawRecords = body.found_records
   const records = rawRecords.filter(
     (record): record is DilisenseRecord =>
       typeof record === 'object' &&
@@ -81,15 +200,30 @@ export async function pepEntries(name: string, dateOfBirth: Date | null, fetcher
     body.timestamp.trim().length > 0 &&
     !Number.isNaN(Date.parse(body.timestamp))
       ? body.timestamp
-      : new Date().toISOString()
+      : now.toISOString()
+  const checksum = createHash('sha256').update(JSON.stringify(records)).digest('hex')
+
+  if (cache) {
+    await cache.set({
+      queryHash,
+      normalizedName,
+      dobIso,
+      entries,
+      checksum,
+      fetchedAt: new Date(timestamp),
+      expiresAt: new Date(now.getTime() + DILISENSE_CACHE_TTL_MS),
+    })
+  }
+
   return {
     entries,
     /// What the check was, for the record: when, and a fingerprint of what came back.
     version: {
       source: 'PEP' as const,
       publishedAt: null,
-      checksum: createHash('sha256').update(JSON.stringify(records)).digest('hex'),
+      checksum,
       fetchedAt: timestamp,
+      cached: false,
     },
   }
 }

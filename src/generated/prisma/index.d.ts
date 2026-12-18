@@ -404,6 +404,25 @@ export type CddEvent = $Result.DefaultSelection<Prisma.$CddEventPayload>
  */
 export type SanctionsList = $Result.DefaultSelection<Prisma.$SanctionsListPayload>
 /**
+ * Model DilisenseCache
+ * 24-hour deduplication cache for Dilisense PEP queries keyed by normalized (name, dob).
+ * Avoids duplicate paid API calls on retries or multi-unit checks the same day while always
+ * running fresh screening for lease renewals after 24 hours.
+ */
+export type DilisenseCache = $Result.DefaultSelection<Prisma.$DilisenseCachePayload>
+/**
+ * Model CeaAgencyAgreement
+ * Pack 1: Official Singapore CEA Prescribed Estate Agency Agreements (Forms 3, 4, 7, 8)
+ * under Estate Agents (Estate Agency Work) Regulations 2010. Kept 5+ years for CEA records.
+ */
+export type CeaAgencyAgreement = $Result.DefaultSelection<Prisma.$CeaAgencyAgreementPayload>
+/**
+ * Model CeaRentalChecklist
+ * Pack 2: Official CEA Annex A Checklist for Lease of Residential Properties
+ * (Women's Charter 1961 and Immigration Act 1959, PGD 24 March 2023). One per tenancy term.
+ */
+export type CeaRentalChecklist = $Result.DefaultSelection<Prisma.$CeaRentalChecklistPayload>
+/**
  * Model MarketingAsset
  * Listing and marketing photography for a property. Strictly separated from
  * legal Condition Reports, report fingerprints, and PDFs.
@@ -937,6 +956,43 @@ export const SanctionsSource: {
 export type SanctionsSource = (typeof SanctionsSource)[keyof typeof SanctionsSource]
 
 
+export const CddPartyRelation: {
+  CLIENT: 'CLIENT',
+  UNREPRESENTED_COUNTERPARTY: 'UNREPRESENTED_COUNTERPARTY'
+};
+
+export type CddPartyRelation = (typeof CddPartyRelation)[keyof typeof CddPartyRelation]
+
+
+export const CddActingCapacity: {
+  SELF: 'SELF',
+  ON_BEHALF_OF_INDIVIDUAL: 'ON_BEHALF_OF_INDIVIDUAL',
+  ON_BEHALF_OF_ENTITY: 'ON_BEHALF_OF_ENTITY'
+};
+
+export type CddActingCapacity = (typeof CddActingCapacity)[keyof typeof CddActingCapacity]
+
+
+export const CeaAgencyFormCode: {
+  FORM_3: 'FORM_3',
+  FORM_4: 'FORM_4',
+  FORM_7: 'FORM_7',
+  FORM_8: 'FORM_8'
+};
+
+export type CeaAgencyFormCode = (typeof CeaAgencyFormCode)[keyof typeof CeaAgencyFormCode]
+
+
+export const CeaDocumentStatus: {
+  DRAFT: 'DRAFT',
+  AWAITING_SIGNATURE: 'AWAITING_SIGNATURE',
+  COMPLETED: 'COMPLETED',
+  VOIDED: 'VOIDED'
+};
+
+export type CeaDocumentStatus = (typeof CeaDocumentStatus)[keyof typeof CeaDocumentStatus]
+
+
 export const MarketingAssetVariant: {
   ORIGINAL: 'ORIGINAL',
   ENHANCED: 'ENHANCED',
@@ -1158,6 +1214,22 @@ export const ScreeningDecision: typeof $Enums.ScreeningDecision
 export type SanctionsSource = $Enums.SanctionsSource
 
 export const SanctionsSource: typeof $Enums.SanctionsSource
+
+export type CddPartyRelation = $Enums.CddPartyRelation
+
+export const CddPartyRelation: typeof $Enums.CddPartyRelation
+
+export type CddActingCapacity = $Enums.CddActingCapacity
+
+export const CddActingCapacity: typeof $Enums.CddActingCapacity
+
+export type CeaAgencyFormCode = $Enums.CeaAgencyFormCode
+
+export const CeaAgencyFormCode: typeof $Enums.CeaAgencyFormCode
+
+export type CeaDocumentStatus = $Enums.CeaDocumentStatus
+
+export const CeaDocumentStatus: typeof $Enums.CeaDocumentStatus
 
 export type MarketingAssetVariant = $Enums.MarketingAssetVariant
 
@@ -1947,6 +2019,36 @@ export class PrismaClient<
   get sanctionsList(): Prisma.SanctionsListDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.dilisenseCache`: Exposes CRUD operations for the **DilisenseCache** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DilisenseCaches
+    * const dilisenseCaches = await prisma.dilisenseCache.findMany()
+    * ```
+    */
+  get dilisenseCache(): Prisma.DilisenseCacheDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.ceaAgencyAgreement`: Exposes CRUD operations for the **CeaAgencyAgreement** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CeaAgencyAgreements
+    * const ceaAgencyAgreements = await prisma.ceaAgencyAgreement.findMany()
+    * ```
+    */
+  get ceaAgencyAgreement(): Prisma.CeaAgencyAgreementDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.ceaRentalChecklist`: Exposes CRUD operations for the **CeaRentalChecklist** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CeaRentalChecklists
+    * const ceaRentalChecklists = await prisma.ceaRentalChecklist.findMany()
+    * ```
+    */
+  get ceaRentalChecklist(): Prisma.CeaRentalChecklistDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.marketingAsset`: Exposes CRUD operations for the **MarketingAsset** model.
     * Example usage:
     * ```ts
@@ -2617,6 +2719,9 @@ export namespace Prisma {
     CddRiskAssessment: 'CddRiskAssessment',
     CddEvent: 'CddEvent',
     SanctionsList: 'SanctionsList',
+    DilisenseCache: 'DilisenseCache',
+    CeaAgencyAgreement: 'CeaAgencyAgreement',
+    CeaRentalChecklist: 'CeaRentalChecklist',
     MarketingAsset: 'MarketingAsset',
     PropertyListing: 'PropertyListing',
     ListingEvent: 'ListingEvent',
@@ -2648,7 +2753,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "propertyFloorPlan" | "floorPlanPin" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList" | "marketingAsset" | "propertyListing" | "listingEvent" | "listingEnquiry" | "supportCase" | "supportMessage" | "adminAiDigest" | "authUser" | "authOtpCode" | "authSession" | "marketingStagingJob" | "stagingCreditLedger" | "airwallexOrder" | "airwallexCatalogCache" | "airwallexWebhookEvent" | "agentReferral"
+      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "propertyFloorPlan" | "floorPlanPin" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList" | "dilisenseCache" | "ceaAgencyAgreement" | "ceaRentalChecklist" | "marketingAsset" | "propertyListing" | "listingEvent" | "listingEnquiry" | "supportCase" | "supportMessage" | "adminAiDigest" | "authUser" | "authOtpCode" | "authSession" | "marketingStagingJob" | "stagingCreditLedger" | "airwallexOrder" | "airwallexCatalogCache" | "airwallexWebhookEvent" | "agentReferral"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -7462,6 +7567,228 @@ export namespace Prisma {
           }
         }
       }
+      DilisenseCache: {
+        payload: Prisma.$DilisenseCachePayload<ExtArgs>
+        fields: Prisma.DilisenseCacheFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DilisenseCacheFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DilisenseCachePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DilisenseCacheFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DilisenseCachePayload>
+          }
+          findFirst: {
+            args: Prisma.DilisenseCacheFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DilisenseCachePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DilisenseCacheFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DilisenseCachePayload>
+          }
+          findMany: {
+            args: Prisma.DilisenseCacheFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DilisenseCachePayload>[]
+          }
+          create: {
+            args: Prisma.DilisenseCacheCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DilisenseCachePayload>
+          }
+          createMany: {
+            args: Prisma.DilisenseCacheCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.DilisenseCacheCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DilisenseCachePayload>[]
+          }
+          delete: {
+            args: Prisma.DilisenseCacheDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DilisenseCachePayload>
+          }
+          update: {
+            args: Prisma.DilisenseCacheUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DilisenseCachePayload>
+          }
+          deleteMany: {
+            args: Prisma.DilisenseCacheDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DilisenseCacheUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.DilisenseCacheUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DilisenseCachePayload>[]
+          }
+          upsert: {
+            args: Prisma.DilisenseCacheUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DilisenseCachePayload>
+          }
+          aggregate: {
+            args: Prisma.DilisenseCacheAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDilisenseCache>
+          }
+          groupBy: {
+            args: Prisma.DilisenseCacheGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DilisenseCacheGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DilisenseCacheCountArgs<ExtArgs>
+            result: $Utils.Optional<DilisenseCacheCountAggregateOutputType> | number
+          }
+        }
+      }
+      CeaAgencyAgreement: {
+        payload: Prisma.$CeaAgencyAgreementPayload<ExtArgs>
+        fields: Prisma.CeaAgencyAgreementFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CeaAgencyAgreementFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaAgencyAgreementPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CeaAgencyAgreementFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaAgencyAgreementPayload>
+          }
+          findFirst: {
+            args: Prisma.CeaAgencyAgreementFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaAgencyAgreementPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CeaAgencyAgreementFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaAgencyAgreementPayload>
+          }
+          findMany: {
+            args: Prisma.CeaAgencyAgreementFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaAgencyAgreementPayload>[]
+          }
+          create: {
+            args: Prisma.CeaAgencyAgreementCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaAgencyAgreementPayload>
+          }
+          createMany: {
+            args: Prisma.CeaAgencyAgreementCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CeaAgencyAgreementCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaAgencyAgreementPayload>[]
+          }
+          delete: {
+            args: Prisma.CeaAgencyAgreementDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaAgencyAgreementPayload>
+          }
+          update: {
+            args: Prisma.CeaAgencyAgreementUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaAgencyAgreementPayload>
+          }
+          deleteMany: {
+            args: Prisma.CeaAgencyAgreementDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CeaAgencyAgreementUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.CeaAgencyAgreementUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaAgencyAgreementPayload>[]
+          }
+          upsert: {
+            args: Prisma.CeaAgencyAgreementUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaAgencyAgreementPayload>
+          }
+          aggregate: {
+            args: Prisma.CeaAgencyAgreementAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCeaAgencyAgreement>
+          }
+          groupBy: {
+            args: Prisma.CeaAgencyAgreementGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CeaAgencyAgreementGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CeaAgencyAgreementCountArgs<ExtArgs>
+            result: $Utils.Optional<CeaAgencyAgreementCountAggregateOutputType> | number
+          }
+        }
+      }
+      CeaRentalChecklist: {
+        payload: Prisma.$CeaRentalChecklistPayload<ExtArgs>
+        fields: Prisma.CeaRentalChecklistFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CeaRentalChecklistFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaRentalChecklistPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CeaRentalChecklistFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaRentalChecklistPayload>
+          }
+          findFirst: {
+            args: Prisma.CeaRentalChecklistFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaRentalChecklistPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CeaRentalChecklistFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaRentalChecklistPayload>
+          }
+          findMany: {
+            args: Prisma.CeaRentalChecklistFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaRentalChecklistPayload>[]
+          }
+          create: {
+            args: Prisma.CeaRentalChecklistCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaRentalChecklistPayload>
+          }
+          createMany: {
+            args: Prisma.CeaRentalChecklistCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CeaRentalChecklistCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaRentalChecklistPayload>[]
+          }
+          delete: {
+            args: Prisma.CeaRentalChecklistDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaRentalChecklistPayload>
+          }
+          update: {
+            args: Prisma.CeaRentalChecklistUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaRentalChecklistPayload>
+          }
+          deleteMany: {
+            args: Prisma.CeaRentalChecklistDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CeaRentalChecklistUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.CeaRentalChecklistUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaRentalChecklistPayload>[]
+          }
+          upsert: {
+            args: Prisma.CeaRentalChecklistUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CeaRentalChecklistPayload>
+          }
+          aggregate: {
+            args: Prisma.CeaRentalChecklistAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCeaRentalChecklist>
+          }
+          groupBy: {
+            args: Prisma.CeaRentalChecklistGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CeaRentalChecklistGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CeaRentalChecklistCountArgs<ExtArgs>
+            result: $Utils.Optional<CeaRentalChecklistCountAggregateOutputType> | number
+          }
+        }
+      }
       MarketingAsset: {
         payload: Prisma.$MarketingAssetPayload<ExtArgs>
         fields: Prisma.MarketingAssetFieldRefs
@@ -8834,6 +9161,9 @@ export namespace Prisma {
     cddRiskAssessment?: CddRiskAssessmentOmit
     cddEvent?: CddEventOmit
     sanctionsList?: SanctionsListOmit
+    dilisenseCache?: DilisenseCacheOmit
+    ceaAgencyAgreement?: CeaAgencyAgreementOmit
+    ceaRentalChecklist?: CeaRentalChecklistOmit
     marketingAsset?: MarketingAssetOmit
     propertyListing?: PropertyListingOmit
     listingEvent?: ListingEventOmit
@@ -8966,6 +9296,8 @@ export namespace Prisma {
     appleBillingAccounts: number
     cddCasesAsAgent: number
     cddCasesAsClient: number
+    ceaAgencyAgreements: number
+    ceaRentalChecklists: number
     marketingAssets: number
     stagingJobsRequested: number
     stagingCreditLedger: number
@@ -9015,6 +9347,8 @@ export namespace Prisma {
     appleBillingAccounts?: boolean | StakeholderCountOutputTypeCountAppleBillingAccountsArgs
     cddCasesAsAgent?: boolean | StakeholderCountOutputTypeCountCddCasesAsAgentArgs
     cddCasesAsClient?: boolean | StakeholderCountOutputTypeCountCddCasesAsClientArgs
+    ceaAgencyAgreements?: boolean | StakeholderCountOutputTypeCountCeaAgencyAgreementsArgs
+    ceaRentalChecklists?: boolean | StakeholderCountOutputTypeCountCeaRentalChecklistsArgs
     marketingAssets?: boolean | StakeholderCountOutputTypeCountMarketingAssetsArgs
     stagingJobsRequested?: boolean | StakeholderCountOutputTypeCountStagingJobsRequestedArgs
     stagingCreditLedger?: boolean | StakeholderCountOutputTypeCountStagingCreditLedgerArgs
@@ -9293,6 +9627,20 @@ export namespace Prisma {
   /**
    * StakeholderCountOutputType without action
    */
+  export type StakeholderCountOutputTypeCountCeaAgencyAgreementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CeaAgencyAgreementWhereInput
+  }
+
+  /**
+   * StakeholderCountOutputType without action
+   */
+  export type StakeholderCountOutputTypeCountCeaRentalChecklistsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CeaRentalChecklistWhereInput
+  }
+
+  /**
+   * StakeholderCountOutputType without action
+   */
   export type StakeholderCountOutputTypeCountMarketingAssetsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: MarketingAssetWhereInput
   }
@@ -9402,6 +9750,8 @@ export namespace Prisma {
     activity: number
     reportInspections: number
     cddCases: number
+    ceaAgencyAgreements: number
+    ceaRentalChecklists: number
     properties: number
   }
 
@@ -9411,6 +9761,8 @@ export namespace Prisma {
     activity?: boolean | AgencyCountOutputTypeCountActivityArgs
     reportInspections?: boolean | AgencyCountOutputTypeCountReportInspectionsArgs
     cddCases?: boolean | AgencyCountOutputTypeCountCddCasesArgs
+    ceaAgencyAgreements?: boolean | AgencyCountOutputTypeCountCeaAgencyAgreementsArgs
+    ceaRentalChecklists?: boolean | AgencyCountOutputTypeCountCeaRentalChecklistsArgs
     properties?: boolean | AgencyCountOutputTypeCountPropertiesArgs
   }
 
@@ -9458,6 +9810,20 @@ export namespace Prisma {
    */
   export type AgencyCountOutputTypeCountCddCasesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: CddCaseWhereInput
+  }
+
+  /**
+   * AgencyCountOutputType without action
+   */
+  export type AgencyCountOutputTypeCountCeaAgencyAgreementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CeaAgencyAgreementWhereInput
+  }
+
+  /**
+   * AgencyCountOutputType without action
+   */
+  export type AgencyCountOutputTypeCountCeaRentalChecklistsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CeaRentalChecklistWhereInput
   }
 
   /**
@@ -9572,6 +9938,8 @@ export namespace Prisma {
     events: number
     bin: number
     cddCases: number
+    ceaAgencyAgreements: number
+    ceaRentalChecklists: number
     marketingAssets: number
     stagingJobs: number
   }
@@ -9583,6 +9951,8 @@ export namespace Prisma {
     events?: boolean | PropertyCountOutputTypeCountEventsArgs
     bin?: boolean | PropertyCountOutputTypeCountBinArgs
     cddCases?: boolean | PropertyCountOutputTypeCountCddCasesArgs
+    ceaAgencyAgreements?: boolean | PropertyCountOutputTypeCountCeaAgencyAgreementsArgs
+    ceaRentalChecklists?: boolean | PropertyCountOutputTypeCountCeaRentalChecklistsArgs
     marketingAssets?: boolean | PropertyCountOutputTypeCountMarketingAssetsArgs
     stagingJobs?: boolean | PropertyCountOutputTypeCountStagingJobsArgs
   }
@@ -9643,6 +10013,20 @@ export namespace Prisma {
   /**
    * PropertyCountOutputType without action
    */
+  export type PropertyCountOutputTypeCountCeaAgencyAgreementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CeaAgencyAgreementWhereInput
+  }
+
+  /**
+   * PropertyCountOutputType without action
+   */
+  export type PropertyCountOutputTypeCountCeaRentalChecklistsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CeaRentalChecklistWhereInput
+  }
+
+  /**
+   * PropertyCountOutputType without action
+   */
   export type PropertyCountOutputTypeCountMarketingAssetsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: MarketingAssetWhereInput
   }
@@ -9697,6 +10081,7 @@ export namespace Prisma {
     maintenanceCases: number
     supportingDocumentRequests: number
     cddCases: number
+    ceaAgencyAgreements: number
   }
 
   export type TenancyCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -9706,6 +10091,7 @@ export namespace Prisma {
     maintenanceCases?: boolean | TenancyCountOutputTypeCountMaintenanceCasesArgs
     supportingDocumentRequests?: boolean | TenancyCountOutputTypeCountSupportingDocumentRequestsArgs
     cddCases?: boolean | TenancyCountOutputTypeCountCddCasesArgs
+    ceaAgencyAgreements?: boolean | TenancyCountOutputTypeCountCeaAgencyAgreementsArgs
   }
 
   // Custom InputTypes
@@ -9759,6 +10145,13 @@ export namespace Prisma {
    */
   export type TenancyCountOutputTypeCountCddCasesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: CddCaseWhereInput
+  }
+
+  /**
+   * TenancyCountOutputType without action
+   */
+  export type TenancyCountOutputTypeCountCeaAgencyAgreementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CeaAgencyAgreementWhereInput
   }
 
 
@@ -11133,6 +11526,8 @@ export namespace Prisma {
     appleBillingAccounts?: boolean | Stakeholder$appleBillingAccountsArgs<ExtArgs>
     cddCasesAsAgent?: boolean | Stakeholder$cddCasesAsAgentArgs<ExtArgs>
     cddCasesAsClient?: boolean | Stakeholder$cddCasesAsClientArgs<ExtArgs>
+    ceaAgencyAgreements?: boolean | Stakeholder$ceaAgencyAgreementsArgs<ExtArgs>
+    ceaRentalChecklists?: boolean | Stakeholder$ceaRentalChecklistsArgs<ExtArgs>
     marketingAssets?: boolean | Stakeholder$marketingAssetsArgs<ExtArgs>
     stagingJobsRequested?: boolean | Stakeholder$stagingJobsRequestedArgs<ExtArgs>
     stagingCreditLedger?: boolean | Stakeholder$stagingCreditLedgerArgs<ExtArgs>
@@ -11245,6 +11640,8 @@ export namespace Prisma {
     appleBillingAccounts?: boolean | Stakeholder$appleBillingAccountsArgs<ExtArgs>
     cddCasesAsAgent?: boolean | Stakeholder$cddCasesAsAgentArgs<ExtArgs>
     cddCasesAsClient?: boolean | Stakeholder$cddCasesAsClientArgs<ExtArgs>
+    ceaAgencyAgreements?: boolean | Stakeholder$ceaAgencyAgreementsArgs<ExtArgs>
+    ceaRentalChecklists?: boolean | Stakeholder$ceaRentalChecklistsArgs<ExtArgs>
     marketingAssets?: boolean | Stakeholder$marketingAssetsArgs<ExtArgs>
     stagingJobsRequested?: boolean | Stakeholder$stagingJobsRequestedArgs<ExtArgs>
     stagingCreditLedger?: boolean | Stakeholder$stagingCreditLedgerArgs<ExtArgs>
@@ -11311,6 +11708,8 @@ export namespace Prisma {
       appleBillingAccounts: Prisma.$AppleBillingAccountPayload<ExtArgs>[]
       cddCasesAsAgent: Prisma.$CddCasePayload<ExtArgs>[]
       cddCasesAsClient: Prisma.$CddCasePayload<ExtArgs>[]
+      ceaAgencyAgreements: Prisma.$CeaAgencyAgreementPayload<ExtArgs>[]
+      ceaRentalChecklists: Prisma.$CeaRentalChecklistPayload<ExtArgs>[]
       marketingAssets: Prisma.$MarketingAssetPayload<ExtArgs>[]
       stagingJobsRequested: Prisma.$MarketingStagingJobPayload<ExtArgs>[]
       stagingCreditLedger: Prisma.$StagingCreditLedgerPayload<ExtArgs>[]
@@ -11800,6 +12199,8 @@ export namespace Prisma {
     appleBillingAccounts<T extends Stakeholder$appleBillingAccountsArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$appleBillingAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AppleBillingAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     cddCasesAsAgent<T extends Stakeholder$cddCasesAsAgentArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$cddCasesAsAgentArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CddCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     cddCasesAsClient<T extends Stakeholder$cddCasesAsClientArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$cddCasesAsClientArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CddCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ceaAgencyAgreements<T extends Stakeholder$ceaAgencyAgreementsArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$ceaAgencyAgreementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CeaAgencyAgreementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ceaRentalChecklists<T extends Stakeholder$ceaRentalChecklistsArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$ceaRentalChecklistsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CeaRentalChecklistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     marketingAssets<T extends Stakeholder$marketingAssetsArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$marketingAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     stagingJobsRequested<T extends Stakeholder$stagingJobsRequestedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$stagingJobsRequestedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     stagingCreditLedger<T extends Stakeholder$stagingCreditLedgerArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$stagingCreditLedgerArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StagingCreditLedgerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -13193,6 +13594,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CddCaseScalarFieldEnum | CddCaseScalarFieldEnum[]
+  }
+
+  /**
+   * Stakeholder.ceaAgencyAgreements
+   */
+  export type Stakeholder$ceaAgencyAgreementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementInclude<ExtArgs> | null
+    where?: CeaAgencyAgreementWhereInput
+    orderBy?: CeaAgencyAgreementOrderByWithRelationInput | CeaAgencyAgreementOrderByWithRelationInput[]
+    cursor?: CeaAgencyAgreementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CeaAgencyAgreementScalarFieldEnum | CeaAgencyAgreementScalarFieldEnum[]
+  }
+
+  /**
+   * Stakeholder.ceaRentalChecklists
+   */
+  export type Stakeholder$ceaRentalChecklistsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistInclude<ExtArgs> | null
+    where?: CeaRentalChecklistWhereInput
+    orderBy?: CeaRentalChecklistOrderByWithRelationInput | CeaRentalChecklistOrderByWithRelationInput[]
+    cursor?: CeaRentalChecklistWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CeaRentalChecklistScalarFieldEnum | CeaRentalChecklistScalarFieldEnum[]
   }
 
   /**
@@ -15944,6 +16393,8 @@ export namespace Prisma {
     subscription?: boolean | Agency$subscriptionArgs<ExtArgs>
     reportInspections?: boolean | Agency$reportInspectionsArgs<ExtArgs>
     cddCases?: boolean | Agency$cddCasesArgs<ExtArgs>
+    ceaAgencyAgreements?: boolean | Agency$ceaAgencyAgreementsArgs<ExtArgs>
+    ceaRentalChecklists?: boolean | Agency$ceaRentalChecklistsArgs<ExtArgs>
     properties?: boolean | Agency$propertiesArgs<ExtArgs>
     _count?: boolean | AgencyCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["agency"]>
@@ -15978,6 +16429,8 @@ export namespace Prisma {
     subscription?: boolean | Agency$subscriptionArgs<ExtArgs>
     reportInspections?: boolean | Agency$reportInspectionsArgs<ExtArgs>
     cddCases?: boolean | Agency$cddCasesArgs<ExtArgs>
+    ceaAgencyAgreements?: boolean | Agency$ceaAgencyAgreementsArgs<ExtArgs>
+    ceaRentalChecklists?: boolean | Agency$ceaRentalChecklistsArgs<ExtArgs>
     properties?: boolean | Agency$propertiesArgs<ExtArgs>
     _count?: boolean | AgencyCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -15994,6 +16447,8 @@ export namespace Prisma {
       subscription: Prisma.$SubscriptionPayload<ExtArgs> | null
       reportInspections: Prisma.$InspectionPayload<ExtArgs>[]
       cddCases: Prisma.$CddCasePayload<ExtArgs>[]
+      ceaAgencyAgreements: Prisma.$CeaAgencyAgreementPayload<ExtArgs>[]
+      ceaRentalChecklists: Prisma.$CeaRentalChecklistPayload<ExtArgs>[]
       properties: Prisma.$PropertyPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -16402,6 +16857,8 @@ export namespace Prisma {
     subscription<T extends Agency$subscriptionArgs<ExtArgs> = {}>(args?: Subset<T, Agency$subscriptionArgs<ExtArgs>>): Prisma__SubscriptionClient<$Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     reportInspections<T extends Agency$reportInspectionsArgs<ExtArgs> = {}>(args?: Subset<T, Agency$reportInspectionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InspectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     cddCases<T extends Agency$cddCasesArgs<ExtArgs> = {}>(args?: Subset<T, Agency$cddCasesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CddCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ceaAgencyAgreements<T extends Agency$ceaAgencyAgreementsArgs<ExtArgs> = {}>(args?: Subset<T, Agency$ceaAgencyAgreementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CeaAgencyAgreementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ceaRentalChecklists<T extends Agency$ceaRentalChecklistsArgs<ExtArgs> = {}>(args?: Subset<T, Agency$ceaRentalChecklistsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CeaRentalChecklistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     properties<T extends Agency$propertiesArgs<ExtArgs> = {}>(args?: Subset<T, Agency$propertiesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -16984,6 +17441,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CddCaseScalarFieldEnum | CddCaseScalarFieldEnum[]
+  }
+
+  /**
+   * Agency.ceaAgencyAgreements
+   */
+  export type Agency$ceaAgencyAgreementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementInclude<ExtArgs> | null
+    where?: CeaAgencyAgreementWhereInput
+    orderBy?: CeaAgencyAgreementOrderByWithRelationInput | CeaAgencyAgreementOrderByWithRelationInput[]
+    cursor?: CeaAgencyAgreementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CeaAgencyAgreementScalarFieldEnum | CeaAgencyAgreementScalarFieldEnum[]
+  }
+
+  /**
+   * Agency.ceaRentalChecklists
+   */
+  export type Agency$ceaRentalChecklistsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistInclude<ExtArgs> | null
+    where?: CeaRentalChecklistWhereInput
+    orderBy?: CeaRentalChecklistOrderByWithRelationInput | CeaRentalChecklistOrderByWithRelationInput[]
+    cursor?: CeaRentalChecklistWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CeaRentalChecklistScalarFieldEnum | CeaRentalChecklistScalarFieldEnum[]
   }
 
   /**
@@ -27888,6 +28393,8 @@ export namespace Prisma {
     events?: boolean | Property$eventsArgs<ExtArgs>
     bin?: boolean | Property$binArgs<ExtArgs>
     cddCases?: boolean | Property$cddCasesArgs<ExtArgs>
+    ceaAgencyAgreements?: boolean | Property$ceaAgencyAgreementsArgs<ExtArgs>
+    ceaRentalChecklists?: boolean | Property$ceaRentalChecklistsArgs<ExtArgs>
     marketingAssets?: boolean | Property$marketingAssetsArgs<ExtArgs>
     stagingJobs?: boolean | Property$stagingJobsArgs<ExtArgs>
     listing?: boolean | Property$listingArgs<ExtArgs>
@@ -27974,6 +28481,8 @@ export namespace Prisma {
     events?: boolean | Property$eventsArgs<ExtArgs>
     bin?: boolean | Property$binArgs<ExtArgs>
     cddCases?: boolean | Property$cddCasesArgs<ExtArgs>
+    ceaAgencyAgreements?: boolean | Property$ceaAgencyAgreementsArgs<ExtArgs>
+    ceaRentalChecklists?: boolean | Property$ceaRentalChecklistsArgs<ExtArgs>
     marketingAssets?: boolean | Property$marketingAssetsArgs<ExtArgs>
     stagingJobs?: boolean | Property$stagingJobsArgs<ExtArgs>
     listing?: boolean | Property$listingArgs<ExtArgs>
@@ -28002,6 +28511,8 @@ export namespace Prisma {
       events: Prisma.$PropertyEventPayload<ExtArgs>[]
       bin: Prisma.$BinItemPayload<ExtArgs>[]
       cddCases: Prisma.$CddCasePayload<ExtArgs>[]
+      ceaAgencyAgreements: Prisma.$CeaAgencyAgreementPayload<ExtArgs>[]
+      ceaRentalChecklists: Prisma.$CeaRentalChecklistPayload<ExtArgs>[]
       marketingAssets: Prisma.$MarketingAssetPayload<ExtArgs>[]
       stagingJobs: Prisma.$MarketingStagingJobPayload<ExtArgs>[]
       listing: Prisma.$PropertyListingPayload<ExtArgs> | null
@@ -28440,6 +28951,8 @@ export namespace Prisma {
     events<T extends Property$eventsArgs<ExtArgs> = {}>(args?: Subset<T, Property$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     bin<T extends Property$binArgs<ExtArgs> = {}>(args?: Subset<T, Property$binArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BinItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     cddCases<T extends Property$cddCasesArgs<ExtArgs> = {}>(args?: Subset<T, Property$cddCasesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CddCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ceaAgencyAgreements<T extends Property$ceaAgencyAgreementsArgs<ExtArgs> = {}>(args?: Subset<T, Property$ceaAgencyAgreementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CeaAgencyAgreementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ceaRentalChecklists<T extends Property$ceaRentalChecklistsArgs<ExtArgs> = {}>(args?: Subset<T, Property$ceaRentalChecklistsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CeaRentalChecklistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     marketingAssets<T extends Property$marketingAssetsArgs<ExtArgs> = {}>(args?: Subset<T, Property$marketingAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     stagingJobs<T extends Property$stagingJobsArgs<ExtArgs> = {}>(args?: Subset<T, Property$stagingJobsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MarketingStagingJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     listing<T extends Property$listingArgs<ExtArgs> = {}>(args?: Subset<T, Property$listingArgs<ExtArgs>>): Prisma__PropertyListingClient<$Result.GetResult<Prisma.$PropertyListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -29089,6 +29602,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CddCaseScalarFieldEnum | CddCaseScalarFieldEnum[]
+  }
+
+  /**
+   * Property.ceaAgencyAgreements
+   */
+  export type Property$ceaAgencyAgreementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementInclude<ExtArgs> | null
+    where?: CeaAgencyAgreementWhereInput
+    orderBy?: CeaAgencyAgreementOrderByWithRelationInput | CeaAgencyAgreementOrderByWithRelationInput[]
+    cursor?: CeaAgencyAgreementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CeaAgencyAgreementScalarFieldEnum | CeaAgencyAgreementScalarFieldEnum[]
+  }
+
+  /**
+   * Property.ceaRentalChecklists
+   */
+  export type Property$ceaRentalChecklistsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistInclude<ExtArgs> | null
+    where?: CeaRentalChecklistWhereInput
+    orderBy?: CeaRentalChecklistOrderByWithRelationInput | CeaRentalChecklistOrderByWithRelationInput[]
+    cursor?: CeaRentalChecklistWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CeaRentalChecklistScalarFieldEnum | CeaRentalChecklistScalarFieldEnum[]
   }
 
   /**
@@ -31598,6 +32159,7 @@ export namespace Prisma {
     renewalDecision: $Enums.RenewalDecision | null
     renewalSnoozedUntil: Date | null
     renewedFromId: string | null
+    isRenewal: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -31621,6 +32183,7 @@ export namespace Prisma {
     renewalDecision: $Enums.RenewalDecision | null
     renewalSnoozedUntil: Date | null
     renewedFromId: string | null
+    isRenewal: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -31645,6 +32208,7 @@ export namespace Prisma {
     renewalDecision: number
     renewalSnoozedUntil: number
     renewedFromId: number
+    isRenewal: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -31684,6 +32248,7 @@ export namespace Prisma {
     renewalDecision?: true
     renewalSnoozedUntil?: true
     renewedFromId?: true
+    isRenewal?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -31707,6 +32272,7 @@ export namespace Prisma {
     renewalDecision?: true
     renewalSnoozedUntil?: true
     renewedFromId?: true
+    isRenewal?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -31731,6 +32297,7 @@ export namespace Prisma {
     renewalDecision?: true
     renewalSnoozedUntil?: true
     renewedFromId?: true
+    isRenewal?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -31842,6 +32409,7 @@ export namespace Prisma {
     renewalDecision: $Enums.RenewalDecision | null
     renewalSnoozedUntil: Date | null
     renewedFromId: string | null
+    isRenewal: boolean
     createdAt: Date
     updatedAt: Date
     _count: TenancyCountAggregateOutputType | null
@@ -31885,6 +32453,7 @@ export namespace Prisma {
     renewalDecision?: boolean
     renewalSnoozedUntil?: boolean
     renewedFromId?: boolean
+    isRenewal?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     property?: boolean | PropertyDefaultArgs<ExtArgs>
@@ -31900,6 +32469,8 @@ export namespace Prisma {
     renewedFrom?: boolean | Tenancy$renewedFromArgs<ExtArgs>
     renewedAs?: boolean | Tenancy$renewedAsArgs<ExtArgs>
     cddCases?: boolean | Tenancy$cddCasesArgs<ExtArgs>
+    ceaAgencyAgreements?: boolean | Tenancy$ceaAgencyAgreementsArgs<ExtArgs>
+    ceaRentalChecklist?: boolean | Tenancy$ceaRentalChecklistArgs<ExtArgs>
     _count?: boolean | TenancyCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["tenancy"]>
 
@@ -31923,6 +32494,7 @@ export namespace Prisma {
     renewalDecision?: boolean
     renewalSnoozedUntil?: boolean
     renewedFromId?: boolean
+    isRenewal?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     property?: boolean | PropertyDefaultArgs<ExtArgs>
@@ -31953,6 +32525,7 @@ export namespace Prisma {
     renewalDecision?: boolean
     renewalSnoozedUntil?: boolean
     renewedFromId?: boolean
+    isRenewal?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     property?: boolean | PropertyDefaultArgs<ExtArgs>
@@ -31983,11 +32556,12 @@ export namespace Prisma {
     renewalDecision?: boolean
     renewalSnoozedUntil?: boolean
     renewedFromId?: boolean
+    isRenewal?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type TenancyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "propertyId" | "landlordId" | "tenantId" | "agentId" | "agencyId" | "startDate" | "endDate" | "monthlyRent" | "deposit" | "monthlyRentEntered" | "depositEntered" | "minorRepairCap" | "minorRepairClause" | "agentMayAgreeCosts" | "defectWindowDays" | "renewalDecision" | "renewalSnoozedUntil" | "renewedFromId" | "createdAt" | "updatedAt", ExtArgs["result"]["tenancy"]>
+  export type TenancyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "propertyId" | "landlordId" | "tenantId" | "agentId" | "agencyId" | "startDate" | "endDate" | "monthlyRent" | "deposit" | "monthlyRentEntered" | "depositEntered" | "minorRepairCap" | "minorRepairClause" | "agentMayAgreeCosts" | "defectWindowDays" | "renewalDecision" | "renewalSnoozedUntil" | "renewedFromId" | "isRenewal" | "createdAt" | "updatedAt", ExtArgs["result"]["tenancy"]>
   export type TenancyInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     property?: boolean | PropertyDefaultArgs<ExtArgs>
     landlord?: boolean | StakeholderDefaultArgs<ExtArgs>
@@ -32002,6 +32576,8 @@ export namespace Prisma {
     renewedFrom?: boolean | Tenancy$renewedFromArgs<ExtArgs>
     renewedAs?: boolean | Tenancy$renewedAsArgs<ExtArgs>
     cddCases?: boolean | Tenancy$cddCasesArgs<ExtArgs>
+    ceaAgencyAgreements?: boolean | Tenancy$ceaAgencyAgreementsArgs<ExtArgs>
+    ceaRentalChecklist?: boolean | Tenancy$ceaRentalChecklistArgs<ExtArgs>
     _count?: boolean | TenancyCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type TenancyIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -32037,6 +32613,8 @@ export namespace Prisma {
       renewedFrom: Prisma.$TenancyPayload<ExtArgs> | null
       renewedAs: Prisma.$TenancyPayload<ExtArgs> | null
       cddCases: Prisma.$CddCasePayload<ExtArgs>[]
+      ceaAgencyAgreements: Prisma.$CeaAgencyAgreementPayload<ExtArgs>[]
+      ceaRentalChecklist: Prisma.$CeaRentalChecklistPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -32082,6 +32660,10 @@ export namespace Prisma {
        * A renewal is a new term on the same property, never an edit to the signed term.
        */
       renewedFromId: string | null
+      /**
+       * True when entered as a renewal lease (including standalone renewals without a prior term in Kivilo).
+       */
+      isRenewal: boolean
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["tenancy"]>
@@ -32491,6 +33073,8 @@ export namespace Prisma {
     renewedFrom<T extends Tenancy$renewedFromArgs<ExtArgs> = {}>(args?: Subset<T, Tenancy$renewedFromArgs<ExtArgs>>): Prisma__TenancyClient<$Result.GetResult<Prisma.$TenancyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     renewedAs<T extends Tenancy$renewedAsArgs<ExtArgs> = {}>(args?: Subset<T, Tenancy$renewedAsArgs<ExtArgs>>): Prisma__TenancyClient<$Result.GetResult<Prisma.$TenancyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     cddCases<T extends Tenancy$cddCasesArgs<ExtArgs> = {}>(args?: Subset<T, Tenancy$cddCasesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CddCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ceaAgencyAgreements<T extends Tenancy$ceaAgencyAgreementsArgs<ExtArgs> = {}>(args?: Subset<T, Tenancy$ceaAgencyAgreementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CeaAgencyAgreementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ceaRentalChecklist<T extends Tenancy$ceaRentalChecklistArgs<ExtArgs> = {}>(args?: Subset<T, Tenancy$ceaRentalChecklistArgs<ExtArgs>>): Prisma__CeaRentalChecklistClient<$Result.GetResult<Prisma.$CeaRentalChecklistPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -32539,6 +33123,7 @@ export namespace Prisma {
     readonly renewalDecision: FieldRef<"Tenancy", 'RenewalDecision'>
     readonly renewalSnoozedUntil: FieldRef<"Tenancy", 'DateTime'>
     readonly renewedFromId: FieldRef<"Tenancy", 'String'>
+    readonly isRenewal: FieldRef<"Tenancy", 'Boolean'>
     readonly createdAt: FieldRef<"Tenancy", 'DateTime'>
     readonly updatedAt: FieldRef<"Tenancy", 'DateTime'>
   }
@@ -33159,6 +33744,49 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CddCaseScalarFieldEnum | CddCaseScalarFieldEnum[]
+  }
+
+  /**
+   * Tenancy.ceaAgencyAgreements
+   */
+  export type Tenancy$ceaAgencyAgreementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementInclude<ExtArgs> | null
+    where?: CeaAgencyAgreementWhereInput
+    orderBy?: CeaAgencyAgreementOrderByWithRelationInput | CeaAgencyAgreementOrderByWithRelationInput[]
+    cursor?: CeaAgencyAgreementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CeaAgencyAgreementScalarFieldEnum | CeaAgencyAgreementScalarFieldEnum[]
+  }
+
+  /**
+   * Tenancy.ceaRentalChecklist
+   */
+  export type Tenancy$ceaRentalChecklistArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistInclude<ExtArgs> | null
+    where?: CeaRentalChecklistWhereInput
   }
 
   /**
@@ -81376,6 +82004,8 @@ export namespace Prisma {
     agentId: string | null
     clientId: string | null
     clientRole: $Enums.CddClientRole | null
+    partyRelation: $Enums.CddPartyRelation | null
+    renewedFromCaseId: string | null
     propertyId: string | null
     tenancyId: string | null
     agencyId: string | null
@@ -81394,6 +82024,8 @@ export namespace Prisma {
     agentId: string | null
     clientId: string | null
     clientRole: $Enums.CddClientRole | null
+    partyRelation: $Enums.CddPartyRelation | null
+    renewedFromCaseId: string | null
     propertyId: string | null
     tenancyId: string | null
     agencyId: string | null
@@ -81412,6 +82044,8 @@ export namespace Prisma {
     agentId: number
     clientId: number
     clientRole: number
+    partyRelation: number
+    renewedFromCaseId: number
     propertyId: number
     tenancyId: number
     agencyId: number
@@ -81440,6 +82074,8 @@ export namespace Prisma {
     agentId?: true
     clientId?: true
     clientRole?: true
+    partyRelation?: true
+    renewedFromCaseId?: true
     propertyId?: true
     tenancyId?: true
     agencyId?: true
@@ -81458,6 +82094,8 @@ export namespace Prisma {
     agentId?: true
     clientId?: true
     clientRole?: true
+    partyRelation?: true
+    renewedFromCaseId?: true
     propertyId?: true
     tenancyId?: true
     agencyId?: true
@@ -81476,6 +82114,8 @@ export namespace Prisma {
     agentId?: true
     clientId?: true
     clientRole?: true
+    partyRelation?: true
+    renewedFromCaseId?: true
     propertyId?: true
     tenancyId?: true
     agencyId?: true
@@ -81581,6 +82221,8 @@ export namespace Prisma {
     agentId: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation: $Enums.CddPartyRelation
+    renewedFromCaseId: string | null
     propertyId: string | null
     tenancyId: string | null
     agencyId: string | null
@@ -81618,6 +82260,8 @@ export namespace Prisma {
     agentId?: boolean
     clientId?: boolean
     clientRole?: boolean
+    partyRelation?: boolean
+    renewedFromCaseId?: boolean
     propertyId?: boolean
     tenancyId?: boolean
     agencyId?: boolean
@@ -81647,6 +82291,8 @@ export namespace Prisma {
     agentId?: boolean
     clientId?: boolean
     clientRole?: boolean
+    partyRelation?: boolean
+    renewedFromCaseId?: boolean
     propertyId?: boolean
     tenancyId?: boolean
     agencyId?: boolean
@@ -81670,6 +82316,8 @@ export namespace Prisma {
     agentId?: boolean
     clientId?: boolean
     clientRole?: boolean
+    partyRelation?: boolean
+    renewedFromCaseId?: boolean
     propertyId?: boolean
     tenancyId?: boolean
     agencyId?: boolean
@@ -81693,6 +82341,8 @@ export namespace Prisma {
     agentId?: boolean
     clientId?: boolean
     clientRole?: boolean
+    partyRelation?: boolean
+    renewedFromCaseId?: boolean
     propertyId?: boolean
     tenancyId?: boolean
     agencyId?: boolean
@@ -81706,7 +82356,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type CddCaseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "clientId" | "clientRole" | "propertyId" | "tenancyId" | "agencyId" | "country" | "status" | "riskLevel" | "version" | "contentHash" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["cddCase"]>
+  export type CddCaseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "clientId" | "clientRole" | "partyRelation" | "renewedFromCaseId" | "propertyId" | "tenancyId" | "agencyId" | "country" | "status" | "riskLevel" | "version" | "contentHash" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["cddCase"]>
   export type CddCaseInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     agent?: boolean | StakeholderDefaultArgs<ExtArgs>
     client?: boolean | StakeholderDefaultArgs<ExtArgs>
@@ -81754,6 +82404,14 @@ export namespace Prisma {
       agentId: string
       clientId: string
       clientRole: $Enums.CddClientRole
+      /**
+       * Client vs unrepresented counterparty (CEA PMLPFTF July 2025 amendments: Annex F vs Annex G).
+       */
+      partyRelation: $Enums.CddPartyRelation
+      /**
+       * Links an ongoing/renewal review (Form D) to the prior completed CDD case.
+       */
+      renewedFromCaseId: string | null
       propertyId: string | null
       tenancyId: string | null
       agencyId: string | null
@@ -82208,6 +82866,8 @@ export namespace Prisma {
     readonly agentId: FieldRef<"CddCase", 'String'>
     readonly clientId: FieldRef<"CddCase", 'String'>
     readonly clientRole: FieldRef<"CddCase", 'CddClientRole'>
+    readonly partyRelation: FieldRef<"CddCase", 'CddPartyRelation'>
+    readonly renewedFromCaseId: FieldRef<"CddCase", 'String'>
     readonly propertyId: FieldRef<"CddCase", 'String'>
     readonly tenancyId: FieldRef<"CddCase", 'String'>
     readonly agencyId: FieldRef<"CddCase", 'String'>
@@ -82825,6 +83485,9 @@ export namespace Prisma {
     nationality: string | null
     dateOfBirth: Date | null
     address: string | null
+    occupation: string | null
+    actingCapacity: $Enums.CddActingCapacity | null
+    clientSignatureDataUrl: string | null
     pepDeclared: boolean | null
     pepDetails: string | null
     submittedById: string | null
@@ -82844,6 +83507,9 @@ export namespace Prisma {
     nationality: string | null
     dateOfBirth: Date | null
     address: string | null
+    occupation: string | null
+    actingCapacity: $Enums.CddActingCapacity | null
+    clientSignatureDataUrl: string | null
     pepDeclared: boolean | null
     pepDetails: string | null
     submittedById: string | null
@@ -82863,6 +83529,11 @@ export namespace Prisma {
     nationality: number
     dateOfBirth: number
     address: number
+    occupation: number
+    actingCapacity: number
+    onBehalfOfDetails: number
+    entityDetails: number
+    clientSignatureDataUrl: number
     pepDeclared: number
     pepDetails: number
     submittedById: number
@@ -82884,6 +83555,9 @@ export namespace Prisma {
     nationality?: true
     dateOfBirth?: true
     address?: true
+    occupation?: true
+    actingCapacity?: true
+    clientSignatureDataUrl?: true
     pepDeclared?: true
     pepDetails?: true
     submittedById?: true
@@ -82903,6 +83577,9 @@ export namespace Prisma {
     nationality?: true
     dateOfBirth?: true
     address?: true
+    occupation?: true
+    actingCapacity?: true
+    clientSignatureDataUrl?: true
     pepDeclared?: true
     pepDetails?: true
     submittedById?: true
@@ -82922,6 +83599,11 @@ export namespace Prisma {
     nationality?: true
     dateOfBirth?: true
     address?: true
+    occupation?: true
+    actingCapacity?: true
+    onBehalfOfDetails?: true
+    entityDetails?: true
+    clientSignatureDataUrl?: true
     pepDeclared?: true
     pepDetails?: true
     submittedById?: true
@@ -83014,6 +83696,11 @@ export namespace Prisma {
     nationality: string
     dateOfBirth: Date | null
     address: string
+    occupation: string | null
+    actingCapacity: $Enums.CddActingCapacity
+    onBehalfOfDetails: JsonValue | null
+    entityDetails: JsonValue | null
+    clientSignatureDataUrl: string | null
     pepDeclared: boolean
     pepDetails: string | null
     submittedById: string
@@ -83050,6 +83737,11 @@ export namespace Prisma {
     nationality?: boolean
     dateOfBirth?: boolean
     address?: boolean
+    occupation?: boolean
+    actingCapacity?: boolean
+    onBehalfOfDetails?: boolean
+    entityDetails?: boolean
+    clientSignatureDataUrl?: boolean
     pepDeclared?: boolean
     pepDetails?: boolean
     submittedById?: boolean
@@ -83070,6 +83762,11 @@ export namespace Prisma {
     nationality?: boolean
     dateOfBirth?: boolean
     address?: boolean
+    occupation?: boolean
+    actingCapacity?: boolean
+    onBehalfOfDetails?: boolean
+    entityDetails?: boolean
+    clientSignatureDataUrl?: boolean
     pepDeclared?: boolean
     pepDetails?: boolean
     submittedById?: boolean
@@ -83090,6 +83787,11 @@ export namespace Prisma {
     nationality?: boolean
     dateOfBirth?: boolean
     address?: boolean
+    occupation?: boolean
+    actingCapacity?: boolean
+    onBehalfOfDetails?: boolean
+    entityDetails?: boolean
+    clientSignatureDataUrl?: boolean
     pepDeclared?: boolean
     pepDetails?: boolean
     submittedById?: boolean
@@ -83110,6 +83812,11 @@ export namespace Prisma {
     nationality?: boolean
     dateOfBirth?: boolean
     address?: boolean
+    occupation?: boolean
+    actingCapacity?: boolean
+    onBehalfOfDetails?: boolean
+    entityDetails?: boolean
+    clientSignatureDataUrl?: boolean
     pepDeclared?: boolean
     pepDetails?: boolean
     submittedById?: boolean
@@ -83119,7 +83826,7 @@ export namespace Prisma {
     submittedAt?: boolean
   }
 
-  export type CddParticularsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"caseId" | "kind" | "legalName" | "idType" | "idNumberEncrypted" | "idNumberLast4" | "nationality" | "dateOfBirth" | "address" | "pepDeclared" | "pepDetails" | "submittedById" | "submittedInPerson" | "idSightedById" | "idSightedAt" | "submittedAt", ExtArgs["result"]["cddParticulars"]>
+  export type CddParticularsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"caseId" | "kind" | "legalName" | "idType" | "idNumberEncrypted" | "idNumberLast4" | "nationality" | "dateOfBirth" | "address" | "occupation" | "actingCapacity" | "onBehalfOfDetails" | "entityDetails" | "clientSignatureDataUrl" | "pepDeclared" | "pepDetails" | "submittedById" | "submittedInPerson" | "idSightedById" | "idSightedAt" | "submittedAt", ExtArgs["result"]["cddParticulars"]>
   export type CddParticularsInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     case?: boolean | CddCaseDefaultArgs<ExtArgs>
   }
@@ -83145,6 +83852,23 @@ export namespace Prisma {
       nationality: string
       dateOfBirth: Date | null
       address: string
+      /**
+       * Required on official CEA Form A1 / U1 (30 June 2025).
+       */
+      occupation: string | null
+      actingCapacity: $Enums.CddActingCapacity
+      /**
+       * Optional particulars when acting on behalf of another individual/entity (Forms A3/A4/U3/U4).
+       */
+      onBehalfOfDetails: Prisma.JsonValue | null
+      /**
+       * Structured corporate particulars for Form A2 / U2 (UEN, incorporation, business activity, senior management).
+       */
+      entityDetails: Prisma.JsonValue | null
+      /**
+       * Optional drawn signature PNG data URL for the verbatim Client/UCP Acknowledgement.
+       */
+      clientSignatureDataUrl: string | null
       pepDeclared: boolean
       pepDetails: string | null
       submittedById: string
@@ -83588,6 +84312,11 @@ export namespace Prisma {
     readonly nationality: FieldRef<"CddParticulars", 'String'>
     readonly dateOfBirth: FieldRef<"CddParticulars", 'DateTime'>
     readonly address: FieldRef<"CddParticulars", 'String'>
+    readonly occupation: FieldRef<"CddParticulars", 'String'>
+    readonly actingCapacity: FieldRef<"CddParticulars", 'CddActingCapacity'>
+    readonly onBehalfOfDetails: FieldRef<"CddParticulars", 'Json'>
+    readonly entityDetails: FieldRef<"CddParticulars", 'Json'>
+    readonly clientSignatureDataUrl: FieldRef<"CddParticulars", 'String'>
     readonly pepDeclared: FieldRef<"CddParticulars", 'Boolean'>
     readonly pepDetails: FieldRef<"CddParticulars", 'String'>
     readonly submittedById: FieldRef<"CddParticulars", 'String'>
@@ -87595,6 +88324,7 @@ export namespace Prisma {
   export type CddRiskAssessmentMinAggregateOutputType = {
     caseId: string | null
     checklistVersion: string | null
+    resSignatureDataUrl: string | null
     level: $Enums.CddRiskLevel | null
     assessedById: string | null
     assessedAt: Date | null
@@ -87605,6 +88335,7 @@ export namespace Prisma {
   export type CddRiskAssessmentMaxAggregateOutputType = {
     caseId: string | null
     checklistVersion: string | null
+    resSignatureDataUrl: string | null
     level: $Enums.CddRiskLevel | null
     assessedById: string | null
     assessedAt: Date | null
@@ -87616,6 +88347,10 @@ export namespace Prisma {
     caseId: number
     checklistVersion: number
     answers: number
+    redFlags: number
+    enhancedDetails: number
+    ongoingReview: number
+    resSignatureDataUrl: number
     level: number
     assessedById: number
     assessedAt: number
@@ -87628,6 +88363,7 @@ export namespace Prisma {
   export type CddRiskAssessmentMinAggregateInputType = {
     caseId?: true
     checklistVersion?: true
+    resSignatureDataUrl?: true
     level?: true
     assessedById?: true
     assessedAt?: true
@@ -87638,6 +88374,7 @@ export namespace Prisma {
   export type CddRiskAssessmentMaxAggregateInputType = {
     caseId?: true
     checklistVersion?: true
+    resSignatureDataUrl?: true
     level?: true
     assessedById?: true
     assessedAt?: true
@@ -87649,6 +88386,10 @@ export namespace Prisma {
     caseId?: true
     checklistVersion?: true
     answers?: true
+    redFlags?: true
+    enhancedDetails?: true
+    ongoingReview?: true
+    resSignatureDataUrl?: true
     level?: true
     assessedById?: true
     assessedAt?: true
@@ -87733,6 +88474,10 @@ export namespace Prisma {
     caseId: string
     checklistVersion: string
     answers: JsonValue
+    redFlags: JsonValue | null
+    enhancedDetails: JsonValue | null
+    ongoingReview: JsonValue | null
+    resSignatureDataUrl: string | null
     level: $Enums.CddRiskLevel
     assessedById: string
     assessedAt: Date
@@ -87761,6 +88506,10 @@ export namespace Prisma {
     caseId?: boolean
     checklistVersion?: boolean
     answers?: boolean
+    redFlags?: boolean
+    enhancedDetails?: boolean
+    ongoingReview?: boolean
+    resSignatureDataUrl?: boolean
     level?: boolean
     assessedById?: boolean
     assessedAt?: boolean
@@ -87773,6 +88522,10 @@ export namespace Prisma {
     caseId?: boolean
     checklistVersion?: boolean
     answers?: boolean
+    redFlags?: boolean
+    enhancedDetails?: boolean
+    ongoingReview?: boolean
+    resSignatureDataUrl?: boolean
     level?: boolean
     assessedById?: boolean
     assessedAt?: boolean
@@ -87785,6 +88538,10 @@ export namespace Prisma {
     caseId?: boolean
     checklistVersion?: boolean
     answers?: boolean
+    redFlags?: boolean
+    enhancedDetails?: boolean
+    ongoingReview?: boolean
+    resSignatureDataUrl?: boolean
     level?: boolean
     assessedById?: boolean
     assessedAt?: boolean
@@ -87797,6 +88554,10 @@ export namespace Prisma {
     caseId?: boolean
     checklistVersion?: boolean
     answers?: boolean
+    redFlags?: boolean
+    enhancedDetails?: boolean
+    ongoingReview?: boolean
+    resSignatureDataUrl?: boolean
     level?: boolean
     assessedById?: boolean
     assessedAt?: boolean
@@ -87804,7 +88565,7 @@ export namespace Prisma {
     approvedAt?: boolean
   }
 
-  export type CddRiskAssessmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"caseId" | "checklistVersion" | "answers" | "level" | "assessedById" | "assessedAt" | "approvedById" | "approvedAt", ExtArgs["result"]["cddRiskAssessment"]>
+  export type CddRiskAssessmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"caseId" | "checklistVersion" | "answers" | "redFlags" | "enhancedDetails" | "ongoingReview" | "resSignatureDataUrl" | "level" | "assessedById" | "assessedAt" | "approvedById" | "approvedAt", ExtArgs["result"]["cddRiskAssessment"]>
   export type CddRiskAssessmentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     case?: boolean | CddCaseDefaultArgs<ExtArgs>
   }
@@ -87824,6 +88585,22 @@ export namespace Prisma {
       caseId: string
       checklistVersion: string
       answers: Prisma.JsonValue
+      /**
+       * Structured Form B / U5 Section 2 red-flag indicators and RES risk conclusion.
+       */
+      redFlags: Prisma.JsonValue | null
+      /**
+       * Structured Form C / U6 Enhanced CDD (Source of Funds, Source of Wealth, recommendation, approving officer designation).
+       */
+      enhancedDetails: Prisma.JsonValue | null
+      /**
+       * Structured Form D Ongoing Due Diligence fields for renewals.
+       */
+      ongoingReview: Prisma.JsonValue | null
+      /**
+       * Optional drawn signature PNG data URL for the RES declaration.
+       */
+      resSignatureDataUrl: string | null
       level: $Enums.CddRiskLevel
       assessedById: string
       assessedAt: Date
@@ -88259,6 +89036,10 @@ export namespace Prisma {
     readonly caseId: FieldRef<"CddRiskAssessment", 'String'>
     readonly checklistVersion: FieldRef<"CddRiskAssessment", 'String'>
     readonly answers: FieldRef<"CddRiskAssessment", 'Json'>
+    readonly redFlags: FieldRef<"CddRiskAssessment", 'Json'>
+    readonly enhancedDetails: FieldRef<"CddRiskAssessment", 'Json'>
+    readonly ongoingReview: FieldRef<"CddRiskAssessment", 'Json'>
+    readonly resSignatureDataUrl: FieldRef<"CddRiskAssessment", 'String'>
     readonly level: FieldRef<"CddRiskAssessment", 'CddRiskLevel'>
     readonly assessedById: FieldRef<"CddRiskAssessment", 'String'>
     readonly assessedAt: FieldRef<"CddRiskAssessment", 'DateTime'>
@@ -90808,6 +91589,3737 @@ export namespace Prisma {
      * Omit specific fields from the SanctionsList
      */
     omit?: SanctionsListOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model DilisenseCache
+   */
+
+  export type AggregateDilisenseCache = {
+    _count: DilisenseCacheCountAggregateOutputType | null
+    _min: DilisenseCacheMinAggregateOutputType | null
+    _max: DilisenseCacheMaxAggregateOutputType | null
+  }
+
+  export type DilisenseCacheMinAggregateOutputType = {
+    queryHash: string | null
+    normalizedName: string | null
+    dobIso: string | null
+    checksum: string | null
+    fetchedAt: Date | null
+    expiresAt: Date | null
+  }
+
+  export type DilisenseCacheMaxAggregateOutputType = {
+    queryHash: string | null
+    normalizedName: string | null
+    dobIso: string | null
+    checksum: string | null
+    fetchedAt: Date | null
+    expiresAt: Date | null
+  }
+
+  export type DilisenseCacheCountAggregateOutputType = {
+    queryHash: number
+    normalizedName: number
+    dobIso: number
+    entries: number
+    checksum: number
+    fetchedAt: number
+    expiresAt: number
+    _all: number
+  }
+
+
+  export type DilisenseCacheMinAggregateInputType = {
+    queryHash?: true
+    normalizedName?: true
+    dobIso?: true
+    checksum?: true
+    fetchedAt?: true
+    expiresAt?: true
+  }
+
+  export type DilisenseCacheMaxAggregateInputType = {
+    queryHash?: true
+    normalizedName?: true
+    dobIso?: true
+    checksum?: true
+    fetchedAt?: true
+    expiresAt?: true
+  }
+
+  export type DilisenseCacheCountAggregateInputType = {
+    queryHash?: true
+    normalizedName?: true
+    dobIso?: true
+    entries?: true
+    checksum?: true
+    fetchedAt?: true
+    expiresAt?: true
+    _all?: true
+  }
+
+  export type DilisenseCacheAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DilisenseCache to aggregate.
+     */
+    where?: DilisenseCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DilisenseCaches to fetch.
+     */
+    orderBy?: DilisenseCacheOrderByWithRelationInput | DilisenseCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DilisenseCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DilisenseCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DilisenseCaches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DilisenseCaches
+    **/
+    _count?: true | DilisenseCacheCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DilisenseCacheMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DilisenseCacheMaxAggregateInputType
+  }
+
+  export type GetDilisenseCacheAggregateType<T extends DilisenseCacheAggregateArgs> = {
+        [P in keyof T & keyof AggregateDilisenseCache]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDilisenseCache[P]>
+      : GetScalarType<T[P], AggregateDilisenseCache[P]>
+  }
+
+
+
+
+  export type DilisenseCacheGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DilisenseCacheWhereInput
+    orderBy?: DilisenseCacheOrderByWithAggregationInput | DilisenseCacheOrderByWithAggregationInput[]
+    by: DilisenseCacheScalarFieldEnum[] | DilisenseCacheScalarFieldEnum
+    having?: DilisenseCacheScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DilisenseCacheCountAggregateInputType | true
+    _min?: DilisenseCacheMinAggregateInputType
+    _max?: DilisenseCacheMaxAggregateInputType
+  }
+
+  export type DilisenseCacheGroupByOutputType = {
+    queryHash: string
+    normalizedName: string
+    dobIso: string | null
+    entries: JsonValue
+    checksum: string
+    fetchedAt: Date
+    expiresAt: Date
+    _count: DilisenseCacheCountAggregateOutputType | null
+    _min: DilisenseCacheMinAggregateOutputType | null
+    _max: DilisenseCacheMaxAggregateOutputType | null
+  }
+
+  type GetDilisenseCacheGroupByPayload<T extends DilisenseCacheGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DilisenseCacheGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DilisenseCacheGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DilisenseCacheGroupByOutputType[P]>
+            : GetScalarType<T[P], DilisenseCacheGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DilisenseCacheSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    queryHash?: boolean
+    normalizedName?: boolean
+    dobIso?: boolean
+    entries?: boolean
+    checksum?: boolean
+    fetchedAt?: boolean
+    expiresAt?: boolean
+  }, ExtArgs["result"]["dilisenseCache"]>
+
+  export type DilisenseCacheSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    queryHash?: boolean
+    normalizedName?: boolean
+    dobIso?: boolean
+    entries?: boolean
+    checksum?: boolean
+    fetchedAt?: boolean
+    expiresAt?: boolean
+  }, ExtArgs["result"]["dilisenseCache"]>
+
+  export type DilisenseCacheSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    queryHash?: boolean
+    normalizedName?: boolean
+    dobIso?: boolean
+    entries?: boolean
+    checksum?: boolean
+    fetchedAt?: boolean
+    expiresAt?: boolean
+  }, ExtArgs["result"]["dilisenseCache"]>
+
+  export type DilisenseCacheSelectScalar = {
+    queryHash?: boolean
+    normalizedName?: boolean
+    dobIso?: boolean
+    entries?: boolean
+    checksum?: boolean
+    fetchedAt?: boolean
+    expiresAt?: boolean
+  }
+
+  export type DilisenseCacheOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"queryHash" | "normalizedName" | "dobIso" | "entries" | "checksum" | "fetchedAt" | "expiresAt", ExtArgs["result"]["dilisenseCache"]>
+
+  export type $DilisenseCachePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DilisenseCache"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      queryHash: string
+      normalizedName: string
+      dobIso: string | null
+      entries: Prisma.JsonValue
+      checksum: string
+      fetchedAt: Date
+      expiresAt: Date
+    }, ExtArgs["result"]["dilisenseCache"]>
+    composites: {}
+  }
+
+  type DilisenseCacheGetPayload<S extends boolean | null | undefined | DilisenseCacheDefaultArgs> = $Result.GetResult<Prisma.$DilisenseCachePayload, S>
+
+  type DilisenseCacheCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DilisenseCacheFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DilisenseCacheCountAggregateInputType | true
+    }
+
+  export interface DilisenseCacheDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DilisenseCache'], meta: { name: 'DilisenseCache' } }
+    /**
+     * Find zero or one DilisenseCache that matches the filter.
+     * @param {DilisenseCacheFindUniqueArgs} args - Arguments to find a DilisenseCache
+     * @example
+     * // Get one DilisenseCache
+     * const dilisenseCache = await prisma.dilisenseCache.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DilisenseCacheFindUniqueArgs>(args: SelectSubset<T, DilisenseCacheFindUniqueArgs<ExtArgs>>): Prisma__DilisenseCacheClient<$Result.GetResult<Prisma.$DilisenseCachePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one DilisenseCache that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {DilisenseCacheFindUniqueOrThrowArgs} args - Arguments to find a DilisenseCache
+     * @example
+     * // Get one DilisenseCache
+     * const dilisenseCache = await prisma.dilisenseCache.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DilisenseCacheFindUniqueOrThrowArgs>(args: SelectSubset<T, DilisenseCacheFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DilisenseCacheClient<$Result.GetResult<Prisma.$DilisenseCachePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DilisenseCache that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DilisenseCacheFindFirstArgs} args - Arguments to find a DilisenseCache
+     * @example
+     * // Get one DilisenseCache
+     * const dilisenseCache = await prisma.dilisenseCache.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DilisenseCacheFindFirstArgs>(args?: SelectSubset<T, DilisenseCacheFindFirstArgs<ExtArgs>>): Prisma__DilisenseCacheClient<$Result.GetResult<Prisma.$DilisenseCachePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DilisenseCache that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DilisenseCacheFindFirstOrThrowArgs} args - Arguments to find a DilisenseCache
+     * @example
+     * // Get one DilisenseCache
+     * const dilisenseCache = await prisma.dilisenseCache.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DilisenseCacheFindFirstOrThrowArgs>(args?: SelectSubset<T, DilisenseCacheFindFirstOrThrowArgs<ExtArgs>>): Prisma__DilisenseCacheClient<$Result.GetResult<Prisma.$DilisenseCachePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more DilisenseCaches that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DilisenseCacheFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DilisenseCaches
+     * const dilisenseCaches = await prisma.dilisenseCache.findMany()
+     * 
+     * // Get first 10 DilisenseCaches
+     * const dilisenseCaches = await prisma.dilisenseCache.findMany({ take: 10 })
+     * 
+     * // Only select the `queryHash`
+     * const dilisenseCacheWithQueryHashOnly = await prisma.dilisenseCache.findMany({ select: { queryHash: true } })
+     * 
+     */
+    findMany<T extends DilisenseCacheFindManyArgs>(args?: SelectSubset<T, DilisenseCacheFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DilisenseCachePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a DilisenseCache.
+     * @param {DilisenseCacheCreateArgs} args - Arguments to create a DilisenseCache.
+     * @example
+     * // Create one DilisenseCache
+     * const DilisenseCache = await prisma.dilisenseCache.create({
+     *   data: {
+     *     // ... data to create a DilisenseCache
+     *   }
+     * })
+     * 
+     */
+    create<T extends DilisenseCacheCreateArgs>(args: SelectSubset<T, DilisenseCacheCreateArgs<ExtArgs>>): Prisma__DilisenseCacheClient<$Result.GetResult<Prisma.$DilisenseCachePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many DilisenseCaches.
+     * @param {DilisenseCacheCreateManyArgs} args - Arguments to create many DilisenseCaches.
+     * @example
+     * // Create many DilisenseCaches
+     * const dilisenseCache = await prisma.dilisenseCache.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DilisenseCacheCreateManyArgs>(args?: SelectSubset<T, DilisenseCacheCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many DilisenseCaches and returns the data saved in the database.
+     * @param {DilisenseCacheCreateManyAndReturnArgs} args - Arguments to create many DilisenseCaches.
+     * @example
+     * // Create many DilisenseCaches
+     * const dilisenseCache = await prisma.dilisenseCache.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many DilisenseCaches and only return the `queryHash`
+     * const dilisenseCacheWithQueryHashOnly = await prisma.dilisenseCache.createManyAndReturn({
+     *   select: { queryHash: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends DilisenseCacheCreateManyAndReturnArgs>(args?: SelectSubset<T, DilisenseCacheCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DilisenseCachePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a DilisenseCache.
+     * @param {DilisenseCacheDeleteArgs} args - Arguments to delete one DilisenseCache.
+     * @example
+     * // Delete one DilisenseCache
+     * const DilisenseCache = await prisma.dilisenseCache.delete({
+     *   where: {
+     *     // ... filter to delete one DilisenseCache
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DilisenseCacheDeleteArgs>(args: SelectSubset<T, DilisenseCacheDeleteArgs<ExtArgs>>): Prisma__DilisenseCacheClient<$Result.GetResult<Prisma.$DilisenseCachePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one DilisenseCache.
+     * @param {DilisenseCacheUpdateArgs} args - Arguments to update one DilisenseCache.
+     * @example
+     * // Update one DilisenseCache
+     * const dilisenseCache = await prisma.dilisenseCache.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DilisenseCacheUpdateArgs>(args: SelectSubset<T, DilisenseCacheUpdateArgs<ExtArgs>>): Prisma__DilisenseCacheClient<$Result.GetResult<Prisma.$DilisenseCachePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more DilisenseCaches.
+     * @param {DilisenseCacheDeleteManyArgs} args - Arguments to filter DilisenseCaches to delete.
+     * @example
+     * // Delete a few DilisenseCaches
+     * const { count } = await prisma.dilisenseCache.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DilisenseCacheDeleteManyArgs>(args?: SelectSubset<T, DilisenseCacheDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DilisenseCaches.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DilisenseCacheUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DilisenseCaches
+     * const dilisenseCache = await prisma.dilisenseCache.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DilisenseCacheUpdateManyArgs>(args: SelectSubset<T, DilisenseCacheUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DilisenseCaches and returns the data updated in the database.
+     * @param {DilisenseCacheUpdateManyAndReturnArgs} args - Arguments to update many DilisenseCaches.
+     * @example
+     * // Update many DilisenseCaches
+     * const dilisenseCache = await prisma.dilisenseCache.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more DilisenseCaches and only return the `queryHash`
+     * const dilisenseCacheWithQueryHashOnly = await prisma.dilisenseCache.updateManyAndReturn({
+     *   select: { queryHash: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends DilisenseCacheUpdateManyAndReturnArgs>(args: SelectSubset<T, DilisenseCacheUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DilisenseCachePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one DilisenseCache.
+     * @param {DilisenseCacheUpsertArgs} args - Arguments to update or create a DilisenseCache.
+     * @example
+     * // Update or create a DilisenseCache
+     * const dilisenseCache = await prisma.dilisenseCache.upsert({
+     *   create: {
+     *     // ... data to create a DilisenseCache
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DilisenseCache we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DilisenseCacheUpsertArgs>(args: SelectSubset<T, DilisenseCacheUpsertArgs<ExtArgs>>): Prisma__DilisenseCacheClient<$Result.GetResult<Prisma.$DilisenseCachePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of DilisenseCaches.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DilisenseCacheCountArgs} args - Arguments to filter DilisenseCaches to count.
+     * @example
+     * // Count the number of DilisenseCaches
+     * const count = await prisma.dilisenseCache.count({
+     *   where: {
+     *     // ... the filter for the DilisenseCaches we want to count
+     *   }
+     * })
+    **/
+    count<T extends DilisenseCacheCountArgs>(
+      args?: Subset<T, DilisenseCacheCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DilisenseCacheCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DilisenseCache.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DilisenseCacheAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DilisenseCacheAggregateArgs>(args: Subset<T, DilisenseCacheAggregateArgs>): Prisma.PrismaPromise<GetDilisenseCacheAggregateType<T>>
+
+    /**
+     * Group by DilisenseCache.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DilisenseCacheGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DilisenseCacheGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DilisenseCacheGroupByArgs['orderBy'] }
+        : { orderBy?: DilisenseCacheGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DilisenseCacheGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDilisenseCacheGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DilisenseCache model
+   */
+  readonly fields: DilisenseCacheFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DilisenseCache.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DilisenseCacheClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DilisenseCache model
+   */
+  interface DilisenseCacheFieldRefs {
+    readonly queryHash: FieldRef<"DilisenseCache", 'String'>
+    readonly normalizedName: FieldRef<"DilisenseCache", 'String'>
+    readonly dobIso: FieldRef<"DilisenseCache", 'String'>
+    readonly entries: FieldRef<"DilisenseCache", 'Json'>
+    readonly checksum: FieldRef<"DilisenseCache", 'String'>
+    readonly fetchedAt: FieldRef<"DilisenseCache", 'DateTime'>
+    readonly expiresAt: FieldRef<"DilisenseCache", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DilisenseCache findUnique
+   */
+  export type DilisenseCacheFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DilisenseCache
+     */
+    select?: DilisenseCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DilisenseCache
+     */
+    omit?: DilisenseCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which DilisenseCache to fetch.
+     */
+    where: DilisenseCacheWhereUniqueInput
+  }
+
+  /**
+   * DilisenseCache findUniqueOrThrow
+   */
+  export type DilisenseCacheFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DilisenseCache
+     */
+    select?: DilisenseCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DilisenseCache
+     */
+    omit?: DilisenseCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which DilisenseCache to fetch.
+     */
+    where: DilisenseCacheWhereUniqueInput
+  }
+
+  /**
+   * DilisenseCache findFirst
+   */
+  export type DilisenseCacheFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DilisenseCache
+     */
+    select?: DilisenseCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DilisenseCache
+     */
+    omit?: DilisenseCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which DilisenseCache to fetch.
+     */
+    where?: DilisenseCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DilisenseCaches to fetch.
+     */
+    orderBy?: DilisenseCacheOrderByWithRelationInput | DilisenseCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DilisenseCaches.
+     */
+    cursor?: DilisenseCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DilisenseCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DilisenseCaches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DilisenseCaches.
+     */
+    distinct?: DilisenseCacheScalarFieldEnum | DilisenseCacheScalarFieldEnum[]
+  }
+
+  /**
+   * DilisenseCache findFirstOrThrow
+   */
+  export type DilisenseCacheFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DilisenseCache
+     */
+    select?: DilisenseCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DilisenseCache
+     */
+    omit?: DilisenseCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which DilisenseCache to fetch.
+     */
+    where?: DilisenseCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DilisenseCaches to fetch.
+     */
+    orderBy?: DilisenseCacheOrderByWithRelationInput | DilisenseCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DilisenseCaches.
+     */
+    cursor?: DilisenseCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DilisenseCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DilisenseCaches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DilisenseCaches.
+     */
+    distinct?: DilisenseCacheScalarFieldEnum | DilisenseCacheScalarFieldEnum[]
+  }
+
+  /**
+   * DilisenseCache findMany
+   */
+  export type DilisenseCacheFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DilisenseCache
+     */
+    select?: DilisenseCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DilisenseCache
+     */
+    omit?: DilisenseCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which DilisenseCaches to fetch.
+     */
+    where?: DilisenseCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DilisenseCaches to fetch.
+     */
+    orderBy?: DilisenseCacheOrderByWithRelationInput | DilisenseCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DilisenseCaches.
+     */
+    cursor?: DilisenseCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DilisenseCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DilisenseCaches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DilisenseCaches.
+     */
+    distinct?: DilisenseCacheScalarFieldEnum | DilisenseCacheScalarFieldEnum[]
+  }
+
+  /**
+   * DilisenseCache create
+   */
+  export type DilisenseCacheCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DilisenseCache
+     */
+    select?: DilisenseCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DilisenseCache
+     */
+    omit?: DilisenseCacheOmit<ExtArgs> | null
+    /**
+     * The data needed to create a DilisenseCache.
+     */
+    data: XOR<DilisenseCacheCreateInput, DilisenseCacheUncheckedCreateInput>
+  }
+
+  /**
+   * DilisenseCache createMany
+   */
+  export type DilisenseCacheCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DilisenseCaches.
+     */
+    data: DilisenseCacheCreateManyInput | DilisenseCacheCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DilisenseCache createManyAndReturn
+   */
+  export type DilisenseCacheCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DilisenseCache
+     */
+    select?: DilisenseCacheSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DilisenseCache
+     */
+    omit?: DilisenseCacheOmit<ExtArgs> | null
+    /**
+     * The data used to create many DilisenseCaches.
+     */
+    data: DilisenseCacheCreateManyInput | DilisenseCacheCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DilisenseCache update
+   */
+  export type DilisenseCacheUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DilisenseCache
+     */
+    select?: DilisenseCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DilisenseCache
+     */
+    omit?: DilisenseCacheOmit<ExtArgs> | null
+    /**
+     * The data needed to update a DilisenseCache.
+     */
+    data: XOR<DilisenseCacheUpdateInput, DilisenseCacheUncheckedUpdateInput>
+    /**
+     * Choose, which DilisenseCache to update.
+     */
+    where: DilisenseCacheWhereUniqueInput
+  }
+
+  /**
+   * DilisenseCache updateMany
+   */
+  export type DilisenseCacheUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DilisenseCaches.
+     */
+    data: XOR<DilisenseCacheUpdateManyMutationInput, DilisenseCacheUncheckedUpdateManyInput>
+    /**
+     * Filter which DilisenseCaches to update
+     */
+    where?: DilisenseCacheWhereInput
+    /**
+     * Limit how many DilisenseCaches to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DilisenseCache updateManyAndReturn
+   */
+  export type DilisenseCacheUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DilisenseCache
+     */
+    select?: DilisenseCacheSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DilisenseCache
+     */
+    omit?: DilisenseCacheOmit<ExtArgs> | null
+    /**
+     * The data used to update DilisenseCaches.
+     */
+    data: XOR<DilisenseCacheUpdateManyMutationInput, DilisenseCacheUncheckedUpdateManyInput>
+    /**
+     * Filter which DilisenseCaches to update
+     */
+    where?: DilisenseCacheWhereInput
+    /**
+     * Limit how many DilisenseCaches to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DilisenseCache upsert
+   */
+  export type DilisenseCacheUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DilisenseCache
+     */
+    select?: DilisenseCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DilisenseCache
+     */
+    omit?: DilisenseCacheOmit<ExtArgs> | null
+    /**
+     * The filter to search for the DilisenseCache to update in case it exists.
+     */
+    where: DilisenseCacheWhereUniqueInput
+    /**
+     * In case the DilisenseCache found by the `where` argument doesn't exist, create a new DilisenseCache with this data.
+     */
+    create: XOR<DilisenseCacheCreateInput, DilisenseCacheUncheckedCreateInput>
+    /**
+     * In case the DilisenseCache was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DilisenseCacheUpdateInput, DilisenseCacheUncheckedUpdateInput>
+  }
+
+  /**
+   * DilisenseCache delete
+   */
+  export type DilisenseCacheDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DilisenseCache
+     */
+    select?: DilisenseCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DilisenseCache
+     */
+    omit?: DilisenseCacheOmit<ExtArgs> | null
+    /**
+     * Filter which DilisenseCache to delete.
+     */
+    where: DilisenseCacheWhereUniqueInput
+  }
+
+  /**
+   * DilisenseCache deleteMany
+   */
+  export type DilisenseCacheDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DilisenseCaches to delete
+     */
+    where?: DilisenseCacheWhereInput
+    /**
+     * Limit how many DilisenseCaches to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * DilisenseCache without action
+   */
+  export type DilisenseCacheDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DilisenseCache
+     */
+    select?: DilisenseCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DilisenseCache
+     */
+    omit?: DilisenseCacheOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model CeaAgencyAgreement
+   */
+
+  export type AggregateCeaAgencyAgreement = {
+    _count: CeaAgencyAgreementCountAggregateOutputType | null
+    _avg: CeaAgencyAgreementAvgAggregateOutputType | null
+    _sum: CeaAgencyAgreementSumAggregateOutputType | null
+    _min: CeaAgencyAgreementMinAggregateOutputType | null
+    _max: CeaAgencyAgreementMaxAggregateOutputType | null
+  }
+
+  export type CeaAgencyAgreementAvgAggregateOutputType = {
+    signingRound: number | null
+  }
+
+  export type CeaAgencyAgreementSumAggregateOutputType = {
+    signingRound: number | null
+  }
+
+  export type CeaAgencyAgreementMinAggregateOutputType = {
+    id: string | null
+    tenancyId: string | null
+    propertyId: string | null
+    agentId: string | null
+    agencyId: string | null
+    formCode: $Enums.CeaAgencyFormCode | null
+    status: $Enums.CeaDocumentStatus | null
+    isRenewalAgreement: boolean | null
+    renewalOrdinal: string | null
+    agreementDate: Date | null
+    commencementDate: Date | null
+    expiryDate: Date | null
+    signingRound: number | null
+    contentHash: string | null
+    pdfPath: string | null
+    sentAt: Date | null
+    completedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CeaAgencyAgreementMaxAggregateOutputType = {
+    id: string | null
+    tenancyId: string | null
+    propertyId: string | null
+    agentId: string | null
+    agencyId: string | null
+    formCode: $Enums.CeaAgencyFormCode | null
+    status: $Enums.CeaDocumentStatus | null
+    isRenewalAgreement: boolean | null
+    renewalOrdinal: string | null
+    agreementDate: Date | null
+    commencementDate: Date | null
+    expiryDate: Date | null
+    signingRound: number | null
+    contentHash: string | null
+    pdfPath: string | null
+    sentAt: Date | null
+    completedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CeaAgencyAgreementCountAggregateOutputType = {
+    id: number
+    tenancyId: number
+    propertyId: number
+    agentId: number
+    agencyId: number
+    formCode: number
+    status: number
+    isRenewalAgreement: number
+    renewalOrdinal: number
+    agreementDate: number
+    commencementDate: number
+    expiryDate: number
+    payload: number
+    salespersonSignature: number
+    clientSignatures: number
+    signingRound: number
+    contentHash: number
+    pdfPath: number
+    sentAt: number
+    completedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type CeaAgencyAgreementAvgAggregateInputType = {
+    signingRound?: true
+  }
+
+  export type CeaAgencyAgreementSumAggregateInputType = {
+    signingRound?: true
+  }
+
+  export type CeaAgencyAgreementMinAggregateInputType = {
+    id?: true
+    tenancyId?: true
+    propertyId?: true
+    agentId?: true
+    agencyId?: true
+    formCode?: true
+    status?: true
+    isRenewalAgreement?: true
+    renewalOrdinal?: true
+    agreementDate?: true
+    commencementDate?: true
+    expiryDate?: true
+    signingRound?: true
+    contentHash?: true
+    pdfPath?: true
+    sentAt?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CeaAgencyAgreementMaxAggregateInputType = {
+    id?: true
+    tenancyId?: true
+    propertyId?: true
+    agentId?: true
+    agencyId?: true
+    formCode?: true
+    status?: true
+    isRenewalAgreement?: true
+    renewalOrdinal?: true
+    agreementDate?: true
+    commencementDate?: true
+    expiryDate?: true
+    signingRound?: true
+    contentHash?: true
+    pdfPath?: true
+    sentAt?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CeaAgencyAgreementCountAggregateInputType = {
+    id?: true
+    tenancyId?: true
+    propertyId?: true
+    agentId?: true
+    agencyId?: true
+    formCode?: true
+    status?: true
+    isRenewalAgreement?: true
+    renewalOrdinal?: true
+    agreementDate?: true
+    commencementDate?: true
+    expiryDate?: true
+    payload?: true
+    salespersonSignature?: true
+    clientSignatures?: true
+    signingRound?: true
+    contentHash?: true
+    pdfPath?: true
+    sentAt?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type CeaAgencyAgreementAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CeaAgencyAgreement to aggregate.
+     */
+    where?: CeaAgencyAgreementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CeaAgencyAgreements to fetch.
+     */
+    orderBy?: CeaAgencyAgreementOrderByWithRelationInput | CeaAgencyAgreementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CeaAgencyAgreementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CeaAgencyAgreements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CeaAgencyAgreements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CeaAgencyAgreements
+    **/
+    _count?: true | CeaAgencyAgreementCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CeaAgencyAgreementAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CeaAgencyAgreementSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CeaAgencyAgreementMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CeaAgencyAgreementMaxAggregateInputType
+  }
+
+  export type GetCeaAgencyAgreementAggregateType<T extends CeaAgencyAgreementAggregateArgs> = {
+        [P in keyof T & keyof AggregateCeaAgencyAgreement]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCeaAgencyAgreement[P]>
+      : GetScalarType<T[P], AggregateCeaAgencyAgreement[P]>
+  }
+
+
+
+
+  export type CeaAgencyAgreementGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CeaAgencyAgreementWhereInput
+    orderBy?: CeaAgencyAgreementOrderByWithAggregationInput | CeaAgencyAgreementOrderByWithAggregationInput[]
+    by: CeaAgencyAgreementScalarFieldEnum[] | CeaAgencyAgreementScalarFieldEnum
+    having?: CeaAgencyAgreementScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CeaAgencyAgreementCountAggregateInputType | true
+    _avg?: CeaAgencyAgreementAvgAggregateInputType
+    _sum?: CeaAgencyAgreementSumAggregateInputType
+    _min?: CeaAgencyAgreementMinAggregateInputType
+    _max?: CeaAgencyAgreementMaxAggregateInputType
+  }
+
+  export type CeaAgencyAgreementGroupByOutputType = {
+    id: string
+    tenancyId: string | null
+    propertyId: string
+    agentId: string
+    agencyId: string | null
+    formCode: $Enums.CeaAgencyFormCode
+    status: $Enums.CeaDocumentStatus
+    isRenewalAgreement: boolean
+    renewalOrdinal: string | null
+    agreementDate: Date
+    commencementDate: Date | null
+    expiryDate: Date | null
+    payload: JsonValue
+    salespersonSignature: JsonValue | null
+    clientSignatures: JsonValue | null
+    signingRound: number
+    contentHash: string | null
+    pdfPath: string | null
+    sentAt: Date | null
+    completedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: CeaAgencyAgreementCountAggregateOutputType | null
+    _avg: CeaAgencyAgreementAvgAggregateOutputType | null
+    _sum: CeaAgencyAgreementSumAggregateOutputType | null
+    _min: CeaAgencyAgreementMinAggregateOutputType | null
+    _max: CeaAgencyAgreementMaxAggregateOutputType | null
+  }
+
+  type GetCeaAgencyAgreementGroupByPayload<T extends CeaAgencyAgreementGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CeaAgencyAgreementGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CeaAgencyAgreementGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CeaAgencyAgreementGroupByOutputType[P]>
+            : GetScalarType<T[P], CeaAgencyAgreementGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CeaAgencyAgreementSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    tenancyId?: boolean
+    propertyId?: boolean
+    agentId?: boolean
+    agencyId?: boolean
+    formCode?: boolean
+    status?: boolean
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: boolean
+    agreementDate?: boolean
+    commencementDate?: boolean
+    expiryDate?: boolean
+    payload?: boolean
+    salespersonSignature?: boolean
+    clientSignatures?: boolean
+    signingRound?: boolean
+    contentHash?: boolean
+    pdfPath?: boolean
+    sentAt?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    tenancy?: boolean | CeaAgencyAgreement$tenancyArgs<ExtArgs>
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    agent?: boolean | StakeholderDefaultArgs<ExtArgs>
+    agency?: boolean | CeaAgencyAgreement$agencyArgs<ExtArgs>
+  }, ExtArgs["result"]["ceaAgencyAgreement"]>
+
+  export type CeaAgencyAgreementSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    tenancyId?: boolean
+    propertyId?: boolean
+    agentId?: boolean
+    agencyId?: boolean
+    formCode?: boolean
+    status?: boolean
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: boolean
+    agreementDate?: boolean
+    commencementDate?: boolean
+    expiryDate?: boolean
+    payload?: boolean
+    salespersonSignature?: boolean
+    clientSignatures?: boolean
+    signingRound?: boolean
+    contentHash?: boolean
+    pdfPath?: boolean
+    sentAt?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    tenancy?: boolean | CeaAgencyAgreement$tenancyArgs<ExtArgs>
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    agent?: boolean | StakeholderDefaultArgs<ExtArgs>
+    agency?: boolean | CeaAgencyAgreement$agencyArgs<ExtArgs>
+  }, ExtArgs["result"]["ceaAgencyAgreement"]>
+
+  export type CeaAgencyAgreementSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    tenancyId?: boolean
+    propertyId?: boolean
+    agentId?: boolean
+    agencyId?: boolean
+    formCode?: boolean
+    status?: boolean
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: boolean
+    agreementDate?: boolean
+    commencementDate?: boolean
+    expiryDate?: boolean
+    payload?: boolean
+    salespersonSignature?: boolean
+    clientSignatures?: boolean
+    signingRound?: boolean
+    contentHash?: boolean
+    pdfPath?: boolean
+    sentAt?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    tenancy?: boolean | CeaAgencyAgreement$tenancyArgs<ExtArgs>
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    agent?: boolean | StakeholderDefaultArgs<ExtArgs>
+    agency?: boolean | CeaAgencyAgreement$agencyArgs<ExtArgs>
+  }, ExtArgs["result"]["ceaAgencyAgreement"]>
+
+  export type CeaAgencyAgreementSelectScalar = {
+    id?: boolean
+    tenancyId?: boolean
+    propertyId?: boolean
+    agentId?: boolean
+    agencyId?: boolean
+    formCode?: boolean
+    status?: boolean
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: boolean
+    agreementDate?: boolean
+    commencementDate?: boolean
+    expiryDate?: boolean
+    payload?: boolean
+    salespersonSignature?: boolean
+    clientSignatures?: boolean
+    signingRound?: boolean
+    contentHash?: boolean
+    pdfPath?: boolean
+    sentAt?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type CeaAgencyAgreementOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tenancyId" | "propertyId" | "agentId" | "agencyId" | "formCode" | "status" | "isRenewalAgreement" | "renewalOrdinal" | "agreementDate" | "commencementDate" | "expiryDate" | "payload" | "salespersonSignature" | "clientSignatures" | "signingRound" | "contentHash" | "pdfPath" | "sentAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["ceaAgencyAgreement"]>
+  export type CeaAgencyAgreementInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    tenancy?: boolean | CeaAgencyAgreement$tenancyArgs<ExtArgs>
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    agent?: boolean | StakeholderDefaultArgs<ExtArgs>
+    agency?: boolean | CeaAgencyAgreement$agencyArgs<ExtArgs>
+  }
+  export type CeaAgencyAgreementIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    tenancy?: boolean | CeaAgencyAgreement$tenancyArgs<ExtArgs>
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    agent?: boolean | StakeholderDefaultArgs<ExtArgs>
+    agency?: boolean | CeaAgencyAgreement$agencyArgs<ExtArgs>
+  }
+  export type CeaAgencyAgreementIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    tenancy?: boolean | CeaAgencyAgreement$tenancyArgs<ExtArgs>
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    agent?: boolean | StakeholderDefaultArgs<ExtArgs>
+    agency?: boolean | CeaAgencyAgreement$agencyArgs<ExtArgs>
+  }
+
+  export type $CeaAgencyAgreementPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CeaAgencyAgreement"
+    objects: {
+      tenancy: Prisma.$TenancyPayload<ExtArgs> | null
+      property: Prisma.$PropertyPayload<ExtArgs>
+      agent: Prisma.$StakeholderPayload<ExtArgs>
+      agency: Prisma.$AgencyPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      tenancyId: string | null
+      propertyId: string
+      agentId: string
+      agencyId: string | null
+      formCode: $Enums.CeaAgencyFormCode
+      status: $Enums.CeaDocumentStatus
+      /**
+       * Exclusive Forms 7 and 8 header: ORIGINAL vs RENEWAL OF AGREEMENT.
+       */
+      isRenewalAgreement: boolean
+      renewalOrdinal: string | null
+      agreementDate: Date
+      /**
+       * Exclusive Forms 7 and 8 validity period (statutory maximum 3 calendar months).
+       */
+      commencementDate: Date | null
+      expiryDate: Date | null
+      /**
+       * Structured form fields (clients 1..4 with encrypted IDs, commission, GST, conflict, co-broking, warranty, additional terms, salesperson details).
+       */
+      payload: Prisma.JsonValue
+      salespersonSignature: Prisma.JsonValue | null
+      /**
+       * Array of client signatures & initials (supporting 1..4 Landlords/Tenants).
+       */
+      clientSignatures: Prisma.JsonValue | null
+      signingRound: number
+      contentHash: string | null
+      pdfPath: string | null
+      sentAt: Date | null
+      completedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["ceaAgencyAgreement"]>
+    composites: {}
+  }
+
+  type CeaAgencyAgreementGetPayload<S extends boolean | null | undefined | CeaAgencyAgreementDefaultArgs> = $Result.GetResult<Prisma.$CeaAgencyAgreementPayload, S>
+
+  type CeaAgencyAgreementCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CeaAgencyAgreementFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CeaAgencyAgreementCountAggregateInputType | true
+    }
+
+  export interface CeaAgencyAgreementDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CeaAgencyAgreement'], meta: { name: 'CeaAgencyAgreement' } }
+    /**
+     * Find zero or one CeaAgencyAgreement that matches the filter.
+     * @param {CeaAgencyAgreementFindUniqueArgs} args - Arguments to find a CeaAgencyAgreement
+     * @example
+     * // Get one CeaAgencyAgreement
+     * const ceaAgencyAgreement = await prisma.ceaAgencyAgreement.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CeaAgencyAgreementFindUniqueArgs>(args: SelectSubset<T, CeaAgencyAgreementFindUniqueArgs<ExtArgs>>): Prisma__CeaAgencyAgreementClient<$Result.GetResult<Prisma.$CeaAgencyAgreementPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CeaAgencyAgreement that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CeaAgencyAgreementFindUniqueOrThrowArgs} args - Arguments to find a CeaAgencyAgreement
+     * @example
+     * // Get one CeaAgencyAgreement
+     * const ceaAgencyAgreement = await prisma.ceaAgencyAgreement.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CeaAgencyAgreementFindUniqueOrThrowArgs>(args: SelectSubset<T, CeaAgencyAgreementFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CeaAgencyAgreementClient<$Result.GetResult<Prisma.$CeaAgencyAgreementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CeaAgencyAgreement that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CeaAgencyAgreementFindFirstArgs} args - Arguments to find a CeaAgencyAgreement
+     * @example
+     * // Get one CeaAgencyAgreement
+     * const ceaAgencyAgreement = await prisma.ceaAgencyAgreement.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CeaAgencyAgreementFindFirstArgs>(args?: SelectSubset<T, CeaAgencyAgreementFindFirstArgs<ExtArgs>>): Prisma__CeaAgencyAgreementClient<$Result.GetResult<Prisma.$CeaAgencyAgreementPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CeaAgencyAgreement that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CeaAgencyAgreementFindFirstOrThrowArgs} args - Arguments to find a CeaAgencyAgreement
+     * @example
+     * // Get one CeaAgencyAgreement
+     * const ceaAgencyAgreement = await prisma.ceaAgencyAgreement.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CeaAgencyAgreementFindFirstOrThrowArgs>(args?: SelectSubset<T, CeaAgencyAgreementFindFirstOrThrowArgs<ExtArgs>>): Prisma__CeaAgencyAgreementClient<$Result.GetResult<Prisma.$CeaAgencyAgreementPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CeaAgencyAgreements that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CeaAgencyAgreementFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CeaAgencyAgreements
+     * const ceaAgencyAgreements = await prisma.ceaAgencyAgreement.findMany()
+     * 
+     * // Get first 10 CeaAgencyAgreements
+     * const ceaAgencyAgreements = await prisma.ceaAgencyAgreement.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const ceaAgencyAgreementWithIdOnly = await prisma.ceaAgencyAgreement.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CeaAgencyAgreementFindManyArgs>(args?: SelectSubset<T, CeaAgencyAgreementFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CeaAgencyAgreementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CeaAgencyAgreement.
+     * @param {CeaAgencyAgreementCreateArgs} args - Arguments to create a CeaAgencyAgreement.
+     * @example
+     * // Create one CeaAgencyAgreement
+     * const CeaAgencyAgreement = await prisma.ceaAgencyAgreement.create({
+     *   data: {
+     *     // ... data to create a CeaAgencyAgreement
+     *   }
+     * })
+     * 
+     */
+    create<T extends CeaAgencyAgreementCreateArgs>(args: SelectSubset<T, CeaAgencyAgreementCreateArgs<ExtArgs>>): Prisma__CeaAgencyAgreementClient<$Result.GetResult<Prisma.$CeaAgencyAgreementPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CeaAgencyAgreements.
+     * @param {CeaAgencyAgreementCreateManyArgs} args - Arguments to create many CeaAgencyAgreements.
+     * @example
+     * // Create many CeaAgencyAgreements
+     * const ceaAgencyAgreement = await prisma.ceaAgencyAgreement.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CeaAgencyAgreementCreateManyArgs>(args?: SelectSubset<T, CeaAgencyAgreementCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CeaAgencyAgreements and returns the data saved in the database.
+     * @param {CeaAgencyAgreementCreateManyAndReturnArgs} args - Arguments to create many CeaAgencyAgreements.
+     * @example
+     * // Create many CeaAgencyAgreements
+     * const ceaAgencyAgreement = await prisma.ceaAgencyAgreement.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CeaAgencyAgreements and only return the `id`
+     * const ceaAgencyAgreementWithIdOnly = await prisma.ceaAgencyAgreement.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CeaAgencyAgreementCreateManyAndReturnArgs>(args?: SelectSubset<T, CeaAgencyAgreementCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CeaAgencyAgreementPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CeaAgencyAgreement.
+     * @param {CeaAgencyAgreementDeleteArgs} args - Arguments to delete one CeaAgencyAgreement.
+     * @example
+     * // Delete one CeaAgencyAgreement
+     * const CeaAgencyAgreement = await prisma.ceaAgencyAgreement.delete({
+     *   where: {
+     *     // ... filter to delete one CeaAgencyAgreement
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CeaAgencyAgreementDeleteArgs>(args: SelectSubset<T, CeaAgencyAgreementDeleteArgs<ExtArgs>>): Prisma__CeaAgencyAgreementClient<$Result.GetResult<Prisma.$CeaAgencyAgreementPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CeaAgencyAgreement.
+     * @param {CeaAgencyAgreementUpdateArgs} args - Arguments to update one CeaAgencyAgreement.
+     * @example
+     * // Update one CeaAgencyAgreement
+     * const ceaAgencyAgreement = await prisma.ceaAgencyAgreement.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CeaAgencyAgreementUpdateArgs>(args: SelectSubset<T, CeaAgencyAgreementUpdateArgs<ExtArgs>>): Prisma__CeaAgencyAgreementClient<$Result.GetResult<Prisma.$CeaAgencyAgreementPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CeaAgencyAgreements.
+     * @param {CeaAgencyAgreementDeleteManyArgs} args - Arguments to filter CeaAgencyAgreements to delete.
+     * @example
+     * // Delete a few CeaAgencyAgreements
+     * const { count } = await prisma.ceaAgencyAgreement.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CeaAgencyAgreementDeleteManyArgs>(args?: SelectSubset<T, CeaAgencyAgreementDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CeaAgencyAgreements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CeaAgencyAgreementUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CeaAgencyAgreements
+     * const ceaAgencyAgreement = await prisma.ceaAgencyAgreement.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CeaAgencyAgreementUpdateManyArgs>(args: SelectSubset<T, CeaAgencyAgreementUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CeaAgencyAgreements and returns the data updated in the database.
+     * @param {CeaAgencyAgreementUpdateManyAndReturnArgs} args - Arguments to update many CeaAgencyAgreements.
+     * @example
+     * // Update many CeaAgencyAgreements
+     * const ceaAgencyAgreement = await prisma.ceaAgencyAgreement.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more CeaAgencyAgreements and only return the `id`
+     * const ceaAgencyAgreementWithIdOnly = await prisma.ceaAgencyAgreement.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends CeaAgencyAgreementUpdateManyAndReturnArgs>(args: SelectSubset<T, CeaAgencyAgreementUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CeaAgencyAgreementPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one CeaAgencyAgreement.
+     * @param {CeaAgencyAgreementUpsertArgs} args - Arguments to update or create a CeaAgencyAgreement.
+     * @example
+     * // Update or create a CeaAgencyAgreement
+     * const ceaAgencyAgreement = await prisma.ceaAgencyAgreement.upsert({
+     *   create: {
+     *     // ... data to create a CeaAgencyAgreement
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CeaAgencyAgreement we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CeaAgencyAgreementUpsertArgs>(args: SelectSubset<T, CeaAgencyAgreementUpsertArgs<ExtArgs>>): Prisma__CeaAgencyAgreementClient<$Result.GetResult<Prisma.$CeaAgencyAgreementPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CeaAgencyAgreements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CeaAgencyAgreementCountArgs} args - Arguments to filter CeaAgencyAgreements to count.
+     * @example
+     * // Count the number of CeaAgencyAgreements
+     * const count = await prisma.ceaAgencyAgreement.count({
+     *   where: {
+     *     // ... the filter for the CeaAgencyAgreements we want to count
+     *   }
+     * })
+    **/
+    count<T extends CeaAgencyAgreementCountArgs>(
+      args?: Subset<T, CeaAgencyAgreementCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CeaAgencyAgreementCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CeaAgencyAgreement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CeaAgencyAgreementAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CeaAgencyAgreementAggregateArgs>(args: Subset<T, CeaAgencyAgreementAggregateArgs>): Prisma.PrismaPromise<GetCeaAgencyAgreementAggregateType<T>>
+
+    /**
+     * Group by CeaAgencyAgreement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CeaAgencyAgreementGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CeaAgencyAgreementGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CeaAgencyAgreementGroupByArgs['orderBy'] }
+        : { orderBy?: CeaAgencyAgreementGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CeaAgencyAgreementGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCeaAgencyAgreementGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CeaAgencyAgreement model
+   */
+  readonly fields: CeaAgencyAgreementFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CeaAgencyAgreement.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CeaAgencyAgreementClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    tenancy<T extends CeaAgencyAgreement$tenancyArgs<ExtArgs> = {}>(args?: Subset<T, CeaAgencyAgreement$tenancyArgs<ExtArgs>>): Prisma__TenancyClient<$Result.GetResult<Prisma.$TenancyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    property<T extends PropertyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PropertyDefaultArgs<ExtArgs>>): Prisma__PropertyClient<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    agent<T extends StakeholderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StakeholderDefaultArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    agency<T extends CeaAgencyAgreement$agencyArgs<ExtArgs> = {}>(args?: Subset<T, CeaAgencyAgreement$agencyArgs<ExtArgs>>): Prisma__AgencyClient<$Result.GetResult<Prisma.$AgencyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CeaAgencyAgreement model
+   */
+  interface CeaAgencyAgreementFieldRefs {
+    readonly id: FieldRef<"CeaAgencyAgreement", 'String'>
+    readonly tenancyId: FieldRef<"CeaAgencyAgreement", 'String'>
+    readonly propertyId: FieldRef<"CeaAgencyAgreement", 'String'>
+    readonly agentId: FieldRef<"CeaAgencyAgreement", 'String'>
+    readonly agencyId: FieldRef<"CeaAgencyAgreement", 'String'>
+    readonly formCode: FieldRef<"CeaAgencyAgreement", 'CeaAgencyFormCode'>
+    readonly status: FieldRef<"CeaAgencyAgreement", 'CeaDocumentStatus'>
+    readonly isRenewalAgreement: FieldRef<"CeaAgencyAgreement", 'Boolean'>
+    readonly renewalOrdinal: FieldRef<"CeaAgencyAgreement", 'String'>
+    readonly agreementDate: FieldRef<"CeaAgencyAgreement", 'DateTime'>
+    readonly commencementDate: FieldRef<"CeaAgencyAgreement", 'DateTime'>
+    readonly expiryDate: FieldRef<"CeaAgencyAgreement", 'DateTime'>
+    readonly payload: FieldRef<"CeaAgencyAgreement", 'Json'>
+    readonly salespersonSignature: FieldRef<"CeaAgencyAgreement", 'Json'>
+    readonly clientSignatures: FieldRef<"CeaAgencyAgreement", 'Json'>
+    readonly signingRound: FieldRef<"CeaAgencyAgreement", 'Int'>
+    readonly contentHash: FieldRef<"CeaAgencyAgreement", 'String'>
+    readonly pdfPath: FieldRef<"CeaAgencyAgreement", 'String'>
+    readonly sentAt: FieldRef<"CeaAgencyAgreement", 'DateTime'>
+    readonly completedAt: FieldRef<"CeaAgencyAgreement", 'DateTime'>
+    readonly createdAt: FieldRef<"CeaAgencyAgreement", 'DateTime'>
+    readonly updatedAt: FieldRef<"CeaAgencyAgreement", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CeaAgencyAgreement findUnique
+   */
+  export type CeaAgencyAgreementFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementInclude<ExtArgs> | null
+    /**
+     * Filter, which CeaAgencyAgreement to fetch.
+     */
+    where: CeaAgencyAgreementWhereUniqueInput
+  }
+
+  /**
+   * CeaAgencyAgreement findUniqueOrThrow
+   */
+  export type CeaAgencyAgreementFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementInclude<ExtArgs> | null
+    /**
+     * Filter, which CeaAgencyAgreement to fetch.
+     */
+    where: CeaAgencyAgreementWhereUniqueInput
+  }
+
+  /**
+   * CeaAgencyAgreement findFirst
+   */
+  export type CeaAgencyAgreementFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementInclude<ExtArgs> | null
+    /**
+     * Filter, which CeaAgencyAgreement to fetch.
+     */
+    where?: CeaAgencyAgreementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CeaAgencyAgreements to fetch.
+     */
+    orderBy?: CeaAgencyAgreementOrderByWithRelationInput | CeaAgencyAgreementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CeaAgencyAgreements.
+     */
+    cursor?: CeaAgencyAgreementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CeaAgencyAgreements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CeaAgencyAgreements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CeaAgencyAgreements.
+     */
+    distinct?: CeaAgencyAgreementScalarFieldEnum | CeaAgencyAgreementScalarFieldEnum[]
+  }
+
+  /**
+   * CeaAgencyAgreement findFirstOrThrow
+   */
+  export type CeaAgencyAgreementFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementInclude<ExtArgs> | null
+    /**
+     * Filter, which CeaAgencyAgreement to fetch.
+     */
+    where?: CeaAgencyAgreementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CeaAgencyAgreements to fetch.
+     */
+    orderBy?: CeaAgencyAgreementOrderByWithRelationInput | CeaAgencyAgreementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CeaAgencyAgreements.
+     */
+    cursor?: CeaAgencyAgreementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CeaAgencyAgreements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CeaAgencyAgreements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CeaAgencyAgreements.
+     */
+    distinct?: CeaAgencyAgreementScalarFieldEnum | CeaAgencyAgreementScalarFieldEnum[]
+  }
+
+  /**
+   * CeaAgencyAgreement findMany
+   */
+  export type CeaAgencyAgreementFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementInclude<ExtArgs> | null
+    /**
+     * Filter, which CeaAgencyAgreements to fetch.
+     */
+    where?: CeaAgencyAgreementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CeaAgencyAgreements to fetch.
+     */
+    orderBy?: CeaAgencyAgreementOrderByWithRelationInput | CeaAgencyAgreementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CeaAgencyAgreements.
+     */
+    cursor?: CeaAgencyAgreementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CeaAgencyAgreements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CeaAgencyAgreements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CeaAgencyAgreements.
+     */
+    distinct?: CeaAgencyAgreementScalarFieldEnum | CeaAgencyAgreementScalarFieldEnum[]
+  }
+
+  /**
+   * CeaAgencyAgreement create
+   */
+  export type CeaAgencyAgreementCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CeaAgencyAgreement.
+     */
+    data: XOR<CeaAgencyAgreementCreateInput, CeaAgencyAgreementUncheckedCreateInput>
+  }
+
+  /**
+   * CeaAgencyAgreement createMany
+   */
+  export type CeaAgencyAgreementCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CeaAgencyAgreements.
+     */
+    data: CeaAgencyAgreementCreateManyInput | CeaAgencyAgreementCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CeaAgencyAgreement createManyAndReturn
+   */
+  export type CeaAgencyAgreementCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * The data used to create many CeaAgencyAgreements.
+     */
+    data: CeaAgencyAgreementCreateManyInput | CeaAgencyAgreementCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CeaAgencyAgreement update
+   */
+  export type CeaAgencyAgreementUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CeaAgencyAgreement.
+     */
+    data: XOR<CeaAgencyAgreementUpdateInput, CeaAgencyAgreementUncheckedUpdateInput>
+    /**
+     * Choose, which CeaAgencyAgreement to update.
+     */
+    where: CeaAgencyAgreementWhereUniqueInput
+  }
+
+  /**
+   * CeaAgencyAgreement updateMany
+   */
+  export type CeaAgencyAgreementUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CeaAgencyAgreements.
+     */
+    data: XOR<CeaAgencyAgreementUpdateManyMutationInput, CeaAgencyAgreementUncheckedUpdateManyInput>
+    /**
+     * Filter which CeaAgencyAgreements to update
+     */
+    where?: CeaAgencyAgreementWhereInput
+    /**
+     * Limit how many CeaAgencyAgreements to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CeaAgencyAgreement updateManyAndReturn
+   */
+  export type CeaAgencyAgreementUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * The data used to update CeaAgencyAgreements.
+     */
+    data: XOR<CeaAgencyAgreementUpdateManyMutationInput, CeaAgencyAgreementUncheckedUpdateManyInput>
+    /**
+     * Filter which CeaAgencyAgreements to update
+     */
+    where?: CeaAgencyAgreementWhereInput
+    /**
+     * Limit how many CeaAgencyAgreements to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CeaAgencyAgreement upsert
+   */
+  export type CeaAgencyAgreementUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CeaAgencyAgreement to update in case it exists.
+     */
+    where: CeaAgencyAgreementWhereUniqueInput
+    /**
+     * In case the CeaAgencyAgreement found by the `where` argument doesn't exist, create a new CeaAgencyAgreement with this data.
+     */
+    create: XOR<CeaAgencyAgreementCreateInput, CeaAgencyAgreementUncheckedCreateInput>
+    /**
+     * In case the CeaAgencyAgreement was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CeaAgencyAgreementUpdateInput, CeaAgencyAgreementUncheckedUpdateInput>
+  }
+
+  /**
+   * CeaAgencyAgreement delete
+   */
+  export type CeaAgencyAgreementDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementInclude<ExtArgs> | null
+    /**
+     * Filter which CeaAgencyAgreement to delete.
+     */
+    where: CeaAgencyAgreementWhereUniqueInput
+  }
+
+  /**
+   * CeaAgencyAgreement deleteMany
+   */
+  export type CeaAgencyAgreementDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CeaAgencyAgreements to delete
+     */
+    where?: CeaAgencyAgreementWhereInput
+    /**
+     * Limit how many CeaAgencyAgreements to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CeaAgencyAgreement.tenancy
+   */
+  export type CeaAgencyAgreement$tenancyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Tenancy
+     */
+    select?: TenancySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Tenancy
+     */
+    omit?: TenancyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TenancyInclude<ExtArgs> | null
+    where?: TenancyWhereInput
+  }
+
+  /**
+   * CeaAgencyAgreement.agency
+   */
+  export type CeaAgencyAgreement$agencyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Agency
+     */
+    select?: AgencySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Agency
+     */
+    omit?: AgencyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgencyInclude<ExtArgs> | null
+    where?: AgencyWhereInput
+  }
+
+  /**
+   * CeaAgencyAgreement without action
+   */
+  export type CeaAgencyAgreementDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaAgencyAgreement
+     */
+    select?: CeaAgencyAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaAgencyAgreement
+     */
+    omit?: CeaAgencyAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaAgencyAgreementInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model CeaRentalChecklist
+   */
+
+  export type AggregateCeaRentalChecklist = {
+    _count: CeaRentalChecklistCountAggregateOutputType | null
+    _avg: CeaRentalChecklistAvgAggregateOutputType | null
+    _sum: CeaRentalChecklistSumAggregateOutputType | null
+    _min: CeaRentalChecklistMinAggregateOutputType | null
+    _max: CeaRentalChecklistMaxAggregateOutputType | null
+  }
+
+  export type CeaRentalChecklistAvgAggregateOutputType = {
+    signingRound: number | null
+  }
+
+  export type CeaRentalChecklistSumAggregateOutputType = {
+    signingRound: number | null
+  }
+
+  export type CeaRentalChecklistMinAggregateOutputType = {
+    id: string | null
+    tenancyId: string | null
+    propertyId: string | null
+    agentId: string | null
+    agencyId: string | null
+    status: $Enums.CeaDocumentStatus | null
+    hasScSpr: boolean | null
+    hasForeigner: boolean | null
+    signingRound: number | null
+    contentHash: string | null
+    pdfPath: string | null
+    completedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CeaRentalChecklistMaxAggregateOutputType = {
+    id: string | null
+    tenancyId: string | null
+    propertyId: string | null
+    agentId: string | null
+    agencyId: string | null
+    status: $Enums.CeaDocumentStatus | null
+    hasScSpr: boolean | null
+    hasForeigner: boolean | null
+    signingRound: number | null
+    contentHash: string | null
+    pdfPath: string | null
+    completedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CeaRentalChecklistCountAggregateOutputType = {
+    id: number
+    tenancyId: number
+    propertyId: number
+    agentId: number
+    agencyId: number
+    status: number
+    hasScSpr: number
+    hasForeigner: number
+    checks: number
+    occupiers: number
+    evidenceFiles: number
+    landlordResSignature: number
+    tenantResSignature: number
+    landlordAcknowledgement: number
+    tenantAcknowledgement: number
+    signingRound: number
+    contentHash: number
+    pdfPath: number
+    completedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type CeaRentalChecklistAvgAggregateInputType = {
+    signingRound?: true
+  }
+
+  export type CeaRentalChecklistSumAggregateInputType = {
+    signingRound?: true
+  }
+
+  export type CeaRentalChecklistMinAggregateInputType = {
+    id?: true
+    tenancyId?: true
+    propertyId?: true
+    agentId?: true
+    agencyId?: true
+    status?: true
+    hasScSpr?: true
+    hasForeigner?: true
+    signingRound?: true
+    contentHash?: true
+    pdfPath?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CeaRentalChecklistMaxAggregateInputType = {
+    id?: true
+    tenancyId?: true
+    propertyId?: true
+    agentId?: true
+    agencyId?: true
+    status?: true
+    hasScSpr?: true
+    hasForeigner?: true
+    signingRound?: true
+    contentHash?: true
+    pdfPath?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CeaRentalChecklistCountAggregateInputType = {
+    id?: true
+    tenancyId?: true
+    propertyId?: true
+    agentId?: true
+    agencyId?: true
+    status?: true
+    hasScSpr?: true
+    hasForeigner?: true
+    checks?: true
+    occupiers?: true
+    evidenceFiles?: true
+    landlordResSignature?: true
+    tenantResSignature?: true
+    landlordAcknowledgement?: true
+    tenantAcknowledgement?: true
+    signingRound?: true
+    contentHash?: true
+    pdfPath?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type CeaRentalChecklistAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CeaRentalChecklist to aggregate.
+     */
+    where?: CeaRentalChecklistWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CeaRentalChecklists to fetch.
+     */
+    orderBy?: CeaRentalChecklistOrderByWithRelationInput | CeaRentalChecklistOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CeaRentalChecklistWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CeaRentalChecklists from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CeaRentalChecklists.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CeaRentalChecklists
+    **/
+    _count?: true | CeaRentalChecklistCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CeaRentalChecklistAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CeaRentalChecklistSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CeaRentalChecklistMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CeaRentalChecklistMaxAggregateInputType
+  }
+
+  export type GetCeaRentalChecklistAggregateType<T extends CeaRentalChecklistAggregateArgs> = {
+        [P in keyof T & keyof AggregateCeaRentalChecklist]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCeaRentalChecklist[P]>
+      : GetScalarType<T[P], AggregateCeaRentalChecklist[P]>
+  }
+
+
+
+
+  export type CeaRentalChecklistGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CeaRentalChecklistWhereInput
+    orderBy?: CeaRentalChecklistOrderByWithAggregationInput | CeaRentalChecklistOrderByWithAggregationInput[]
+    by: CeaRentalChecklistScalarFieldEnum[] | CeaRentalChecklistScalarFieldEnum
+    having?: CeaRentalChecklistScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CeaRentalChecklistCountAggregateInputType | true
+    _avg?: CeaRentalChecklistAvgAggregateInputType
+    _sum?: CeaRentalChecklistSumAggregateInputType
+    _min?: CeaRentalChecklistMinAggregateInputType
+    _max?: CeaRentalChecklistMaxAggregateInputType
+  }
+
+  export type CeaRentalChecklistGroupByOutputType = {
+    id: string
+    tenancyId: string
+    propertyId: string
+    agentId: string
+    agencyId: string | null
+    status: $Enums.CeaDocumentStatus
+    hasScSpr: boolean
+    hasForeigner: boolean
+    checks: JsonValue
+    occupiers: JsonValue
+    evidenceFiles: JsonValue
+    landlordResSignature: JsonValue | null
+    tenantResSignature: JsonValue | null
+    landlordAcknowledgement: JsonValue | null
+    tenantAcknowledgement: JsonValue | null
+    signingRound: number
+    contentHash: string | null
+    pdfPath: string | null
+    completedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: CeaRentalChecklistCountAggregateOutputType | null
+    _avg: CeaRentalChecklistAvgAggregateOutputType | null
+    _sum: CeaRentalChecklistSumAggregateOutputType | null
+    _min: CeaRentalChecklistMinAggregateOutputType | null
+    _max: CeaRentalChecklistMaxAggregateOutputType | null
+  }
+
+  type GetCeaRentalChecklistGroupByPayload<T extends CeaRentalChecklistGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CeaRentalChecklistGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CeaRentalChecklistGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CeaRentalChecklistGroupByOutputType[P]>
+            : GetScalarType<T[P], CeaRentalChecklistGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CeaRentalChecklistSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    tenancyId?: boolean
+    propertyId?: boolean
+    agentId?: boolean
+    agencyId?: boolean
+    status?: boolean
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks?: boolean
+    occupiers?: boolean
+    evidenceFiles?: boolean
+    landlordResSignature?: boolean
+    tenantResSignature?: boolean
+    landlordAcknowledgement?: boolean
+    tenantAcknowledgement?: boolean
+    signingRound?: boolean
+    contentHash?: boolean
+    pdfPath?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    tenancy?: boolean | TenancyDefaultArgs<ExtArgs>
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    agent?: boolean | StakeholderDefaultArgs<ExtArgs>
+    agency?: boolean | CeaRentalChecklist$agencyArgs<ExtArgs>
+  }, ExtArgs["result"]["ceaRentalChecklist"]>
+
+  export type CeaRentalChecklistSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    tenancyId?: boolean
+    propertyId?: boolean
+    agentId?: boolean
+    agencyId?: boolean
+    status?: boolean
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks?: boolean
+    occupiers?: boolean
+    evidenceFiles?: boolean
+    landlordResSignature?: boolean
+    tenantResSignature?: boolean
+    landlordAcknowledgement?: boolean
+    tenantAcknowledgement?: boolean
+    signingRound?: boolean
+    contentHash?: boolean
+    pdfPath?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    tenancy?: boolean | TenancyDefaultArgs<ExtArgs>
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    agent?: boolean | StakeholderDefaultArgs<ExtArgs>
+    agency?: boolean | CeaRentalChecklist$agencyArgs<ExtArgs>
+  }, ExtArgs["result"]["ceaRentalChecklist"]>
+
+  export type CeaRentalChecklistSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    tenancyId?: boolean
+    propertyId?: boolean
+    agentId?: boolean
+    agencyId?: boolean
+    status?: boolean
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks?: boolean
+    occupiers?: boolean
+    evidenceFiles?: boolean
+    landlordResSignature?: boolean
+    tenantResSignature?: boolean
+    landlordAcknowledgement?: boolean
+    tenantAcknowledgement?: boolean
+    signingRound?: boolean
+    contentHash?: boolean
+    pdfPath?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    tenancy?: boolean | TenancyDefaultArgs<ExtArgs>
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    agent?: boolean | StakeholderDefaultArgs<ExtArgs>
+    agency?: boolean | CeaRentalChecklist$agencyArgs<ExtArgs>
+  }, ExtArgs["result"]["ceaRentalChecklist"]>
+
+  export type CeaRentalChecklistSelectScalar = {
+    id?: boolean
+    tenancyId?: boolean
+    propertyId?: boolean
+    agentId?: boolean
+    agencyId?: boolean
+    status?: boolean
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks?: boolean
+    occupiers?: boolean
+    evidenceFiles?: boolean
+    landlordResSignature?: boolean
+    tenantResSignature?: boolean
+    landlordAcknowledgement?: boolean
+    tenantAcknowledgement?: boolean
+    signingRound?: boolean
+    contentHash?: boolean
+    pdfPath?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type CeaRentalChecklistOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tenancyId" | "propertyId" | "agentId" | "agencyId" | "status" | "hasScSpr" | "hasForeigner" | "checks" | "occupiers" | "evidenceFiles" | "landlordResSignature" | "tenantResSignature" | "landlordAcknowledgement" | "tenantAcknowledgement" | "signingRound" | "contentHash" | "pdfPath" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["ceaRentalChecklist"]>
+  export type CeaRentalChecklistInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    tenancy?: boolean | TenancyDefaultArgs<ExtArgs>
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    agent?: boolean | StakeholderDefaultArgs<ExtArgs>
+    agency?: boolean | CeaRentalChecklist$agencyArgs<ExtArgs>
+  }
+  export type CeaRentalChecklistIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    tenancy?: boolean | TenancyDefaultArgs<ExtArgs>
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    agent?: boolean | StakeholderDefaultArgs<ExtArgs>
+    agency?: boolean | CeaRentalChecklist$agencyArgs<ExtArgs>
+  }
+  export type CeaRentalChecklistIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    tenancy?: boolean | TenancyDefaultArgs<ExtArgs>
+    property?: boolean | PropertyDefaultArgs<ExtArgs>
+    agent?: boolean | StakeholderDefaultArgs<ExtArgs>
+    agency?: boolean | CeaRentalChecklist$agencyArgs<ExtArgs>
+  }
+
+  export type $CeaRentalChecklistPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CeaRentalChecklist"
+    objects: {
+      tenancy: Prisma.$TenancyPayload<ExtArgs>
+      property: Prisma.$PropertyPayload<ExtArgs>
+      agent: Prisma.$StakeholderPayload<ExtArgs>
+      agency: Prisma.$AgencyPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      tenancyId: string
+      propertyId: string
+      agentId: string
+      agencyId: string | null
+      status: $Enums.CeaDocumentStatus
+      hasScSpr: boolean
+      hasForeigner: boolean
+      /**
+       * Exact 6 statutory Annex A checks (sc1..sc3, fg1..fg3) with checked ('YES'|'NO'|'NA') and remarks.
+       */
+      checks: Prisma.JsonValue
+      /**
+       * Structured roster of all tenants and occupiers with pass types, expiry dates, and verification portals.
+       */
+      occupiers: Prisma.JsonValue
+      /**
+       * Private R2 stored verification proof files (ICA/MOM/FileSG screenshots, 5-year retention).
+       */
+      evidenceFiles: Prisma.JsonValue
+      landlordResSignature: Prisma.JsonValue | null
+      tenantResSignature: Prisma.JsonValue | null
+      landlordAcknowledgement: Prisma.JsonValue | null
+      tenantAcknowledgement: Prisma.JsonValue | null
+      signingRound: number
+      contentHash: string | null
+      pdfPath: string | null
+      completedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["ceaRentalChecklist"]>
+    composites: {}
+  }
+
+  type CeaRentalChecklistGetPayload<S extends boolean | null | undefined | CeaRentalChecklistDefaultArgs> = $Result.GetResult<Prisma.$CeaRentalChecklistPayload, S>
+
+  type CeaRentalChecklistCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CeaRentalChecklistFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CeaRentalChecklistCountAggregateInputType | true
+    }
+
+  export interface CeaRentalChecklistDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CeaRentalChecklist'], meta: { name: 'CeaRentalChecklist' } }
+    /**
+     * Find zero or one CeaRentalChecklist that matches the filter.
+     * @param {CeaRentalChecklistFindUniqueArgs} args - Arguments to find a CeaRentalChecklist
+     * @example
+     * // Get one CeaRentalChecklist
+     * const ceaRentalChecklist = await prisma.ceaRentalChecklist.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CeaRentalChecklistFindUniqueArgs>(args: SelectSubset<T, CeaRentalChecklistFindUniqueArgs<ExtArgs>>): Prisma__CeaRentalChecklistClient<$Result.GetResult<Prisma.$CeaRentalChecklistPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CeaRentalChecklist that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CeaRentalChecklistFindUniqueOrThrowArgs} args - Arguments to find a CeaRentalChecklist
+     * @example
+     * // Get one CeaRentalChecklist
+     * const ceaRentalChecklist = await prisma.ceaRentalChecklist.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CeaRentalChecklistFindUniqueOrThrowArgs>(args: SelectSubset<T, CeaRentalChecklistFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CeaRentalChecklistClient<$Result.GetResult<Prisma.$CeaRentalChecklistPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CeaRentalChecklist that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CeaRentalChecklistFindFirstArgs} args - Arguments to find a CeaRentalChecklist
+     * @example
+     * // Get one CeaRentalChecklist
+     * const ceaRentalChecklist = await prisma.ceaRentalChecklist.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CeaRentalChecklistFindFirstArgs>(args?: SelectSubset<T, CeaRentalChecklistFindFirstArgs<ExtArgs>>): Prisma__CeaRentalChecklistClient<$Result.GetResult<Prisma.$CeaRentalChecklistPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CeaRentalChecklist that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CeaRentalChecklistFindFirstOrThrowArgs} args - Arguments to find a CeaRentalChecklist
+     * @example
+     * // Get one CeaRentalChecklist
+     * const ceaRentalChecklist = await prisma.ceaRentalChecklist.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CeaRentalChecklistFindFirstOrThrowArgs>(args?: SelectSubset<T, CeaRentalChecklistFindFirstOrThrowArgs<ExtArgs>>): Prisma__CeaRentalChecklistClient<$Result.GetResult<Prisma.$CeaRentalChecklistPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CeaRentalChecklists that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CeaRentalChecklistFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CeaRentalChecklists
+     * const ceaRentalChecklists = await prisma.ceaRentalChecklist.findMany()
+     * 
+     * // Get first 10 CeaRentalChecklists
+     * const ceaRentalChecklists = await prisma.ceaRentalChecklist.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const ceaRentalChecklistWithIdOnly = await prisma.ceaRentalChecklist.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CeaRentalChecklistFindManyArgs>(args?: SelectSubset<T, CeaRentalChecklistFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CeaRentalChecklistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CeaRentalChecklist.
+     * @param {CeaRentalChecklistCreateArgs} args - Arguments to create a CeaRentalChecklist.
+     * @example
+     * // Create one CeaRentalChecklist
+     * const CeaRentalChecklist = await prisma.ceaRentalChecklist.create({
+     *   data: {
+     *     // ... data to create a CeaRentalChecklist
+     *   }
+     * })
+     * 
+     */
+    create<T extends CeaRentalChecklistCreateArgs>(args: SelectSubset<T, CeaRentalChecklistCreateArgs<ExtArgs>>): Prisma__CeaRentalChecklistClient<$Result.GetResult<Prisma.$CeaRentalChecklistPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CeaRentalChecklists.
+     * @param {CeaRentalChecklistCreateManyArgs} args - Arguments to create many CeaRentalChecklists.
+     * @example
+     * // Create many CeaRentalChecklists
+     * const ceaRentalChecklist = await prisma.ceaRentalChecklist.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CeaRentalChecklistCreateManyArgs>(args?: SelectSubset<T, CeaRentalChecklistCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CeaRentalChecklists and returns the data saved in the database.
+     * @param {CeaRentalChecklistCreateManyAndReturnArgs} args - Arguments to create many CeaRentalChecklists.
+     * @example
+     * // Create many CeaRentalChecklists
+     * const ceaRentalChecklist = await prisma.ceaRentalChecklist.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CeaRentalChecklists and only return the `id`
+     * const ceaRentalChecklistWithIdOnly = await prisma.ceaRentalChecklist.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CeaRentalChecklistCreateManyAndReturnArgs>(args?: SelectSubset<T, CeaRentalChecklistCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CeaRentalChecklistPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CeaRentalChecklist.
+     * @param {CeaRentalChecklistDeleteArgs} args - Arguments to delete one CeaRentalChecklist.
+     * @example
+     * // Delete one CeaRentalChecklist
+     * const CeaRentalChecklist = await prisma.ceaRentalChecklist.delete({
+     *   where: {
+     *     // ... filter to delete one CeaRentalChecklist
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CeaRentalChecklistDeleteArgs>(args: SelectSubset<T, CeaRentalChecklistDeleteArgs<ExtArgs>>): Prisma__CeaRentalChecklistClient<$Result.GetResult<Prisma.$CeaRentalChecklistPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CeaRentalChecklist.
+     * @param {CeaRentalChecklistUpdateArgs} args - Arguments to update one CeaRentalChecklist.
+     * @example
+     * // Update one CeaRentalChecklist
+     * const ceaRentalChecklist = await prisma.ceaRentalChecklist.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CeaRentalChecklistUpdateArgs>(args: SelectSubset<T, CeaRentalChecklistUpdateArgs<ExtArgs>>): Prisma__CeaRentalChecklistClient<$Result.GetResult<Prisma.$CeaRentalChecklistPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CeaRentalChecklists.
+     * @param {CeaRentalChecklistDeleteManyArgs} args - Arguments to filter CeaRentalChecklists to delete.
+     * @example
+     * // Delete a few CeaRentalChecklists
+     * const { count } = await prisma.ceaRentalChecklist.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CeaRentalChecklistDeleteManyArgs>(args?: SelectSubset<T, CeaRentalChecklistDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CeaRentalChecklists.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CeaRentalChecklistUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CeaRentalChecklists
+     * const ceaRentalChecklist = await prisma.ceaRentalChecklist.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CeaRentalChecklistUpdateManyArgs>(args: SelectSubset<T, CeaRentalChecklistUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CeaRentalChecklists and returns the data updated in the database.
+     * @param {CeaRentalChecklistUpdateManyAndReturnArgs} args - Arguments to update many CeaRentalChecklists.
+     * @example
+     * // Update many CeaRentalChecklists
+     * const ceaRentalChecklist = await prisma.ceaRentalChecklist.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more CeaRentalChecklists and only return the `id`
+     * const ceaRentalChecklistWithIdOnly = await prisma.ceaRentalChecklist.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends CeaRentalChecklistUpdateManyAndReturnArgs>(args: SelectSubset<T, CeaRentalChecklistUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CeaRentalChecklistPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one CeaRentalChecklist.
+     * @param {CeaRentalChecklistUpsertArgs} args - Arguments to update or create a CeaRentalChecklist.
+     * @example
+     * // Update or create a CeaRentalChecklist
+     * const ceaRentalChecklist = await prisma.ceaRentalChecklist.upsert({
+     *   create: {
+     *     // ... data to create a CeaRentalChecklist
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CeaRentalChecklist we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CeaRentalChecklistUpsertArgs>(args: SelectSubset<T, CeaRentalChecklistUpsertArgs<ExtArgs>>): Prisma__CeaRentalChecklistClient<$Result.GetResult<Prisma.$CeaRentalChecklistPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CeaRentalChecklists.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CeaRentalChecklistCountArgs} args - Arguments to filter CeaRentalChecklists to count.
+     * @example
+     * // Count the number of CeaRentalChecklists
+     * const count = await prisma.ceaRentalChecklist.count({
+     *   where: {
+     *     // ... the filter for the CeaRentalChecklists we want to count
+     *   }
+     * })
+    **/
+    count<T extends CeaRentalChecklistCountArgs>(
+      args?: Subset<T, CeaRentalChecklistCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CeaRentalChecklistCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CeaRentalChecklist.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CeaRentalChecklistAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CeaRentalChecklistAggregateArgs>(args: Subset<T, CeaRentalChecklistAggregateArgs>): Prisma.PrismaPromise<GetCeaRentalChecklistAggregateType<T>>
+
+    /**
+     * Group by CeaRentalChecklist.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CeaRentalChecklistGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CeaRentalChecklistGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CeaRentalChecklistGroupByArgs['orderBy'] }
+        : { orderBy?: CeaRentalChecklistGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CeaRentalChecklistGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCeaRentalChecklistGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CeaRentalChecklist model
+   */
+  readonly fields: CeaRentalChecklistFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CeaRentalChecklist.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CeaRentalChecklistClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    tenancy<T extends TenancyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TenancyDefaultArgs<ExtArgs>>): Prisma__TenancyClient<$Result.GetResult<Prisma.$TenancyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    property<T extends PropertyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PropertyDefaultArgs<ExtArgs>>): Prisma__PropertyClient<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    agent<T extends StakeholderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StakeholderDefaultArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    agency<T extends CeaRentalChecklist$agencyArgs<ExtArgs> = {}>(args?: Subset<T, CeaRentalChecklist$agencyArgs<ExtArgs>>): Prisma__AgencyClient<$Result.GetResult<Prisma.$AgencyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CeaRentalChecklist model
+   */
+  interface CeaRentalChecklistFieldRefs {
+    readonly id: FieldRef<"CeaRentalChecklist", 'String'>
+    readonly tenancyId: FieldRef<"CeaRentalChecklist", 'String'>
+    readonly propertyId: FieldRef<"CeaRentalChecklist", 'String'>
+    readonly agentId: FieldRef<"CeaRentalChecklist", 'String'>
+    readonly agencyId: FieldRef<"CeaRentalChecklist", 'String'>
+    readonly status: FieldRef<"CeaRentalChecklist", 'CeaDocumentStatus'>
+    readonly hasScSpr: FieldRef<"CeaRentalChecklist", 'Boolean'>
+    readonly hasForeigner: FieldRef<"CeaRentalChecklist", 'Boolean'>
+    readonly checks: FieldRef<"CeaRentalChecklist", 'Json'>
+    readonly occupiers: FieldRef<"CeaRentalChecklist", 'Json'>
+    readonly evidenceFiles: FieldRef<"CeaRentalChecklist", 'Json'>
+    readonly landlordResSignature: FieldRef<"CeaRentalChecklist", 'Json'>
+    readonly tenantResSignature: FieldRef<"CeaRentalChecklist", 'Json'>
+    readonly landlordAcknowledgement: FieldRef<"CeaRentalChecklist", 'Json'>
+    readonly tenantAcknowledgement: FieldRef<"CeaRentalChecklist", 'Json'>
+    readonly signingRound: FieldRef<"CeaRentalChecklist", 'Int'>
+    readonly contentHash: FieldRef<"CeaRentalChecklist", 'String'>
+    readonly pdfPath: FieldRef<"CeaRentalChecklist", 'String'>
+    readonly completedAt: FieldRef<"CeaRentalChecklist", 'DateTime'>
+    readonly createdAt: FieldRef<"CeaRentalChecklist", 'DateTime'>
+    readonly updatedAt: FieldRef<"CeaRentalChecklist", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CeaRentalChecklist findUnique
+   */
+  export type CeaRentalChecklistFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistInclude<ExtArgs> | null
+    /**
+     * Filter, which CeaRentalChecklist to fetch.
+     */
+    where: CeaRentalChecklistWhereUniqueInput
+  }
+
+  /**
+   * CeaRentalChecklist findUniqueOrThrow
+   */
+  export type CeaRentalChecklistFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistInclude<ExtArgs> | null
+    /**
+     * Filter, which CeaRentalChecklist to fetch.
+     */
+    where: CeaRentalChecklistWhereUniqueInput
+  }
+
+  /**
+   * CeaRentalChecklist findFirst
+   */
+  export type CeaRentalChecklistFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistInclude<ExtArgs> | null
+    /**
+     * Filter, which CeaRentalChecklist to fetch.
+     */
+    where?: CeaRentalChecklistWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CeaRentalChecklists to fetch.
+     */
+    orderBy?: CeaRentalChecklistOrderByWithRelationInput | CeaRentalChecklistOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CeaRentalChecklists.
+     */
+    cursor?: CeaRentalChecklistWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CeaRentalChecklists from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CeaRentalChecklists.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CeaRentalChecklists.
+     */
+    distinct?: CeaRentalChecklistScalarFieldEnum | CeaRentalChecklistScalarFieldEnum[]
+  }
+
+  /**
+   * CeaRentalChecklist findFirstOrThrow
+   */
+  export type CeaRentalChecklistFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistInclude<ExtArgs> | null
+    /**
+     * Filter, which CeaRentalChecklist to fetch.
+     */
+    where?: CeaRentalChecklistWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CeaRentalChecklists to fetch.
+     */
+    orderBy?: CeaRentalChecklistOrderByWithRelationInput | CeaRentalChecklistOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CeaRentalChecklists.
+     */
+    cursor?: CeaRentalChecklistWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CeaRentalChecklists from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CeaRentalChecklists.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CeaRentalChecklists.
+     */
+    distinct?: CeaRentalChecklistScalarFieldEnum | CeaRentalChecklistScalarFieldEnum[]
+  }
+
+  /**
+   * CeaRentalChecklist findMany
+   */
+  export type CeaRentalChecklistFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistInclude<ExtArgs> | null
+    /**
+     * Filter, which CeaRentalChecklists to fetch.
+     */
+    where?: CeaRentalChecklistWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CeaRentalChecklists to fetch.
+     */
+    orderBy?: CeaRentalChecklistOrderByWithRelationInput | CeaRentalChecklistOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CeaRentalChecklists.
+     */
+    cursor?: CeaRentalChecklistWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CeaRentalChecklists from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CeaRentalChecklists.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CeaRentalChecklists.
+     */
+    distinct?: CeaRentalChecklistScalarFieldEnum | CeaRentalChecklistScalarFieldEnum[]
+  }
+
+  /**
+   * CeaRentalChecklist create
+   */
+  export type CeaRentalChecklistCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CeaRentalChecklist.
+     */
+    data: XOR<CeaRentalChecklistCreateInput, CeaRentalChecklistUncheckedCreateInput>
+  }
+
+  /**
+   * CeaRentalChecklist createMany
+   */
+  export type CeaRentalChecklistCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CeaRentalChecklists.
+     */
+    data: CeaRentalChecklistCreateManyInput | CeaRentalChecklistCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CeaRentalChecklist createManyAndReturn
+   */
+  export type CeaRentalChecklistCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * The data used to create many CeaRentalChecklists.
+     */
+    data: CeaRentalChecklistCreateManyInput | CeaRentalChecklistCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CeaRentalChecklist update
+   */
+  export type CeaRentalChecklistUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CeaRentalChecklist.
+     */
+    data: XOR<CeaRentalChecklistUpdateInput, CeaRentalChecklistUncheckedUpdateInput>
+    /**
+     * Choose, which CeaRentalChecklist to update.
+     */
+    where: CeaRentalChecklistWhereUniqueInput
+  }
+
+  /**
+   * CeaRentalChecklist updateMany
+   */
+  export type CeaRentalChecklistUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CeaRentalChecklists.
+     */
+    data: XOR<CeaRentalChecklistUpdateManyMutationInput, CeaRentalChecklistUncheckedUpdateManyInput>
+    /**
+     * Filter which CeaRentalChecklists to update
+     */
+    where?: CeaRentalChecklistWhereInput
+    /**
+     * Limit how many CeaRentalChecklists to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CeaRentalChecklist updateManyAndReturn
+   */
+  export type CeaRentalChecklistUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * The data used to update CeaRentalChecklists.
+     */
+    data: XOR<CeaRentalChecklistUpdateManyMutationInput, CeaRentalChecklistUncheckedUpdateManyInput>
+    /**
+     * Filter which CeaRentalChecklists to update
+     */
+    where?: CeaRentalChecklistWhereInput
+    /**
+     * Limit how many CeaRentalChecklists to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CeaRentalChecklist upsert
+   */
+  export type CeaRentalChecklistUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CeaRentalChecklist to update in case it exists.
+     */
+    where: CeaRentalChecklistWhereUniqueInput
+    /**
+     * In case the CeaRentalChecklist found by the `where` argument doesn't exist, create a new CeaRentalChecklist with this data.
+     */
+    create: XOR<CeaRentalChecklistCreateInput, CeaRentalChecklistUncheckedCreateInput>
+    /**
+     * In case the CeaRentalChecklist was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CeaRentalChecklistUpdateInput, CeaRentalChecklistUncheckedUpdateInput>
+  }
+
+  /**
+   * CeaRentalChecklist delete
+   */
+  export type CeaRentalChecklistDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistInclude<ExtArgs> | null
+    /**
+     * Filter which CeaRentalChecklist to delete.
+     */
+    where: CeaRentalChecklistWhereUniqueInput
+  }
+
+  /**
+   * CeaRentalChecklist deleteMany
+   */
+  export type CeaRentalChecklistDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CeaRentalChecklists to delete
+     */
+    where?: CeaRentalChecklistWhereInput
+    /**
+     * Limit how many CeaRentalChecklists to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CeaRentalChecklist.agency
+   */
+  export type CeaRentalChecklist$agencyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Agency
+     */
+    select?: AgencySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Agency
+     */
+    omit?: AgencyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgencyInclude<ExtArgs> | null
+    where?: AgencyWhereInput
+  }
+
+  /**
+   * CeaRentalChecklist without action
+   */
+  export type CeaRentalChecklistDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CeaRentalChecklist
+     */
+    select?: CeaRentalChecklistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CeaRentalChecklist
+     */
+    omit?: CeaRentalChecklistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CeaRentalChecklistInclude<ExtArgs> | null
   }
 
 
@@ -109788,6 +114300,7 @@ export namespace Prisma {
     renewalDecision: 'renewalDecision',
     renewalSnoozedUntil: 'renewalSnoozedUntil',
     renewedFromId: 'renewedFromId',
+    isRenewal: 'isRenewal',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -110456,6 +114969,8 @@ export namespace Prisma {
     agentId: 'agentId',
     clientId: 'clientId',
     clientRole: 'clientRole',
+    partyRelation: 'partyRelation',
+    renewedFromCaseId: 'renewedFromCaseId',
     propertyId: 'propertyId',
     tenancyId: 'tenancyId',
     agencyId: 'agencyId',
@@ -110482,6 +114997,11 @@ export namespace Prisma {
     nationality: 'nationality',
     dateOfBirth: 'dateOfBirth',
     address: 'address',
+    occupation: 'occupation',
+    actingCapacity: 'actingCapacity',
+    onBehalfOfDetails: 'onBehalfOfDetails',
+    entityDetails: 'entityDetails',
+    clientSignatureDataUrl: 'clientSignatureDataUrl',
     pepDeclared: 'pepDeclared',
     pepDetails: 'pepDetails',
     submittedById: 'submittedById',
@@ -110546,6 +115066,10 @@ export namespace Prisma {
     caseId: 'caseId',
     checklistVersion: 'checklistVersion',
     answers: 'answers',
+    redFlags: 'redFlags',
+    enhancedDetails: 'enhancedDetails',
+    ongoingReview: 'ongoingReview',
+    resSignatureDataUrl: 'resSignatureDataUrl',
     level: 'level',
     assessedById: 'assessedById',
     assessedAt: 'assessedAt',
@@ -110579,6 +115103,74 @@ export namespace Prisma {
   };
 
   export type SanctionsListScalarFieldEnum = (typeof SanctionsListScalarFieldEnum)[keyof typeof SanctionsListScalarFieldEnum]
+
+
+  export const DilisenseCacheScalarFieldEnum: {
+    queryHash: 'queryHash',
+    normalizedName: 'normalizedName',
+    dobIso: 'dobIso',
+    entries: 'entries',
+    checksum: 'checksum',
+    fetchedAt: 'fetchedAt',
+    expiresAt: 'expiresAt'
+  };
+
+  export type DilisenseCacheScalarFieldEnum = (typeof DilisenseCacheScalarFieldEnum)[keyof typeof DilisenseCacheScalarFieldEnum]
+
+
+  export const CeaAgencyAgreementScalarFieldEnum: {
+    id: 'id',
+    tenancyId: 'tenancyId',
+    propertyId: 'propertyId',
+    agentId: 'agentId',
+    agencyId: 'agencyId',
+    formCode: 'formCode',
+    status: 'status',
+    isRenewalAgreement: 'isRenewalAgreement',
+    renewalOrdinal: 'renewalOrdinal',
+    agreementDate: 'agreementDate',
+    commencementDate: 'commencementDate',
+    expiryDate: 'expiryDate',
+    payload: 'payload',
+    salespersonSignature: 'salespersonSignature',
+    clientSignatures: 'clientSignatures',
+    signingRound: 'signingRound',
+    contentHash: 'contentHash',
+    pdfPath: 'pdfPath',
+    sentAt: 'sentAt',
+    completedAt: 'completedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type CeaAgencyAgreementScalarFieldEnum = (typeof CeaAgencyAgreementScalarFieldEnum)[keyof typeof CeaAgencyAgreementScalarFieldEnum]
+
+
+  export const CeaRentalChecklistScalarFieldEnum: {
+    id: 'id',
+    tenancyId: 'tenancyId',
+    propertyId: 'propertyId',
+    agentId: 'agentId',
+    agencyId: 'agencyId',
+    status: 'status',
+    hasScSpr: 'hasScSpr',
+    hasForeigner: 'hasForeigner',
+    checks: 'checks',
+    occupiers: 'occupiers',
+    evidenceFiles: 'evidenceFiles',
+    landlordResSignature: 'landlordResSignature',
+    tenantResSignature: 'tenantResSignature',
+    landlordAcknowledgement: 'landlordAcknowledgement',
+    tenantAcknowledgement: 'tenantAcknowledgement',
+    signingRound: 'signingRound',
+    contentHash: 'contentHash',
+    pdfPath: 'pdfPath',
+    completedAt: 'completedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type CeaRentalChecklistScalarFieldEnum = (typeof CeaRentalChecklistScalarFieldEnum)[keyof typeof CeaRentalChecklistScalarFieldEnum]
 
 
   export const MarketingAssetScalarFieldEnum: {
@@ -111555,6 +116147,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'CddPartyRelation'
+   */
+  export type EnumCddPartyRelationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CddPartyRelation'>
+    
+
+
+  /**
+   * Reference to a field of type 'CddPartyRelation[]'
+   */
+  export type ListEnumCddPartyRelationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CddPartyRelation[]'>
+    
+
+
+  /**
    * Reference to a field of type 'CddStatus'
    */
   export type EnumCddStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CddStatus'>
@@ -111597,6 +116203,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'CddActingCapacity'
+   */
+  export type EnumCddActingCapacityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CddActingCapacity'>
+    
+
+
+  /**
+   * Reference to a field of type 'CddActingCapacity[]'
+   */
+  export type ListEnumCddActingCapacityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CddActingCapacity[]'>
+    
+
+
+  /**
    * Reference to a field of type 'SanctionsSource'
    */
   export type EnumSanctionsSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SanctionsSource'>
@@ -111621,6 +116241,34 @@ export namespace Prisma {
    * Reference to a field of type 'ScreeningDecision[]'
    */
   export type ListEnumScreeningDecisionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScreeningDecision[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'CeaAgencyFormCode'
+   */
+  export type EnumCeaAgencyFormCodeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CeaAgencyFormCode'>
+    
+
+
+  /**
+   * Reference to a field of type 'CeaAgencyFormCode[]'
+   */
+  export type ListEnumCeaAgencyFormCodeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CeaAgencyFormCode[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'CeaDocumentStatus'
+   */
+  export type EnumCeaDocumentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CeaDocumentStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'CeaDocumentStatus[]'
+   */
+  export type ListEnumCeaDocumentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CeaDocumentStatus[]'>
     
 
 
@@ -111742,6 +116390,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountListRelationFilter
     cddCasesAsAgent?: CddCaseListRelationFilter
     cddCasesAsClient?: CddCaseListRelationFilter
+    ceaAgencyAgreements?: CeaAgencyAgreementListRelationFilter
+    ceaRentalChecklists?: CeaRentalChecklistListRelationFilter
     marketingAssets?: MarketingAssetListRelationFilter
     stagingJobsRequested?: MarketingStagingJobListRelationFilter
     stagingCreditLedger?: StagingCreditLedgerListRelationFilter
@@ -111811,6 +116461,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountOrderByRelationAggregateInput
     cddCasesAsAgent?: CddCaseOrderByRelationAggregateInput
     cddCasesAsClient?: CddCaseOrderByRelationAggregateInput
+    ceaAgencyAgreements?: CeaAgencyAgreementOrderByRelationAggregateInput
+    ceaRentalChecklists?: CeaRentalChecklistOrderByRelationAggregateInput
     marketingAssets?: MarketingAssetOrderByRelationAggregateInput
     stagingJobsRequested?: MarketingStagingJobOrderByRelationAggregateInput
     stagingCreditLedger?: StagingCreditLedgerOrderByRelationAggregateInput
@@ -111883,6 +116535,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountListRelationFilter
     cddCasesAsAgent?: CddCaseListRelationFilter
     cddCasesAsClient?: CddCaseListRelationFilter
+    ceaAgencyAgreements?: CeaAgencyAgreementListRelationFilter
+    ceaRentalChecklists?: CeaRentalChecklistListRelationFilter
     marketingAssets?: MarketingAssetListRelationFilter
     stagingJobsRequested?: MarketingStagingJobListRelationFilter
     stagingCreditLedger?: StagingCreditLedgerListRelationFilter
@@ -112110,6 +116764,8 @@ export namespace Prisma {
     subscription?: XOR<SubscriptionNullableScalarRelationFilter, SubscriptionWhereInput> | null
     reportInspections?: InspectionListRelationFilter
     cddCases?: CddCaseListRelationFilter
+    ceaAgencyAgreements?: CeaAgencyAgreementListRelationFilter
+    ceaRentalChecklists?: CeaRentalChecklistListRelationFilter
     properties?: PropertyListRelationFilter
   }
 
@@ -112125,6 +116781,8 @@ export namespace Prisma {
     subscription?: SubscriptionOrderByWithRelationInput
     reportInspections?: InspectionOrderByRelationAggregateInput
     cddCases?: CddCaseOrderByRelationAggregateInput
+    ceaAgencyAgreements?: CeaAgencyAgreementOrderByRelationAggregateInput
+    ceaRentalChecklists?: CeaRentalChecklistOrderByRelationAggregateInput
     properties?: PropertyOrderByRelationAggregateInput
   }
 
@@ -112143,6 +116801,8 @@ export namespace Prisma {
     subscription?: XOR<SubscriptionNullableScalarRelationFilter, SubscriptionWhereInput> | null
     reportInspections?: InspectionListRelationFilter
     cddCases?: CddCaseListRelationFilter
+    ceaAgencyAgreements?: CeaAgencyAgreementListRelationFilter
+    ceaRentalChecklists?: CeaRentalChecklistListRelationFilter
     properties?: PropertyListRelationFilter
   }, "id">
 
@@ -112954,6 +117614,8 @@ export namespace Prisma {
     events?: PropertyEventListRelationFilter
     bin?: BinItemListRelationFilter
     cddCases?: CddCaseListRelationFilter
+    ceaAgencyAgreements?: CeaAgencyAgreementListRelationFilter
+    ceaRentalChecklists?: CeaRentalChecklistListRelationFilter
     marketingAssets?: MarketingAssetListRelationFilter
     stagingJobs?: MarketingStagingJobListRelationFilter
     listing?: XOR<PropertyListingNullableScalarRelationFilter, PropertyListingWhereInput> | null
@@ -112987,6 +117649,8 @@ export namespace Prisma {
     events?: PropertyEventOrderByRelationAggregateInput
     bin?: BinItemOrderByRelationAggregateInput
     cddCases?: CddCaseOrderByRelationAggregateInput
+    ceaAgencyAgreements?: CeaAgencyAgreementOrderByRelationAggregateInput
+    ceaRentalChecklists?: CeaRentalChecklistOrderByRelationAggregateInput
     marketingAssets?: MarketingAssetOrderByRelationAggregateInput
     stagingJobs?: MarketingStagingJobOrderByRelationAggregateInput
     listing?: PropertyListingOrderByWithRelationInput
@@ -113023,6 +117687,8 @@ export namespace Prisma {
     events?: PropertyEventListRelationFilter
     bin?: BinItemListRelationFilter
     cddCases?: CddCaseListRelationFilter
+    ceaAgencyAgreements?: CeaAgencyAgreementListRelationFilter
+    ceaRentalChecklists?: CeaRentalChecklistListRelationFilter
     marketingAssets?: MarketingAssetListRelationFilter
     stagingJobs?: MarketingStagingJobListRelationFilter
     listing?: XOR<PropertyListingNullableScalarRelationFilter, PropertyListingWhereInput> | null
@@ -113292,6 +117958,7 @@ export namespace Prisma {
     renewalDecision?: EnumRenewalDecisionNullableFilter<"Tenancy"> | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: DateTimeNullableFilter<"Tenancy"> | Date | string | null
     renewedFromId?: StringNullableFilter<"Tenancy"> | string | null
+    isRenewal?: BoolFilter<"Tenancy"> | boolean
     createdAt?: DateTimeFilter<"Tenancy"> | Date | string
     updatedAt?: DateTimeFilter<"Tenancy"> | Date | string
     property?: XOR<PropertyScalarRelationFilter, PropertyWhereInput>
@@ -113307,6 +117974,8 @@ export namespace Prisma {
     renewedFrom?: XOR<TenancyNullableScalarRelationFilter, TenancyWhereInput> | null
     renewedAs?: XOR<TenancyNullableScalarRelationFilter, TenancyWhereInput> | null
     cddCases?: CddCaseListRelationFilter
+    ceaAgencyAgreements?: CeaAgencyAgreementListRelationFilter
+    ceaRentalChecklist?: XOR<CeaRentalChecklistNullableScalarRelationFilter, CeaRentalChecklistWhereInput> | null
   }
 
   export type TenancyOrderByWithRelationInput = {
@@ -113329,6 +117998,7 @@ export namespace Prisma {
     renewalDecision?: SortOrderInput | SortOrder
     renewalSnoozedUntil?: SortOrderInput | SortOrder
     renewedFromId?: SortOrderInput | SortOrder
+    isRenewal?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     property?: PropertyOrderByWithRelationInput
@@ -113344,6 +118014,8 @@ export namespace Prisma {
     renewedFrom?: TenancyOrderByWithRelationInput
     renewedAs?: TenancyOrderByWithRelationInput
     cddCases?: CddCaseOrderByRelationAggregateInput
+    ceaAgencyAgreements?: CeaAgencyAgreementOrderByRelationAggregateInput
+    ceaRentalChecklist?: CeaRentalChecklistOrderByWithRelationInput
   }
 
   export type TenancyWhereUniqueInput = Prisma.AtLeast<{
@@ -113369,6 +118041,7 @@ export namespace Prisma {
     defectWindowDays?: IntFilter<"Tenancy"> | number
     renewalDecision?: EnumRenewalDecisionNullableFilter<"Tenancy"> | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: DateTimeNullableFilter<"Tenancy"> | Date | string | null
+    isRenewal?: BoolFilter<"Tenancy"> | boolean
     createdAt?: DateTimeFilter<"Tenancy"> | Date | string
     updatedAt?: DateTimeFilter<"Tenancy"> | Date | string
     property?: XOR<PropertyScalarRelationFilter, PropertyWhereInput>
@@ -113384,6 +118057,8 @@ export namespace Prisma {
     renewedFrom?: XOR<TenancyNullableScalarRelationFilter, TenancyWhereInput> | null
     renewedAs?: XOR<TenancyNullableScalarRelationFilter, TenancyWhereInput> | null
     cddCases?: CddCaseListRelationFilter
+    ceaAgencyAgreements?: CeaAgencyAgreementListRelationFilter
+    ceaRentalChecklist?: XOR<CeaRentalChecklistNullableScalarRelationFilter, CeaRentalChecklistWhereInput> | null
   }, "id" | "renewedFromId">
 
   export type TenancyOrderByWithAggregationInput = {
@@ -113406,6 +118081,7 @@ export namespace Prisma {
     renewalDecision?: SortOrderInput | SortOrder
     renewalSnoozedUntil?: SortOrderInput | SortOrder
     renewedFromId?: SortOrderInput | SortOrder
+    isRenewal?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: TenancyCountOrderByAggregateInput
@@ -113438,6 +118114,7 @@ export namespace Prisma {
     renewalDecision?: EnumRenewalDecisionNullableWithAggregatesFilter<"Tenancy"> | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: DateTimeNullableWithAggregatesFilter<"Tenancy"> | Date | string | null
     renewedFromId?: StringNullableWithAggregatesFilter<"Tenancy"> | string | null
+    isRenewal?: BoolWithAggregatesFilter<"Tenancy"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"Tenancy"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Tenancy"> | Date | string
   }
@@ -117033,6 +121710,8 @@ export namespace Prisma {
     agentId?: StringFilter<"CddCase"> | string
     clientId?: StringFilter<"CddCase"> | string
     clientRole?: EnumCddClientRoleFilter<"CddCase"> | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFilter<"CddCase"> | $Enums.CddPartyRelation
+    renewedFromCaseId?: StringNullableFilter<"CddCase"> | string | null
     propertyId?: StringNullableFilter<"CddCase"> | string | null
     tenancyId?: StringNullableFilter<"CddCase"> | string | null
     agencyId?: StringNullableFilter<"CddCase"> | string | null
@@ -117061,6 +121740,8 @@ export namespace Prisma {
     agentId?: SortOrder
     clientId?: SortOrder
     clientRole?: SortOrder
+    partyRelation?: SortOrder
+    renewedFromCaseId?: SortOrderInput | SortOrder
     propertyId?: SortOrderInput | SortOrder
     tenancyId?: SortOrderInput | SortOrder
     agencyId?: SortOrderInput | SortOrder
@@ -117092,6 +121773,8 @@ export namespace Prisma {
     agentId?: StringFilter<"CddCase"> | string
     clientId?: StringFilter<"CddCase"> | string
     clientRole?: EnumCddClientRoleFilter<"CddCase"> | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFilter<"CddCase"> | $Enums.CddPartyRelation
+    renewedFromCaseId?: StringNullableFilter<"CddCase"> | string | null
     propertyId?: StringNullableFilter<"CddCase"> | string | null
     tenancyId?: StringNullableFilter<"CddCase"> | string | null
     agencyId?: StringNullableFilter<"CddCase"> | string | null
@@ -117120,6 +121803,8 @@ export namespace Prisma {
     agentId?: SortOrder
     clientId?: SortOrder
     clientRole?: SortOrder
+    partyRelation?: SortOrder
+    renewedFromCaseId?: SortOrderInput | SortOrder
     propertyId?: SortOrderInput | SortOrder
     tenancyId?: SortOrderInput | SortOrder
     agencyId?: SortOrderInput | SortOrder
@@ -117146,6 +121831,8 @@ export namespace Prisma {
     agentId?: StringWithAggregatesFilter<"CddCase"> | string
     clientId?: StringWithAggregatesFilter<"CddCase"> | string
     clientRole?: EnumCddClientRoleWithAggregatesFilter<"CddCase"> | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationWithAggregatesFilter<"CddCase"> | $Enums.CddPartyRelation
+    renewedFromCaseId?: StringNullableWithAggregatesFilter<"CddCase"> | string | null
     propertyId?: StringNullableWithAggregatesFilter<"CddCase"> | string | null
     tenancyId?: StringNullableWithAggregatesFilter<"CddCase"> | string | null
     agencyId?: StringNullableWithAggregatesFilter<"CddCase"> | string | null
@@ -117172,6 +121859,11 @@ export namespace Prisma {
     nationality?: StringFilter<"CddParticulars"> | string
     dateOfBirth?: DateTimeNullableFilter<"CddParticulars"> | Date | string | null
     address?: StringFilter<"CddParticulars"> | string
+    occupation?: StringNullableFilter<"CddParticulars"> | string | null
+    actingCapacity?: EnumCddActingCapacityFilter<"CddParticulars"> | $Enums.CddActingCapacity
+    onBehalfOfDetails?: JsonNullableFilter<"CddParticulars">
+    entityDetails?: JsonNullableFilter<"CddParticulars">
+    clientSignatureDataUrl?: StringNullableFilter<"CddParticulars"> | string | null
     pepDeclared?: BoolFilter<"CddParticulars"> | boolean
     pepDetails?: StringNullableFilter<"CddParticulars"> | string | null
     submittedById?: StringFilter<"CddParticulars"> | string
@@ -117192,6 +121884,11 @@ export namespace Prisma {
     nationality?: SortOrder
     dateOfBirth?: SortOrderInput | SortOrder
     address?: SortOrder
+    occupation?: SortOrderInput | SortOrder
+    actingCapacity?: SortOrder
+    onBehalfOfDetails?: SortOrderInput | SortOrder
+    entityDetails?: SortOrderInput | SortOrder
+    clientSignatureDataUrl?: SortOrderInput | SortOrder
     pepDeclared?: SortOrder
     pepDetails?: SortOrderInput | SortOrder
     submittedById?: SortOrder
@@ -117215,6 +121912,11 @@ export namespace Prisma {
     nationality?: StringFilter<"CddParticulars"> | string
     dateOfBirth?: DateTimeNullableFilter<"CddParticulars"> | Date | string | null
     address?: StringFilter<"CddParticulars"> | string
+    occupation?: StringNullableFilter<"CddParticulars"> | string | null
+    actingCapacity?: EnumCddActingCapacityFilter<"CddParticulars"> | $Enums.CddActingCapacity
+    onBehalfOfDetails?: JsonNullableFilter<"CddParticulars">
+    entityDetails?: JsonNullableFilter<"CddParticulars">
+    clientSignatureDataUrl?: StringNullableFilter<"CddParticulars"> | string | null
     pepDeclared?: BoolFilter<"CddParticulars"> | boolean
     pepDetails?: StringNullableFilter<"CddParticulars"> | string | null
     submittedById?: StringFilter<"CddParticulars"> | string
@@ -117235,6 +121937,11 @@ export namespace Prisma {
     nationality?: SortOrder
     dateOfBirth?: SortOrderInput | SortOrder
     address?: SortOrder
+    occupation?: SortOrderInput | SortOrder
+    actingCapacity?: SortOrder
+    onBehalfOfDetails?: SortOrderInput | SortOrder
+    entityDetails?: SortOrderInput | SortOrder
+    clientSignatureDataUrl?: SortOrderInput | SortOrder
     pepDeclared?: SortOrder
     pepDetails?: SortOrderInput | SortOrder
     submittedById?: SortOrder
@@ -117260,6 +121967,11 @@ export namespace Prisma {
     nationality?: StringWithAggregatesFilter<"CddParticulars"> | string
     dateOfBirth?: DateTimeNullableWithAggregatesFilter<"CddParticulars"> | Date | string | null
     address?: StringWithAggregatesFilter<"CddParticulars"> | string
+    occupation?: StringNullableWithAggregatesFilter<"CddParticulars"> | string | null
+    actingCapacity?: EnumCddActingCapacityWithAggregatesFilter<"CddParticulars"> | $Enums.CddActingCapacity
+    onBehalfOfDetails?: JsonNullableWithAggregatesFilter<"CddParticulars">
+    entityDetails?: JsonNullableWithAggregatesFilter<"CddParticulars">
+    clientSignatureDataUrl?: StringNullableWithAggregatesFilter<"CddParticulars"> | string | null
     pepDeclared?: BoolWithAggregatesFilter<"CddParticulars"> | boolean
     pepDetails?: StringNullableWithAggregatesFilter<"CddParticulars"> | string | null
     submittedById?: StringWithAggregatesFilter<"CddParticulars"> | string
@@ -117531,6 +122243,10 @@ export namespace Prisma {
     caseId?: StringFilter<"CddRiskAssessment"> | string
     checklistVersion?: StringFilter<"CddRiskAssessment"> | string
     answers?: JsonFilter<"CddRiskAssessment">
+    redFlags?: JsonNullableFilter<"CddRiskAssessment">
+    enhancedDetails?: JsonNullableFilter<"CddRiskAssessment">
+    ongoingReview?: JsonNullableFilter<"CddRiskAssessment">
+    resSignatureDataUrl?: StringNullableFilter<"CddRiskAssessment"> | string | null
     level?: EnumCddRiskLevelFilter<"CddRiskAssessment"> | $Enums.CddRiskLevel
     assessedById?: StringFilter<"CddRiskAssessment"> | string
     assessedAt?: DateTimeFilter<"CddRiskAssessment"> | Date | string
@@ -117543,6 +122259,10 @@ export namespace Prisma {
     caseId?: SortOrder
     checklistVersion?: SortOrder
     answers?: SortOrder
+    redFlags?: SortOrderInput | SortOrder
+    enhancedDetails?: SortOrderInput | SortOrder
+    ongoingReview?: SortOrderInput | SortOrder
+    resSignatureDataUrl?: SortOrderInput | SortOrder
     level?: SortOrder
     assessedById?: SortOrder
     assessedAt?: SortOrder
@@ -117558,6 +122278,10 @@ export namespace Prisma {
     NOT?: CddRiskAssessmentWhereInput | CddRiskAssessmentWhereInput[]
     checklistVersion?: StringFilter<"CddRiskAssessment"> | string
     answers?: JsonFilter<"CddRiskAssessment">
+    redFlags?: JsonNullableFilter<"CddRiskAssessment">
+    enhancedDetails?: JsonNullableFilter<"CddRiskAssessment">
+    ongoingReview?: JsonNullableFilter<"CddRiskAssessment">
+    resSignatureDataUrl?: StringNullableFilter<"CddRiskAssessment"> | string | null
     level?: EnumCddRiskLevelFilter<"CddRiskAssessment"> | $Enums.CddRiskLevel
     assessedById?: StringFilter<"CddRiskAssessment"> | string
     assessedAt?: DateTimeFilter<"CddRiskAssessment"> | Date | string
@@ -117570,6 +122294,10 @@ export namespace Prisma {
     caseId?: SortOrder
     checklistVersion?: SortOrder
     answers?: SortOrder
+    redFlags?: SortOrderInput | SortOrder
+    enhancedDetails?: SortOrderInput | SortOrder
+    ongoingReview?: SortOrderInput | SortOrder
+    resSignatureDataUrl?: SortOrderInput | SortOrder
     level?: SortOrder
     assessedById?: SortOrder
     assessedAt?: SortOrder
@@ -117587,6 +122315,10 @@ export namespace Prisma {
     caseId?: StringWithAggregatesFilter<"CddRiskAssessment"> | string
     checklistVersion?: StringWithAggregatesFilter<"CddRiskAssessment"> | string
     answers?: JsonWithAggregatesFilter<"CddRiskAssessment">
+    redFlags?: JsonNullableWithAggregatesFilter<"CddRiskAssessment">
+    enhancedDetails?: JsonNullableWithAggregatesFilter<"CddRiskAssessment">
+    ongoingReview?: JsonNullableWithAggregatesFilter<"CddRiskAssessment">
+    resSignatureDataUrl?: StringNullableWithAggregatesFilter<"CddRiskAssessment"> | string | null
     level?: EnumCddRiskLevelWithAggregatesFilter<"CddRiskAssessment"> | $Enums.CddRiskLevel
     assessedById?: StringWithAggregatesFilter<"CddRiskAssessment"> | string
     assessedAt?: DateTimeWithAggregatesFilter<"CddRiskAssessment"> | Date | string
@@ -117717,6 +122449,365 @@ export namespace Prisma {
     entryCount?: IntWithAggregatesFilter<"SanctionsList"> | number
     entries?: JsonWithAggregatesFilter<"SanctionsList">
     fetchedAt?: DateTimeWithAggregatesFilter<"SanctionsList"> | Date | string
+  }
+
+  export type DilisenseCacheWhereInput = {
+    AND?: DilisenseCacheWhereInput | DilisenseCacheWhereInput[]
+    OR?: DilisenseCacheWhereInput[]
+    NOT?: DilisenseCacheWhereInput | DilisenseCacheWhereInput[]
+    queryHash?: StringFilter<"DilisenseCache"> | string
+    normalizedName?: StringFilter<"DilisenseCache"> | string
+    dobIso?: StringNullableFilter<"DilisenseCache"> | string | null
+    entries?: JsonFilter<"DilisenseCache">
+    checksum?: StringFilter<"DilisenseCache"> | string
+    fetchedAt?: DateTimeFilter<"DilisenseCache"> | Date | string
+    expiresAt?: DateTimeFilter<"DilisenseCache"> | Date | string
+  }
+
+  export type DilisenseCacheOrderByWithRelationInput = {
+    queryHash?: SortOrder
+    normalizedName?: SortOrder
+    dobIso?: SortOrderInput | SortOrder
+    entries?: SortOrder
+    checksum?: SortOrder
+    fetchedAt?: SortOrder
+    expiresAt?: SortOrder
+  }
+
+  export type DilisenseCacheWhereUniqueInput = Prisma.AtLeast<{
+    queryHash?: string
+    AND?: DilisenseCacheWhereInput | DilisenseCacheWhereInput[]
+    OR?: DilisenseCacheWhereInput[]
+    NOT?: DilisenseCacheWhereInput | DilisenseCacheWhereInput[]
+    normalizedName?: StringFilter<"DilisenseCache"> | string
+    dobIso?: StringNullableFilter<"DilisenseCache"> | string | null
+    entries?: JsonFilter<"DilisenseCache">
+    checksum?: StringFilter<"DilisenseCache"> | string
+    fetchedAt?: DateTimeFilter<"DilisenseCache"> | Date | string
+    expiresAt?: DateTimeFilter<"DilisenseCache"> | Date | string
+  }, "queryHash">
+
+  export type DilisenseCacheOrderByWithAggregationInput = {
+    queryHash?: SortOrder
+    normalizedName?: SortOrder
+    dobIso?: SortOrderInput | SortOrder
+    entries?: SortOrder
+    checksum?: SortOrder
+    fetchedAt?: SortOrder
+    expiresAt?: SortOrder
+    _count?: DilisenseCacheCountOrderByAggregateInput
+    _max?: DilisenseCacheMaxOrderByAggregateInput
+    _min?: DilisenseCacheMinOrderByAggregateInput
+  }
+
+  export type DilisenseCacheScalarWhereWithAggregatesInput = {
+    AND?: DilisenseCacheScalarWhereWithAggregatesInput | DilisenseCacheScalarWhereWithAggregatesInput[]
+    OR?: DilisenseCacheScalarWhereWithAggregatesInput[]
+    NOT?: DilisenseCacheScalarWhereWithAggregatesInput | DilisenseCacheScalarWhereWithAggregatesInput[]
+    queryHash?: StringWithAggregatesFilter<"DilisenseCache"> | string
+    normalizedName?: StringWithAggregatesFilter<"DilisenseCache"> | string
+    dobIso?: StringNullableWithAggregatesFilter<"DilisenseCache"> | string | null
+    entries?: JsonWithAggregatesFilter<"DilisenseCache">
+    checksum?: StringWithAggregatesFilter<"DilisenseCache"> | string
+    fetchedAt?: DateTimeWithAggregatesFilter<"DilisenseCache"> | Date | string
+    expiresAt?: DateTimeWithAggregatesFilter<"DilisenseCache"> | Date | string
+  }
+
+  export type CeaAgencyAgreementWhereInput = {
+    AND?: CeaAgencyAgreementWhereInput | CeaAgencyAgreementWhereInput[]
+    OR?: CeaAgencyAgreementWhereInput[]
+    NOT?: CeaAgencyAgreementWhereInput | CeaAgencyAgreementWhereInput[]
+    id?: StringFilter<"CeaAgencyAgreement"> | string
+    tenancyId?: StringNullableFilter<"CeaAgencyAgreement"> | string | null
+    propertyId?: StringFilter<"CeaAgencyAgreement"> | string
+    agentId?: StringFilter<"CeaAgencyAgreement"> | string
+    agencyId?: StringNullableFilter<"CeaAgencyAgreement"> | string | null
+    formCode?: EnumCeaAgencyFormCodeFilter<"CeaAgencyAgreement"> | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFilter<"CeaAgencyAgreement"> | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFilter<"CeaAgencyAgreement"> | boolean
+    renewalOrdinal?: StringNullableFilter<"CeaAgencyAgreement"> | string | null
+    agreementDate?: DateTimeFilter<"CeaAgencyAgreement"> | Date | string
+    commencementDate?: DateTimeNullableFilter<"CeaAgencyAgreement"> | Date | string | null
+    expiryDate?: DateTimeNullableFilter<"CeaAgencyAgreement"> | Date | string | null
+    payload?: JsonFilter<"CeaAgencyAgreement">
+    salespersonSignature?: JsonNullableFilter<"CeaAgencyAgreement">
+    clientSignatures?: JsonNullableFilter<"CeaAgencyAgreement">
+    signingRound?: IntFilter<"CeaAgencyAgreement"> | number
+    contentHash?: StringNullableFilter<"CeaAgencyAgreement"> | string | null
+    pdfPath?: StringNullableFilter<"CeaAgencyAgreement"> | string | null
+    sentAt?: DateTimeNullableFilter<"CeaAgencyAgreement"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"CeaAgencyAgreement"> | Date | string | null
+    createdAt?: DateTimeFilter<"CeaAgencyAgreement"> | Date | string
+    updatedAt?: DateTimeFilter<"CeaAgencyAgreement"> | Date | string
+    tenancy?: XOR<TenancyNullableScalarRelationFilter, TenancyWhereInput> | null
+    property?: XOR<PropertyScalarRelationFilter, PropertyWhereInput>
+    agent?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    agency?: XOR<AgencyNullableScalarRelationFilter, AgencyWhereInput> | null
+  }
+
+  export type CeaAgencyAgreementOrderByWithRelationInput = {
+    id?: SortOrder
+    tenancyId?: SortOrderInput | SortOrder
+    propertyId?: SortOrder
+    agentId?: SortOrder
+    agencyId?: SortOrderInput | SortOrder
+    formCode?: SortOrder
+    status?: SortOrder
+    isRenewalAgreement?: SortOrder
+    renewalOrdinal?: SortOrderInput | SortOrder
+    agreementDate?: SortOrder
+    commencementDate?: SortOrderInput | SortOrder
+    expiryDate?: SortOrderInput | SortOrder
+    payload?: SortOrder
+    salespersonSignature?: SortOrderInput | SortOrder
+    clientSignatures?: SortOrderInput | SortOrder
+    signingRound?: SortOrder
+    contentHash?: SortOrderInput | SortOrder
+    pdfPath?: SortOrderInput | SortOrder
+    sentAt?: SortOrderInput | SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    tenancy?: TenancyOrderByWithRelationInput
+    property?: PropertyOrderByWithRelationInput
+    agent?: StakeholderOrderByWithRelationInput
+    agency?: AgencyOrderByWithRelationInput
+  }
+
+  export type CeaAgencyAgreementWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: CeaAgencyAgreementWhereInput | CeaAgencyAgreementWhereInput[]
+    OR?: CeaAgencyAgreementWhereInput[]
+    NOT?: CeaAgencyAgreementWhereInput | CeaAgencyAgreementWhereInput[]
+    tenancyId?: StringNullableFilter<"CeaAgencyAgreement"> | string | null
+    propertyId?: StringFilter<"CeaAgencyAgreement"> | string
+    agentId?: StringFilter<"CeaAgencyAgreement"> | string
+    agencyId?: StringNullableFilter<"CeaAgencyAgreement"> | string | null
+    formCode?: EnumCeaAgencyFormCodeFilter<"CeaAgencyAgreement"> | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFilter<"CeaAgencyAgreement"> | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFilter<"CeaAgencyAgreement"> | boolean
+    renewalOrdinal?: StringNullableFilter<"CeaAgencyAgreement"> | string | null
+    agreementDate?: DateTimeFilter<"CeaAgencyAgreement"> | Date | string
+    commencementDate?: DateTimeNullableFilter<"CeaAgencyAgreement"> | Date | string | null
+    expiryDate?: DateTimeNullableFilter<"CeaAgencyAgreement"> | Date | string | null
+    payload?: JsonFilter<"CeaAgencyAgreement">
+    salespersonSignature?: JsonNullableFilter<"CeaAgencyAgreement">
+    clientSignatures?: JsonNullableFilter<"CeaAgencyAgreement">
+    signingRound?: IntFilter<"CeaAgencyAgreement"> | number
+    contentHash?: StringNullableFilter<"CeaAgencyAgreement"> | string | null
+    pdfPath?: StringNullableFilter<"CeaAgencyAgreement"> | string | null
+    sentAt?: DateTimeNullableFilter<"CeaAgencyAgreement"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"CeaAgencyAgreement"> | Date | string | null
+    createdAt?: DateTimeFilter<"CeaAgencyAgreement"> | Date | string
+    updatedAt?: DateTimeFilter<"CeaAgencyAgreement"> | Date | string
+    tenancy?: XOR<TenancyNullableScalarRelationFilter, TenancyWhereInput> | null
+    property?: XOR<PropertyScalarRelationFilter, PropertyWhereInput>
+    agent?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    agency?: XOR<AgencyNullableScalarRelationFilter, AgencyWhereInput> | null
+  }, "id">
+
+  export type CeaAgencyAgreementOrderByWithAggregationInput = {
+    id?: SortOrder
+    tenancyId?: SortOrderInput | SortOrder
+    propertyId?: SortOrder
+    agentId?: SortOrder
+    agencyId?: SortOrderInput | SortOrder
+    formCode?: SortOrder
+    status?: SortOrder
+    isRenewalAgreement?: SortOrder
+    renewalOrdinal?: SortOrderInput | SortOrder
+    agreementDate?: SortOrder
+    commencementDate?: SortOrderInput | SortOrder
+    expiryDate?: SortOrderInput | SortOrder
+    payload?: SortOrder
+    salespersonSignature?: SortOrderInput | SortOrder
+    clientSignatures?: SortOrderInput | SortOrder
+    signingRound?: SortOrder
+    contentHash?: SortOrderInput | SortOrder
+    pdfPath?: SortOrderInput | SortOrder
+    sentAt?: SortOrderInput | SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: CeaAgencyAgreementCountOrderByAggregateInput
+    _avg?: CeaAgencyAgreementAvgOrderByAggregateInput
+    _max?: CeaAgencyAgreementMaxOrderByAggregateInput
+    _min?: CeaAgencyAgreementMinOrderByAggregateInput
+    _sum?: CeaAgencyAgreementSumOrderByAggregateInput
+  }
+
+  export type CeaAgencyAgreementScalarWhereWithAggregatesInput = {
+    AND?: CeaAgencyAgreementScalarWhereWithAggregatesInput | CeaAgencyAgreementScalarWhereWithAggregatesInput[]
+    OR?: CeaAgencyAgreementScalarWhereWithAggregatesInput[]
+    NOT?: CeaAgencyAgreementScalarWhereWithAggregatesInput | CeaAgencyAgreementScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CeaAgencyAgreement"> | string
+    tenancyId?: StringNullableWithAggregatesFilter<"CeaAgencyAgreement"> | string | null
+    propertyId?: StringWithAggregatesFilter<"CeaAgencyAgreement"> | string
+    agentId?: StringWithAggregatesFilter<"CeaAgencyAgreement"> | string
+    agencyId?: StringNullableWithAggregatesFilter<"CeaAgencyAgreement"> | string | null
+    formCode?: EnumCeaAgencyFormCodeWithAggregatesFilter<"CeaAgencyAgreement"> | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusWithAggregatesFilter<"CeaAgencyAgreement"> | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolWithAggregatesFilter<"CeaAgencyAgreement"> | boolean
+    renewalOrdinal?: StringNullableWithAggregatesFilter<"CeaAgencyAgreement"> | string | null
+    agreementDate?: DateTimeWithAggregatesFilter<"CeaAgencyAgreement"> | Date | string
+    commencementDate?: DateTimeNullableWithAggregatesFilter<"CeaAgencyAgreement"> | Date | string | null
+    expiryDate?: DateTimeNullableWithAggregatesFilter<"CeaAgencyAgreement"> | Date | string | null
+    payload?: JsonWithAggregatesFilter<"CeaAgencyAgreement">
+    salespersonSignature?: JsonNullableWithAggregatesFilter<"CeaAgencyAgreement">
+    clientSignatures?: JsonNullableWithAggregatesFilter<"CeaAgencyAgreement">
+    signingRound?: IntWithAggregatesFilter<"CeaAgencyAgreement"> | number
+    contentHash?: StringNullableWithAggregatesFilter<"CeaAgencyAgreement"> | string | null
+    pdfPath?: StringNullableWithAggregatesFilter<"CeaAgencyAgreement"> | string | null
+    sentAt?: DateTimeNullableWithAggregatesFilter<"CeaAgencyAgreement"> | Date | string | null
+    completedAt?: DateTimeNullableWithAggregatesFilter<"CeaAgencyAgreement"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"CeaAgencyAgreement"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"CeaAgencyAgreement"> | Date | string
+  }
+
+  export type CeaRentalChecklistWhereInput = {
+    AND?: CeaRentalChecklistWhereInput | CeaRentalChecklistWhereInput[]
+    OR?: CeaRentalChecklistWhereInput[]
+    NOT?: CeaRentalChecklistWhereInput | CeaRentalChecklistWhereInput[]
+    id?: StringFilter<"CeaRentalChecklist"> | string
+    tenancyId?: StringFilter<"CeaRentalChecklist"> | string
+    propertyId?: StringFilter<"CeaRentalChecklist"> | string
+    agentId?: StringFilter<"CeaRentalChecklist"> | string
+    agencyId?: StringNullableFilter<"CeaRentalChecklist"> | string | null
+    status?: EnumCeaDocumentStatusFilter<"CeaRentalChecklist"> | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFilter<"CeaRentalChecklist"> | boolean
+    hasForeigner?: BoolFilter<"CeaRentalChecklist"> | boolean
+    checks?: JsonFilter<"CeaRentalChecklist">
+    occupiers?: JsonFilter<"CeaRentalChecklist">
+    evidenceFiles?: JsonFilter<"CeaRentalChecklist">
+    landlordResSignature?: JsonNullableFilter<"CeaRentalChecklist">
+    tenantResSignature?: JsonNullableFilter<"CeaRentalChecklist">
+    landlordAcknowledgement?: JsonNullableFilter<"CeaRentalChecklist">
+    tenantAcknowledgement?: JsonNullableFilter<"CeaRentalChecklist">
+    signingRound?: IntFilter<"CeaRentalChecklist"> | number
+    contentHash?: StringNullableFilter<"CeaRentalChecklist"> | string | null
+    pdfPath?: StringNullableFilter<"CeaRentalChecklist"> | string | null
+    completedAt?: DateTimeNullableFilter<"CeaRentalChecklist"> | Date | string | null
+    createdAt?: DateTimeFilter<"CeaRentalChecklist"> | Date | string
+    updatedAt?: DateTimeFilter<"CeaRentalChecklist"> | Date | string
+    tenancy?: XOR<TenancyScalarRelationFilter, TenancyWhereInput>
+    property?: XOR<PropertyScalarRelationFilter, PropertyWhereInput>
+    agent?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    agency?: XOR<AgencyNullableScalarRelationFilter, AgencyWhereInput> | null
+  }
+
+  export type CeaRentalChecklistOrderByWithRelationInput = {
+    id?: SortOrder
+    tenancyId?: SortOrder
+    propertyId?: SortOrder
+    agentId?: SortOrder
+    agencyId?: SortOrderInput | SortOrder
+    status?: SortOrder
+    hasScSpr?: SortOrder
+    hasForeigner?: SortOrder
+    checks?: SortOrder
+    occupiers?: SortOrder
+    evidenceFiles?: SortOrder
+    landlordResSignature?: SortOrderInput | SortOrder
+    tenantResSignature?: SortOrderInput | SortOrder
+    landlordAcknowledgement?: SortOrderInput | SortOrder
+    tenantAcknowledgement?: SortOrderInput | SortOrder
+    signingRound?: SortOrder
+    contentHash?: SortOrderInput | SortOrder
+    pdfPath?: SortOrderInput | SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    tenancy?: TenancyOrderByWithRelationInput
+    property?: PropertyOrderByWithRelationInput
+    agent?: StakeholderOrderByWithRelationInput
+    agency?: AgencyOrderByWithRelationInput
+  }
+
+  export type CeaRentalChecklistWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    tenancyId?: string
+    AND?: CeaRentalChecklistWhereInput | CeaRentalChecklistWhereInput[]
+    OR?: CeaRentalChecklistWhereInput[]
+    NOT?: CeaRentalChecklistWhereInput | CeaRentalChecklistWhereInput[]
+    propertyId?: StringFilter<"CeaRentalChecklist"> | string
+    agentId?: StringFilter<"CeaRentalChecklist"> | string
+    agencyId?: StringNullableFilter<"CeaRentalChecklist"> | string | null
+    status?: EnumCeaDocumentStatusFilter<"CeaRentalChecklist"> | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFilter<"CeaRentalChecklist"> | boolean
+    hasForeigner?: BoolFilter<"CeaRentalChecklist"> | boolean
+    checks?: JsonFilter<"CeaRentalChecklist">
+    occupiers?: JsonFilter<"CeaRentalChecklist">
+    evidenceFiles?: JsonFilter<"CeaRentalChecklist">
+    landlordResSignature?: JsonNullableFilter<"CeaRentalChecklist">
+    tenantResSignature?: JsonNullableFilter<"CeaRentalChecklist">
+    landlordAcknowledgement?: JsonNullableFilter<"CeaRentalChecklist">
+    tenantAcknowledgement?: JsonNullableFilter<"CeaRentalChecklist">
+    signingRound?: IntFilter<"CeaRentalChecklist"> | number
+    contentHash?: StringNullableFilter<"CeaRentalChecklist"> | string | null
+    pdfPath?: StringNullableFilter<"CeaRentalChecklist"> | string | null
+    completedAt?: DateTimeNullableFilter<"CeaRentalChecklist"> | Date | string | null
+    createdAt?: DateTimeFilter<"CeaRentalChecklist"> | Date | string
+    updatedAt?: DateTimeFilter<"CeaRentalChecklist"> | Date | string
+    tenancy?: XOR<TenancyScalarRelationFilter, TenancyWhereInput>
+    property?: XOR<PropertyScalarRelationFilter, PropertyWhereInput>
+    agent?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    agency?: XOR<AgencyNullableScalarRelationFilter, AgencyWhereInput> | null
+  }, "id" | "tenancyId">
+
+  export type CeaRentalChecklistOrderByWithAggregationInput = {
+    id?: SortOrder
+    tenancyId?: SortOrder
+    propertyId?: SortOrder
+    agentId?: SortOrder
+    agencyId?: SortOrderInput | SortOrder
+    status?: SortOrder
+    hasScSpr?: SortOrder
+    hasForeigner?: SortOrder
+    checks?: SortOrder
+    occupiers?: SortOrder
+    evidenceFiles?: SortOrder
+    landlordResSignature?: SortOrderInput | SortOrder
+    tenantResSignature?: SortOrderInput | SortOrder
+    landlordAcknowledgement?: SortOrderInput | SortOrder
+    tenantAcknowledgement?: SortOrderInput | SortOrder
+    signingRound?: SortOrder
+    contentHash?: SortOrderInput | SortOrder
+    pdfPath?: SortOrderInput | SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: CeaRentalChecklistCountOrderByAggregateInput
+    _avg?: CeaRentalChecklistAvgOrderByAggregateInput
+    _max?: CeaRentalChecklistMaxOrderByAggregateInput
+    _min?: CeaRentalChecklistMinOrderByAggregateInput
+    _sum?: CeaRentalChecklistSumOrderByAggregateInput
+  }
+
+  export type CeaRentalChecklistScalarWhereWithAggregatesInput = {
+    AND?: CeaRentalChecklistScalarWhereWithAggregatesInput | CeaRentalChecklistScalarWhereWithAggregatesInput[]
+    OR?: CeaRentalChecklistScalarWhereWithAggregatesInput[]
+    NOT?: CeaRentalChecklistScalarWhereWithAggregatesInput | CeaRentalChecklistScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CeaRentalChecklist"> | string
+    tenancyId?: StringWithAggregatesFilter<"CeaRentalChecklist"> | string
+    propertyId?: StringWithAggregatesFilter<"CeaRentalChecklist"> | string
+    agentId?: StringWithAggregatesFilter<"CeaRentalChecklist"> | string
+    agencyId?: StringNullableWithAggregatesFilter<"CeaRentalChecklist"> | string | null
+    status?: EnumCeaDocumentStatusWithAggregatesFilter<"CeaRentalChecklist"> | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolWithAggregatesFilter<"CeaRentalChecklist"> | boolean
+    hasForeigner?: BoolWithAggregatesFilter<"CeaRentalChecklist"> | boolean
+    checks?: JsonWithAggregatesFilter<"CeaRentalChecklist">
+    occupiers?: JsonWithAggregatesFilter<"CeaRentalChecklist">
+    evidenceFiles?: JsonWithAggregatesFilter<"CeaRentalChecklist">
+    landlordResSignature?: JsonNullableWithAggregatesFilter<"CeaRentalChecklist">
+    tenantResSignature?: JsonNullableWithAggregatesFilter<"CeaRentalChecklist">
+    landlordAcknowledgement?: JsonNullableWithAggregatesFilter<"CeaRentalChecklist">
+    tenantAcknowledgement?: JsonNullableWithAggregatesFilter<"CeaRentalChecklist">
+    signingRound?: IntWithAggregatesFilter<"CeaRentalChecklist"> | number
+    contentHash?: StringNullableWithAggregatesFilter<"CeaRentalChecklist"> | string | null
+    pdfPath?: StringNullableWithAggregatesFilter<"CeaRentalChecklist"> | string | null
+    completedAt?: DateTimeNullableWithAggregatesFilter<"CeaRentalChecklist"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"CeaRentalChecklist"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"CeaRentalChecklist"> | Date | string
   }
 
   export type MarketingAssetWhereInput = {
@@ -119171,6 +124262,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -119239,6 +124332,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -119307,6 +124402,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -119375,6 +124472,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -119628,6 +124727,8 @@ export namespace Prisma {
     subscription?: SubscriptionCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionCreateNestedManyWithoutReportAgencyInput
     cddCases?: CddCaseCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgencyInput
     properties?: PropertyCreateNestedManyWithoutAgencyInput
   }
 
@@ -119643,6 +124744,8 @@ export namespace Prisma {
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgencyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgencyInput
     properties?: PropertyUncheckedCreateNestedManyWithoutAgencyInput
   }
 
@@ -119658,6 +124761,8 @@ export namespace Prisma {
     subscription?: SubscriptionUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUpdateManyWithoutReportAgencyNestedInput
     cddCases?: CddCaseUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUpdateManyWithoutAgencyNestedInput
   }
 
@@ -119673,6 +124778,8 @@ export namespace Prisma {
     subscription?: SubscriptionUncheckedUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgencyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUncheckedUpdateManyWithoutAgencyNestedInput
   }
 
@@ -120546,6 +125653,8 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
@@ -120576,6 +125685,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
@@ -120606,6 +125717,8 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
@@ -120636,6 +125749,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
@@ -120933,6 +126048,7 @@ export namespace Prisma {
     defectWindowDays?: number
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutTenanciesInput
@@ -120948,6 +126064,8 @@ export namespace Prisma {
     renewedFrom?: TenancyCreateNestedOneWithoutRenewedAsInput
     renewedAs?: TenancyCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyUncheckedCreateInput = {
@@ -120970,6 +126088,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     inspections?: InspectionUncheckedCreateNestedManyWithoutTenancyInput
@@ -120979,6 +126098,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutTenancyInput
     renewedAs?: TenancyUncheckedCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyUpdateInput = {
@@ -120995,6 +126116,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutTenanciesNestedInput
@@ -121010,6 +126132,8 @@ export namespace Prisma {
     renewedFrom?: TenancyUpdateOneWithoutRenewedAsNestedInput
     renewedAs?: TenancyUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateInput = {
@@ -121032,6 +126156,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inspections?: InspectionUncheckedUpdateManyWithoutTenancyNestedInput
@@ -121041,6 +126166,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutTenancyNestedInput
     renewedAs?: TenancyUncheckedUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyCreateManyInput = {
@@ -121063,6 +126190,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -121081,6 +126209,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -121105,6 +126234,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -124960,6 +130090,8 @@ export namespace Prisma {
   export type CddCaseCreateInput = {
     id?: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     country?: string
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
@@ -124985,6 +130117,8 @@ export namespace Prisma {
     agentId: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     propertyId?: string | null
     tenancyId?: string | null
     agencyId?: string | null
@@ -125006,6 +130140,8 @@ export namespace Prisma {
   export type CddCaseUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
@@ -125031,6 +130167,8 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     propertyId?: NullableStringFieldUpdateOperationsInput | string | null
     tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -125054,6 +130192,8 @@ export namespace Prisma {
     agentId: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     propertyId?: string | null
     tenancyId?: string | null
     agencyId?: string | null
@@ -125070,6 +130210,8 @@ export namespace Prisma {
   export type CddCaseUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
@@ -125085,6 +130227,8 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     propertyId?: NullableStringFieldUpdateOperationsInput | string | null
     tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -125107,6 +130251,11 @@ export namespace Prisma {
     nationality: string
     dateOfBirth?: Date | string | null
     address: string
+    occupation?: string | null
+    actingCapacity?: $Enums.CddActingCapacity
+    onBehalfOfDetails?: NullableJsonNullValueInput | InputJsonValue
+    entityDetails?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatureDataUrl?: string | null
     pepDeclared: boolean
     pepDetails?: string | null
     submittedById: string
@@ -125127,6 +130276,11 @@ export namespace Prisma {
     nationality: string
     dateOfBirth?: Date | string | null
     address: string
+    occupation?: string | null
+    actingCapacity?: $Enums.CddActingCapacity
+    onBehalfOfDetails?: NullableJsonNullValueInput | InputJsonValue
+    entityDetails?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatureDataUrl?: string | null
     pepDeclared: boolean
     pepDetails?: string | null
     submittedById: string
@@ -125145,6 +130299,11 @@ export namespace Prisma {
     nationality?: StringFieldUpdateOperationsInput | string
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: StringFieldUpdateOperationsInput | string
+    occupation?: NullableStringFieldUpdateOperationsInput | string | null
+    actingCapacity?: EnumCddActingCapacityFieldUpdateOperationsInput | $Enums.CddActingCapacity
+    onBehalfOfDetails?: NullableJsonNullValueInput | InputJsonValue
+    entityDetails?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
     pepDetails?: NullableStringFieldUpdateOperationsInput | string | null
     submittedById?: StringFieldUpdateOperationsInput | string
@@ -125165,6 +130324,11 @@ export namespace Prisma {
     nationality?: StringFieldUpdateOperationsInput | string
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: StringFieldUpdateOperationsInput | string
+    occupation?: NullableStringFieldUpdateOperationsInput | string | null
+    actingCapacity?: EnumCddActingCapacityFieldUpdateOperationsInput | $Enums.CddActingCapacity
+    onBehalfOfDetails?: NullableJsonNullValueInput | InputJsonValue
+    entityDetails?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
     pepDetails?: NullableStringFieldUpdateOperationsInput | string | null
     submittedById?: StringFieldUpdateOperationsInput | string
@@ -125184,6 +130348,11 @@ export namespace Prisma {
     nationality: string
     dateOfBirth?: Date | string | null
     address: string
+    occupation?: string | null
+    actingCapacity?: $Enums.CddActingCapacity
+    onBehalfOfDetails?: NullableJsonNullValueInput | InputJsonValue
+    entityDetails?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatureDataUrl?: string | null
     pepDeclared: boolean
     pepDetails?: string | null
     submittedById: string
@@ -125202,6 +130371,11 @@ export namespace Prisma {
     nationality?: StringFieldUpdateOperationsInput | string
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: StringFieldUpdateOperationsInput | string
+    occupation?: NullableStringFieldUpdateOperationsInput | string | null
+    actingCapacity?: EnumCddActingCapacityFieldUpdateOperationsInput | $Enums.CddActingCapacity
+    onBehalfOfDetails?: NullableJsonNullValueInput | InputJsonValue
+    entityDetails?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
     pepDetails?: NullableStringFieldUpdateOperationsInput | string | null
     submittedById?: StringFieldUpdateOperationsInput | string
@@ -125221,6 +130395,11 @@ export namespace Prisma {
     nationality?: StringFieldUpdateOperationsInput | string
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: StringFieldUpdateOperationsInput | string
+    occupation?: NullableStringFieldUpdateOperationsInput | string | null
+    actingCapacity?: EnumCddActingCapacityFieldUpdateOperationsInput | $Enums.CddActingCapacity
+    onBehalfOfDetails?: NullableJsonNullValueInput | InputJsonValue
+    entityDetails?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
     pepDetails?: NullableStringFieldUpdateOperationsInput | string | null
     submittedById?: StringFieldUpdateOperationsInput | string
@@ -125510,6 +130689,10 @@ export namespace Prisma {
   export type CddRiskAssessmentCreateInput = {
     checklistVersion: string
     answers: JsonNullValueInput | InputJsonValue
+    redFlags?: NullableJsonNullValueInput | InputJsonValue
+    enhancedDetails?: NullableJsonNullValueInput | InputJsonValue
+    ongoingReview?: NullableJsonNullValueInput | InputJsonValue
+    resSignatureDataUrl?: string | null
     level: $Enums.CddRiskLevel
     assessedById: string
     assessedAt?: Date | string
@@ -125522,6 +130705,10 @@ export namespace Prisma {
     caseId: string
     checklistVersion: string
     answers: JsonNullValueInput | InputJsonValue
+    redFlags?: NullableJsonNullValueInput | InputJsonValue
+    enhancedDetails?: NullableJsonNullValueInput | InputJsonValue
+    ongoingReview?: NullableJsonNullValueInput | InputJsonValue
+    resSignatureDataUrl?: string | null
     level: $Enums.CddRiskLevel
     assessedById: string
     assessedAt?: Date | string
@@ -125532,6 +130719,10 @@ export namespace Prisma {
   export type CddRiskAssessmentUpdateInput = {
     checklistVersion?: StringFieldUpdateOperationsInput | string
     answers?: JsonNullValueInput | InputJsonValue
+    redFlags?: NullableJsonNullValueInput | InputJsonValue
+    enhancedDetails?: NullableJsonNullValueInput | InputJsonValue
+    ongoingReview?: NullableJsonNullValueInput | InputJsonValue
+    resSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     level?: EnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel
     assessedById?: StringFieldUpdateOperationsInput | string
     assessedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -125544,6 +130735,10 @@ export namespace Prisma {
     caseId?: StringFieldUpdateOperationsInput | string
     checklistVersion?: StringFieldUpdateOperationsInput | string
     answers?: JsonNullValueInput | InputJsonValue
+    redFlags?: NullableJsonNullValueInput | InputJsonValue
+    enhancedDetails?: NullableJsonNullValueInput | InputJsonValue
+    ongoingReview?: NullableJsonNullValueInput | InputJsonValue
+    resSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     level?: EnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel
     assessedById?: StringFieldUpdateOperationsInput | string
     assessedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -125555,6 +130750,10 @@ export namespace Prisma {
     caseId: string
     checklistVersion: string
     answers: JsonNullValueInput | InputJsonValue
+    redFlags?: NullableJsonNullValueInput | InputJsonValue
+    enhancedDetails?: NullableJsonNullValueInput | InputJsonValue
+    ongoingReview?: NullableJsonNullValueInput | InputJsonValue
+    resSignatureDataUrl?: string | null
     level: $Enums.CddRiskLevel
     assessedById: string
     assessedAt?: Date | string
@@ -125565,6 +130764,10 @@ export namespace Prisma {
   export type CddRiskAssessmentUpdateManyMutationInput = {
     checklistVersion?: StringFieldUpdateOperationsInput | string
     answers?: JsonNullValueInput | InputJsonValue
+    redFlags?: NullableJsonNullValueInput | InputJsonValue
+    enhancedDetails?: NullableJsonNullValueInput | InputJsonValue
+    ongoingReview?: NullableJsonNullValueInput | InputJsonValue
+    resSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     level?: EnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel
     assessedById?: StringFieldUpdateOperationsInput | string
     assessedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -125576,6 +130779,10 @@ export namespace Prisma {
     caseId?: StringFieldUpdateOperationsInput | string
     checklistVersion?: StringFieldUpdateOperationsInput | string
     answers?: JsonNullValueInput | InputJsonValue
+    redFlags?: NullableJsonNullValueInput | InputJsonValue
+    enhancedDetails?: NullableJsonNullValueInput | InputJsonValue
+    ongoingReview?: NullableJsonNullValueInput | InputJsonValue
+    resSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     level?: EnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel
     assessedById?: StringFieldUpdateOperationsInput | string
     assessedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -125713,6 +130920,411 @@ export namespace Prisma {
     entryCount?: IntFieldUpdateOperationsInput | number
     entries?: JsonNullValueInput | InputJsonValue
     fetchedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DilisenseCacheCreateInput = {
+    queryHash: string
+    normalizedName: string
+    dobIso?: string | null
+    entries: JsonNullValueInput | InputJsonValue
+    checksum: string
+    fetchedAt?: Date | string
+    expiresAt: Date | string
+  }
+
+  export type DilisenseCacheUncheckedCreateInput = {
+    queryHash: string
+    normalizedName: string
+    dobIso?: string | null
+    entries: JsonNullValueInput | InputJsonValue
+    checksum: string
+    fetchedAt?: Date | string
+    expiresAt: Date | string
+  }
+
+  export type DilisenseCacheUpdateInput = {
+    queryHash?: StringFieldUpdateOperationsInput | string
+    normalizedName?: StringFieldUpdateOperationsInput | string
+    dobIso?: NullableStringFieldUpdateOperationsInput | string | null
+    entries?: JsonNullValueInput | InputJsonValue
+    checksum?: StringFieldUpdateOperationsInput | string
+    fetchedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DilisenseCacheUncheckedUpdateInput = {
+    queryHash?: StringFieldUpdateOperationsInput | string
+    normalizedName?: StringFieldUpdateOperationsInput | string
+    dobIso?: NullableStringFieldUpdateOperationsInput | string | null
+    entries?: JsonNullValueInput | InputJsonValue
+    checksum?: StringFieldUpdateOperationsInput | string
+    fetchedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DilisenseCacheCreateManyInput = {
+    queryHash: string
+    normalizedName: string
+    dobIso?: string | null
+    entries: JsonNullValueInput | InputJsonValue
+    checksum: string
+    fetchedAt?: Date | string
+    expiresAt: Date | string
+  }
+
+  export type DilisenseCacheUpdateManyMutationInput = {
+    queryHash?: StringFieldUpdateOperationsInput | string
+    normalizedName?: StringFieldUpdateOperationsInput | string
+    dobIso?: NullableStringFieldUpdateOperationsInput | string | null
+    entries?: JsonNullValueInput | InputJsonValue
+    checksum?: StringFieldUpdateOperationsInput | string
+    fetchedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DilisenseCacheUncheckedUpdateManyInput = {
+    queryHash?: StringFieldUpdateOperationsInput | string
+    normalizedName?: StringFieldUpdateOperationsInput | string
+    dobIso?: NullableStringFieldUpdateOperationsInput | string | null
+    entries?: JsonNullValueInput | InputJsonValue
+    checksum?: StringFieldUpdateOperationsInput | string
+    fetchedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaAgencyAgreementCreateInput = {
+    id?: string
+    formCode: $Enums.CeaAgencyFormCode
+    status?: $Enums.CeaDocumentStatus
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: string | null
+    agreementDate: Date | string
+    commencementDate?: Date | string | null
+    expiryDate?: Date | string | null
+    payload: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    sentAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tenancy?: TenancyCreateNestedOneWithoutCeaAgencyAgreementsInput
+    property: PropertyCreateNestedOneWithoutCeaAgencyAgreementsInput
+    agent: StakeholderCreateNestedOneWithoutCeaAgencyAgreementsInput
+    agency?: AgencyCreateNestedOneWithoutCeaAgencyAgreementsInput
+  }
+
+  export type CeaAgencyAgreementUncheckedCreateInput = {
+    id?: string
+    tenancyId?: string | null
+    propertyId: string
+    agentId: string
+    agencyId?: string | null
+    formCode: $Enums.CeaAgencyFormCode
+    status?: $Enums.CeaDocumentStatus
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: string | null
+    agreementDate: Date | string
+    commencementDate?: Date | string | null
+    expiryDate?: Date | string | null
+    payload: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    sentAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaAgencyAgreementUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tenancy?: TenancyUpdateOneWithoutCeaAgencyAgreementsNestedInput
+    property?: PropertyUpdateOneRequiredWithoutCeaAgencyAgreementsNestedInput
+    agent?: StakeholderUpdateOneRequiredWithoutCeaAgencyAgreementsNestedInput
+    agency?: AgencyUpdateOneWithoutCeaAgencyAgreementsNestedInput
+  }
+
+  export type CeaAgencyAgreementUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaAgencyAgreementCreateManyInput = {
+    id?: string
+    tenancyId?: string | null
+    propertyId: string
+    agentId: string
+    agencyId?: string | null
+    formCode: $Enums.CeaAgencyFormCode
+    status?: $Enums.CeaDocumentStatus
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: string | null
+    agreementDate: Date | string
+    commencementDate?: Date | string | null
+    expiryDate?: Date | string | null
+    payload: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    sentAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaAgencyAgreementUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaAgencyAgreementUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaRentalChecklistCreateInput = {
+    id?: string
+    status?: $Enums.CeaDocumentStatus
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks: JsonNullValueInput | InputJsonValue
+    occupiers: JsonNullValueInput | InputJsonValue
+    evidenceFiles: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tenancy: TenancyCreateNestedOneWithoutCeaRentalChecklistInput
+    property: PropertyCreateNestedOneWithoutCeaRentalChecklistsInput
+    agent: StakeholderCreateNestedOneWithoutCeaRentalChecklistsInput
+    agency?: AgencyCreateNestedOneWithoutCeaRentalChecklistsInput
+  }
+
+  export type CeaRentalChecklistUncheckedCreateInput = {
+    id?: string
+    tenancyId: string
+    propertyId: string
+    agentId: string
+    agencyId?: string | null
+    status?: $Enums.CeaDocumentStatus
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks: JsonNullValueInput | InputJsonValue
+    occupiers: JsonNullValueInput | InputJsonValue
+    evidenceFiles: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaRentalChecklistUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFieldUpdateOperationsInput | boolean
+    hasForeigner?: BoolFieldUpdateOperationsInput | boolean
+    checks?: JsonNullValueInput | InputJsonValue
+    occupiers?: JsonNullValueInput | InputJsonValue
+    evidenceFiles?: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tenancy?: TenancyUpdateOneRequiredWithoutCeaRentalChecklistNestedInput
+    property?: PropertyUpdateOneRequiredWithoutCeaRentalChecklistsNestedInput
+    agent?: StakeholderUpdateOneRequiredWithoutCeaRentalChecklistsNestedInput
+    agency?: AgencyUpdateOneWithoutCeaRentalChecklistsNestedInput
+  }
+
+  export type CeaRentalChecklistUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFieldUpdateOperationsInput | boolean
+    hasForeigner?: BoolFieldUpdateOperationsInput | boolean
+    checks?: JsonNullValueInput | InputJsonValue
+    occupiers?: JsonNullValueInput | InputJsonValue
+    evidenceFiles?: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaRentalChecklistCreateManyInput = {
+    id?: string
+    tenancyId: string
+    propertyId: string
+    agentId: string
+    agencyId?: string | null
+    status?: $Enums.CeaDocumentStatus
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks: JsonNullValueInput | InputJsonValue
+    occupiers: JsonNullValueInput | InputJsonValue
+    evidenceFiles: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaRentalChecklistUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFieldUpdateOperationsInput | boolean
+    hasForeigner?: BoolFieldUpdateOperationsInput | boolean
+    checks?: JsonNullValueInput | InputJsonValue
+    occupiers?: JsonNullValueInput | InputJsonValue
+    evidenceFiles?: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaRentalChecklistUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFieldUpdateOperationsInput | boolean
+    hasForeigner?: BoolFieldUpdateOperationsInput | boolean
+    checks?: JsonNullValueInput | InputJsonValue
+    occupiers?: JsonNullValueInput | InputJsonValue
+    evidenceFiles?: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type MarketingAssetCreateInput = {
@@ -127528,6 +133140,18 @@ export namespace Prisma {
     none?: CddCaseWhereInput
   }
 
+  export type CeaAgencyAgreementListRelationFilter = {
+    every?: CeaAgencyAgreementWhereInput
+    some?: CeaAgencyAgreementWhereInput
+    none?: CeaAgencyAgreementWhereInput
+  }
+
+  export type CeaRentalChecklistListRelationFilter = {
+    every?: CeaRentalChecklistWhereInput
+    some?: CeaRentalChecklistWhereInput
+    none?: CeaRentalChecklistWhereInput
+  }
+
   export type MarketingAssetListRelationFilter = {
     every?: MarketingAssetWhereInput
     some?: MarketingAssetWhereInput
@@ -127701,6 +133325,14 @@ export namespace Prisma {
   }
 
   export type CddCaseOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type CeaAgencyAgreementOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type CeaRentalChecklistOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -128939,6 +134571,11 @@ export namespace Prisma {
     isNot?: TenancyWhereInput | null
   }
 
+  export type CeaRentalChecklistNullableScalarRelationFilter = {
+    is?: CeaRentalChecklistWhereInput | null
+    isNot?: CeaRentalChecklistWhereInput | null
+  }
+
   export type TenancyCountOrderByAggregateInput = {
     id?: SortOrder
     propertyId?: SortOrder
@@ -128959,6 +134596,7 @@ export namespace Prisma {
     renewalDecision?: SortOrder
     renewalSnoozedUntil?: SortOrder
     renewedFromId?: SortOrder
+    isRenewal?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -128989,6 +134627,7 @@ export namespace Prisma {
     renewalDecision?: SortOrder
     renewalSnoozedUntil?: SortOrder
     renewedFromId?: SortOrder
+    isRenewal?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -129012,6 +134651,7 @@ export namespace Prisma {
     renewalDecision?: SortOrder
     renewalSnoozedUntil?: SortOrder
     renewedFromId?: SortOrder
+    isRenewal?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -131831,6 +137471,13 @@ export namespace Prisma {
     not?: NestedEnumCddClientRoleFilter<$PrismaModel> | $Enums.CddClientRole
   }
 
+  export type EnumCddPartyRelationFilter<$PrismaModel = never> = {
+    equals?: $Enums.CddPartyRelation | EnumCddPartyRelationFieldRefInput<$PrismaModel>
+    in?: $Enums.CddPartyRelation[] | ListEnumCddPartyRelationFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CddPartyRelation[] | ListEnumCddPartyRelationFieldRefInput<$PrismaModel>
+    not?: NestedEnumCddPartyRelationFilter<$PrismaModel> | $Enums.CddPartyRelation
+  }
+
   export type EnumCddStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.CddStatus | EnumCddStatusFieldRefInput<$PrismaModel>
     in?: $Enums.CddStatus[] | ListEnumCddStatusFieldRefInput<$PrismaModel>
@@ -131895,6 +137542,8 @@ export namespace Prisma {
     agentId?: SortOrder
     clientId?: SortOrder
     clientRole?: SortOrder
+    partyRelation?: SortOrder
+    renewedFromCaseId?: SortOrder
     propertyId?: SortOrder
     tenancyId?: SortOrder
     agencyId?: SortOrder
@@ -131917,6 +137566,8 @@ export namespace Prisma {
     agentId?: SortOrder
     clientId?: SortOrder
     clientRole?: SortOrder
+    partyRelation?: SortOrder
+    renewedFromCaseId?: SortOrder
     propertyId?: SortOrder
     tenancyId?: SortOrder
     agencyId?: SortOrder
@@ -131935,6 +137586,8 @@ export namespace Prisma {
     agentId?: SortOrder
     clientId?: SortOrder
     clientRole?: SortOrder
+    partyRelation?: SortOrder
+    renewedFromCaseId?: SortOrder
     propertyId?: SortOrder
     tenancyId?: SortOrder
     agencyId?: SortOrder
@@ -131960,6 +137613,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumCddClientRoleFilter<$PrismaModel>
     _max?: NestedEnumCddClientRoleFilter<$PrismaModel>
+  }
+
+  export type EnumCddPartyRelationWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CddPartyRelation | EnumCddPartyRelationFieldRefInput<$PrismaModel>
+    in?: $Enums.CddPartyRelation[] | ListEnumCddPartyRelationFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CddPartyRelation[] | ListEnumCddPartyRelationFieldRefInput<$PrismaModel>
+    not?: NestedEnumCddPartyRelationWithAggregatesFilter<$PrismaModel> | $Enums.CddPartyRelation
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumCddPartyRelationFilter<$PrismaModel>
+    _max?: NestedEnumCddPartyRelationFilter<$PrismaModel>
   }
 
   export type EnumCddStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -131989,6 +137652,13 @@ export namespace Prisma {
     not?: NestedEnumCddIdTypeFilter<$PrismaModel> | $Enums.CddIdType
   }
 
+  export type EnumCddActingCapacityFilter<$PrismaModel = never> = {
+    equals?: $Enums.CddActingCapacity | EnumCddActingCapacityFieldRefInput<$PrismaModel>
+    in?: $Enums.CddActingCapacity[] | ListEnumCddActingCapacityFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CddActingCapacity[] | ListEnumCddActingCapacityFieldRefInput<$PrismaModel>
+    not?: NestedEnumCddActingCapacityFilter<$PrismaModel> | $Enums.CddActingCapacity
+  }
+
   export type CddCaseScalarRelationFilter = {
     is?: CddCaseWhereInput
     isNot?: CddCaseWhereInput
@@ -132004,6 +137674,11 @@ export namespace Prisma {
     nationality?: SortOrder
     dateOfBirth?: SortOrder
     address?: SortOrder
+    occupation?: SortOrder
+    actingCapacity?: SortOrder
+    onBehalfOfDetails?: SortOrder
+    entityDetails?: SortOrder
+    clientSignatureDataUrl?: SortOrder
     pepDeclared?: SortOrder
     pepDetails?: SortOrder
     submittedById?: SortOrder
@@ -132023,6 +137698,9 @@ export namespace Prisma {
     nationality?: SortOrder
     dateOfBirth?: SortOrder
     address?: SortOrder
+    occupation?: SortOrder
+    actingCapacity?: SortOrder
+    clientSignatureDataUrl?: SortOrder
     pepDeclared?: SortOrder
     pepDetails?: SortOrder
     submittedById?: SortOrder
@@ -132042,6 +137720,9 @@ export namespace Prisma {
     nationality?: SortOrder
     dateOfBirth?: SortOrder
     address?: SortOrder
+    occupation?: SortOrder
+    actingCapacity?: SortOrder
+    clientSignatureDataUrl?: SortOrder
     pepDeclared?: SortOrder
     pepDetails?: SortOrder
     submittedById?: SortOrder
@@ -132059,6 +137740,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumCddIdTypeFilter<$PrismaModel>
     _max?: NestedEnumCddIdTypeFilter<$PrismaModel>
+  }
+
+  export type EnumCddActingCapacityWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CddActingCapacity | EnumCddActingCapacityFieldRefInput<$PrismaModel>
+    in?: $Enums.CddActingCapacity[] | ListEnumCddActingCapacityFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CddActingCapacity[] | ListEnumCddActingCapacityFieldRefInput<$PrismaModel>
+    not?: NestedEnumCddActingCapacityWithAggregatesFilter<$PrismaModel> | $Enums.CddActingCapacity
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumCddActingCapacityFilter<$PrismaModel>
+    _max?: NestedEnumCddActingCapacityFilter<$PrismaModel>
   }
 
   export type CddBeneficialOwnerCountOrderByAggregateInput = {
@@ -132263,6 +137954,10 @@ export namespace Prisma {
     caseId?: SortOrder
     checklistVersion?: SortOrder
     answers?: SortOrder
+    redFlags?: SortOrder
+    enhancedDetails?: SortOrder
+    ongoingReview?: SortOrder
+    resSignatureDataUrl?: SortOrder
     level?: SortOrder
     assessedById?: SortOrder
     assessedAt?: SortOrder
@@ -132273,6 +137968,7 @@ export namespace Prisma {
   export type CddRiskAssessmentMaxOrderByAggregateInput = {
     caseId?: SortOrder
     checklistVersion?: SortOrder
+    resSignatureDataUrl?: SortOrder
     level?: SortOrder
     assessedById?: SortOrder
     assessedAt?: SortOrder
@@ -132283,6 +137979,7 @@ export namespace Prisma {
   export type CddRiskAssessmentMinOrderByAggregateInput = {
     caseId?: SortOrder
     checklistVersion?: SortOrder
+    resSignatureDataUrl?: SortOrder
     level?: SortOrder
     assessedById?: SortOrder
     assessedAt?: SortOrder
@@ -132364,6 +138061,211 @@ export namespace Prisma {
 
   export type SanctionsListSumOrderByAggregateInput = {
     entryCount?: SortOrder
+  }
+
+  export type DilisenseCacheCountOrderByAggregateInput = {
+    queryHash?: SortOrder
+    normalizedName?: SortOrder
+    dobIso?: SortOrder
+    entries?: SortOrder
+    checksum?: SortOrder
+    fetchedAt?: SortOrder
+    expiresAt?: SortOrder
+  }
+
+  export type DilisenseCacheMaxOrderByAggregateInput = {
+    queryHash?: SortOrder
+    normalizedName?: SortOrder
+    dobIso?: SortOrder
+    checksum?: SortOrder
+    fetchedAt?: SortOrder
+    expiresAt?: SortOrder
+  }
+
+  export type DilisenseCacheMinOrderByAggregateInput = {
+    queryHash?: SortOrder
+    normalizedName?: SortOrder
+    dobIso?: SortOrder
+    checksum?: SortOrder
+    fetchedAt?: SortOrder
+    expiresAt?: SortOrder
+  }
+
+  export type EnumCeaAgencyFormCodeFilter<$PrismaModel = never> = {
+    equals?: $Enums.CeaAgencyFormCode | EnumCeaAgencyFormCodeFieldRefInput<$PrismaModel>
+    in?: $Enums.CeaAgencyFormCode[] | ListEnumCeaAgencyFormCodeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CeaAgencyFormCode[] | ListEnumCeaAgencyFormCodeFieldRefInput<$PrismaModel>
+    not?: NestedEnumCeaAgencyFormCodeFilter<$PrismaModel> | $Enums.CeaAgencyFormCode
+  }
+
+  export type EnumCeaDocumentStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.CeaDocumentStatus | EnumCeaDocumentStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.CeaDocumentStatus[] | ListEnumCeaDocumentStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CeaDocumentStatus[] | ListEnumCeaDocumentStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumCeaDocumentStatusFilter<$PrismaModel> | $Enums.CeaDocumentStatus
+  }
+
+  export type CeaAgencyAgreementCountOrderByAggregateInput = {
+    id?: SortOrder
+    tenancyId?: SortOrder
+    propertyId?: SortOrder
+    agentId?: SortOrder
+    agencyId?: SortOrder
+    formCode?: SortOrder
+    status?: SortOrder
+    isRenewalAgreement?: SortOrder
+    renewalOrdinal?: SortOrder
+    agreementDate?: SortOrder
+    commencementDate?: SortOrder
+    expiryDate?: SortOrder
+    payload?: SortOrder
+    salespersonSignature?: SortOrder
+    clientSignatures?: SortOrder
+    signingRound?: SortOrder
+    contentHash?: SortOrder
+    pdfPath?: SortOrder
+    sentAt?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CeaAgencyAgreementAvgOrderByAggregateInput = {
+    signingRound?: SortOrder
+  }
+
+  export type CeaAgencyAgreementMaxOrderByAggregateInput = {
+    id?: SortOrder
+    tenancyId?: SortOrder
+    propertyId?: SortOrder
+    agentId?: SortOrder
+    agencyId?: SortOrder
+    formCode?: SortOrder
+    status?: SortOrder
+    isRenewalAgreement?: SortOrder
+    renewalOrdinal?: SortOrder
+    agreementDate?: SortOrder
+    commencementDate?: SortOrder
+    expiryDate?: SortOrder
+    signingRound?: SortOrder
+    contentHash?: SortOrder
+    pdfPath?: SortOrder
+    sentAt?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CeaAgencyAgreementMinOrderByAggregateInput = {
+    id?: SortOrder
+    tenancyId?: SortOrder
+    propertyId?: SortOrder
+    agentId?: SortOrder
+    agencyId?: SortOrder
+    formCode?: SortOrder
+    status?: SortOrder
+    isRenewalAgreement?: SortOrder
+    renewalOrdinal?: SortOrder
+    agreementDate?: SortOrder
+    commencementDate?: SortOrder
+    expiryDate?: SortOrder
+    signingRound?: SortOrder
+    contentHash?: SortOrder
+    pdfPath?: SortOrder
+    sentAt?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CeaAgencyAgreementSumOrderByAggregateInput = {
+    signingRound?: SortOrder
+  }
+
+  export type EnumCeaAgencyFormCodeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CeaAgencyFormCode | EnumCeaAgencyFormCodeFieldRefInput<$PrismaModel>
+    in?: $Enums.CeaAgencyFormCode[] | ListEnumCeaAgencyFormCodeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CeaAgencyFormCode[] | ListEnumCeaAgencyFormCodeFieldRefInput<$PrismaModel>
+    not?: NestedEnumCeaAgencyFormCodeWithAggregatesFilter<$PrismaModel> | $Enums.CeaAgencyFormCode
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumCeaAgencyFormCodeFilter<$PrismaModel>
+    _max?: NestedEnumCeaAgencyFormCodeFilter<$PrismaModel>
+  }
+
+  export type EnumCeaDocumentStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CeaDocumentStatus | EnumCeaDocumentStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.CeaDocumentStatus[] | ListEnumCeaDocumentStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CeaDocumentStatus[] | ListEnumCeaDocumentStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumCeaDocumentStatusWithAggregatesFilter<$PrismaModel> | $Enums.CeaDocumentStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumCeaDocumentStatusFilter<$PrismaModel>
+    _max?: NestedEnumCeaDocumentStatusFilter<$PrismaModel>
+  }
+
+  export type CeaRentalChecklistCountOrderByAggregateInput = {
+    id?: SortOrder
+    tenancyId?: SortOrder
+    propertyId?: SortOrder
+    agentId?: SortOrder
+    agencyId?: SortOrder
+    status?: SortOrder
+    hasScSpr?: SortOrder
+    hasForeigner?: SortOrder
+    checks?: SortOrder
+    occupiers?: SortOrder
+    evidenceFiles?: SortOrder
+    landlordResSignature?: SortOrder
+    tenantResSignature?: SortOrder
+    landlordAcknowledgement?: SortOrder
+    tenantAcknowledgement?: SortOrder
+    signingRound?: SortOrder
+    contentHash?: SortOrder
+    pdfPath?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CeaRentalChecklistAvgOrderByAggregateInput = {
+    signingRound?: SortOrder
+  }
+
+  export type CeaRentalChecklistMaxOrderByAggregateInput = {
+    id?: SortOrder
+    tenancyId?: SortOrder
+    propertyId?: SortOrder
+    agentId?: SortOrder
+    agencyId?: SortOrder
+    status?: SortOrder
+    hasScSpr?: SortOrder
+    hasForeigner?: SortOrder
+    signingRound?: SortOrder
+    contentHash?: SortOrder
+    pdfPath?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CeaRentalChecklistMinOrderByAggregateInput = {
+    id?: SortOrder
+    tenancyId?: SortOrder
+    propertyId?: SortOrder
+    agentId?: SortOrder
+    agencyId?: SortOrder
+    status?: SortOrder
+    hasScSpr?: SortOrder
+    hasForeigner?: SortOrder
+    signingRound?: SortOrder
+    contentHash?: SortOrder
+    pdfPath?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CeaRentalChecklistSumOrderByAggregateInput = {
+    signingRound?: SortOrder
   }
 
   export type EnumMarketingAssetVariantFilter<$PrismaModel = never> = {
@@ -133528,6 +139430,20 @@ export namespace Prisma {
     connect?: CddCaseWhereUniqueInput | CddCaseWhereUniqueInput[]
   }
 
+  export type CeaAgencyAgreementCreateNestedManyWithoutAgentInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutAgentInput, CeaAgencyAgreementUncheckedCreateWithoutAgentInput> | CeaAgencyAgreementCreateWithoutAgentInput[] | CeaAgencyAgreementUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutAgentInput | CeaAgencyAgreementCreateOrConnectWithoutAgentInput[]
+    createMany?: CeaAgencyAgreementCreateManyAgentInputEnvelope
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+  }
+
+  export type CeaRentalChecklistCreateNestedManyWithoutAgentInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutAgentInput, CeaRentalChecklistUncheckedCreateWithoutAgentInput> | CeaRentalChecklistCreateWithoutAgentInput[] | CeaRentalChecklistUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutAgentInput | CeaRentalChecklistCreateOrConnectWithoutAgentInput[]
+    createMany?: CeaRentalChecklistCreateManyAgentInputEnvelope
+    connect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+  }
+
   export type MarketingAssetCreateNestedManyWithoutUploadedByInput = {
     create?: XOR<MarketingAssetCreateWithoutUploadedByInput, MarketingAssetUncheckedCreateWithoutUploadedByInput> | MarketingAssetCreateWithoutUploadedByInput[] | MarketingAssetUncheckedCreateWithoutUploadedByInput[]
     connectOrCreate?: MarketingAssetCreateOrConnectWithoutUploadedByInput | MarketingAssetCreateOrConnectWithoutUploadedByInput[]
@@ -133872,6 +139788,20 @@ export namespace Prisma {
     connectOrCreate?: CddCaseCreateOrConnectWithoutClientInput | CddCaseCreateOrConnectWithoutClientInput[]
     createMany?: CddCaseCreateManyClientInputEnvelope
     connect?: CddCaseWhereUniqueInput | CddCaseWhereUniqueInput[]
+  }
+
+  export type CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutAgentInput, CeaAgencyAgreementUncheckedCreateWithoutAgentInput> | CeaAgencyAgreementCreateWithoutAgentInput[] | CeaAgencyAgreementUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutAgentInput | CeaAgencyAgreementCreateOrConnectWithoutAgentInput[]
+    createMany?: CeaAgencyAgreementCreateManyAgentInputEnvelope
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+  }
+
+  export type CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutAgentInput, CeaRentalChecklistUncheckedCreateWithoutAgentInput> | CeaRentalChecklistCreateWithoutAgentInput[] | CeaRentalChecklistUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutAgentInput | CeaRentalChecklistCreateOrConnectWithoutAgentInput[]
+    createMany?: CeaRentalChecklistCreateManyAgentInputEnvelope
+    connect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
   }
 
   export type MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput = {
@@ -134520,6 +140450,34 @@ export namespace Prisma {
     update?: CddCaseUpdateWithWhereUniqueWithoutClientInput | CddCaseUpdateWithWhereUniqueWithoutClientInput[]
     updateMany?: CddCaseUpdateManyWithWhereWithoutClientInput | CddCaseUpdateManyWithWhereWithoutClientInput[]
     deleteMany?: CddCaseScalarWhereInput | CddCaseScalarWhereInput[]
+  }
+
+  export type CeaAgencyAgreementUpdateManyWithoutAgentNestedInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutAgentInput, CeaAgencyAgreementUncheckedCreateWithoutAgentInput> | CeaAgencyAgreementCreateWithoutAgentInput[] | CeaAgencyAgreementUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutAgentInput | CeaAgencyAgreementCreateOrConnectWithoutAgentInput[]
+    upsert?: CeaAgencyAgreementUpsertWithWhereUniqueWithoutAgentInput | CeaAgencyAgreementUpsertWithWhereUniqueWithoutAgentInput[]
+    createMany?: CeaAgencyAgreementCreateManyAgentInputEnvelope
+    set?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    disconnect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    delete?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    update?: CeaAgencyAgreementUpdateWithWhereUniqueWithoutAgentInput | CeaAgencyAgreementUpdateWithWhereUniqueWithoutAgentInput[]
+    updateMany?: CeaAgencyAgreementUpdateManyWithWhereWithoutAgentInput | CeaAgencyAgreementUpdateManyWithWhereWithoutAgentInput[]
+    deleteMany?: CeaAgencyAgreementScalarWhereInput | CeaAgencyAgreementScalarWhereInput[]
+  }
+
+  export type CeaRentalChecklistUpdateManyWithoutAgentNestedInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutAgentInput, CeaRentalChecklistUncheckedCreateWithoutAgentInput> | CeaRentalChecklistCreateWithoutAgentInput[] | CeaRentalChecklistUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutAgentInput | CeaRentalChecklistCreateOrConnectWithoutAgentInput[]
+    upsert?: CeaRentalChecklistUpsertWithWhereUniqueWithoutAgentInput | CeaRentalChecklistUpsertWithWhereUniqueWithoutAgentInput[]
+    createMany?: CeaRentalChecklistCreateManyAgentInputEnvelope
+    set?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    disconnect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    delete?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    connect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    update?: CeaRentalChecklistUpdateWithWhereUniqueWithoutAgentInput | CeaRentalChecklistUpdateWithWhereUniqueWithoutAgentInput[]
+    updateMany?: CeaRentalChecklistUpdateManyWithWhereWithoutAgentInput | CeaRentalChecklistUpdateManyWithWhereWithoutAgentInput[]
+    deleteMany?: CeaRentalChecklistScalarWhereInput | CeaRentalChecklistScalarWhereInput[]
   }
 
   export type MarketingAssetUpdateManyWithoutUploadedByNestedInput = {
@@ -135206,6 +141164,34 @@ export namespace Prisma {
     deleteMany?: CddCaseScalarWhereInput | CddCaseScalarWhereInput[]
   }
 
+  export type CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutAgentInput, CeaAgencyAgreementUncheckedCreateWithoutAgentInput> | CeaAgencyAgreementCreateWithoutAgentInput[] | CeaAgencyAgreementUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutAgentInput | CeaAgencyAgreementCreateOrConnectWithoutAgentInput[]
+    upsert?: CeaAgencyAgreementUpsertWithWhereUniqueWithoutAgentInput | CeaAgencyAgreementUpsertWithWhereUniqueWithoutAgentInput[]
+    createMany?: CeaAgencyAgreementCreateManyAgentInputEnvelope
+    set?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    disconnect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    delete?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    update?: CeaAgencyAgreementUpdateWithWhereUniqueWithoutAgentInput | CeaAgencyAgreementUpdateWithWhereUniqueWithoutAgentInput[]
+    updateMany?: CeaAgencyAgreementUpdateManyWithWhereWithoutAgentInput | CeaAgencyAgreementUpdateManyWithWhereWithoutAgentInput[]
+    deleteMany?: CeaAgencyAgreementScalarWhereInput | CeaAgencyAgreementScalarWhereInput[]
+  }
+
+  export type CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutAgentInput, CeaRentalChecklistUncheckedCreateWithoutAgentInput> | CeaRentalChecklistCreateWithoutAgentInput[] | CeaRentalChecklistUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutAgentInput | CeaRentalChecklistCreateOrConnectWithoutAgentInput[]
+    upsert?: CeaRentalChecklistUpsertWithWhereUniqueWithoutAgentInput | CeaRentalChecklistUpsertWithWhereUniqueWithoutAgentInput[]
+    createMany?: CeaRentalChecklistCreateManyAgentInputEnvelope
+    set?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    disconnect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    delete?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    connect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    update?: CeaRentalChecklistUpdateWithWhereUniqueWithoutAgentInput | CeaRentalChecklistUpdateWithWhereUniqueWithoutAgentInput[]
+    updateMany?: CeaRentalChecklistUpdateManyWithWhereWithoutAgentInput | CeaRentalChecklistUpdateManyWithWhereWithoutAgentInput[]
+    deleteMany?: CeaRentalChecklistScalarWhereInput | CeaRentalChecklistScalarWhereInput[]
+  }
+
   export type MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput = {
     create?: XOR<MarketingAssetCreateWithoutUploadedByInput, MarketingAssetUncheckedCreateWithoutUploadedByInput> | MarketingAssetCreateWithoutUploadedByInput[] | MarketingAssetUncheckedCreateWithoutUploadedByInput[]
     connectOrCreate?: MarketingAssetCreateOrConnectWithoutUploadedByInput | MarketingAssetCreateOrConnectWithoutUploadedByInput[]
@@ -135507,6 +141493,20 @@ export namespace Prisma {
     connect?: CddCaseWhereUniqueInput | CddCaseWhereUniqueInput[]
   }
 
+  export type CeaAgencyAgreementCreateNestedManyWithoutAgencyInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutAgencyInput, CeaAgencyAgreementUncheckedCreateWithoutAgencyInput> | CeaAgencyAgreementCreateWithoutAgencyInput[] | CeaAgencyAgreementUncheckedCreateWithoutAgencyInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutAgencyInput | CeaAgencyAgreementCreateOrConnectWithoutAgencyInput[]
+    createMany?: CeaAgencyAgreementCreateManyAgencyInputEnvelope
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+  }
+
+  export type CeaRentalChecklistCreateNestedManyWithoutAgencyInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutAgencyInput, CeaRentalChecklistUncheckedCreateWithoutAgencyInput> | CeaRentalChecklistCreateWithoutAgencyInput[] | CeaRentalChecklistUncheckedCreateWithoutAgencyInput[]
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutAgencyInput | CeaRentalChecklistCreateOrConnectWithoutAgencyInput[]
+    createMany?: CeaRentalChecklistCreateManyAgencyInputEnvelope
+    connect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+  }
+
   export type PropertyCreateNestedManyWithoutAgencyInput = {
     create?: XOR<PropertyCreateWithoutAgencyInput, PropertyUncheckedCreateWithoutAgencyInput> | PropertyCreateWithoutAgencyInput[] | PropertyUncheckedCreateWithoutAgencyInput[]
     connectOrCreate?: PropertyCreateOrConnectWithoutAgencyInput | PropertyCreateOrConnectWithoutAgencyInput[]
@@ -135559,6 +141559,20 @@ export namespace Prisma {
     connectOrCreate?: CddCaseCreateOrConnectWithoutAgencyInput | CddCaseCreateOrConnectWithoutAgencyInput[]
     createMany?: CddCaseCreateManyAgencyInputEnvelope
     connect?: CddCaseWhereUniqueInput | CddCaseWhereUniqueInput[]
+  }
+
+  export type CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgencyInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutAgencyInput, CeaAgencyAgreementUncheckedCreateWithoutAgencyInput> | CeaAgencyAgreementCreateWithoutAgencyInput[] | CeaAgencyAgreementUncheckedCreateWithoutAgencyInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutAgencyInput | CeaAgencyAgreementCreateOrConnectWithoutAgencyInput[]
+    createMany?: CeaAgencyAgreementCreateManyAgencyInputEnvelope
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+  }
+
+  export type CeaRentalChecklistUncheckedCreateNestedManyWithoutAgencyInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutAgencyInput, CeaRentalChecklistUncheckedCreateWithoutAgencyInput> | CeaRentalChecklistCreateWithoutAgencyInput[] | CeaRentalChecklistUncheckedCreateWithoutAgencyInput[]
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutAgencyInput | CeaRentalChecklistCreateOrConnectWithoutAgencyInput[]
+    createMany?: CeaRentalChecklistCreateManyAgencyInputEnvelope
+    connect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
   }
 
   export type PropertyUncheckedCreateNestedManyWithoutAgencyInput = {
@@ -135656,6 +141670,34 @@ export namespace Prisma {
     update?: CddCaseUpdateWithWhereUniqueWithoutAgencyInput | CddCaseUpdateWithWhereUniqueWithoutAgencyInput[]
     updateMany?: CddCaseUpdateManyWithWhereWithoutAgencyInput | CddCaseUpdateManyWithWhereWithoutAgencyInput[]
     deleteMany?: CddCaseScalarWhereInput | CddCaseScalarWhereInput[]
+  }
+
+  export type CeaAgencyAgreementUpdateManyWithoutAgencyNestedInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutAgencyInput, CeaAgencyAgreementUncheckedCreateWithoutAgencyInput> | CeaAgencyAgreementCreateWithoutAgencyInput[] | CeaAgencyAgreementUncheckedCreateWithoutAgencyInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutAgencyInput | CeaAgencyAgreementCreateOrConnectWithoutAgencyInput[]
+    upsert?: CeaAgencyAgreementUpsertWithWhereUniqueWithoutAgencyInput | CeaAgencyAgreementUpsertWithWhereUniqueWithoutAgencyInput[]
+    createMany?: CeaAgencyAgreementCreateManyAgencyInputEnvelope
+    set?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    disconnect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    delete?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    update?: CeaAgencyAgreementUpdateWithWhereUniqueWithoutAgencyInput | CeaAgencyAgreementUpdateWithWhereUniqueWithoutAgencyInput[]
+    updateMany?: CeaAgencyAgreementUpdateManyWithWhereWithoutAgencyInput | CeaAgencyAgreementUpdateManyWithWhereWithoutAgencyInput[]
+    deleteMany?: CeaAgencyAgreementScalarWhereInput | CeaAgencyAgreementScalarWhereInput[]
+  }
+
+  export type CeaRentalChecklistUpdateManyWithoutAgencyNestedInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutAgencyInput, CeaRentalChecklistUncheckedCreateWithoutAgencyInput> | CeaRentalChecklistCreateWithoutAgencyInput[] | CeaRentalChecklistUncheckedCreateWithoutAgencyInput[]
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutAgencyInput | CeaRentalChecklistCreateOrConnectWithoutAgencyInput[]
+    upsert?: CeaRentalChecklistUpsertWithWhereUniqueWithoutAgencyInput | CeaRentalChecklistUpsertWithWhereUniqueWithoutAgencyInput[]
+    createMany?: CeaRentalChecklistCreateManyAgencyInputEnvelope
+    set?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    disconnect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    delete?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    connect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    update?: CeaRentalChecklistUpdateWithWhereUniqueWithoutAgencyInput | CeaRentalChecklistUpdateWithWhereUniqueWithoutAgencyInput[]
+    updateMany?: CeaRentalChecklistUpdateManyWithWhereWithoutAgencyInput | CeaRentalChecklistUpdateManyWithWhereWithoutAgencyInput[]
+    deleteMany?: CeaRentalChecklistScalarWhereInput | CeaRentalChecklistScalarWhereInput[]
   }
 
   export type PropertyUpdateManyWithoutAgencyNestedInput = {
@@ -135760,6 +141802,34 @@ export namespace Prisma {
     update?: CddCaseUpdateWithWhereUniqueWithoutAgencyInput | CddCaseUpdateWithWhereUniqueWithoutAgencyInput[]
     updateMany?: CddCaseUpdateManyWithWhereWithoutAgencyInput | CddCaseUpdateManyWithWhereWithoutAgencyInput[]
     deleteMany?: CddCaseScalarWhereInput | CddCaseScalarWhereInput[]
+  }
+
+  export type CeaAgencyAgreementUncheckedUpdateManyWithoutAgencyNestedInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutAgencyInput, CeaAgencyAgreementUncheckedCreateWithoutAgencyInput> | CeaAgencyAgreementCreateWithoutAgencyInput[] | CeaAgencyAgreementUncheckedCreateWithoutAgencyInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutAgencyInput | CeaAgencyAgreementCreateOrConnectWithoutAgencyInput[]
+    upsert?: CeaAgencyAgreementUpsertWithWhereUniqueWithoutAgencyInput | CeaAgencyAgreementUpsertWithWhereUniqueWithoutAgencyInput[]
+    createMany?: CeaAgencyAgreementCreateManyAgencyInputEnvelope
+    set?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    disconnect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    delete?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    update?: CeaAgencyAgreementUpdateWithWhereUniqueWithoutAgencyInput | CeaAgencyAgreementUpdateWithWhereUniqueWithoutAgencyInput[]
+    updateMany?: CeaAgencyAgreementUpdateManyWithWhereWithoutAgencyInput | CeaAgencyAgreementUpdateManyWithWhereWithoutAgencyInput[]
+    deleteMany?: CeaAgencyAgreementScalarWhereInput | CeaAgencyAgreementScalarWhereInput[]
+  }
+
+  export type CeaRentalChecklistUncheckedUpdateManyWithoutAgencyNestedInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutAgencyInput, CeaRentalChecklistUncheckedCreateWithoutAgencyInput> | CeaRentalChecklistCreateWithoutAgencyInput[] | CeaRentalChecklistUncheckedCreateWithoutAgencyInput[]
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutAgencyInput | CeaRentalChecklistCreateOrConnectWithoutAgencyInput[]
+    upsert?: CeaRentalChecklistUpsertWithWhereUniqueWithoutAgencyInput | CeaRentalChecklistUpsertWithWhereUniqueWithoutAgencyInput[]
+    createMany?: CeaRentalChecklistCreateManyAgencyInputEnvelope
+    set?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    disconnect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    delete?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    connect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    update?: CeaRentalChecklistUpdateWithWhereUniqueWithoutAgencyInput | CeaRentalChecklistUpdateWithWhereUniqueWithoutAgencyInput[]
+    updateMany?: CeaRentalChecklistUpdateManyWithWhereWithoutAgencyInput | CeaRentalChecklistUpdateManyWithWhereWithoutAgencyInput[]
+    deleteMany?: CeaRentalChecklistScalarWhereInput | CeaRentalChecklistScalarWhereInput[]
   }
 
   export type PropertyUncheckedUpdateManyWithoutAgencyNestedInput = {
@@ -136264,6 +142334,20 @@ export namespace Prisma {
     connect?: CddCaseWhereUniqueInput | CddCaseWhereUniqueInput[]
   }
 
+  export type CeaAgencyAgreementCreateNestedManyWithoutPropertyInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutPropertyInput, CeaAgencyAgreementUncheckedCreateWithoutPropertyInput> | CeaAgencyAgreementCreateWithoutPropertyInput[] | CeaAgencyAgreementUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutPropertyInput | CeaAgencyAgreementCreateOrConnectWithoutPropertyInput[]
+    createMany?: CeaAgencyAgreementCreateManyPropertyInputEnvelope
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+  }
+
+  export type CeaRentalChecklistCreateNestedManyWithoutPropertyInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutPropertyInput, CeaRentalChecklistUncheckedCreateWithoutPropertyInput> | CeaRentalChecklistCreateWithoutPropertyInput[] | CeaRentalChecklistUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutPropertyInput | CeaRentalChecklistCreateOrConnectWithoutPropertyInput[]
+    createMany?: CeaRentalChecklistCreateManyPropertyInputEnvelope
+    connect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+  }
+
   export type MarketingAssetCreateNestedManyWithoutPropertyInput = {
     create?: XOR<MarketingAssetCreateWithoutPropertyInput, MarketingAssetUncheckedCreateWithoutPropertyInput> | MarketingAssetCreateWithoutPropertyInput[] | MarketingAssetUncheckedCreateWithoutPropertyInput[]
     connectOrCreate?: MarketingAssetCreateOrConnectWithoutPropertyInput | MarketingAssetCreateOrConnectWithoutPropertyInput[]
@@ -136324,6 +142408,20 @@ export namespace Prisma {
     connectOrCreate?: CddCaseCreateOrConnectWithoutPropertyInput | CddCaseCreateOrConnectWithoutPropertyInput[]
     createMany?: CddCaseCreateManyPropertyInputEnvelope
     connect?: CddCaseWhereUniqueInput | CddCaseWhereUniqueInput[]
+  }
+
+  export type CeaAgencyAgreementUncheckedCreateNestedManyWithoutPropertyInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutPropertyInput, CeaAgencyAgreementUncheckedCreateWithoutPropertyInput> | CeaAgencyAgreementCreateWithoutPropertyInput[] | CeaAgencyAgreementUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutPropertyInput | CeaAgencyAgreementCreateOrConnectWithoutPropertyInput[]
+    createMany?: CeaAgencyAgreementCreateManyPropertyInputEnvelope
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+  }
+
+  export type CeaRentalChecklistUncheckedCreateNestedManyWithoutPropertyInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutPropertyInput, CeaRentalChecklistUncheckedCreateWithoutPropertyInput> | CeaRentalChecklistCreateWithoutPropertyInput[] | CeaRentalChecklistUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutPropertyInput | CeaRentalChecklistCreateOrConnectWithoutPropertyInput[]
+    createMany?: CeaRentalChecklistCreateManyPropertyInputEnvelope
+    connect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
   }
 
   export type MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput = {
@@ -136468,6 +142566,34 @@ export namespace Prisma {
     deleteMany?: CddCaseScalarWhereInput | CddCaseScalarWhereInput[]
   }
 
+  export type CeaAgencyAgreementUpdateManyWithoutPropertyNestedInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutPropertyInput, CeaAgencyAgreementUncheckedCreateWithoutPropertyInput> | CeaAgencyAgreementCreateWithoutPropertyInput[] | CeaAgencyAgreementUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutPropertyInput | CeaAgencyAgreementCreateOrConnectWithoutPropertyInput[]
+    upsert?: CeaAgencyAgreementUpsertWithWhereUniqueWithoutPropertyInput | CeaAgencyAgreementUpsertWithWhereUniqueWithoutPropertyInput[]
+    createMany?: CeaAgencyAgreementCreateManyPropertyInputEnvelope
+    set?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    disconnect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    delete?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    update?: CeaAgencyAgreementUpdateWithWhereUniqueWithoutPropertyInput | CeaAgencyAgreementUpdateWithWhereUniqueWithoutPropertyInput[]
+    updateMany?: CeaAgencyAgreementUpdateManyWithWhereWithoutPropertyInput | CeaAgencyAgreementUpdateManyWithWhereWithoutPropertyInput[]
+    deleteMany?: CeaAgencyAgreementScalarWhereInput | CeaAgencyAgreementScalarWhereInput[]
+  }
+
+  export type CeaRentalChecklistUpdateManyWithoutPropertyNestedInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutPropertyInput, CeaRentalChecklistUncheckedCreateWithoutPropertyInput> | CeaRentalChecklistCreateWithoutPropertyInput[] | CeaRentalChecklistUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutPropertyInput | CeaRentalChecklistCreateOrConnectWithoutPropertyInput[]
+    upsert?: CeaRentalChecklistUpsertWithWhereUniqueWithoutPropertyInput | CeaRentalChecklistUpsertWithWhereUniqueWithoutPropertyInput[]
+    createMany?: CeaRentalChecklistCreateManyPropertyInputEnvelope
+    set?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    disconnect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    delete?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    connect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    update?: CeaRentalChecklistUpdateWithWhereUniqueWithoutPropertyInput | CeaRentalChecklistUpdateWithWhereUniqueWithoutPropertyInput[]
+    updateMany?: CeaRentalChecklistUpdateManyWithWhereWithoutPropertyInput | CeaRentalChecklistUpdateManyWithWhereWithoutPropertyInput[]
+    deleteMany?: CeaRentalChecklistScalarWhereInput | CeaRentalChecklistScalarWhereInput[]
+  }
+
   export type MarketingAssetUpdateManyWithoutPropertyNestedInput = {
     create?: XOR<MarketingAssetCreateWithoutPropertyInput, MarketingAssetUncheckedCreateWithoutPropertyInput> | MarketingAssetCreateWithoutPropertyInput[] | MarketingAssetUncheckedCreateWithoutPropertyInput[]
     connectOrCreate?: MarketingAssetCreateOrConnectWithoutPropertyInput | MarketingAssetCreateOrConnectWithoutPropertyInput[]
@@ -136588,6 +142714,34 @@ export namespace Prisma {
     update?: CddCaseUpdateWithWhereUniqueWithoutPropertyInput | CddCaseUpdateWithWhereUniqueWithoutPropertyInput[]
     updateMany?: CddCaseUpdateManyWithWhereWithoutPropertyInput | CddCaseUpdateManyWithWhereWithoutPropertyInput[]
     deleteMany?: CddCaseScalarWhereInput | CddCaseScalarWhereInput[]
+  }
+
+  export type CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyNestedInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutPropertyInput, CeaAgencyAgreementUncheckedCreateWithoutPropertyInput> | CeaAgencyAgreementCreateWithoutPropertyInput[] | CeaAgencyAgreementUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutPropertyInput | CeaAgencyAgreementCreateOrConnectWithoutPropertyInput[]
+    upsert?: CeaAgencyAgreementUpsertWithWhereUniqueWithoutPropertyInput | CeaAgencyAgreementUpsertWithWhereUniqueWithoutPropertyInput[]
+    createMany?: CeaAgencyAgreementCreateManyPropertyInputEnvelope
+    set?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    disconnect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    delete?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    update?: CeaAgencyAgreementUpdateWithWhereUniqueWithoutPropertyInput | CeaAgencyAgreementUpdateWithWhereUniqueWithoutPropertyInput[]
+    updateMany?: CeaAgencyAgreementUpdateManyWithWhereWithoutPropertyInput | CeaAgencyAgreementUpdateManyWithWhereWithoutPropertyInput[]
+    deleteMany?: CeaAgencyAgreementScalarWhereInput | CeaAgencyAgreementScalarWhereInput[]
+  }
+
+  export type CeaRentalChecklistUncheckedUpdateManyWithoutPropertyNestedInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutPropertyInput, CeaRentalChecklistUncheckedCreateWithoutPropertyInput> | CeaRentalChecklistCreateWithoutPropertyInput[] | CeaRentalChecklistUncheckedCreateWithoutPropertyInput[]
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutPropertyInput | CeaRentalChecklistCreateOrConnectWithoutPropertyInput[]
+    upsert?: CeaRentalChecklistUpsertWithWhereUniqueWithoutPropertyInput | CeaRentalChecklistUpsertWithWhereUniqueWithoutPropertyInput[]
+    createMany?: CeaRentalChecklistCreateManyPropertyInputEnvelope
+    set?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    disconnect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    delete?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    connect?: CeaRentalChecklistWhereUniqueInput | CeaRentalChecklistWhereUniqueInput[]
+    update?: CeaRentalChecklistUpdateWithWhereUniqueWithoutPropertyInput | CeaRentalChecklistUpdateWithWhereUniqueWithoutPropertyInput[]
+    updateMany?: CeaRentalChecklistUpdateManyWithWhereWithoutPropertyInput | CeaRentalChecklistUpdateManyWithWhereWithoutPropertyInput[]
+    deleteMany?: CeaRentalChecklistScalarWhereInput | CeaRentalChecklistScalarWhereInput[]
   }
 
   export type MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput = {
@@ -136798,6 +142952,19 @@ export namespace Prisma {
     connect?: CddCaseWhereUniqueInput | CddCaseWhereUniqueInput[]
   }
 
+  export type CeaAgencyAgreementCreateNestedManyWithoutTenancyInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutTenancyInput, CeaAgencyAgreementUncheckedCreateWithoutTenancyInput> | CeaAgencyAgreementCreateWithoutTenancyInput[] | CeaAgencyAgreementUncheckedCreateWithoutTenancyInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutTenancyInput | CeaAgencyAgreementCreateOrConnectWithoutTenancyInput[]
+    createMany?: CeaAgencyAgreementCreateManyTenancyInputEnvelope
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+  }
+
+  export type CeaRentalChecklistCreateNestedOneWithoutTenancyInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutTenancyInput, CeaRentalChecklistUncheckedCreateWithoutTenancyInput>
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutTenancyInput
+    connect?: CeaRentalChecklistWhereUniqueInput
+  }
+
   export type InspectionUncheckedCreateNestedManyWithoutTenancyInput = {
     create?: XOR<InspectionCreateWithoutTenancyInput, InspectionUncheckedCreateWithoutTenancyInput> | InspectionCreateWithoutTenancyInput[] | InspectionUncheckedCreateWithoutTenancyInput[]
     connectOrCreate?: InspectionCreateOrConnectWithoutTenancyInput | InspectionCreateOrConnectWithoutTenancyInput[]
@@ -136844,6 +143011,19 @@ export namespace Prisma {
     connectOrCreate?: CddCaseCreateOrConnectWithoutTenancyInput | CddCaseCreateOrConnectWithoutTenancyInput[]
     createMany?: CddCaseCreateManyTenancyInputEnvelope
     connect?: CddCaseWhereUniqueInput | CddCaseWhereUniqueInput[]
+  }
+
+  export type CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutTenancyInput, CeaAgencyAgreementUncheckedCreateWithoutTenancyInput> | CeaAgencyAgreementCreateWithoutTenancyInput[] | CeaAgencyAgreementUncheckedCreateWithoutTenancyInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutTenancyInput | CeaAgencyAgreementCreateOrConnectWithoutTenancyInput[]
+    createMany?: CeaAgencyAgreementCreateManyTenancyInputEnvelope
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+  }
+
+  export type CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutTenancyInput, CeaRentalChecklistUncheckedCreateWithoutTenancyInput>
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutTenancyInput
+    connect?: CeaRentalChecklistWhereUniqueInput
   }
 
   export type DecimalFieldUpdateOperationsInput = {
@@ -137018,6 +143198,30 @@ export namespace Prisma {
     deleteMany?: CddCaseScalarWhereInput | CddCaseScalarWhereInput[]
   }
 
+  export type CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutTenancyInput, CeaAgencyAgreementUncheckedCreateWithoutTenancyInput> | CeaAgencyAgreementCreateWithoutTenancyInput[] | CeaAgencyAgreementUncheckedCreateWithoutTenancyInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutTenancyInput | CeaAgencyAgreementCreateOrConnectWithoutTenancyInput[]
+    upsert?: CeaAgencyAgreementUpsertWithWhereUniqueWithoutTenancyInput | CeaAgencyAgreementUpsertWithWhereUniqueWithoutTenancyInput[]
+    createMany?: CeaAgencyAgreementCreateManyTenancyInputEnvelope
+    set?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    disconnect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    delete?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    update?: CeaAgencyAgreementUpdateWithWhereUniqueWithoutTenancyInput | CeaAgencyAgreementUpdateWithWhereUniqueWithoutTenancyInput[]
+    updateMany?: CeaAgencyAgreementUpdateManyWithWhereWithoutTenancyInput | CeaAgencyAgreementUpdateManyWithWhereWithoutTenancyInput[]
+    deleteMany?: CeaAgencyAgreementScalarWhereInput | CeaAgencyAgreementScalarWhereInput[]
+  }
+
+  export type CeaRentalChecklistUpdateOneWithoutTenancyNestedInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutTenancyInput, CeaRentalChecklistUncheckedCreateWithoutTenancyInput>
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutTenancyInput
+    upsert?: CeaRentalChecklistUpsertWithoutTenancyInput
+    disconnect?: CeaRentalChecklistWhereInput | boolean
+    delete?: CeaRentalChecklistWhereInput | boolean
+    connect?: CeaRentalChecklistWhereUniqueInput
+    update?: XOR<XOR<CeaRentalChecklistUpdateToOneWithWhereWithoutTenancyInput, CeaRentalChecklistUpdateWithoutTenancyInput>, CeaRentalChecklistUncheckedUpdateWithoutTenancyInput>
+  }
+
   export type InspectionUncheckedUpdateManyWithoutTenancyNestedInput = {
     create?: XOR<InspectionCreateWithoutTenancyInput, InspectionUncheckedCreateWithoutTenancyInput> | InspectionCreateWithoutTenancyInput[] | InspectionUncheckedCreateWithoutTenancyInput[]
     connectOrCreate?: InspectionCreateOrConnectWithoutTenancyInput | InspectionCreateOrConnectWithoutTenancyInput[]
@@ -137110,6 +143314,30 @@ export namespace Prisma {
     update?: CddCaseUpdateWithWhereUniqueWithoutTenancyInput | CddCaseUpdateWithWhereUniqueWithoutTenancyInput[]
     updateMany?: CddCaseUpdateManyWithWhereWithoutTenancyInput | CddCaseUpdateManyWithWhereWithoutTenancyInput[]
     deleteMany?: CddCaseScalarWhereInput | CddCaseScalarWhereInput[]
+  }
+
+  export type CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput = {
+    create?: XOR<CeaAgencyAgreementCreateWithoutTenancyInput, CeaAgencyAgreementUncheckedCreateWithoutTenancyInput> | CeaAgencyAgreementCreateWithoutTenancyInput[] | CeaAgencyAgreementUncheckedCreateWithoutTenancyInput[]
+    connectOrCreate?: CeaAgencyAgreementCreateOrConnectWithoutTenancyInput | CeaAgencyAgreementCreateOrConnectWithoutTenancyInput[]
+    upsert?: CeaAgencyAgreementUpsertWithWhereUniqueWithoutTenancyInput | CeaAgencyAgreementUpsertWithWhereUniqueWithoutTenancyInput[]
+    createMany?: CeaAgencyAgreementCreateManyTenancyInputEnvelope
+    set?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    disconnect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    delete?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    connect?: CeaAgencyAgreementWhereUniqueInput | CeaAgencyAgreementWhereUniqueInput[]
+    update?: CeaAgencyAgreementUpdateWithWhereUniqueWithoutTenancyInput | CeaAgencyAgreementUpdateWithWhereUniqueWithoutTenancyInput[]
+    updateMany?: CeaAgencyAgreementUpdateManyWithWhereWithoutTenancyInput | CeaAgencyAgreementUpdateManyWithWhereWithoutTenancyInput[]
+    deleteMany?: CeaAgencyAgreementScalarWhereInput | CeaAgencyAgreementScalarWhereInput[]
+  }
+
+  export type CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput = {
+    create?: XOR<CeaRentalChecklistCreateWithoutTenancyInput, CeaRentalChecklistUncheckedCreateWithoutTenancyInput>
+    connectOrCreate?: CeaRentalChecklistCreateOrConnectWithoutTenancyInput
+    upsert?: CeaRentalChecklistUpsertWithoutTenancyInput
+    disconnect?: CeaRentalChecklistWhereInput | boolean
+    delete?: CeaRentalChecklistWhereInput | boolean
+    connect?: CeaRentalChecklistWhereUniqueInput
+    update?: XOR<XOR<CeaRentalChecklistUpdateToOneWithWhereWithoutTenancyInput, CeaRentalChecklistUpdateWithoutTenancyInput>, CeaRentalChecklistUncheckedUpdateWithoutTenancyInput>
   }
 
   export type TenancyCreateNestedOneWithoutCollaboratorsInput = {
@@ -140387,6 +146615,10 @@ export namespace Prisma {
     set?: $Enums.CddClientRole
   }
 
+  export type EnumCddPartyRelationFieldUpdateOperationsInput = {
+    set?: $Enums.CddPartyRelation
+  }
+
   export type EnumCddStatusFieldUpdateOperationsInput = {
     set?: $Enums.CddStatus
   }
@@ -140573,6 +146805,10 @@ export namespace Prisma {
 
   export type EnumCddIdTypeFieldUpdateOperationsInput = {
     set?: $Enums.CddIdType
+  }
+
+  export type EnumCddActingCapacityFieldUpdateOperationsInput = {
+    set?: $Enums.CddActingCapacity
   }
 
   export type CddCaseUpdateOneRequiredWithoutParticularsNestedInput = {
@@ -140763,6 +146999,132 @@ export namespace Prisma {
     upsert?: CddCaseUpsertWithoutEventsInput
     connect?: CddCaseWhereUniqueInput
     update?: XOR<XOR<CddCaseUpdateToOneWithWhereWithoutEventsInput, CddCaseUpdateWithoutEventsInput>, CddCaseUncheckedUpdateWithoutEventsInput>
+  }
+
+  export type TenancyCreateNestedOneWithoutCeaAgencyAgreementsInput = {
+    create?: XOR<TenancyCreateWithoutCeaAgencyAgreementsInput, TenancyUncheckedCreateWithoutCeaAgencyAgreementsInput>
+    connectOrCreate?: TenancyCreateOrConnectWithoutCeaAgencyAgreementsInput
+    connect?: TenancyWhereUniqueInput
+  }
+
+  export type PropertyCreateNestedOneWithoutCeaAgencyAgreementsInput = {
+    create?: XOR<PropertyCreateWithoutCeaAgencyAgreementsInput, PropertyUncheckedCreateWithoutCeaAgencyAgreementsInput>
+    connectOrCreate?: PropertyCreateOrConnectWithoutCeaAgencyAgreementsInput
+    connect?: PropertyWhereUniqueInput
+  }
+
+  export type StakeholderCreateNestedOneWithoutCeaAgencyAgreementsInput = {
+    create?: XOR<StakeholderCreateWithoutCeaAgencyAgreementsInput, StakeholderUncheckedCreateWithoutCeaAgencyAgreementsInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutCeaAgencyAgreementsInput
+    connect?: StakeholderWhereUniqueInput
+  }
+
+  export type AgencyCreateNestedOneWithoutCeaAgencyAgreementsInput = {
+    create?: XOR<AgencyCreateWithoutCeaAgencyAgreementsInput, AgencyUncheckedCreateWithoutCeaAgencyAgreementsInput>
+    connectOrCreate?: AgencyCreateOrConnectWithoutCeaAgencyAgreementsInput
+    connect?: AgencyWhereUniqueInput
+  }
+
+  export type EnumCeaAgencyFormCodeFieldUpdateOperationsInput = {
+    set?: $Enums.CeaAgencyFormCode
+  }
+
+  export type EnumCeaDocumentStatusFieldUpdateOperationsInput = {
+    set?: $Enums.CeaDocumentStatus
+  }
+
+  export type TenancyUpdateOneWithoutCeaAgencyAgreementsNestedInput = {
+    create?: XOR<TenancyCreateWithoutCeaAgencyAgreementsInput, TenancyUncheckedCreateWithoutCeaAgencyAgreementsInput>
+    connectOrCreate?: TenancyCreateOrConnectWithoutCeaAgencyAgreementsInput
+    upsert?: TenancyUpsertWithoutCeaAgencyAgreementsInput
+    disconnect?: TenancyWhereInput | boolean
+    delete?: TenancyWhereInput | boolean
+    connect?: TenancyWhereUniqueInput
+    update?: XOR<XOR<TenancyUpdateToOneWithWhereWithoutCeaAgencyAgreementsInput, TenancyUpdateWithoutCeaAgencyAgreementsInput>, TenancyUncheckedUpdateWithoutCeaAgencyAgreementsInput>
+  }
+
+  export type PropertyUpdateOneRequiredWithoutCeaAgencyAgreementsNestedInput = {
+    create?: XOR<PropertyCreateWithoutCeaAgencyAgreementsInput, PropertyUncheckedCreateWithoutCeaAgencyAgreementsInput>
+    connectOrCreate?: PropertyCreateOrConnectWithoutCeaAgencyAgreementsInput
+    upsert?: PropertyUpsertWithoutCeaAgencyAgreementsInput
+    connect?: PropertyWhereUniqueInput
+    update?: XOR<XOR<PropertyUpdateToOneWithWhereWithoutCeaAgencyAgreementsInput, PropertyUpdateWithoutCeaAgencyAgreementsInput>, PropertyUncheckedUpdateWithoutCeaAgencyAgreementsInput>
+  }
+
+  export type StakeholderUpdateOneRequiredWithoutCeaAgencyAgreementsNestedInput = {
+    create?: XOR<StakeholderCreateWithoutCeaAgencyAgreementsInput, StakeholderUncheckedCreateWithoutCeaAgencyAgreementsInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutCeaAgencyAgreementsInput
+    upsert?: StakeholderUpsertWithoutCeaAgencyAgreementsInput
+    connect?: StakeholderWhereUniqueInput
+    update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutCeaAgencyAgreementsInput, StakeholderUpdateWithoutCeaAgencyAgreementsInput>, StakeholderUncheckedUpdateWithoutCeaAgencyAgreementsInput>
+  }
+
+  export type AgencyUpdateOneWithoutCeaAgencyAgreementsNestedInput = {
+    create?: XOR<AgencyCreateWithoutCeaAgencyAgreementsInput, AgencyUncheckedCreateWithoutCeaAgencyAgreementsInput>
+    connectOrCreate?: AgencyCreateOrConnectWithoutCeaAgencyAgreementsInput
+    upsert?: AgencyUpsertWithoutCeaAgencyAgreementsInput
+    disconnect?: AgencyWhereInput | boolean
+    delete?: AgencyWhereInput | boolean
+    connect?: AgencyWhereUniqueInput
+    update?: XOR<XOR<AgencyUpdateToOneWithWhereWithoutCeaAgencyAgreementsInput, AgencyUpdateWithoutCeaAgencyAgreementsInput>, AgencyUncheckedUpdateWithoutCeaAgencyAgreementsInput>
+  }
+
+  export type TenancyCreateNestedOneWithoutCeaRentalChecklistInput = {
+    create?: XOR<TenancyCreateWithoutCeaRentalChecklistInput, TenancyUncheckedCreateWithoutCeaRentalChecklistInput>
+    connectOrCreate?: TenancyCreateOrConnectWithoutCeaRentalChecklistInput
+    connect?: TenancyWhereUniqueInput
+  }
+
+  export type PropertyCreateNestedOneWithoutCeaRentalChecklistsInput = {
+    create?: XOR<PropertyCreateWithoutCeaRentalChecklistsInput, PropertyUncheckedCreateWithoutCeaRentalChecklistsInput>
+    connectOrCreate?: PropertyCreateOrConnectWithoutCeaRentalChecklistsInput
+    connect?: PropertyWhereUniqueInput
+  }
+
+  export type StakeholderCreateNestedOneWithoutCeaRentalChecklistsInput = {
+    create?: XOR<StakeholderCreateWithoutCeaRentalChecklistsInput, StakeholderUncheckedCreateWithoutCeaRentalChecklistsInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutCeaRentalChecklistsInput
+    connect?: StakeholderWhereUniqueInput
+  }
+
+  export type AgencyCreateNestedOneWithoutCeaRentalChecklistsInput = {
+    create?: XOR<AgencyCreateWithoutCeaRentalChecklistsInput, AgencyUncheckedCreateWithoutCeaRentalChecklistsInput>
+    connectOrCreate?: AgencyCreateOrConnectWithoutCeaRentalChecklistsInput
+    connect?: AgencyWhereUniqueInput
+  }
+
+  export type TenancyUpdateOneRequiredWithoutCeaRentalChecklistNestedInput = {
+    create?: XOR<TenancyCreateWithoutCeaRentalChecklistInput, TenancyUncheckedCreateWithoutCeaRentalChecklistInput>
+    connectOrCreate?: TenancyCreateOrConnectWithoutCeaRentalChecklistInput
+    upsert?: TenancyUpsertWithoutCeaRentalChecklistInput
+    connect?: TenancyWhereUniqueInput
+    update?: XOR<XOR<TenancyUpdateToOneWithWhereWithoutCeaRentalChecklistInput, TenancyUpdateWithoutCeaRentalChecklistInput>, TenancyUncheckedUpdateWithoutCeaRentalChecklistInput>
+  }
+
+  export type PropertyUpdateOneRequiredWithoutCeaRentalChecklistsNestedInput = {
+    create?: XOR<PropertyCreateWithoutCeaRentalChecklistsInput, PropertyUncheckedCreateWithoutCeaRentalChecklistsInput>
+    connectOrCreate?: PropertyCreateOrConnectWithoutCeaRentalChecklistsInput
+    upsert?: PropertyUpsertWithoutCeaRentalChecklistsInput
+    connect?: PropertyWhereUniqueInput
+    update?: XOR<XOR<PropertyUpdateToOneWithWhereWithoutCeaRentalChecklistsInput, PropertyUpdateWithoutCeaRentalChecklistsInput>, PropertyUncheckedUpdateWithoutCeaRentalChecklistsInput>
+  }
+
+  export type StakeholderUpdateOneRequiredWithoutCeaRentalChecklistsNestedInput = {
+    create?: XOR<StakeholderCreateWithoutCeaRentalChecklistsInput, StakeholderUncheckedCreateWithoutCeaRentalChecklistsInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutCeaRentalChecklistsInput
+    upsert?: StakeholderUpsertWithoutCeaRentalChecklistsInput
+    connect?: StakeholderWhereUniqueInput
+    update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutCeaRentalChecklistsInput, StakeholderUpdateWithoutCeaRentalChecklistsInput>, StakeholderUncheckedUpdateWithoutCeaRentalChecklistsInput>
+  }
+
+  export type AgencyUpdateOneWithoutCeaRentalChecklistsNestedInput = {
+    create?: XOR<AgencyCreateWithoutCeaRentalChecklistsInput, AgencyUncheckedCreateWithoutCeaRentalChecklistsInput>
+    connectOrCreate?: AgencyCreateOrConnectWithoutCeaRentalChecklistsInput
+    upsert?: AgencyUpsertWithoutCeaRentalChecklistsInput
+    disconnect?: AgencyWhereInput | boolean
+    delete?: AgencyWhereInput | boolean
+    connect?: AgencyWhereUniqueInput
+    update?: XOR<XOR<AgencyUpdateToOneWithWhereWithoutCeaRentalChecklistsInput, AgencyUpdateWithoutCeaRentalChecklistsInput>, AgencyUncheckedUpdateWithoutCeaRentalChecklistsInput>
   }
 
   export type PropertyCreateNestedOneWithoutMarketingAssetsInput = {
@@ -142496,6 +148858,13 @@ export namespace Prisma {
     not?: NestedEnumCddClientRoleFilter<$PrismaModel> | $Enums.CddClientRole
   }
 
+  export type NestedEnumCddPartyRelationFilter<$PrismaModel = never> = {
+    equals?: $Enums.CddPartyRelation | EnumCddPartyRelationFieldRefInput<$PrismaModel>
+    in?: $Enums.CddPartyRelation[] | ListEnumCddPartyRelationFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CddPartyRelation[] | ListEnumCddPartyRelationFieldRefInput<$PrismaModel>
+    not?: NestedEnumCddPartyRelationFilter<$PrismaModel> | $Enums.CddPartyRelation
+  }
+
   export type NestedEnumCddStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.CddStatus | EnumCddStatusFieldRefInput<$PrismaModel>
     in?: $Enums.CddStatus[] | ListEnumCddStatusFieldRefInput<$PrismaModel>
@@ -142518,6 +148887,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumCddClientRoleFilter<$PrismaModel>
     _max?: NestedEnumCddClientRoleFilter<$PrismaModel>
+  }
+
+  export type NestedEnumCddPartyRelationWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CddPartyRelation | EnumCddPartyRelationFieldRefInput<$PrismaModel>
+    in?: $Enums.CddPartyRelation[] | ListEnumCddPartyRelationFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CddPartyRelation[] | ListEnumCddPartyRelationFieldRefInput<$PrismaModel>
+    not?: NestedEnumCddPartyRelationWithAggregatesFilter<$PrismaModel> | $Enums.CddPartyRelation
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumCddPartyRelationFilter<$PrismaModel>
+    _max?: NestedEnumCddPartyRelationFilter<$PrismaModel>
   }
 
   export type NestedEnumCddStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -142547,6 +148926,13 @@ export namespace Prisma {
     not?: NestedEnumCddIdTypeFilter<$PrismaModel> | $Enums.CddIdType
   }
 
+  export type NestedEnumCddActingCapacityFilter<$PrismaModel = never> = {
+    equals?: $Enums.CddActingCapacity | EnumCddActingCapacityFieldRefInput<$PrismaModel>
+    in?: $Enums.CddActingCapacity[] | ListEnumCddActingCapacityFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CddActingCapacity[] | ListEnumCddActingCapacityFieldRefInput<$PrismaModel>
+    not?: NestedEnumCddActingCapacityFilter<$PrismaModel> | $Enums.CddActingCapacity
+  }
+
   export type NestedEnumCddIdTypeWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.CddIdType | EnumCddIdTypeFieldRefInput<$PrismaModel>
     in?: $Enums.CddIdType[] | ListEnumCddIdTypeFieldRefInput<$PrismaModel>
@@ -142555,6 +148941,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumCddIdTypeFilter<$PrismaModel>
     _max?: NestedEnumCddIdTypeFilter<$PrismaModel>
+  }
+
+  export type NestedEnumCddActingCapacityWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CddActingCapacity | EnumCddActingCapacityFieldRefInput<$PrismaModel>
+    in?: $Enums.CddActingCapacity[] | ListEnumCddActingCapacityFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CddActingCapacity[] | ListEnumCddActingCapacityFieldRefInput<$PrismaModel>
+    not?: NestedEnumCddActingCapacityWithAggregatesFilter<$PrismaModel> | $Enums.CddActingCapacity
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumCddActingCapacityFilter<$PrismaModel>
+    _max?: NestedEnumCddActingCapacityFilter<$PrismaModel>
   }
 
   export type NestedEnumSanctionsSourceFilter<$PrismaModel = never> = {
@@ -142606,6 +149002,40 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumCddRiskLevelFilter<$PrismaModel>
     _max?: NestedEnumCddRiskLevelFilter<$PrismaModel>
+  }
+
+  export type NestedEnumCeaAgencyFormCodeFilter<$PrismaModel = never> = {
+    equals?: $Enums.CeaAgencyFormCode | EnumCeaAgencyFormCodeFieldRefInput<$PrismaModel>
+    in?: $Enums.CeaAgencyFormCode[] | ListEnumCeaAgencyFormCodeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CeaAgencyFormCode[] | ListEnumCeaAgencyFormCodeFieldRefInput<$PrismaModel>
+    not?: NestedEnumCeaAgencyFormCodeFilter<$PrismaModel> | $Enums.CeaAgencyFormCode
+  }
+
+  export type NestedEnumCeaDocumentStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.CeaDocumentStatus | EnumCeaDocumentStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.CeaDocumentStatus[] | ListEnumCeaDocumentStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CeaDocumentStatus[] | ListEnumCeaDocumentStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumCeaDocumentStatusFilter<$PrismaModel> | $Enums.CeaDocumentStatus
+  }
+
+  export type NestedEnumCeaAgencyFormCodeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CeaAgencyFormCode | EnumCeaAgencyFormCodeFieldRefInput<$PrismaModel>
+    in?: $Enums.CeaAgencyFormCode[] | ListEnumCeaAgencyFormCodeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CeaAgencyFormCode[] | ListEnumCeaAgencyFormCodeFieldRefInput<$PrismaModel>
+    not?: NestedEnumCeaAgencyFormCodeWithAggregatesFilter<$PrismaModel> | $Enums.CeaAgencyFormCode
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumCeaAgencyFormCodeFilter<$PrismaModel>
+    _max?: NestedEnumCeaAgencyFormCodeFilter<$PrismaModel>
+  }
+
+  export type NestedEnumCeaDocumentStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CeaDocumentStatus | EnumCeaDocumentStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.CeaDocumentStatus[] | ListEnumCeaDocumentStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CeaDocumentStatus[] | ListEnumCeaDocumentStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumCeaDocumentStatusWithAggregatesFilter<$PrismaModel> | $Enums.CeaDocumentStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumCeaDocumentStatusFilter<$PrismaModel>
+    _max?: NestedEnumCeaDocumentStatusFilter<$PrismaModel>
   }
 
   export type NestedEnumMarketingAssetVariantFilter<$PrismaModel = never> = {
@@ -142766,6 +149196,7 @@ export namespace Prisma {
     defectWindowDays?: number
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutTenanciesInput
@@ -142780,6 +149211,8 @@ export namespace Prisma {
     renewedFrom?: TenancyCreateNestedOneWithoutRenewedAsInput
     renewedAs?: TenancyCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyUncheckedCreateWithoutLandlordInput = {
@@ -142801,6 +149234,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     inspections?: InspectionUncheckedCreateNestedManyWithoutTenancyInput
@@ -142810,6 +149244,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutTenancyInput
     renewedAs?: TenancyUncheckedCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyCreateOrConnectWithoutLandlordInput = {
@@ -142836,6 +149272,7 @@ export namespace Prisma {
     defectWindowDays?: number
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutTenanciesInput
@@ -142850,6 +149287,8 @@ export namespace Prisma {
     renewedFrom?: TenancyCreateNestedOneWithoutRenewedAsInput
     renewedAs?: TenancyCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyUncheckedCreateWithoutTenantInput = {
@@ -142871,6 +149310,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     inspections?: InspectionUncheckedCreateNestedManyWithoutTenancyInput
@@ -142880,6 +149320,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutTenancyInput
     renewedAs?: TenancyUncheckedCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyCreateOrConnectWithoutTenantInput = {
@@ -142906,6 +149348,7 @@ export namespace Prisma {
     defectWindowDays?: number
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutTenanciesInput
@@ -142920,6 +149363,8 @@ export namespace Prisma {
     renewedFrom?: TenancyCreateNestedOneWithoutRenewedAsInput
     renewedAs?: TenancyCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyUncheckedCreateWithoutAgentInput = {
@@ -142941,6 +149386,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     inspections?: InspectionUncheckedCreateNestedManyWithoutTenancyInput
@@ -142950,6 +149396,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutTenancyInput
     renewedAs?: TenancyUncheckedCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyCreateOrConnectWithoutAgentInput = {
@@ -144292,6 +150740,8 @@ export namespace Prisma {
   export type CddCaseCreateWithoutAgentInput = {
     id?: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     country?: string
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
@@ -144315,6 +150765,8 @@ export namespace Prisma {
     id?: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     propertyId?: string | null
     tenancyId?: string | null
     agencyId?: string | null
@@ -144346,6 +150798,8 @@ export namespace Prisma {
   export type CddCaseCreateWithoutClientInput = {
     id?: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     country?: string
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
@@ -144369,6 +150823,8 @@ export namespace Prisma {
     id?: string
     agentId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     propertyId?: string | null
     tenancyId?: string | null
     agencyId?: string | null
@@ -144394,6 +150850,120 @@ export namespace Prisma {
 
   export type CddCaseCreateManyClientInputEnvelope = {
     data: CddCaseCreateManyClientInput | CddCaseCreateManyClientInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CeaAgencyAgreementCreateWithoutAgentInput = {
+    id?: string
+    formCode: $Enums.CeaAgencyFormCode
+    status?: $Enums.CeaDocumentStatus
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: string | null
+    agreementDate: Date | string
+    commencementDate?: Date | string | null
+    expiryDate?: Date | string | null
+    payload: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    sentAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tenancy?: TenancyCreateNestedOneWithoutCeaAgencyAgreementsInput
+    property: PropertyCreateNestedOneWithoutCeaAgencyAgreementsInput
+    agency?: AgencyCreateNestedOneWithoutCeaAgencyAgreementsInput
+  }
+
+  export type CeaAgencyAgreementUncheckedCreateWithoutAgentInput = {
+    id?: string
+    tenancyId?: string | null
+    propertyId: string
+    agencyId?: string | null
+    formCode: $Enums.CeaAgencyFormCode
+    status?: $Enums.CeaDocumentStatus
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: string | null
+    agreementDate: Date | string
+    commencementDate?: Date | string | null
+    expiryDate?: Date | string | null
+    payload: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    sentAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaAgencyAgreementCreateOrConnectWithoutAgentInput = {
+    where: CeaAgencyAgreementWhereUniqueInput
+    create: XOR<CeaAgencyAgreementCreateWithoutAgentInput, CeaAgencyAgreementUncheckedCreateWithoutAgentInput>
+  }
+
+  export type CeaAgencyAgreementCreateManyAgentInputEnvelope = {
+    data: CeaAgencyAgreementCreateManyAgentInput | CeaAgencyAgreementCreateManyAgentInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CeaRentalChecklistCreateWithoutAgentInput = {
+    id?: string
+    status?: $Enums.CeaDocumentStatus
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks: JsonNullValueInput | InputJsonValue
+    occupiers: JsonNullValueInput | InputJsonValue
+    evidenceFiles: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tenancy: TenancyCreateNestedOneWithoutCeaRentalChecklistInput
+    property: PropertyCreateNestedOneWithoutCeaRentalChecklistsInput
+    agency?: AgencyCreateNestedOneWithoutCeaRentalChecklistsInput
+  }
+
+  export type CeaRentalChecklistUncheckedCreateWithoutAgentInput = {
+    id?: string
+    tenancyId: string
+    propertyId: string
+    agencyId?: string | null
+    status?: $Enums.CeaDocumentStatus
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks: JsonNullValueInput | InputJsonValue
+    occupiers: JsonNullValueInput | InputJsonValue
+    evidenceFiles: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaRentalChecklistCreateOrConnectWithoutAgentInput = {
+    where: CeaRentalChecklistWhereUniqueInput
+    create: XOR<CeaRentalChecklistCreateWithoutAgentInput, CeaRentalChecklistUncheckedCreateWithoutAgentInput>
+  }
+
+  export type CeaRentalChecklistCreateManyAgentInputEnvelope = {
+    data: CeaRentalChecklistCreateManyAgentInput | CeaRentalChecklistCreateManyAgentInput[]
     skipDuplicates?: boolean
   }
 
@@ -144613,6 +151183,8 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
@@ -144642,6 +151214,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
@@ -144681,6 +151255,8 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
@@ -144710,6 +151286,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
@@ -145027,6 +151605,7 @@ export namespace Prisma {
     renewalDecision?: EnumRenewalDecisionNullableFilter<"Tenancy"> | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: DateTimeNullableFilter<"Tenancy"> | Date | string | null
     renewedFromId?: StringNullableFilter<"Tenancy"> | string | null
+    isRenewal?: BoolFilter<"Tenancy"> | boolean
     createdAt?: DateTimeFilter<"Tenancy"> | Date | string
     updatedAt?: DateTimeFilter<"Tenancy"> | Date | string
   }
@@ -146115,6 +152694,8 @@ export namespace Prisma {
     agentId?: StringFilter<"CddCase"> | string
     clientId?: StringFilter<"CddCase"> | string
     clientRole?: EnumCddClientRoleFilter<"CddCase"> | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFilter<"CddCase"> | $Enums.CddPartyRelation
+    renewedFromCaseId?: StringNullableFilter<"CddCase"> | string | null
     propertyId?: StringNullableFilter<"CddCase"> | string | null
     tenancyId?: StringNullableFilter<"CddCase"> | string | null
     agencyId?: StringNullableFilter<"CddCase"> | string | null
@@ -146142,6 +152723,93 @@ export namespace Prisma {
   export type CddCaseUpdateManyWithWhereWithoutClientInput = {
     where: CddCaseScalarWhereInput
     data: XOR<CddCaseUpdateManyMutationInput, CddCaseUncheckedUpdateManyWithoutClientInput>
+  }
+
+  export type CeaAgencyAgreementUpsertWithWhereUniqueWithoutAgentInput = {
+    where: CeaAgencyAgreementWhereUniqueInput
+    update: XOR<CeaAgencyAgreementUpdateWithoutAgentInput, CeaAgencyAgreementUncheckedUpdateWithoutAgentInput>
+    create: XOR<CeaAgencyAgreementCreateWithoutAgentInput, CeaAgencyAgreementUncheckedCreateWithoutAgentInput>
+  }
+
+  export type CeaAgencyAgreementUpdateWithWhereUniqueWithoutAgentInput = {
+    where: CeaAgencyAgreementWhereUniqueInput
+    data: XOR<CeaAgencyAgreementUpdateWithoutAgentInput, CeaAgencyAgreementUncheckedUpdateWithoutAgentInput>
+  }
+
+  export type CeaAgencyAgreementUpdateManyWithWhereWithoutAgentInput = {
+    where: CeaAgencyAgreementScalarWhereInput
+    data: XOR<CeaAgencyAgreementUpdateManyMutationInput, CeaAgencyAgreementUncheckedUpdateManyWithoutAgentInput>
+  }
+
+  export type CeaAgencyAgreementScalarWhereInput = {
+    AND?: CeaAgencyAgreementScalarWhereInput | CeaAgencyAgreementScalarWhereInput[]
+    OR?: CeaAgencyAgreementScalarWhereInput[]
+    NOT?: CeaAgencyAgreementScalarWhereInput | CeaAgencyAgreementScalarWhereInput[]
+    id?: StringFilter<"CeaAgencyAgreement"> | string
+    tenancyId?: StringNullableFilter<"CeaAgencyAgreement"> | string | null
+    propertyId?: StringFilter<"CeaAgencyAgreement"> | string
+    agentId?: StringFilter<"CeaAgencyAgreement"> | string
+    agencyId?: StringNullableFilter<"CeaAgencyAgreement"> | string | null
+    formCode?: EnumCeaAgencyFormCodeFilter<"CeaAgencyAgreement"> | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFilter<"CeaAgencyAgreement"> | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFilter<"CeaAgencyAgreement"> | boolean
+    renewalOrdinal?: StringNullableFilter<"CeaAgencyAgreement"> | string | null
+    agreementDate?: DateTimeFilter<"CeaAgencyAgreement"> | Date | string
+    commencementDate?: DateTimeNullableFilter<"CeaAgencyAgreement"> | Date | string | null
+    expiryDate?: DateTimeNullableFilter<"CeaAgencyAgreement"> | Date | string | null
+    payload?: JsonFilter<"CeaAgencyAgreement">
+    salespersonSignature?: JsonNullableFilter<"CeaAgencyAgreement">
+    clientSignatures?: JsonNullableFilter<"CeaAgencyAgreement">
+    signingRound?: IntFilter<"CeaAgencyAgreement"> | number
+    contentHash?: StringNullableFilter<"CeaAgencyAgreement"> | string | null
+    pdfPath?: StringNullableFilter<"CeaAgencyAgreement"> | string | null
+    sentAt?: DateTimeNullableFilter<"CeaAgencyAgreement"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"CeaAgencyAgreement"> | Date | string | null
+    createdAt?: DateTimeFilter<"CeaAgencyAgreement"> | Date | string
+    updatedAt?: DateTimeFilter<"CeaAgencyAgreement"> | Date | string
+  }
+
+  export type CeaRentalChecklistUpsertWithWhereUniqueWithoutAgentInput = {
+    where: CeaRentalChecklistWhereUniqueInput
+    update: XOR<CeaRentalChecklistUpdateWithoutAgentInput, CeaRentalChecklistUncheckedUpdateWithoutAgentInput>
+    create: XOR<CeaRentalChecklistCreateWithoutAgentInput, CeaRentalChecklistUncheckedCreateWithoutAgentInput>
+  }
+
+  export type CeaRentalChecklistUpdateWithWhereUniqueWithoutAgentInput = {
+    where: CeaRentalChecklistWhereUniqueInput
+    data: XOR<CeaRentalChecklistUpdateWithoutAgentInput, CeaRentalChecklistUncheckedUpdateWithoutAgentInput>
+  }
+
+  export type CeaRentalChecklistUpdateManyWithWhereWithoutAgentInput = {
+    where: CeaRentalChecklistScalarWhereInput
+    data: XOR<CeaRentalChecklistUpdateManyMutationInput, CeaRentalChecklistUncheckedUpdateManyWithoutAgentInput>
+  }
+
+  export type CeaRentalChecklistScalarWhereInput = {
+    AND?: CeaRentalChecklistScalarWhereInput | CeaRentalChecklistScalarWhereInput[]
+    OR?: CeaRentalChecklistScalarWhereInput[]
+    NOT?: CeaRentalChecklistScalarWhereInput | CeaRentalChecklistScalarWhereInput[]
+    id?: StringFilter<"CeaRentalChecklist"> | string
+    tenancyId?: StringFilter<"CeaRentalChecklist"> | string
+    propertyId?: StringFilter<"CeaRentalChecklist"> | string
+    agentId?: StringFilter<"CeaRentalChecklist"> | string
+    agencyId?: StringNullableFilter<"CeaRentalChecklist"> | string | null
+    status?: EnumCeaDocumentStatusFilter<"CeaRentalChecklist"> | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFilter<"CeaRentalChecklist"> | boolean
+    hasForeigner?: BoolFilter<"CeaRentalChecklist"> | boolean
+    checks?: JsonFilter<"CeaRentalChecklist">
+    occupiers?: JsonFilter<"CeaRentalChecklist">
+    evidenceFiles?: JsonFilter<"CeaRentalChecklist">
+    landlordResSignature?: JsonNullableFilter<"CeaRentalChecklist">
+    tenantResSignature?: JsonNullableFilter<"CeaRentalChecklist">
+    landlordAcknowledgement?: JsonNullableFilter<"CeaRentalChecklist">
+    tenantAcknowledgement?: JsonNullableFilter<"CeaRentalChecklist">
+    signingRound?: IntFilter<"CeaRentalChecklist"> | number
+    contentHash?: StringNullableFilter<"CeaRentalChecklist"> | string | null
+    pdfPath?: StringNullableFilter<"CeaRentalChecklist"> | string | null
+    completedAt?: DateTimeNullableFilter<"CeaRentalChecklist"> | Date | string | null
+    createdAt?: DateTimeFilter<"CeaRentalChecklist"> | Date | string
+    updatedAt?: DateTimeFilter<"CeaRentalChecklist"> | Date | string
   }
 
   export type MarketingAssetUpsertWithWhereUniqueWithoutUploadedByInput = {
@@ -146586,6 +153254,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -146653,6 +153323,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -146736,6 +153408,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -146803,6 +153477,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -146870,6 +153546,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -146937,6 +153615,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -147149,6 +153829,7 @@ export namespace Prisma {
     defectWindowDays?: number
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutTenanciesInput
@@ -147163,6 +153844,8 @@ export namespace Prisma {
     renewedFrom?: TenancyCreateNestedOneWithoutRenewedAsInput
     renewedAs?: TenancyCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyUncheckedCreateWithoutAgencyInput = {
@@ -147184,6 +153867,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     inspections?: InspectionUncheckedCreateNestedManyWithoutTenancyInput
@@ -147193,6 +153877,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutTenancyInput
     renewedAs?: TenancyUncheckedCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyCreateOrConnectWithoutAgencyInput = {
@@ -147396,6 +154082,8 @@ export namespace Prisma {
   export type CddCaseCreateWithoutAgencyInput = {
     id?: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     country?: string
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
@@ -147420,6 +154108,8 @@ export namespace Prisma {
     agentId: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     propertyId?: string | null
     tenancyId?: string | null
     country?: string
@@ -147447,6 +154137,120 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type CeaAgencyAgreementCreateWithoutAgencyInput = {
+    id?: string
+    formCode: $Enums.CeaAgencyFormCode
+    status?: $Enums.CeaDocumentStatus
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: string | null
+    agreementDate: Date | string
+    commencementDate?: Date | string | null
+    expiryDate?: Date | string | null
+    payload: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    sentAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tenancy?: TenancyCreateNestedOneWithoutCeaAgencyAgreementsInput
+    property: PropertyCreateNestedOneWithoutCeaAgencyAgreementsInput
+    agent: StakeholderCreateNestedOneWithoutCeaAgencyAgreementsInput
+  }
+
+  export type CeaAgencyAgreementUncheckedCreateWithoutAgencyInput = {
+    id?: string
+    tenancyId?: string | null
+    propertyId: string
+    agentId: string
+    formCode: $Enums.CeaAgencyFormCode
+    status?: $Enums.CeaDocumentStatus
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: string | null
+    agreementDate: Date | string
+    commencementDate?: Date | string | null
+    expiryDate?: Date | string | null
+    payload: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    sentAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaAgencyAgreementCreateOrConnectWithoutAgencyInput = {
+    where: CeaAgencyAgreementWhereUniqueInput
+    create: XOR<CeaAgencyAgreementCreateWithoutAgencyInput, CeaAgencyAgreementUncheckedCreateWithoutAgencyInput>
+  }
+
+  export type CeaAgencyAgreementCreateManyAgencyInputEnvelope = {
+    data: CeaAgencyAgreementCreateManyAgencyInput | CeaAgencyAgreementCreateManyAgencyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CeaRentalChecklistCreateWithoutAgencyInput = {
+    id?: string
+    status?: $Enums.CeaDocumentStatus
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks: JsonNullValueInput | InputJsonValue
+    occupiers: JsonNullValueInput | InputJsonValue
+    evidenceFiles: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tenancy: TenancyCreateNestedOneWithoutCeaRentalChecklistInput
+    property: PropertyCreateNestedOneWithoutCeaRentalChecklistsInput
+    agent: StakeholderCreateNestedOneWithoutCeaRentalChecklistsInput
+  }
+
+  export type CeaRentalChecklistUncheckedCreateWithoutAgencyInput = {
+    id?: string
+    tenancyId: string
+    propertyId: string
+    agentId: string
+    status?: $Enums.CeaDocumentStatus
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks: JsonNullValueInput | InputJsonValue
+    occupiers: JsonNullValueInput | InputJsonValue
+    evidenceFiles: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaRentalChecklistCreateOrConnectWithoutAgencyInput = {
+    where: CeaRentalChecklistWhereUniqueInput
+    create: XOR<CeaRentalChecklistCreateWithoutAgencyInput, CeaRentalChecklistUncheckedCreateWithoutAgencyInput>
+  }
+
+  export type CeaRentalChecklistCreateManyAgencyInputEnvelope = {
+    data: CeaRentalChecklistCreateManyAgencyInput | CeaRentalChecklistCreateManyAgencyInput[]
+    skipDuplicates?: boolean
+  }
+
   export type PropertyCreateWithoutAgencyInput = {
     id?: string
     line1: string
@@ -147471,6 +154275,8 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
@@ -147500,6 +154306,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
@@ -147687,6 +154495,38 @@ export namespace Prisma {
     data: XOR<CddCaseUpdateManyMutationInput, CddCaseUncheckedUpdateManyWithoutAgencyInput>
   }
 
+  export type CeaAgencyAgreementUpsertWithWhereUniqueWithoutAgencyInput = {
+    where: CeaAgencyAgreementWhereUniqueInput
+    update: XOR<CeaAgencyAgreementUpdateWithoutAgencyInput, CeaAgencyAgreementUncheckedUpdateWithoutAgencyInput>
+    create: XOR<CeaAgencyAgreementCreateWithoutAgencyInput, CeaAgencyAgreementUncheckedCreateWithoutAgencyInput>
+  }
+
+  export type CeaAgencyAgreementUpdateWithWhereUniqueWithoutAgencyInput = {
+    where: CeaAgencyAgreementWhereUniqueInput
+    data: XOR<CeaAgencyAgreementUpdateWithoutAgencyInput, CeaAgencyAgreementUncheckedUpdateWithoutAgencyInput>
+  }
+
+  export type CeaAgencyAgreementUpdateManyWithWhereWithoutAgencyInput = {
+    where: CeaAgencyAgreementScalarWhereInput
+    data: XOR<CeaAgencyAgreementUpdateManyMutationInput, CeaAgencyAgreementUncheckedUpdateManyWithoutAgencyInput>
+  }
+
+  export type CeaRentalChecklistUpsertWithWhereUniqueWithoutAgencyInput = {
+    where: CeaRentalChecklistWhereUniqueInput
+    update: XOR<CeaRentalChecklistUpdateWithoutAgencyInput, CeaRentalChecklistUncheckedUpdateWithoutAgencyInput>
+    create: XOR<CeaRentalChecklistCreateWithoutAgencyInput, CeaRentalChecklistUncheckedCreateWithoutAgencyInput>
+  }
+
+  export type CeaRentalChecklistUpdateWithWhereUniqueWithoutAgencyInput = {
+    where: CeaRentalChecklistWhereUniqueInput
+    data: XOR<CeaRentalChecklistUpdateWithoutAgencyInput, CeaRentalChecklistUncheckedUpdateWithoutAgencyInput>
+  }
+
+  export type CeaRentalChecklistUpdateManyWithWhereWithoutAgencyInput = {
+    where: CeaRentalChecklistScalarWhereInput
+    data: XOR<CeaRentalChecklistUpdateManyMutationInput, CeaRentalChecklistUncheckedUpdateManyWithoutAgencyInput>
+  }
+
   export type PropertyUpsertWithWhereUniqueWithoutAgencyInput = {
     where: PropertyWhereUniqueInput
     update: XOR<PropertyUpdateWithoutAgencyInput, PropertyUncheckedUpdateWithoutAgencyInput>
@@ -147714,6 +154554,8 @@ export namespace Prisma {
     subscription?: SubscriptionCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionCreateNestedManyWithoutReportAgencyInput
     cddCases?: CddCaseCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgencyInput
     properties?: PropertyCreateNestedManyWithoutAgencyInput
   }
 
@@ -147728,6 +154570,8 @@ export namespace Prisma {
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgencyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgencyInput
     properties?: PropertyUncheckedCreateNestedManyWithoutAgencyInput
   }
 
@@ -147758,6 +154602,8 @@ export namespace Prisma {
     subscription?: SubscriptionUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUpdateManyWithoutReportAgencyNestedInput
     cddCases?: CddCaseUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUpdateManyWithoutAgencyNestedInput
   }
 
@@ -147772,6 +154618,8 @@ export namespace Prisma {
     subscription?: SubscriptionUncheckedUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgencyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUncheckedUpdateManyWithoutAgencyNestedInput
   }
 
@@ -147786,6 +154634,8 @@ export namespace Prisma {
     subscription?: SubscriptionCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionCreateNestedManyWithoutReportAgencyInput
     cddCases?: CddCaseCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgencyInput
     properties?: PropertyCreateNestedManyWithoutAgencyInput
   }
 
@@ -147800,6 +154650,8 @@ export namespace Prisma {
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgencyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgencyInput
     properties?: PropertyUncheckedCreateNestedManyWithoutAgencyInput
   }
 
@@ -147862,6 +154714,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -147929,6 +154783,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -148017,6 +154873,8 @@ export namespace Prisma {
     subscription?: SubscriptionUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUpdateManyWithoutReportAgencyNestedInput
     cddCases?: CddCaseUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUpdateManyWithoutAgencyNestedInput
   }
 
@@ -148031,6 +154889,8 @@ export namespace Prisma {
     subscription?: SubscriptionUncheckedUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgencyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUncheckedUpdateManyWithoutAgencyNestedInput
   }
 
@@ -148099,6 +154959,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -148166,6 +155028,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -148206,6 +155070,8 @@ export namespace Prisma {
     subscription?: SubscriptionCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionCreateNestedManyWithoutReportAgencyInput
     cddCases?: CddCaseCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgencyInput
     properties?: PropertyCreateNestedManyWithoutAgencyInput
   }
 
@@ -148220,6 +155086,8 @@ export namespace Prisma {
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgencyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgencyInput
     properties?: PropertyUncheckedCreateNestedManyWithoutAgencyInput
   }
 
@@ -148250,6 +155118,8 @@ export namespace Prisma {
     subscription?: SubscriptionUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUpdateManyWithoutReportAgencyNestedInput
     cddCases?: CddCaseUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUpdateManyWithoutAgencyNestedInput
   }
 
@@ -148264,6 +155134,8 @@ export namespace Prisma {
     subscription?: SubscriptionUncheckedUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgencyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUncheckedUpdateManyWithoutAgencyNestedInput
   }
 
@@ -148299,6 +155171,8 @@ export namespace Prisma {
     branding?: AgencyBrandingCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionCreateNestedManyWithoutReportAgencyInput
     cddCases?: CddCaseCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgencyInput
     properties?: PropertyCreateNestedManyWithoutAgencyInput
   }
 
@@ -148313,6 +155187,8 @@ export namespace Prisma {
     branding?: AgencyBrandingUncheckedCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgencyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgencyInput
     properties?: PropertyUncheckedCreateNestedManyWithoutAgencyInput
   }
 
@@ -148375,6 +155251,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -148442,6 +155320,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -148514,6 +155394,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -148581,6 +155463,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -148730,6 +155614,8 @@ export namespace Prisma {
     branding?: AgencyBrandingUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUpdateManyWithoutReportAgencyNestedInput
     cddCases?: CddCaseUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUpdateManyWithoutAgencyNestedInput
   }
 
@@ -148744,6 +155630,8 @@ export namespace Prisma {
     branding?: AgencyBrandingUncheckedUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgencyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUncheckedUpdateManyWithoutAgencyNestedInput
   }
 
@@ -148812,6 +155700,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -148879,6 +155769,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -148957,6 +155849,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -149024,6 +155918,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -149185,6 +156081,8 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -149252,6 +156150,8 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -149377,6 +156277,8 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -149444,6 +156346,8 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -149694,6 +156598,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -149761,6 +156667,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -149894,6 +156802,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -149961,6 +156871,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -150215,6 +157127,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -150282,6 +157196,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -150365,6 +157281,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -150432,6 +157350,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -150500,6 +157420,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -150567,6 +157489,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -150639,6 +157563,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -150706,6 +157632,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -150735,6 +157663,8 @@ export namespace Prisma {
     subscription?: SubscriptionCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionCreateNestedManyWithoutReportAgencyInput
     cddCases?: CddCaseCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgencyInput
   }
 
   export type AgencyUncheckedCreateWithoutPropertiesInput = {
@@ -150749,6 +157679,8 @@ export namespace Prisma {
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgencyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgencyInput
   }
 
   export type AgencyCreateOrConnectWithoutPropertiesInput = {
@@ -150770,6 +157702,7 @@ export namespace Prisma {
     defectWindowDays?: number
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     landlord: StakeholderCreateNestedOneWithoutTenanciesAsLandlordInput
@@ -150784,6 +157717,8 @@ export namespace Prisma {
     renewedFrom?: TenancyCreateNestedOneWithoutRenewedAsInput
     renewedAs?: TenancyCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyUncheckedCreateWithoutPropertyInput = {
@@ -150805,6 +157740,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     inspections?: InspectionUncheckedCreateNestedManyWithoutTenancyInput
@@ -150814,6 +157750,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutTenancyInput
     renewedAs?: TenancyUncheckedCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyCreateOrConnectWithoutPropertyInput = {
@@ -150997,6 +157935,8 @@ export namespace Prisma {
   export type CddCaseCreateWithoutPropertyInput = {
     id?: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     country?: string
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
@@ -151021,6 +157961,8 @@ export namespace Prisma {
     agentId: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     tenancyId?: string | null
     agencyId?: string | null
     country?: string
@@ -151045,6 +157987,120 @@ export namespace Prisma {
 
   export type CddCaseCreateManyPropertyInputEnvelope = {
     data: CddCaseCreateManyPropertyInput | CddCaseCreateManyPropertyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CeaAgencyAgreementCreateWithoutPropertyInput = {
+    id?: string
+    formCode: $Enums.CeaAgencyFormCode
+    status?: $Enums.CeaDocumentStatus
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: string | null
+    agreementDate: Date | string
+    commencementDate?: Date | string | null
+    expiryDate?: Date | string | null
+    payload: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    sentAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tenancy?: TenancyCreateNestedOneWithoutCeaAgencyAgreementsInput
+    agent: StakeholderCreateNestedOneWithoutCeaAgencyAgreementsInput
+    agency?: AgencyCreateNestedOneWithoutCeaAgencyAgreementsInput
+  }
+
+  export type CeaAgencyAgreementUncheckedCreateWithoutPropertyInput = {
+    id?: string
+    tenancyId?: string | null
+    agentId: string
+    agencyId?: string | null
+    formCode: $Enums.CeaAgencyFormCode
+    status?: $Enums.CeaDocumentStatus
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: string | null
+    agreementDate: Date | string
+    commencementDate?: Date | string | null
+    expiryDate?: Date | string | null
+    payload: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    sentAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaAgencyAgreementCreateOrConnectWithoutPropertyInput = {
+    where: CeaAgencyAgreementWhereUniqueInput
+    create: XOR<CeaAgencyAgreementCreateWithoutPropertyInput, CeaAgencyAgreementUncheckedCreateWithoutPropertyInput>
+  }
+
+  export type CeaAgencyAgreementCreateManyPropertyInputEnvelope = {
+    data: CeaAgencyAgreementCreateManyPropertyInput | CeaAgencyAgreementCreateManyPropertyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CeaRentalChecklistCreateWithoutPropertyInput = {
+    id?: string
+    status?: $Enums.CeaDocumentStatus
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks: JsonNullValueInput | InputJsonValue
+    occupiers: JsonNullValueInput | InputJsonValue
+    evidenceFiles: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tenancy: TenancyCreateNestedOneWithoutCeaRentalChecklistInput
+    agent: StakeholderCreateNestedOneWithoutCeaRentalChecklistsInput
+    agency?: AgencyCreateNestedOneWithoutCeaRentalChecklistsInput
+  }
+
+  export type CeaRentalChecklistUncheckedCreateWithoutPropertyInput = {
+    id?: string
+    tenancyId: string
+    agentId: string
+    agencyId?: string | null
+    status?: $Enums.CeaDocumentStatus
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks: JsonNullValueInput | InputJsonValue
+    occupiers: JsonNullValueInput | InputJsonValue
+    evidenceFiles: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaRentalChecklistCreateOrConnectWithoutPropertyInput = {
+    where: CeaRentalChecklistWhereUniqueInput
+    create: XOR<CeaRentalChecklistCreateWithoutPropertyInput, CeaRentalChecklistUncheckedCreateWithoutPropertyInput>
+  }
+
+  export type CeaRentalChecklistCreateManyPropertyInputEnvelope = {
+    data: CeaRentalChecklistCreateManyPropertyInput | CeaRentalChecklistCreateManyPropertyInput[]
     skipDuplicates?: boolean
   }
 
@@ -151277,6 +158333,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -151344,6 +158402,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -151422,6 +158482,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -151489,6 +158551,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -151524,6 +158588,8 @@ export namespace Prisma {
     subscription?: SubscriptionUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUpdateManyWithoutReportAgencyNestedInput
     cddCases?: CddCaseUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgencyNestedInput
   }
 
   export type AgencyUncheckedUpdateWithoutPropertiesInput = {
@@ -151538,6 +158604,8 @@ export namespace Prisma {
     subscription?: SubscriptionUncheckedUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgencyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgencyNestedInput
   }
 
   export type TenancyUpsertWithWhereUniqueWithoutPropertyInput = {
@@ -151688,6 +158756,38 @@ export namespace Prisma {
     data: XOR<CddCaseUpdateManyMutationInput, CddCaseUncheckedUpdateManyWithoutPropertyInput>
   }
 
+  export type CeaAgencyAgreementUpsertWithWhereUniqueWithoutPropertyInput = {
+    where: CeaAgencyAgreementWhereUniqueInput
+    update: XOR<CeaAgencyAgreementUpdateWithoutPropertyInput, CeaAgencyAgreementUncheckedUpdateWithoutPropertyInput>
+    create: XOR<CeaAgencyAgreementCreateWithoutPropertyInput, CeaAgencyAgreementUncheckedCreateWithoutPropertyInput>
+  }
+
+  export type CeaAgencyAgreementUpdateWithWhereUniqueWithoutPropertyInput = {
+    where: CeaAgencyAgreementWhereUniqueInput
+    data: XOR<CeaAgencyAgreementUpdateWithoutPropertyInput, CeaAgencyAgreementUncheckedUpdateWithoutPropertyInput>
+  }
+
+  export type CeaAgencyAgreementUpdateManyWithWhereWithoutPropertyInput = {
+    where: CeaAgencyAgreementScalarWhereInput
+    data: XOR<CeaAgencyAgreementUpdateManyMutationInput, CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyInput>
+  }
+
+  export type CeaRentalChecklistUpsertWithWhereUniqueWithoutPropertyInput = {
+    where: CeaRentalChecklistWhereUniqueInput
+    update: XOR<CeaRentalChecklistUpdateWithoutPropertyInput, CeaRentalChecklistUncheckedUpdateWithoutPropertyInput>
+    create: XOR<CeaRentalChecklistCreateWithoutPropertyInput, CeaRentalChecklistUncheckedCreateWithoutPropertyInput>
+  }
+
+  export type CeaRentalChecklistUpdateWithWhereUniqueWithoutPropertyInput = {
+    where: CeaRentalChecklistWhereUniqueInput
+    data: XOR<CeaRentalChecklistUpdateWithoutPropertyInput, CeaRentalChecklistUncheckedUpdateWithoutPropertyInput>
+  }
+
+  export type CeaRentalChecklistUpdateManyWithWhereWithoutPropertyInput = {
+    where: CeaRentalChecklistScalarWhereInput
+    data: XOR<CeaRentalChecklistUpdateManyMutationInput, CeaRentalChecklistUncheckedUpdateManyWithoutPropertyInput>
+  }
+
   export type MarketingAssetUpsertWithWhereUniqueWithoutPropertyInput = {
     where: MarketingAssetWhereUniqueInput
     update: XOR<MarketingAssetUpdateWithoutPropertyInput, MarketingAssetUncheckedUpdateWithoutPropertyInput>
@@ -151807,6 +158907,8 @@ export namespace Prisma {
     floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
@@ -151836,6 +158938,8 @@ export namespace Prisma {
     floorPlans?: PropertyFloorPlanUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
@@ -151916,6 +159020,8 @@ export namespace Prisma {
     floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
@@ -151945,6 +159051,8 @@ export namespace Prisma {
     floorPlans?: PropertyFloorPlanUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
@@ -152015,6 +159123,8 @@ export namespace Prisma {
     floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
@@ -152044,6 +159154,8 @@ export namespace Prisma {
     floorPlans?: PropertyFloorPlanUncheckedCreateNestedManyWithoutPropertyInput
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
@@ -152129,6 +159241,8 @@ export namespace Prisma {
     floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
@@ -152158,6 +159272,8 @@ export namespace Prisma {
     floorPlans?: PropertyFloorPlanUncheckedUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
@@ -152203,6 +159319,8 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
@@ -152232,6 +159350,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
@@ -152296,6 +159416,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -152363,6 +159485,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -152435,6 +159559,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -152502,6 +159628,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -152574,6 +159702,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -152641,6 +159771,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -152670,6 +159802,8 @@ export namespace Prisma {
     subscription?: SubscriptionCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionCreateNestedManyWithoutReportAgencyInput
     cddCases?: CddCaseCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgencyInput
     properties?: PropertyCreateNestedManyWithoutAgencyInput
   }
 
@@ -152684,6 +159818,8 @@ export namespace Prisma {
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgencyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgencyInput
     properties?: PropertyUncheckedCreateNestedManyWithoutAgencyInput
   }
 
@@ -152964,6 +160100,7 @@ export namespace Prisma {
     defectWindowDays?: number
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutTenanciesInput
@@ -152978,6 +160115,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutTenancyInput
     renewedFrom?: TenancyCreateNestedOneWithoutRenewedAsInput
     cddCases?: CddCaseCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyUncheckedCreateWithoutRenewedAsInput = {
@@ -153000,6 +160139,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     inspections?: InspectionUncheckedCreateNestedManyWithoutTenancyInput
@@ -153008,6 +160148,8 @@ export namespace Prisma {
     maintenanceCases?: MaintenanceCaseUncheckedCreateNestedManyWithoutTenancyInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutTenancyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyCreateOrConnectWithoutRenewedAsInput = {
@@ -153029,6 +160171,7 @@ export namespace Prisma {
     defectWindowDays?: number
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutTenanciesInput
@@ -153043,6 +160186,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutTenancyInput
     renewedAs?: TenancyCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyUncheckedCreateWithoutRenewedFromInput = {
@@ -153064,6 +160209,7 @@ export namespace Prisma {
     defectWindowDays?: number
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     inspections?: InspectionUncheckedCreateNestedManyWithoutTenancyInput
@@ -153073,6 +160219,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutTenancyInput
     renewedAs?: TenancyUncheckedCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyCreateOrConnectWithoutRenewedFromInput = {
@@ -153083,6 +160231,8 @@ export namespace Prisma {
   export type CddCaseCreateWithoutTenancyInput = {
     id?: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     country?: string
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
@@ -153107,6 +160257,8 @@ export namespace Prisma {
     agentId: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     propertyId?: string | null
     agencyId?: string | null
     country?: string
@@ -153132,6 +160284,115 @@ export namespace Prisma {
   export type CddCaseCreateManyTenancyInputEnvelope = {
     data: CddCaseCreateManyTenancyInput | CddCaseCreateManyTenancyInput[]
     skipDuplicates?: boolean
+  }
+
+  export type CeaAgencyAgreementCreateWithoutTenancyInput = {
+    id?: string
+    formCode: $Enums.CeaAgencyFormCode
+    status?: $Enums.CeaDocumentStatus
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: string | null
+    agreementDate: Date | string
+    commencementDate?: Date | string | null
+    expiryDate?: Date | string | null
+    payload: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    sentAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    property: PropertyCreateNestedOneWithoutCeaAgencyAgreementsInput
+    agent: StakeholderCreateNestedOneWithoutCeaAgencyAgreementsInput
+    agency?: AgencyCreateNestedOneWithoutCeaAgencyAgreementsInput
+  }
+
+  export type CeaAgencyAgreementUncheckedCreateWithoutTenancyInput = {
+    id?: string
+    propertyId: string
+    agentId: string
+    agencyId?: string | null
+    formCode: $Enums.CeaAgencyFormCode
+    status?: $Enums.CeaDocumentStatus
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: string | null
+    agreementDate: Date | string
+    commencementDate?: Date | string | null
+    expiryDate?: Date | string | null
+    payload: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    sentAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaAgencyAgreementCreateOrConnectWithoutTenancyInput = {
+    where: CeaAgencyAgreementWhereUniqueInput
+    create: XOR<CeaAgencyAgreementCreateWithoutTenancyInput, CeaAgencyAgreementUncheckedCreateWithoutTenancyInput>
+  }
+
+  export type CeaAgencyAgreementCreateManyTenancyInputEnvelope = {
+    data: CeaAgencyAgreementCreateManyTenancyInput | CeaAgencyAgreementCreateManyTenancyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CeaRentalChecklistCreateWithoutTenancyInput = {
+    id?: string
+    status?: $Enums.CeaDocumentStatus
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks: JsonNullValueInput | InputJsonValue
+    occupiers: JsonNullValueInput | InputJsonValue
+    evidenceFiles: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    property: PropertyCreateNestedOneWithoutCeaRentalChecklistsInput
+    agent: StakeholderCreateNestedOneWithoutCeaRentalChecklistsInput
+    agency?: AgencyCreateNestedOneWithoutCeaRentalChecklistsInput
+  }
+
+  export type CeaRentalChecklistUncheckedCreateWithoutTenancyInput = {
+    id?: string
+    propertyId: string
+    agentId: string
+    agencyId?: string | null
+    status?: $Enums.CeaDocumentStatus
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks: JsonNullValueInput | InputJsonValue
+    occupiers: JsonNullValueInput | InputJsonValue
+    evidenceFiles: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaRentalChecklistCreateOrConnectWithoutTenancyInput = {
+    where: CeaRentalChecklistWhereUniqueInput
+    create: XOR<CeaRentalChecklistCreateWithoutTenancyInput, CeaRentalChecklistUncheckedCreateWithoutTenancyInput>
   }
 
   export type PropertyUpsertWithoutTenanciesInput = {
@@ -153169,6 +160430,8 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
@@ -153198,6 +160461,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
@@ -153268,6 +160533,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -153335,6 +160602,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -153413,6 +160682,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -153480,6 +160751,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -153558,6 +160831,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -153625,6 +160900,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -153660,6 +160937,8 @@ export namespace Prisma {
     subscription?: SubscriptionUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUpdateManyWithoutReportAgencyNestedInput
     cddCases?: CddCaseUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUpdateManyWithoutAgencyNestedInput
   }
 
@@ -153674,6 +160953,8 @@ export namespace Prisma {
     subscription?: SubscriptionUncheckedUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgencyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUncheckedUpdateManyWithoutAgencyNestedInput
   }
 
@@ -153782,6 +161063,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutTenanciesNestedInput
@@ -153796,6 +161078,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutTenancyNestedInput
     renewedFrom?: TenancyUpdateOneWithoutRenewedAsNestedInput
     cddCases?: CddCaseUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateWithoutRenewedAsInput = {
@@ -153818,6 +161102,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inspections?: InspectionUncheckedUpdateManyWithoutTenancyNestedInput
@@ -153826,6 +161111,8 @@ export namespace Prisma {
     maintenanceCases?: MaintenanceCaseUncheckedUpdateManyWithoutTenancyNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutTenancyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUpsertWithoutRenewedFromInput = {
@@ -153853,6 +161140,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutTenanciesNestedInput
@@ -153867,6 +161155,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutTenancyNestedInput
     renewedAs?: TenancyUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateWithoutRenewedFromInput = {
@@ -153888,6 +161178,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inspections?: InspectionUncheckedUpdateManyWithoutTenancyNestedInput
@@ -153897,6 +161188,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutTenancyNestedInput
     renewedAs?: TenancyUncheckedUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput
   }
 
   export type CddCaseUpsertWithWhereUniqueWithoutTenancyInput = {
@@ -153915,6 +161208,79 @@ export namespace Prisma {
     data: XOR<CddCaseUpdateManyMutationInput, CddCaseUncheckedUpdateManyWithoutTenancyInput>
   }
 
+  export type CeaAgencyAgreementUpsertWithWhereUniqueWithoutTenancyInput = {
+    where: CeaAgencyAgreementWhereUniqueInput
+    update: XOR<CeaAgencyAgreementUpdateWithoutTenancyInput, CeaAgencyAgreementUncheckedUpdateWithoutTenancyInput>
+    create: XOR<CeaAgencyAgreementCreateWithoutTenancyInput, CeaAgencyAgreementUncheckedCreateWithoutTenancyInput>
+  }
+
+  export type CeaAgencyAgreementUpdateWithWhereUniqueWithoutTenancyInput = {
+    where: CeaAgencyAgreementWhereUniqueInput
+    data: XOR<CeaAgencyAgreementUpdateWithoutTenancyInput, CeaAgencyAgreementUncheckedUpdateWithoutTenancyInput>
+  }
+
+  export type CeaAgencyAgreementUpdateManyWithWhereWithoutTenancyInput = {
+    where: CeaAgencyAgreementScalarWhereInput
+    data: XOR<CeaAgencyAgreementUpdateManyMutationInput, CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyInput>
+  }
+
+  export type CeaRentalChecklistUpsertWithoutTenancyInput = {
+    update: XOR<CeaRentalChecklistUpdateWithoutTenancyInput, CeaRentalChecklistUncheckedUpdateWithoutTenancyInput>
+    create: XOR<CeaRentalChecklistCreateWithoutTenancyInput, CeaRentalChecklistUncheckedCreateWithoutTenancyInput>
+    where?: CeaRentalChecklistWhereInput
+  }
+
+  export type CeaRentalChecklistUpdateToOneWithWhereWithoutTenancyInput = {
+    where?: CeaRentalChecklistWhereInput
+    data: XOR<CeaRentalChecklistUpdateWithoutTenancyInput, CeaRentalChecklistUncheckedUpdateWithoutTenancyInput>
+  }
+
+  export type CeaRentalChecklistUpdateWithoutTenancyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFieldUpdateOperationsInput | boolean
+    hasForeigner?: BoolFieldUpdateOperationsInput | boolean
+    checks?: JsonNullValueInput | InputJsonValue
+    occupiers?: JsonNullValueInput | InputJsonValue
+    evidenceFiles?: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutCeaRentalChecklistsNestedInput
+    agent?: StakeholderUpdateOneRequiredWithoutCeaRentalChecklistsNestedInput
+    agency?: AgencyUpdateOneWithoutCeaRentalChecklistsNestedInput
+  }
+
+  export type CeaRentalChecklistUncheckedUpdateWithoutTenancyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFieldUpdateOperationsInput | boolean
+    hasForeigner?: BoolFieldUpdateOperationsInput | boolean
+    checks?: JsonNullValueInput | InputJsonValue
+    occupiers?: JsonNullValueInput | InputJsonValue
+    evidenceFiles?: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type TenancyCreateWithoutCollaboratorsInput = {
     id?: string
     startDate: Date | string
@@ -153929,6 +161295,7 @@ export namespace Prisma {
     defectWindowDays?: number
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutTenanciesInput
@@ -153943,6 +161310,8 @@ export namespace Prisma {
     renewedFrom?: TenancyCreateNestedOneWithoutRenewedAsInput
     renewedAs?: TenancyCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyUncheckedCreateWithoutCollaboratorsInput = {
@@ -153965,6 +161334,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     inspections?: InspectionUncheckedCreateNestedManyWithoutTenancyInput
@@ -153973,6 +161343,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutTenancyInput
     renewedAs?: TenancyUncheckedCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyCreateOrConnectWithoutCollaboratorsInput = {
@@ -154034,6 +161406,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -154101,6 +161475,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -154173,6 +161549,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -154240,6 +161618,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -154283,6 +161663,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutTenanciesNestedInput
@@ -154297,6 +161678,8 @@ export namespace Prisma {
     renewedFrom?: TenancyUpdateOneWithoutRenewedAsNestedInput
     renewedAs?: TenancyUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateWithoutCollaboratorsInput = {
@@ -154319,6 +161702,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inspections?: InspectionUncheckedUpdateManyWithoutTenancyNestedInput
@@ -154327,6 +161711,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutTenancyNestedInput
     renewedAs?: TenancyUncheckedUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput
   }
 
   export type StakeholderUpsertWithoutTenancyCollaborationsInput = {
@@ -154394,6 +161780,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -154461,6 +161849,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -154539,6 +161929,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -154606,6 +161998,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -154633,6 +162027,7 @@ export namespace Prisma {
     defectWindowDays?: number
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutTenanciesInput
@@ -154647,6 +162042,8 @@ export namespace Prisma {
     renewedFrom?: TenancyCreateNestedOneWithoutRenewedAsInput
     renewedAs?: TenancyCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyUncheckedCreateWithoutInspectionsInput = {
@@ -154669,6 +162066,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     collaborators?: TenancyCollaboratorUncheckedCreateNestedManyWithoutTenancyInput
@@ -154677,6 +162075,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutTenancyInput
     renewedAs?: TenancyUncheckedCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyCreateOrConnectWithoutInspectionsInput = {
@@ -154738,6 +162138,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -154805,6 +162207,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -154877,6 +162281,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -154944,6 +162350,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -154973,6 +162381,8 @@ export namespace Prisma {
     branding?: AgencyBrandingCreateNestedOneWithoutAgencyInput
     subscription?: SubscriptionCreateNestedOneWithoutAgencyInput
     cddCases?: CddCaseCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgencyInput
     properties?: PropertyCreateNestedManyWithoutAgencyInput
   }
 
@@ -154987,6 +162397,8 @@ export namespace Prisma {
     branding?: AgencyBrandingUncheckedCreateNestedOneWithoutAgencyInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutAgencyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgencyInput
     properties?: PropertyUncheckedCreateNestedManyWithoutAgencyInput
   }
 
@@ -155751,6 +163163,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutTenanciesNestedInput
@@ -155765,6 +163178,8 @@ export namespace Prisma {
     renewedFrom?: TenancyUpdateOneWithoutRenewedAsNestedInput
     renewedAs?: TenancyUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateWithoutInspectionsInput = {
@@ -155787,6 +163202,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     collaborators?: TenancyCollaboratorUncheckedUpdateManyWithoutTenancyNestedInput
@@ -155795,6 +163211,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutTenancyNestedInput
     renewedAs?: TenancyUncheckedUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput
   }
 
   export type StakeholderUpsertWithoutInspectionsRunInput = {
@@ -155862,6 +163280,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -155929,6 +163349,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -156007,6 +163429,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -156074,6 +163498,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -156109,6 +163535,8 @@ export namespace Prisma {
     branding?: AgencyBrandingUpdateOneWithoutAgencyNestedInput
     subscription?: SubscriptionUpdateOneWithoutAgencyNestedInput
     cddCases?: CddCaseUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUpdateManyWithoutAgencyNestedInput
   }
 
@@ -156123,6 +163551,8 @@ export namespace Prisma {
     branding?: AgencyBrandingUncheckedUpdateOneWithoutAgencyNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutAgencyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUncheckedUpdateManyWithoutAgencyNestedInput
   }
 
@@ -156784,6 +164214,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -156851,6 +164283,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -157027,6 +164461,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -157094,6 +164530,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -158292,6 +165730,8 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
@@ -158321,6 +165761,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
@@ -158530,6 +165972,8 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
@@ -158559,6 +166003,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
@@ -158647,6 +166093,7 @@ export namespace Prisma {
     defectWindowDays?: number
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutTenanciesInput
@@ -158661,6 +166108,8 @@ export namespace Prisma {
     renewedFrom?: TenancyCreateNestedOneWithoutRenewedAsInput
     renewedAs?: TenancyCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyUncheckedCreateWithoutMaintenanceCasesInput = {
@@ -158683,6 +166132,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     inspections?: InspectionUncheckedCreateNestedManyWithoutTenancyInput
@@ -158691,6 +166141,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutTenancyInput
     renewedAs?: TenancyUncheckedCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyCreateOrConnectWithoutMaintenanceCasesInput = {
@@ -158785,6 +166237,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -158852,6 +166306,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -159267,6 +166723,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutTenanciesNestedInput
@@ -159281,6 +166738,8 @@ export namespace Prisma {
     renewedFrom?: TenancyUpdateOneWithoutRenewedAsNestedInput
     renewedAs?: TenancyUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateWithoutMaintenanceCasesInput = {
@@ -159303,6 +166762,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inspections?: InspectionUncheckedUpdateManyWithoutTenancyNestedInput
@@ -159311,6 +166771,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutTenancyNestedInput
     renewedAs?: TenancyUncheckedUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput
   }
 
   export type PropertyAssetUpsertWithoutMaintenanceCasesInput = {
@@ -159417,6 +166879,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -159484,6 +166948,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -159869,6 +167335,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -159936,6 +167404,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -160084,6 +167554,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -160151,6 +167623,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -160606,6 +168080,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -160673,6 +168149,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -160858,6 +168336,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -160925,6 +168405,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -161023,6 +168505,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -161090,6 +168574,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -161210,6 +168696,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -161277,6 +168765,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -161403,6 +168893,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -161470,6 +168962,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -161542,6 +169036,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -161609,6 +169105,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -161757,6 +169255,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -161824,6 +169324,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -161902,6 +169404,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -161969,6 +169473,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -162058,6 +169564,8 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
@@ -162087,6 +169595,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
@@ -162151,6 +169661,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -162218,6 +169730,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -162301,6 +169815,8 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
@@ -162330,6 +169846,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
@@ -162400,6 +169918,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -162467,6 +169987,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -162620,6 +170142,7 @@ export namespace Prisma {
     defectWindowDays?: number
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutTenanciesInput
@@ -162634,6 +170157,8 @@ export namespace Prisma {
     renewedFrom?: TenancyCreateNestedOneWithoutRenewedAsInput
     renewedAs?: TenancyCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyUncheckedCreateWithoutSupportingDocumentRequestsInput = {
@@ -162656,6 +170181,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     inspections?: InspectionUncheckedCreateNestedManyWithoutTenancyInput
@@ -162664,6 +170190,8 @@ export namespace Prisma {
     maintenanceCases?: MaintenanceCaseUncheckedCreateNestedManyWithoutTenancyInput
     renewedAs?: TenancyUncheckedCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyCreateOrConnectWithoutSupportingDocumentRequestsInput = {
@@ -162725,6 +170253,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -162792,6 +170322,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -162869,6 +170401,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutTenanciesNestedInput
@@ -162883,6 +170416,8 @@ export namespace Prisma {
     renewedFrom?: TenancyUpdateOneWithoutRenewedAsNestedInput
     renewedAs?: TenancyUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateWithoutSupportingDocumentRequestsInput = {
@@ -162905,6 +170440,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inspections?: InspectionUncheckedUpdateManyWithoutTenancyNestedInput
@@ -162913,6 +170449,8 @@ export namespace Prisma {
     maintenanceCases?: MaintenanceCaseUncheckedUpdateManyWithoutTenancyNestedInput
     renewedAs?: TenancyUncheckedUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput
   }
 
   export type StakeholderUpsertWithoutSupportingDocumentRequestsInput = {
@@ -162980,6 +170518,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -163047,6 +170587,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -163155,6 +170697,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -163222,6 +170766,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -163336,6 +170882,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -163403,6 +170951,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -163470,6 +171020,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -163537,6 +171089,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -163652,6 +171206,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -163719,6 +171275,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -163817,6 +171375,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -163884,6 +171444,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -163916,6 +171478,7 @@ export namespace Prisma {
     defectWindowDays?: number
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutTenanciesInput
@@ -163930,6 +171493,8 @@ export namespace Prisma {
     renewedFrom?: TenancyCreateNestedOneWithoutRenewedAsInput
     renewedAs?: TenancyCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyUncheckedCreateWithoutNotificationsInput = {
@@ -163952,6 +171517,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     inspections?: InspectionUncheckedCreateNestedManyWithoutTenancyInput
@@ -163960,6 +171526,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutTenancyInput
     renewedAs?: TenancyUncheckedCreateNestedOneWithoutRenewedFromInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyCreateOrConnectWithoutNotificationsInput = {
@@ -164097,6 +171665,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -164164,6 +171734,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -164202,6 +171774,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutTenanciesNestedInput
@@ -164216,6 +171789,8 @@ export namespace Prisma {
     renewedFrom?: TenancyUpdateOneWithoutRenewedAsNestedInput
     renewedAs?: TenancyUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateWithoutNotificationsInput = {
@@ -164238,6 +171813,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inspections?: InspectionUncheckedUpdateManyWithoutTenancyNestedInput
@@ -164246,6 +171822,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutTenancyNestedInput
     renewedAs?: TenancyUncheckedUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput
   }
 
   export type AgencyMembershipUpsertWithoutNotificationsInput = {
@@ -165231,6 +172809,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -165298,6 +172878,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -165555,6 +173137,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -165622,6 +173206,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -165987,6 +173573,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -166054,6 +173642,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -166230,6 +173820,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -166297,6 +173889,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -166451,6 +174045,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -166518,6 +174114,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -166694,6 +174292,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -166761,6 +174361,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -167143,6 +174745,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -167210,6 +174814,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -167282,6 +174888,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -167349,6 +174957,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -167554,6 +175164,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -167621,6 +175233,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -167797,6 +175411,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -167864,6 +175480,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -167942,6 +175560,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -168009,6 +175629,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -168184,6 +175806,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -168251,6 +175875,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -168821,6 +176447,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -168888,6 +176516,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -169026,6 +176656,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -169093,6 +176725,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -169160,6 +176794,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -169227,6 +176863,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -169334,6 +176972,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -169401,6 +177041,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -169563,6 +177205,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -169630,6 +177274,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -169713,6 +177359,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -169780,6 +177428,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -169847,6 +177497,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -169914,6 +177566,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -169997,6 +177651,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -170064,6 +177720,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -170336,6 +177994,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -170403,6 +178063,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -170517,6 +178179,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -170584,6 +178248,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -170651,6 +178317,8 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -170718,6 +178386,8 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -170790,6 +178460,8 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -170857,6 +178529,8 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -170899,6 +178573,8 @@ export namespace Prisma {
     floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
@@ -170928,6 +178604,8 @@ export namespace Prisma {
     floorPlans?: PropertyFloorPlanUncheckedCreateNestedManyWithoutPropertyInput
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
@@ -170952,6 +178630,7 @@ export namespace Prisma {
     defectWindowDays?: number
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutTenanciesInput
@@ -170966,6 +178645,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutTenancyInput
     renewedFrom?: TenancyCreateNestedOneWithoutRenewedAsInput
     renewedAs?: TenancyCreateNestedOneWithoutRenewedFromInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyUncheckedCreateWithoutCddCasesInput = {
@@ -170988,6 +178669,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     inspections?: InspectionUncheckedCreateNestedManyWithoutTenancyInput
@@ -170996,6 +178678,8 @@ export namespace Prisma {
     maintenanceCases?: MaintenanceCaseUncheckedCreateNestedManyWithoutTenancyInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutTenancyInput
     renewedAs?: TenancyUncheckedCreateNestedOneWithoutRenewedFromInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput
   }
 
   export type TenancyCreateOrConnectWithoutCddCasesInput = {
@@ -171014,6 +178698,8 @@ export namespace Prisma {
     branding?: AgencyBrandingCreateNestedOneWithoutAgencyInput
     subscription?: SubscriptionCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionCreateNestedManyWithoutReportAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgencyInput
     properties?: PropertyCreateNestedManyWithoutAgencyInput
   }
 
@@ -171028,6 +178714,8 @@ export namespace Prisma {
     branding?: AgencyBrandingUncheckedCreateNestedOneWithoutAgencyInput
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutAgencyInput
     reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgencyInput
     properties?: PropertyUncheckedCreateNestedManyWithoutAgencyInput
   }
 
@@ -171045,6 +178733,11 @@ export namespace Prisma {
     nationality: string
     dateOfBirth?: Date | string | null
     address: string
+    occupation?: string | null
+    actingCapacity?: $Enums.CddActingCapacity
+    onBehalfOfDetails?: NullableJsonNullValueInput | InputJsonValue
+    entityDetails?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatureDataUrl?: string | null
     pepDeclared: boolean
     pepDetails?: string | null
     submittedById: string
@@ -171063,6 +178756,11 @@ export namespace Prisma {
     nationality: string
     dateOfBirth?: Date | string | null
     address: string
+    occupation?: string | null
+    actingCapacity?: $Enums.CddActingCapacity
+    onBehalfOfDetails?: NullableJsonNullValueInput | InputJsonValue
+    entityDetails?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatureDataUrl?: string | null
     pepDeclared: boolean
     pepDetails?: string | null
     submittedById: string
@@ -171150,6 +178848,10 @@ export namespace Prisma {
   export type CddRiskAssessmentCreateWithoutCaseInput = {
     checklistVersion: string
     answers: JsonNullValueInput | InputJsonValue
+    redFlags?: NullableJsonNullValueInput | InputJsonValue
+    enhancedDetails?: NullableJsonNullValueInput | InputJsonValue
+    ongoingReview?: NullableJsonNullValueInput | InputJsonValue
+    resSignatureDataUrl?: string | null
     level: $Enums.CddRiskLevel
     assessedById: string
     assessedAt?: Date | string
@@ -171160,6 +178862,10 @@ export namespace Prisma {
   export type CddRiskAssessmentUncheckedCreateWithoutCaseInput = {
     checklistVersion: string
     answers: JsonNullValueInput | InputJsonValue
+    redFlags?: NullableJsonNullValueInput | InputJsonValue
+    enhancedDetails?: NullableJsonNullValueInput | InputJsonValue
+    ongoingReview?: NullableJsonNullValueInput | InputJsonValue
+    resSignatureDataUrl?: string | null
     level: $Enums.CddRiskLevel
     assessedById: string
     assessedAt?: Date | string
@@ -171263,6 +178969,8 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -171330,6 +179038,8 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -171408,6 +179118,8 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -171475,6 +179187,8 @@ export namespace Prisma {
     googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -171523,6 +179237,8 @@ export namespace Prisma {
     floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
@@ -171552,6 +179268,8 @@ export namespace Prisma {
     floorPlans?: PropertyFloorPlanUncheckedUpdateManyWithoutPropertyNestedInput
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
@@ -171582,6 +179300,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutTenanciesNestedInput
@@ -171596,6 +179315,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutTenancyNestedInput
     renewedFrom?: TenancyUpdateOneWithoutRenewedAsNestedInput
     renewedAs?: TenancyUpdateOneWithoutRenewedFromNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateWithoutCddCasesInput = {
@@ -171618,6 +179339,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inspections?: InspectionUncheckedUpdateManyWithoutTenancyNestedInput
@@ -171626,6 +179348,8 @@ export namespace Prisma {
     maintenanceCases?: MaintenanceCaseUncheckedUpdateManyWithoutTenancyNestedInput
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutTenancyNestedInput
     renewedAs?: TenancyUncheckedUpdateOneWithoutRenewedFromNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput
   }
 
   export type AgencyUpsertWithoutCddCasesInput = {
@@ -171650,6 +179374,8 @@ export namespace Prisma {
     branding?: AgencyBrandingUpdateOneWithoutAgencyNestedInput
     subscription?: SubscriptionUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUpdateManyWithoutReportAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUpdateManyWithoutAgencyNestedInput
   }
 
@@ -171664,6 +179390,8 @@ export namespace Prisma {
     branding?: AgencyBrandingUncheckedUpdateOneWithoutAgencyNestedInput
     subscription?: SubscriptionUncheckedUpdateOneWithoutAgencyNestedInput
     reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgencyNestedInput
     properties?: PropertyUncheckedUpdateManyWithoutAgencyNestedInput
   }
 
@@ -171687,6 +179415,11 @@ export namespace Prisma {
     nationality?: StringFieldUpdateOperationsInput | string
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: StringFieldUpdateOperationsInput | string
+    occupation?: NullableStringFieldUpdateOperationsInput | string | null
+    actingCapacity?: EnumCddActingCapacityFieldUpdateOperationsInput | $Enums.CddActingCapacity
+    onBehalfOfDetails?: NullableJsonNullValueInput | InputJsonValue
+    entityDetails?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
     pepDetails?: NullableStringFieldUpdateOperationsInput | string | null
     submittedById?: StringFieldUpdateOperationsInput | string
@@ -171705,6 +179438,11 @@ export namespace Prisma {
     nationality?: StringFieldUpdateOperationsInput | string
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: StringFieldUpdateOperationsInput | string
+    occupation?: NullableStringFieldUpdateOperationsInput | string | null
+    actingCapacity?: EnumCddActingCapacityFieldUpdateOperationsInput | $Enums.CddActingCapacity
+    onBehalfOfDetails?: NullableJsonNullValueInput | InputJsonValue
+    entityDetails?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
     pepDetails?: NullableStringFieldUpdateOperationsInput | string | null
     submittedById?: StringFieldUpdateOperationsInput | string
@@ -171791,6 +179529,10 @@ export namespace Prisma {
   export type CddRiskAssessmentUpdateWithoutCaseInput = {
     checklistVersion?: StringFieldUpdateOperationsInput | string
     answers?: JsonNullValueInput | InputJsonValue
+    redFlags?: NullableJsonNullValueInput | InputJsonValue
+    enhancedDetails?: NullableJsonNullValueInput | InputJsonValue
+    ongoingReview?: NullableJsonNullValueInput | InputJsonValue
+    resSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     level?: EnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel
     assessedById?: StringFieldUpdateOperationsInput | string
     assessedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -171801,6 +179543,10 @@ export namespace Prisma {
   export type CddRiskAssessmentUncheckedUpdateWithoutCaseInput = {
     checklistVersion?: StringFieldUpdateOperationsInput | string
     answers?: JsonNullValueInput | InputJsonValue
+    redFlags?: NullableJsonNullValueInput | InputJsonValue
+    enhancedDetails?: NullableJsonNullValueInput | InputJsonValue
+    ongoingReview?: NullableJsonNullValueInput | InputJsonValue
+    resSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     level?: EnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel
     assessedById?: StringFieldUpdateOperationsInput | string
     assessedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -171839,6 +179585,8 @@ export namespace Prisma {
   export type CddCaseCreateWithoutParticularsInput = {
     id?: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     country?: string
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
@@ -171863,6 +179611,8 @@ export namespace Prisma {
     agentId: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     propertyId?: string | null
     tenancyId?: string | null
     agencyId?: string | null
@@ -171899,6 +179649,8 @@ export namespace Prisma {
   export type CddCaseUpdateWithoutParticularsInput = {
     id?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
@@ -171923,6 +179675,8 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     propertyId?: NullableStringFieldUpdateOperationsInput | string | null
     tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -171943,6 +179697,8 @@ export namespace Prisma {
   export type CddCaseCreateWithoutBeneficialOwnersInput = {
     id?: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     country?: string
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
@@ -171967,6 +179723,8 @@ export namespace Prisma {
     agentId: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     propertyId?: string | null
     tenancyId?: string | null
     agencyId?: string | null
@@ -172035,6 +179793,8 @@ export namespace Prisma {
   export type CddCaseUpdateWithoutBeneficialOwnersInput = {
     id?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
@@ -172059,6 +179819,8 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     propertyId?: NullableStringFieldUpdateOperationsInput | string | null
     tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -172095,6 +179857,8 @@ export namespace Prisma {
   export type CddCaseCreateWithoutScreeningRunsInput = {
     id?: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     country?: string
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
@@ -172119,6 +179883,8 @@ export namespace Prisma {
     agentId: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     propertyId?: string | null
     tenancyId?: string | null
     agencyId?: string | null
@@ -172224,6 +179990,8 @@ export namespace Prisma {
   export type CddCaseUpdateWithoutScreeningRunsInput = {
     id?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
@@ -172248,6 +180016,8 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     propertyId?: NullableStringFieldUpdateOperationsInput | string | null
     tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -172400,6 +180170,8 @@ export namespace Prisma {
   export type CddCaseCreateWithoutRiskAssessmentInput = {
     id?: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     country?: string
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
@@ -172424,6 +180196,8 @@ export namespace Prisma {
     agentId: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     propertyId?: string | null
     tenancyId?: string | null
     agencyId?: string | null
@@ -172460,6 +180234,8 @@ export namespace Prisma {
   export type CddCaseUpdateWithoutRiskAssessmentInput = {
     id?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
@@ -172484,6 +180260,8 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     propertyId?: NullableStringFieldUpdateOperationsInput | string | null
     tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -172504,6 +180282,8 @@ export namespace Prisma {
   export type CddCaseCreateWithoutEventsInput = {
     id?: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     country?: string
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
@@ -172528,6 +180308,8 @@ export namespace Prisma {
     agentId: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     propertyId?: string | null
     tenancyId?: string | null
     agencyId?: string | null
@@ -172564,6 +180346,8 @@ export namespace Prisma {
   export type CddCaseUpdateWithoutEventsInput = {
     id?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
@@ -172588,6 +180372,8 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     propertyId?: NullableStringFieldUpdateOperationsInput | string | null
     tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -172603,6 +180389,1326 @@ export namespace Prisma {
     beneficialOwners?: CddBeneficialOwnerUncheckedUpdateManyWithoutCaseNestedInput
     screeningRuns?: ScreeningRunUncheckedUpdateManyWithoutCaseNestedInput
     riskAssessment?: CddRiskAssessmentUncheckedUpdateOneWithoutCaseNestedInput
+  }
+
+  export type TenancyCreateWithoutCeaAgencyAgreementsInput = {
+    id?: string
+    startDate: Date | string
+    endDate: Date | string
+    monthlyRent: Decimal | DecimalJsLike | number | string
+    deposit: Decimal | DecimalJsLike | number | string
+    monthlyRentEntered?: boolean | null
+    depositEntered?: boolean | null
+    minorRepairCap?: Decimal | DecimalJsLike | number | string | null
+    minorRepairClause?: NullableJsonNullValueInput | InputJsonValue
+    agentMayAgreeCosts?: boolean
+    defectWindowDays?: number
+    renewalDecision?: $Enums.RenewalDecision | null
+    renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    property: PropertyCreateNestedOneWithoutTenanciesInput
+    landlord: StakeholderCreateNestedOneWithoutTenanciesAsLandlordInput
+    tenant: StakeholderCreateNestedOneWithoutTenanciesAsTenantInput
+    agent?: StakeholderCreateNestedOneWithoutTenanciesAsAgentInput
+    agency?: AgencyCreateNestedOneWithoutTenanciesInput
+    inspections?: InspectionCreateNestedManyWithoutTenancyInput
+    collaborators?: TenancyCollaboratorCreateNestedManyWithoutTenancyInput
+    notifications?: NotificationCreateNestedManyWithoutTenancyInput
+    maintenanceCases?: MaintenanceCaseCreateNestedManyWithoutTenancyInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutTenancyInput
+    renewedFrom?: TenancyCreateNestedOneWithoutRenewedAsInput
+    renewedAs?: TenancyCreateNestedOneWithoutRenewedFromInput
+    cddCases?: CddCaseCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistCreateNestedOneWithoutTenancyInput
+  }
+
+  export type TenancyUncheckedCreateWithoutCeaAgencyAgreementsInput = {
+    id?: string
+    propertyId: string
+    landlordId: string
+    tenantId: string
+    agentId?: string | null
+    agencyId?: string | null
+    startDate: Date | string
+    endDate: Date | string
+    monthlyRent: Decimal | DecimalJsLike | number | string
+    deposit: Decimal | DecimalJsLike | number | string
+    monthlyRentEntered?: boolean | null
+    depositEntered?: boolean | null
+    minorRepairCap?: Decimal | DecimalJsLike | number | string | null
+    minorRepairClause?: NullableJsonNullValueInput | InputJsonValue
+    agentMayAgreeCosts?: boolean
+    defectWindowDays?: number
+    renewalDecision?: $Enums.RenewalDecision | null
+    renewalSnoozedUntil?: Date | string | null
+    renewedFromId?: string | null
+    isRenewal?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    inspections?: InspectionUncheckedCreateNestedManyWithoutTenancyInput
+    collaborators?: TenancyCollaboratorUncheckedCreateNestedManyWithoutTenancyInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutTenancyInput
+    maintenanceCases?: MaintenanceCaseUncheckedCreateNestedManyWithoutTenancyInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutTenancyInput
+    renewedAs?: TenancyUncheckedCreateNestedOneWithoutRenewedFromInput
+    cddCases?: CddCaseUncheckedCreateNestedManyWithoutTenancyInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedCreateNestedOneWithoutTenancyInput
+  }
+
+  export type TenancyCreateOrConnectWithoutCeaAgencyAgreementsInput = {
+    where: TenancyWhereUniqueInput
+    create: XOR<TenancyCreateWithoutCeaAgencyAgreementsInput, TenancyUncheckedCreateWithoutCeaAgencyAgreementsInput>
+  }
+
+  export type PropertyCreateWithoutCeaAgencyAgreementsInput = {
+    id?: string
+    line1: string
+    unit?: string | null
+    postalCode: string
+    type: $Enums.PropertyType
+    country?: $Enums.Country
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    archivedAt?: Date | string | null
+    trashedAt?: Date | string | null
+    trashExpiresAt?: Date | string | null
+    trashedById?: string | null
+    createdBy?: StakeholderCreateNestedOneWithoutPropertiesCreatedInput
+    landlord?: StakeholderCreateNestedOneWithoutOwnedPropertiesInput
+    agency?: AgencyCreateNestedOneWithoutPropertiesInput
+    tenancies?: TenancyCreateNestedManyWithoutPropertyInput
+    assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
+    events?: PropertyEventCreateNestedManyWithoutPropertyInput
+    bin?: BinItemCreateNestedManyWithoutPropertyInput
+    cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
+    listing?: PropertyListingCreateNestedOneWithoutPropertyInput
+  }
+
+  export type PropertyUncheckedCreateWithoutCeaAgencyAgreementsInput = {
+    id?: string
+    line1: string
+    unit?: string | null
+    postalCode: string
+    type: $Enums.PropertyType
+    country?: $Enums.Country
+    createdById?: string | null
+    landlordId?: string | null
+    agencyId?: string | null
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    archivedAt?: Date | string | null
+    trashedAt?: Date | string | null
+    trashExpiresAt?: Date | string | null
+    trashedById?: string | null
+    tenancies?: TenancyUncheckedCreateNestedManyWithoutPropertyInput
+    assets?: PropertyAssetUncheckedCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanUncheckedCreateNestedManyWithoutPropertyInput
+    events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
+    bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
+    cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
+    listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
+  }
+
+  export type PropertyCreateOrConnectWithoutCeaAgencyAgreementsInput = {
+    where: PropertyWhereUniqueInput
+    create: XOR<PropertyCreateWithoutCeaAgencyAgreementsInput, PropertyUncheckedCreateWithoutCeaAgencyAgreementsInput>
+  }
+
+  export type StakeholderCreateWithoutCeaAgencyAgreementsInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    referralCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    team?: TeamCreateNestedOneWithoutMembersInput
+    agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
+  }
+
+  export type StakeholderUncheckedCreateWithoutCeaAgencyAgreementsInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    teamId?: string | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    referralCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyUncheckedCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyUncheckedCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionUncheckedCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestUncheckedCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventUncheckedCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationUncheckedCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingUncheckedCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventUncheckedCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventUncheckedCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionUncheckedCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumUncheckedCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumUncheckedCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumUncheckedCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
+  }
+
+  export type StakeholderCreateOrConnectWithoutCeaAgencyAgreementsInput = {
+    where: StakeholderWhereUniqueInput
+    create: XOR<StakeholderCreateWithoutCeaAgencyAgreementsInput, StakeholderUncheckedCreateWithoutCeaAgencyAgreementsInput>
+  }
+
+  export type AgencyCreateWithoutCeaAgencyAgreementsInput = {
+    id?: string
+    name: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: AgencyMembershipCreateNestedManyWithoutAgencyInput
+    tenancies?: TenancyCreateNestedManyWithoutAgencyInput
+    activity?: AgencyActivityCreateNestedManyWithoutAgencyInput
+    branding?: AgencyBrandingCreateNestedOneWithoutAgencyInput
+    subscription?: SubscriptionCreateNestedOneWithoutAgencyInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgencyInput
+    cddCases?: CddCaseCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgencyInput
+    properties?: PropertyCreateNestedManyWithoutAgencyInput
+  }
+
+  export type AgencyUncheckedCreateWithoutCeaAgencyAgreementsInput = {
+    id?: string
+    name: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: AgencyMembershipUncheckedCreateNestedManyWithoutAgencyInput
+    tenancies?: TenancyUncheckedCreateNestedManyWithoutAgencyInput
+    activity?: AgencyActivityUncheckedCreateNestedManyWithoutAgencyInput
+    branding?: AgencyBrandingUncheckedCreateNestedOneWithoutAgencyInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutAgencyInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgencyInput
+    cddCases?: CddCaseUncheckedCreateNestedManyWithoutAgencyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgencyInput
+    properties?: PropertyUncheckedCreateNestedManyWithoutAgencyInput
+  }
+
+  export type AgencyCreateOrConnectWithoutCeaAgencyAgreementsInput = {
+    where: AgencyWhereUniqueInput
+    create: XOR<AgencyCreateWithoutCeaAgencyAgreementsInput, AgencyUncheckedCreateWithoutCeaAgencyAgreementsInput>
+  }
+
+  export type TenancyUpsertWithoutCeaAgencyAgreementsInput = {
+    update: XOR<TenancyUpdateWithoutCeaAgencyAgreementsInput, TenancyUncheckedUpdateWithoutCeaAgencyAgreementsInput>
+    create: XOR<TenancyCreateWithoutCeaAgencyAgreementsInput, TenancyUncheckedCreateWithoutCeaAgencyAgreementsInput>
+    where?: TenancyWhereInput
+  }
+
+  export type TenancyUpdateToOneWithWhereWithoutCeaAgencyAgreementsInput = {
+    where?: TenancyWhereInput
+    data: XOR<TenancyUpdateWithoutCeaAgencyAgreementsInput, TenancyUncheckedUpdateWithoutCeaAgencyAgreementsInput>
+  }
+
+  export type TenancyUpdateWithoutCeaAgencyAgreementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    monthlyRent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    deposit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    monthlyRentEntered?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    depositEntered?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    minorRepairCap?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    minorRepairClause?: NullableJsonNullValueInput | InputJsonValue
+    agentMayAgreeCosts?: BoolFieldUpdateOperationsInput | boolean
+    defectWindowDays?: IntFieldUpdateOperationsInput | number
+    renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
+    renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutTenanciesNestedInput
+    landlord?: StakeholderUpdateOneRequiredWithoutTenanciesAsLandlordNestedInput
+    tenant?: StakeholderUpdateOneRequiredWithoutTenanciesAsTenantNestedInput
+    agent?: StakeholderUpdateOneWithoutTenanciesAsAgentNestedInput
+    agency?: AgencyUpdateOneWithoutTenanciesNestedInput
+    inspections?: InspectionUpdateManyWithoutTenancyNestedInput
+    collaborators?: TenancyCollaboratorUpdateManyWithoutTenancyNestedInput
+    notifications?: NotificationUpdateManyWithoutTenancyNestedInput
+    maintenanceCases?: MaintenanceCaseUpdateManyWithoutTenancyNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutTenancyNestedInput
+    renewedFrom?: TenancyUpdateOneWithoutRenewedAsNestedInput
+    renewedAs?: TenancyUpdateOneWithoutRenewedFromNestedInput
+    cddCases?: CddCaseUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUpdateOneWithoutTenancyNestedInput
+  }
+
+  export type TenancyUncheckedUpdateWithoutCeaAgencyAgreementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    landlordId?: StringFieldUpdateOperationsInput | string
+    tenantId?: StringFieldUpdateOperationsInput | string
+    agentId?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    monthlyRent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    deposit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    monthlyRentEntered?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    depositEntered?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    minorRepairCap?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    minorRepairClause?: NullableJsonNullValueInput | InputJsonValue
+    agentMayAgreeCosts?: BoolFieldUpdateOperationsInput | boolean
+    defectWindowDays?: IntFieldUpdateOperationsInput | number
+    renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
+    renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    inspections?: InspectionUncheckedUpdateManyWithoutTenancyNestedInput
+    collaborators?: TenancyCollaboratorUncheckedUpdateManyWithoutTenancyNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutTenancyNestedInput
+    maintenanceCases?: MaintenanceCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutTenancyNestedInput
+    renewedAs?: TenancyUncheckedUpdateOneWithoutRenewedFromNestedInput
+    cddCases?: CddCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput
+  }
+
+  export type PropertyUpsertWithoutCeaAgencyAgreementsInput = {
+    update: XOR<PropertyUpdateWithoutCeaAgencyAgreementsInput, PropertyUncheckedUpdateWithoutCeaAgencyAgreementsInput>
+    create: XOR<PropertyCreateWithoutCeaAgencyAgreementsInput, PropertyUncheckedCreateWithoutCeaAgencyAgreementsInput>
+    where?: PropertyWhereInput
+  }
+
+  export type PropertyUpdateToOneWithWhereWithoutCeaAgencyAgreementsInput = {
+    where?: PropertyWhereInput
+    data: XOR<PropertyUpdateWithoutCeaAgencyAgreementsInput, PropertyUncheckedUpdateWithoutCeaAgencyAgreementsInput>
+  }
+
+  export type PropertyUpdateWithoutCeaAgencyAgreementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line1?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    postalCode?: StringFieldUpdateOperationsInput | string
+    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StakeholderUpdateOneWithoutPropertiesCreatedNestedInput
+    landlord?: StakeholderUpdateOneWithoutOwnedPropertiesNestedInput
+    agency?: AgencyUpdateOneWithoutPropertiesNestedInput
+    tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
+    assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
+    events?: PropertyEventUpdateManyWithoutPropertyNestedInput
+    bin?: BinItemUpdateManyWithoutPropertyNestedInput
+    cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
+    listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
+  }
+
+  export type PropertyUncheckedUpdateWithoutCeaAgencyAgreementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line1?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    postalCode?: StringFieldUpdateOperationsInput | string
+    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedById?: NullableStringFieldUpdateOperationsInput | string | null
+    tenancies?: TenancyUncheckedUpdateManyWithoutPropertyNestedInput
+    assets?: PropertyAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUncheckedUpdateManyWithoutPropertyNestedInput
+    events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
+    bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
+    cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
+    listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
+  }
+
+  export type StakeholderUpsertWithoutCeaAgencyAgreementsInput = {
+    update: XOR<StakeholderUpdateWithoutCeaAgencyAgreementsInput, StakeholderUncheckedUpdateWithoutCeaAgencyAgreementsInput>
+    create: XOR<StakeholderCreateWithoutCeaAgencyAgreementsInput, StakeholderUncheckedCreateWithoutCeaAgencyAgreementsInput>
+    where?: StakeholderWhereInput
+  }
+
+  export type StakeholderUpdateToOneWithWhereWithoutCeaAgencyAgreementsInput = {
+    where?: StakeholderWhereInput
+    data: XOR<StakeholderUpdateWithoutCeaAgencyAgreementsInput, StakeholderUncheckedUpdateWithoutCeaAgencyAgreementsInput>
+  }
+
+  export type StakeholderUpdateWithoutCeaAgencyAgreementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneWithoutMembersNestedInput
+    agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
+  }
+
+  export type StakeholderUncheckedUpdateWithoutCeaAgencyAgreementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUncheckedUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUncheckedUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUncheckedUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUncheckedUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUncheckedUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUncheckedUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUncheckedUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUncheckedUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUncheckedUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUncheckedUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUncheckedUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
+  }
+
+  export type AgencyUpsertWithoutCeaAgencyAgreementsInput = {
+    update: XOR<AgencyUpdateWithoutCeaAgencyAgreementsInput, AgencyUncheckedUpdateWithoutCeaAgencyAgreementsInput>
+    create: XOR<AgencyCreateWithoutCeaAgencyAgreementsInput, AgencyUncheckedCreateWithoutCeaAgencyAgreementsInput>
+    where?: AgencyWhereInput
+  }
+
+  export type AgencyUpdateToOneWithWhereWithoutCeaAgencyAgreementsInput = {
+    where?: AgencyWhereInput
+    data: XOR<AgencyUpdateWithoutCeaAgencyAgreementsInput, AgencyUncheckedUpdateWithoutCeaAgencyAgreementsInput>
+  }
+
+  export type AgencyUpdateWithoutCeaAgencyAgreementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: AgencyMembershipUpdateManyWithoutAgencyNestedInput
+    tenancies?: TenancyUpdateManyWithoutAgencyNestedInput
+    activity?: AgencyActivityUpdateManyWithoutAgencyNestedInput
+    branding?: AgencyBrandingUpdateOneWithoutAgencyNestedInput
+    subscription?: SubscriptionUpdateOneWithoutAgencyNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgencyNestedInput
+    cddCases?: CddCaseUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgencyNestedInput
+    properties?: PropertyUpdateManyWithoutAgencyNestedInput
+  }
+
+  export type AgencyUncheckedUpdateWithoutCeaAgencyAgreementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: AgencyMembershipUncheckedUpdateManyWithoutAgencyNestedInput
+    tenancies?: TenancyUncheckedUpdateManyWithoutAgencyNestedInput
+    activity?: AgencyActivityUncheckedUpdateManyWithoutAgencyNestedInput
+    branding?: AgencyBrandingUncheckedUpdateOneWithoutAgencyNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutAgencyNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgencyNestedInput
+    cddCases?: CddCaseUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgencyNestedInput
+    properties?: PropertyUncheckedUpdateManyWithoutAgencyNestedInput
+  }
+
+  export type TenancyCreateWithoutCeaRentalChecklistInput = {
+    id?: string
+    startDate: Date | string
+    endDate: Date | string
+    monthlyRent: Decimal | DecimalJsLike | number | string
+    deposit: Decimal | DecimalJsLike | number | string
+    monthlyRentEntered?: boolean | null
+    depositEntered?: boolean | null
+    minorRepairCap?: Decimal | DecimalJsLike | number | string | null
+    minorRepairClause?: NullableJsonNullValueInput | InputJsonValue
+    agentMayAgreeCosts?: boolean
+    defectWindowDays?: number
+    renewalDecision?: $Enums.RenewalDecision | null
+    renewalSnoozedUntil?: Date | string | null
+    isRenewal?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    property: PropertyCreateNestedOneWithoutTenanciesInput
+    landlord: StakeholderCreateNestedOneWithoutTenanciesAsLandlordInput
+    tenant: StakeholderCreateNestedOneWithoutTenanciesAsTenantInput
+    agent?: StakeholderCreateNestedOneWithoutTenanciesAsAgentInput
+    agency?: AgencyCreateNestedOneWithoutTenanciesInput
+    inspections?: InspectionCreateNestedManyWithoutTenancyInput
+    collaborators?: TenancyCollaboratorCreateNestedManyWithoutTenancyInput
+    notifications?: NotificationCreateNestedManyWithoutTenancyInput
+    maintenanceCases?: MaintenanceCaseCreateNestedManyWithoutTenancyInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutTenancyInput
+    renewedFrom?: TenancyCreateNestedOneWithoutRenewedAsInput
+    renewedAs?: TenancyCreateNestedOneWithoutRenewedFromInput
+    cddCases?: CddCaseCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutTenancyInput
+  }
+
+  export type TenancyUncheckedCreateWithoutCeaRentalChecklistInput = {
+    id?: string
+    propertyId: string
+    landlordId: string
+    tenantId: string
+    agentId?: string | null
+    agencyId?: string | null
+    startDate: Date | string
+    endDate: Date | string
+    monthlyRent: Decimal | DecimalJsLike | number | string
+    deposit: Decimal | DecimalJsLike | number | string
+    monthlyRentEntered?: boolean | null
+    depositEntered?: boolean | null
+    minorRepairCap?: Decimal | DecimalJsLike | number | string | null
+    minorRepairClause?: NullableJsonNullValueInput | InputJsonValue
+    agentMayAgreeCosts?: boolean
+    defectWindowDays?: number
+    renewalDecision?: $Enums.RenewalDecision | null
+    renewalSnoozedUntil?: Date | string | null
+    renewedFromId?: string | null
+    isRenewal?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    inspections?: InspectionUncheckedCreateNestedManyWithoutTenancyInput
+    collaborators?: TenancyCollaboratorUncheckedCreateNestedManyWithoutTenancyInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutTenancyInput
+    maintenanceCases?: MaintenanceCaseUncheckedCreateNestedManyWithoutTenancyInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutTenancyInput
+    renewedAs?: TenancyUncheckedCreateNestedOneWithoutRenewedFromInput
+    cddCases?: CddCaseUncheckedCreateNestedManyWithoutTenancyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutTenancyInput
+  }
+
+  export type TenancyCreateOrConnectWithoutCeaRentalChecklistInput = {
+    where: TenancyWhereUniqueInput
+    create: XOR<TenancyCreateWithoutCeaRentalChecklistInput, TenancyUncheckedCreateWithoutCeaRentalChecklistInput>
+  }
+
+  export type PropertyCreateWithoutCeaRentalChecklistsInput = {
+    id?: string
+    line1: string
+    unit?: string | null
+    postalCode: string
+    type: $Enums.PropertyType
+    country?: $Enums.Country
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    archivedAt?: Date | string | null
+    trashedAt?: Date | string | null
+    trashExpiresAt?: Date | string | null
+    trashedById?: string | null
+    createdBy?: StakeholderCreateNestedOneWithoutPropertiesCreatedInput
+    landlord?: StakeholderCreateNestedOneWithoutOwnedPropertiesInput
+    agency?: AgencyCreateNestedOneWithoutPropertiesInput
+    tenancies?: TenancyCreateNestedManyWithoutPropertyInput
+    assets?: PropertyAssetCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanCreateNestedManyWithoutPropertyInput
+    events?: PropertyEventCreateNestedManyWithoutPropertyInput
+    bin?: BinItemCreateNestedManyWithoutPropertyInput
+    cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
+    listing?: PropertyListingCreateNestedOneWithoutPropertyInput
+  }
+
+  export type PropertyUncheckedCreateWithoutCeaRentalChecklistsInput = {
+    id?: string
+    line1: string
+    unit?: string | null
+    postalCode: string
+    type: $Enums.PropertyType
+    country?: $Enums.Country
+    createdById?: string | null
+    landlordId?: string | null
+    agencyId?: string | null
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    archivedAt?: Date | string | null
+    trashedAt?: Date | string | null
+    trashExpiresAt?: Date | string | null
+    trashedById?: string | null
+    tenancies?: TenancyUncheckedCreateNestedManyWithoutPropertyInput
+    assets?: PropertyAssetUncheckedCreateNestedManyWithoutPropertyInput
+    floorPlans?: PropertyFloorPlanUncheckedCreateNestedManyWithoutPropertyInput
+    events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
+    bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
+    cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutPropertyInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
+    stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
+    listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
+  }
+
+  export type PropertyCreateOrConnectWithoutCeaRentalChecklistsInput = {
+    where: PropertyWhereUniqueInput
+    create: XOR<PropertyCreateWithoutCeaRentalChecklistsInput, PropertyUncheckedCreateWithoutCeaRentalChecklistsInput>
+  }
+
+  export type StakeholderCreateWithoutCeaRentalChecklistsInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    referralCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    team?: TeamCreateNestedOneWithoutMembersInput
+    agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
+  }
+
+  export type StakeholderUncheckedCreateWithoutCeaRentalChecklistsInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    teamId?: string | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    referralCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyUncheckedCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyUncheckedCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionUncheckedCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestUncheckedCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventUncheckedCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationUncheckedCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingUncheckedCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventUncheckedCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventUncheckedCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionUncheckedCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumUncheckedCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumUncheckedCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumUncheckedCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
+  }
+
+  export type StakeholderCreateOrConnectWithoutCeaRentalChecklistsInput = {
+    where: StakeholderWhereUniqueInput
+    create: XOR<StakeholderCreateWithoutCeaRentalChecklistsInput, StakeholderUncheckedCreateWithoutCeaRentalChecklistsInput>
+  }
+
+  export type AgencyCreateWithoutCeaRentalChecklistsInput = {
+    id?: string
+    name: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: AgencyMembershipCreateNestedManyWithoutAgencyInput
+    tenancies?: TenancyCreateNestedManyWithoutAgencyInput
+    activity?: AgencyActivityCreateNestedManyWithoutAgencyInput
+    branding?: AgencyBrandingCreateNestedOneWithoutAgencyInput
+    subscription?: SubscriptionCreateNestedOneWithoutAgencyInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgencyInput
+    cddCases?: CddCaseCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgencyInput
+    properties?: PropertyCreateNestedManyWithoutAgencyInput
+  }
+
+  export type AgencyUncheckedCreateWithoutCeaRentalChecklistsInput = {
+    id?: string
+    name: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: AgencyMembershipUncheckedCreateNestedManyWithoutAgencyInput
+    tenancies?: TenancyUncheckedCreateNestedManyWithoutAgencyInput
+    activity?: AgencyActivityUncheckedCreateNestedManyWithoutAgencyInput
+    branding?: AgencyBrandingUncheckedCreateNestedOneWithoutAgencyInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutAgencyInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgencyInput
+    cddCases?: CddCaseUncheckedCreateNestedManyWithoutAgencyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgencyInput
+    properties?: PropertyUncheckedCreateNestedManyWithoutAgencyInput
+  }
+
+  export type AgencyCreateOrConnectWithoutCeaRentalChecklistsInput = {
+    where: AgencyWhereUniqueInput
+    create: XOR<AgencyCreateWithoutCeaRentalChecklistsInput, AgencyUncheckedCreateWithoutCeaRentalChecklistsInput>
+  }
+
+  export type TenancyUpsertWithoutCeaRentalChecklistInput = {
+    update: XOR<TenancyUpdateWithoutCeaRentalChecklistInput, TenancyUncheckedUpdateWithoutCeaRentalChecklistInput>
+    create: XOR<TenancyCreateWithoutCeaRentalChecklistInput, TenancyUncheckedCreateWithoutCeaRentalChecklistInput>
+    where?: TenancyWhereInput
+  }
+
+  export type TenancyUpdateToOneWithWhereWithoutCeaRentalChecklistInput = {
+    where?: TenancyWhereInput
+    data: XOR<TenancyUpdateWithoutCeaRentalChecklistInput, TenancyUncheckedUpdateWithoutCeaRentalChecklistInput>
+  }
+
+  export type TenancyUpdateWithoutCeaRentalChecklistInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    monthlyRent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    deposit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    monthlyRentEntered?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    depositEntered?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    minorRepairCap?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    minorRepairClause?: NullableJsonNullValueInput | InputJsonValue
+    agentMayAgreeCosts?: BoolFieldUpdateOperationsInput | boolean
+    defectWindowDays?: IntFieldUpdateOperationsInput | number
+    renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
+    renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutTenanciesNestedInput
+    landlord?: StakeholderUpdateOneRequiredWithoutTenanciesAsLandlordNestedInput
+    tenant?: StakeholderUpdateOneRequiredWithoutTenanciesAsTenantNestedInput
+    agent?: StakeholderUpdateOneWithoutTenanciesAsAgentNestedInput
+    agency?: AgencyUpdateOneWithoutTenanciesNestedInput
+    inspections?: InspectionUpdateManyWithoutTenancyNestedInput
+    collaborators?: TenancyCollaboratorUpdateManyWithoutTenancyNestedInput
+    notifications?: NotificationUpdateManyWithoutTenancyNestedInput
+    maintenanceCases?: MaintenanceCaseUpdateManyWithoutTenancyNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutTenancyNestedInput
+    renewedFrom?: TenancyUpdateOneWithoutRenewedAsNestedInput
+    renewedAs?: TenancyUpdateOneWithoutRenewedFromNestedInput
+    cddCases?: CddCaseUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput
+  }
+
+  export type TenancyUncheckedUpdateWithoutCeaRentalChecklistInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    landlordId?: StringFieldUpdateOperationsInput | string
+    tenantId?: StringFieldUpdateOperationsInput | string
+    agentId?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    monthlyRent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    deposit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    monthlyRentEntered?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    depositEntered?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    minorRepairCap?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    minorRepairClause?: NullableJsonNullValueInput | InputJsonValue
+    agentMayAgreeCosts?: BoolFieldUpdateOperationsInput | boolean
+    defectWindowDays?: IntFieldUpdateOperationsInput | number
+    renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
+    renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    inspections?: InspectionUncheckedUpdateManyWithoutTenancyNestedInput
+    collaborators?: TenancyCollaboratorUncheckedUpdateManyWithoutTenancyNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutTenancyNestedInput
+    maintenanceCases?: MaintenanceCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutTenancyNestedInput
+    renewedAs?: TenancyUncheckedUpdateOneWithoutRenewedFromNestedInput
+    cddCases?: CddCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput
+  }
+
+  export type PropertyUpsertWithoutCeaRentalChecklistsInput = {
+    update: XOR<PropertyUpdateWithoutCeaRentalChecklistsInput, PropertyUncheckedUpdateWithoutCeaRentalChecklistsInput>
+    create: XOR<PropertyCreateWithoutCeaRentalChecklistsInput, PropertyUncheckedCreateWithoutCeaRentalChecklistsInput>
+    where?: PropertyWhereInput
+  }
+
+  export type PropertyUpdateToOneWithWhereWithoutCeaRentalChecklistsInput = {
+    where?: PropertyWhereInput
+    data: XOR<PropertyUpdateWithoutCeaRentalChecklistsInput, PropertyUncheckedUpdateWithoutCeaRentalChecklistsInput>
+  }
+
+  export type PropertyUpdateWithoutCeaRentalChecklistsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line1?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    postalCode?: StringFieldUpdateOperationsInput | string
+    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdBy?: StakeholderUpdateOneWithoutPropertiesCreatedNestedInput
+    landlord?: StakeholderUpdateOneWithoutOwnedPropertiesNestedInput
+    agency?: AgencyUpdateOneWithoutPropertiesNestedInput
+    tenancies?: TenancyUpdateManyWithoutPropertyNestedInput
+    assets?: PropertyAssetUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUpdateManyWithoutPropertyNestedInput
+    events?: PropertyEventUpdateManyWithoutPropertyNestedInput
+    bin?: BinItemUpdateManyWithoutPropertyNestedInput
+    cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
+    listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
+  }
+
+  export type PropertyUncheckedUpdateWithoutCeaRentalChecklistsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line1?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    postalCode?: StringFieldUpdateOperationsInput | string
+    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    country?: EnumCountryFieldUpdateOperationsInput | $Enums.Country
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    landlordId?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trashedById?: NullableStringFieldUpdateOperationsInput | string | null
+    tenancies?: TenancyUncheckedUpdateManyWithoutPropertyNestedInput
+    assets?: PropertyAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    floorPlans?: PropertyFloorPlanUncheckedUpdateManyWithoutPropertyNestedInput
+    events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
+    bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
+    cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
+    stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
+    listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
+  }
+
+  export type StakeholderUpsertWithoutCeaRentalChecklistsInput = {
+    update: XOR<StakeholderUpdateWithoutCeaRentalChecklistsInput, StakeholderUncheckedUpdateWithoutCeaRentalChecklistsInput>
+    create: XOR<StakeholderCreateWithoutCeaRentalChecklistsInput, StakeholderUncheckedCreateWithoutCeaRentalChecklistsInput>
+    where?: StakeholderWhereInput
+  }
+
+  export type StakeholderUpdateToOneWithWhereWithoutCeaRentalChecklistsInput = {
+    where?: StakeholderWhereInput
+    data: XOR<StakeholderUpdateWithoutCeaRentalChecklistsInput, StakeholderUncheckedUpdateWithoutCeaRentalChecklistsInput>
+  }
+
+  export type StakeholderUpdateWithoutCeaRentalChecklistsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneWithoutMembersNestedInput
+    agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
+  }
+
+  export type StakeholderUncheckedUpdateWithoutCeaRentalChecklistsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUncheckedUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUncheckedUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUncheckedUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUncheckedUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUncheckedUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUncheckedUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUncheckedUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUncheckedUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUncheckedUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUncheckedUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUncheckedUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
+  }
+
+  export type AgencyUpsertWithoutCeaRentalChecklistsInput = {
+    update: XOR<AgencyUpdateWithoutCeaRentalChecklistsInput, AgencyUncheckedUpdateWithoutCeaRentalChecklistsInput>
+    create: XOR<AgencyCreateWithoutCeaRentalChecklistsInput, AgencyUncheckedCreateWithoutCeaRentalChecklistsInput>
+    where?: AgencyWhereInput
+  }
+
+  export type AgencyUpdateToOneWithWhereWithoutCeaRentalChecklistsInput = {
+    where?: AgencyWhereInput
+    data: XOR<AgencyUpdateWithoutCeaRentalChecklistsInput, AgencyUncheckedUpdateWithoutCeaRentalChecklistsInput>
+  }
+
+  export type AgencyUpdateWithoutCeaRentalChecklistsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: AgencyMembershipUpdateManyWithoutAgencyNestedInput
+    tenancies?: TenancyUpdateManyWithoutAgencyNestedInput
+    activity?: AgencyActivityUpdateManyWithoutAgencyNestedInput
+    branding?: AgencyBrandingUpdateOneWithoutAgencyNestedInput
+    subscription?: SubscriptionUpdateOneWithoutAgencyNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgencyNestedInput
+    cddCases?: CddCaseUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgencyNestedInput
+    properties?: PropertyUpdateManyWithoutAgencyNestedInput
+  }
+
+  export type AgencyUncheckedUpdateWithoutCeaRentalChecklistsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: AgencyMembershipUncheckedUpdateManyWithoutAgencyNestedInput
+    tenancies?: TenancyUncheckedUpdateManyWithoutAgencyNestedInput
+    activity?: AgencyActivityUncheckedUpdateManyWithoutAgencyNestedInput
+    branding?: AgencyBrandingUncheckedUpdateOneWithoutAgencyNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutAgencyNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgencyNestedInput
+    cddCases?: CddCaseUncheckedUpdateManyWithoutAgencyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgencyNestedInput
+    properties?: PropertyUncheckedUpdateManyWithoutAgencyNestedInput
   }
 
   export type PropertyCreateWithoutMarketingAssetsInput = {
@@ -172630,6 +181736,8 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
   }
@@ -172659,6 +181767,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
   }
@@ -172723,6 +181833,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
@@ -172790,6 +181902,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
@@ -173045,6 +182159,8 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
   }
@@ -173074,6 +182190,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
   }
@@ -173144,6 +182262,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
@@ -173211,6 +182331,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -173388,6 +182510,8 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobCreateNestedManyWithoutPropertyInput
   }
@@ -173417,6 +182541,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
     stagingJobs?: MarketingStagingJobUncheckedCreateNestedManyWithoutPropertyInput
   }
@@ -173481,6 +182607,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -173548,6 +182676,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -173659,6 +182789,8 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
   }
@@ -173688,6 +182820,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
   }
@@ -173758,6 +182892,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -173825,6 +182961,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -174191,6 +183329,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -174258,6 +183398,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -174371,6 +183513,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -174438,6 +183582,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -174560,6 +183706,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -174627,6 +183775,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -174755,6 +183905,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -174822,6 +183974,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -174975,6 +184129,8 @@ export namespace Prisma {
     events?: PropertyEventCreateNestedManyWithoutPropertyInput
     bin?: BinItemCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingCreateNestedOneWithoutPropertyInput
   }
@@ -175004,6 +184160,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedCreateNestedManyWithoutPropertyInput
     bin?: BinItemUncheckedCreateNestedManyWithoutPropertyInput
     cddCases?: CddCaseUncheckedCreateNestedManyWithoutPropertyInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutPropertyInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutPropertyInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutPropertyInput
     listing?: PropertyListingUncheckedCreateNestedOneWithoutPropertyInput
   }
@@ -175166,6 +184324,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
     airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
@@ -175233,6 +184393,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
     airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
@@ -175322,6 +184484,8 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
   }
@@ -175351,6 +184515,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
   }
@@ -175531,6 +184697,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
     airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
@@ -175598,6 +184766,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
     airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -175681,6 +184851,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
@@ -175748,6 +184920,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
@@ -175878,6 +185052,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
@@ -175945,6 +185121,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -176065,6 +185243,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -176132,6 +185312,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -176215,6 +185397,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -176282,6 +185466,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -176349,6 +185535,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -176416,6 +185604,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -176488,6 +185678,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
@@ -176555,6 +185747,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
     cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
     cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
     marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
     stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
@@ -176638,6 +185832,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -176705,6 +185901,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -176783,6 +185981,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -176850,6 +186050,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -176894,6 +186096,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -176917,6 +186120,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -176940,6 +186144,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -177363,6 +186568,8 @@ export namespace Prisma {
     id?: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     propertyId?: string | null
     tenancyId?: string | null
     agencyId?: string | null
@@ -177380,6 +186587,8 @@ export namespace Prisma {
     id?: string
     agentId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     propertyId?: string | null
     tenancyId?: string | null
     agencyId?: string | null
@@ -177388,6 +186597,53 @@ export namespace Prisma {
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
     contentHash?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaAgencyAgreementCreateManyAgentInput = {
+    id?: string
+    tenancyId?: string | null
+    propertyId: string
+    agencyId?: string | null
+    formCode: $Enums.CeaAgencyFormCode
+    status?: $Enums.CeaDocumentStatus
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: string | null
+    agreementDate: Date | string
+    commencementDate?: Date | string | null
+    expiryDate?: Date | string | null
+    payload: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    sentAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaRentalChecklistCreateManyAgentInput = {
+    id?: string
+    tenancyId: string
+    propertyId: string
+    agencyId?: string | null
+    status?: $Enums.CeaDocumentStatus
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks: JsonNullValueInput | InputJsonValue
+    occupiers: JsonNullValueInput | InputJsonValue
+    evidenceFiles: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -177623,6 +186879,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutTenanciesNestedInput
@@ -177637,6 +186894,8 @@ export namespace Prisma {
     renewedFrom?: TenancyUpdateOneWithoutRenewedAsNestedInput
     renewedAs?: TenancyUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateWithoutLandlordInput = {
@@ -177658,6 +186917,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inspections?: InspectionUncheckedUpdateManyWithoutTenancyNestedInput
@@ -177667,6 +186927,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutTenancyNestedInput
     renewedAs?: TenancyUncheckedUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateManyWithoutLandlordInput = {
@@ -177688,6 +186950,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -177706,6 +186969,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutTenanciesNestedInput
@@ -177720,6 +186984,8 @@ export namespace Prisma {
     renewedFrom?: TenancyUpdateOneWithoutRenewedAsNestedInput
     renewedAs?: TenancyUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateWithoutTenantInput = {
@@ -177741,6 +187007,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inspections?: InspectionUncheckedUpdateManyWithoutTenancyNestedInput
@@ -177750,6 +187017,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutTenancyNestedInput
     renewedAs?: TenancyUncheckedUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateManyWithoutTenantInput = {
@@ -177771,6 +187040,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -177789,6 +187059,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutTenanciesNestedInput
@@ -177803,6 +187074,8 @@ export namespace Prisma {
     renewedFrom?: TenancyUpdateOneWithoutRenewedAsNestedInput
     renewedAs?: TenancyUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateWithoutAgentInput = {
@@ -177824,6 +187097,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inspections?: InspectionUncheckedUpdateManyWithoutTenancyNestedInput
@@ -177833,6 +187107,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutTenancyNestedInput
     renewedAs?: TenancyUncheckedUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateManyWithoutAgentInput = {
@@ -177854,6 +187130,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -179196,6 +188473,8 @@ export namespace Prisma {
   export type CddCaseUpdateWithoutAgentInput = {
     id?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
@@ -179219,6 +188498,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     propertyId?: NullableStringFieldUpdateOperationsInput | string | null
     tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -179241,6 +188522,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     propertyId?: NullableStringFieldUpdateOperationsInput | string | null
     tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -179257,6 +188540,8 @@ export namespace Prisma {
   export type CddCaseUpdateWithoutClientInput = {
     id?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
@@ -179280,6 +188565,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     agentId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     propertyId?: NullableStringFieldUpdateOperationsInput | string | null
     tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -179302,6 +188589,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     agentId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     propertyId?: NullableStringFieldUpdateOperationsInput | string | null
     tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -179310,6 +188599,147 @@ export namespace Prisma {
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaAgencyAgreementUpdateWithoutAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tenancy?: TenancyUpdateOneWithoutCeaAgencyAgreementsNestedInput
+    property?: PropertyUpdateOneRequiredWithoutCeaAgencyAgreementsNestedInput
+    agency?: AgencyUpdateOneWithoutCeaAgencyAgreementsNestedInput
+  }
+
+  export type CeaAgencyAgreementUncheckedUpdateWithoutAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaAgencyAgreementUncheckedUpdateManyWithoutAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaRentalChecklistUpdateWithoutAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFieldUpdateOperationsInput | boolean
+    hasForeigner?: BoolFieldUpdateOperationsInput | boolean
+    checks?: JsonNullValueInput | InputJsonValue
+    occupiers?: JsonNullValueInput | InputJsonValue
+    evidenceFiles?: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tenancy?: TenancyUpdateOneRequiredWithoutCeaRentalChecklistNestedInput
+    property?: PropertyUpdateOneRequiredWithoutCeaRentalChecklistsNestedInput
+    agency?: AgencyUpdateOneWithoutCeaRentalChecklistsNestedInput
+  }
+
+  export type CeaRentalChecklistUncheckedUpdateWithoutAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFieldUpdateOperationsInput | boolean
+    hasForeigner?: BoolFieldUpdateOperationsInput | boolean
+    checks?: JsonNullValueInput | InputJsonValue
+    occupiers?: JsonNullValueInput | InputJsonValue
+    evidenceFiles?: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaRentalChecklistUncheckedUpdateManyWithoutAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFieldUpdateOperationsInput | boolean
+    hasForeigner?: BoolFieldUpdateOperationsInput | boolean
+    checks?: JsonNullValueInput | InputJsonValue
+    occupiers?: JsonNullValueInput | InputJsonValue
+    evidenceFiles?: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -179563,6 +188993,8 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
@@ -179592,6 +189024,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
@@ -179641,6 +189075,8 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
@@ -179670,6 +189106,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
@@ -179961,6 +189399,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
@@ -180028,6 +189468,8 @@ export namespace Prisma {
     appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
     cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
     cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
     stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
     stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
@@ -180090,6 +189532,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -180138,6 +189581,8 @@ export namespace Prisma {
     agentId: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     propertyId?: string | null
     tenancyId?: string | null
     country?: string
@@ -180145,6 +189590,53 @@ export namespace Prisma {
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
     contentHash?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaAgencyAgreementCreateManyAgencyInput = {
+    id?: string
+    tenancyId?: string | null
+    propertyId: string
+    agentId: string
+    formCode: $Enums.CeaAgencyFormCode
+    status?: $Enums.CeaDocumentStatus
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: string | null
+    agreementDate: Date | string
+    commencementDate?: Date | string | null
+    expiryDate?: Date | string | null
+    payload: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    sentAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaRentalChecklistCreateManyAgencyInput = {
+    id?: string
+    tenancyId: string
+    propertyId: string
+    agentId: string
+    status?: $Enums.CeaDocumentStatus
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks: JsonNullValueInput | InputJsonValue
+    occupiers: JsonNullValueInput | InputJsonValue
+    evidenceFiles: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -180225,6 +189717,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutTenanciesNestedInput
@@ -180239,6 +189732,8 @@ export namespace Prisma {
     renewedFrom?: TenancyUpdateOneWithoutRenewedAsNestedInput
     renewedAs?: TenancyUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateWithoutAgencyInput = {
@@ -180260,6 +189755,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inspections?: InspectionUncheckedUpdateManyWithoutTenancyNestedInput
@@ -180269,6 +189765,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutTenancyNestedInput
     renewedAs?: TenancyUncheckedUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateManyWithoutAgencyInput = {
@@ -180290,6 +189788,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -180438,6 +189937,8 @@ export namespace Prisma {
   export type CddCaseUpdateWithoutAgencyInput = {
     id?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
@@ -180462,6 +189963,8 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     propertyId?: NullableStringFieldUpdateOperationsInput | string | null
     tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
@@ -180484,6 +189987,8 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     propertyId?: NullableStringFieldUpdateOperationsInput | string | null
     tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
@@ -180491,6 +189996,147 @@ export namespace Prisma {
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaAgencyAgreementUpdateWithoutAgencyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tenancy?: TenancyUpdateOneWithoutCeaAgencyAgreementsNestedInput
+    property?: PropertyUpdateOneRequiredWithoutCeaAgencyAgreementsNestedInput
+    agent?: StakeholderUpdateOneRequiredWithoutCeaAgencyAgreementsNestedInput
+  }
+
+  export type CeaAgencyAgreementUncheckedUpdateWithoutAgencyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaAgencyAgreementUncheckedUpdateManyWithoutAgencyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaRentalChecklistUpdateWithoutAgencyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFieldUpdateOperationsInput | boolean
+    hasForeigner?: BoolFieldUpdateOperationsInput | boolean
+    checks?: JsonNullValueInput | InputJsonValue
+    occupiers?: JsonNullValueInput | InputJsonValue
+    evidenceFiles?: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tenancy?: TenancyUpdateOneRequiredWithoutCeaRentalChecklistNestedInput
+    property?: PropertyUpdateOneRequiredWithoutCeaRentalChecklistsNestedInput
+    agent?: StakeholderUpdateOneRequiredWithoutCeaRentalChecklistsNestedInput
+  }
+
+  export type CeaRentalChecklistUncheckedUpdateWithoutAgencyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFieldUpdateOperationsInput | boolean
+    hasForeigner?: BoolFieldUpdateOperationsInput | boolean
+    checks?: JsonNullValueInput | InputJsonValue
+    occupiers?: JsonNullValueInput | InputJsonValue
+    evidenceFiles?: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaRentalChecklistUncheckedUpdateManyWithoutAgencyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFieldUpdateOperationsInput | boolean
+    hasForeigner?: BoolFieldUpdateOperationsInput | boolean
+    checks?: JsonNullValueInput | InputJsonValue
+    occupiers?: JsonNullValueInput | InputJsonValue
+    evidenceFiles?: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -180520,6 +190166,8 @@ export namespace Prisma {
     events?: PropertyEventUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUpdateOneWithoutPropertyNestedInput
@@ -180549,6 +190197,8 @@ export namespace Prisma {
     events?: PropertyEventUncheckedUpdateManyWithoutPropertyNestedInput
     bin?: BinItemUncheckedUpdateManyWithoutPropertyNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutPropertyNestedInput
     marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutPropertyNestedInput
     stagingJobs?: MarketingStagingJobUncheckedUpdateManyWithoutPropertyNestedInput
     listing?: PropertyListingUncheckedUpdateOneWithoutPropertyNestedInput
@@ -180807,6 +190457,7 @@ export namespace Prisma {
     renewalDecision?: $Enums.RenewalDecision | null
     renewalSnoozedUntil?: Date | string | null
     renewedFromId?: string | null
+    isRenewal?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -180875,6 +190526,8 @@ export namespace Prisma {
     agentId: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     tenancyId?: string | null
     agencyId?: string | null
     country?: string
@@ -180882,6 +190535,53 @@ export namespace Prisma {
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
     contentHash?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaAgencyAgreementCreateManyPropertyInput = {
+    id?: string
+    tenancyId?: string | null
+    agentId: string
+    agencyId?: string | null
+    formCode: $Enums.CeaAgencyFormCode
+    status?: $Enums.CeaDocumentStatus
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: string | null
+    agreementDate: Date | string
+    commencementDate?: Date | string | null
+    expiryDate?: Date | string | null
+    payload: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    sentAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaRentalChecklistCreateManyPropertyInput = {
+    id?: string
+    tenancyId: string
+    agentId: string
+    agencyId?: string | null
+    status?: $Enums.CeaDocumentStatus
+    hasScSpr?: boolean
+    hasForeigner?: boolean
+    checks: JsonNullValueInput | InputJsonValue
+    occupiers: JsonNullValueInput | InputJsonValue
+    evidenceFiles: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -180940,6 +190640,7 @@ export namespace Prisma {
     defectWindowDays?: IntFieldUpdateOperationsInput | number
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     landlord?: StakeholderUpdateOneRequiredWithoutTenanciesAsLandlordNestedInput
@@ -180954,6 +190655,8 @@ export namespace Prisma {
     renewedFrom?: TenancyUpdateOneWithoutRenewedAsNestedInput
     renewedAs?: TenancyUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateWithoutPropertyInput = {
@@ -180975,6 +190678,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inspections?: InspectionUncheckedUpdateManyWithoutTenancyNestedInput
@@ -180984,6 +190688,8 @@ export namespace Prisma {
     supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutTenancyNestedInput
     renewedAs?: TenancyUncheckedUpdateOneWithoutRenewedFromNestedInput
     cddCases?: CddCaseUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyNestedInput
+    ceaRentalChecklist?: CeaRentalChecklistUncheckedUpdateOneWithoutTenancyNestedInput
   }
 
   export type TenancyUncheckedUpdateManyWithoutPropertyInput = {
@@ -181005,6 +190711,7 @@ export namespace Prisma {
     renewalDecision?: NullableEnumRenewalDecisionFieldUpdateOperationsInput | $Enums.RenewalDecision | null
     renewalSnoozedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     renewedFromId?: NullableStringFieldUpdateOperationsInput | string | null
+    isRenewal?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -181199,6 +190906,8 @@ export namespace Prisma {
   export type CddCaseUpdateWithoutPropertyInput = {
     id?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
@@ -181223,6 +190932,8 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
@@ -181245,6 +190956,8 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
@@ -181252,6 +190965,147 @@ export namespace Prisma {
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaAgencyAgreementUpdateWithoutPropertyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tenancy?: TenancyUpdateOneWithoutCeaAgencyAgreementsNestedInput
+    agent?: StakeholderUpdateOneRequiredWithoutCeaAgencyAgreementsNestedInput
+    agency?: AgencyUpdateOneWithoutCeaAgencyAgreementsNestedInput
+  }
+
+  export type CeaAgencyAgreementUncheckedUpdateWithoutPropertyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
+    agentId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaAgencyAgreementUncheckedUpdateManyWithoutPropertyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: NullableStringFieldUpdateOperationsInput | string | null
+    agentId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaRentalChecklistUpdateWithoutPropertyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFieldUpdateOperationsInput | boolean
+    hasForeigner?: BoolFieldUpdateOperationsInput | boolean
+    checks?: JsonNullValueInput | InputJsonValue
+    occupiers?: JsonNullValueInput | InputJsonValue
+    evidenceFiles?: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tenancy?: TenancyUpdateOneRequiredWithoutCeaRentalChecklistNestedInput
+    agent?: StakeholderUpdateOneRequiredWithoutCeaRentalChecklistsNestedInput
+    agency?: AgencyUpdateOneWithoutCeaRentalChecklistsNestedInput
+  }
+
+  export type CeaRentalChecklistUncheckedUpdateWithoutPropertyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFieldUpdateOperationsInput | boolean
+    hasForeigner?: BoolFieldUpdateOperationsInput | boolean
+    checks?: JsonNullValueInput | InputJsonValue
+    occupiers?: JsonNullValueInput | InputJsonValue
+    evidenceFiles?: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaRentalChecklistUncheckedUpdateManyWithoutPropertyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tenancyId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    hasScSpr?: BoolFieldUpdateOperationsInput | boolean
+    hasForeigner?: BoolFieldUpdateOperationsInput | boolean
+    checks?: JsonNullValueInput | InputJsonValue
+    occupiers?: JsonNullValueInput | InputJsonValue
+    evidenceFiles?: JsonNullValueInput | InputJsonValue
+    landlordResSignature?: NullableJsonNullValueInput | InputJsonValue
+    tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
+    landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -181530,6 +191384,8 @@ export namespace Prisma {
     agentId: string
     clientId: string
     clientRole: $Enums.CddClientRole
+    partyRelation?: $Enums.CddPartyRelation
+    renewedFromCaseId?: string | null
     propertyId?: string | null
     agencyId?: string | null
     country?: string
@@ -181537,6 +191393,30 @@ export namespace Prisma {
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
     contentHash?: string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CeaAgencyAgreementCreateManyTenancyInput = {
+    id?: string
+    propertyId: string
+    agentId: string
+    agencyId?: string | null
+    formCode: $Enums.CeaAgencyFormCode
+    status?: $Enums.CeaDocumentStatus
+    isRenewalAgreement?: boolean
+    renewalOrdinal?: string | null
+    agreementDate: Date | string
+    commencementDate?: Date | string | null
+    expiryDate?: Date | string | null
+    payload: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: number
+    contentHash?: string | null
+    pdfPath?: string | null
+    sentAt?: Date | string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -181836,6 +191716,8 @@ export namespace Prisma {
   export type CddCaseUpdateWithoutTenancyInput = {
     id?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
@@ -181860,6 +191742,8 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     propertyId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
@@ -181882,6 +191766,8 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     clientId?: StringFieldUpdateOperationsInput | string
     clientRole?: EnumCddClientRoleFieldUpdateOperationsInput | $Enums.CddClientRole
+    partyRelation?: EnumCddPartyRelationFieldUpdateOperationsInput | $Enums.CddPartyRelation
+    renewedFromCaseId?: NullableStringFieldUpdateOperationsInput | string | null
     propertyId?: NullableStringFieldUpdateOperationsInput | string | null
     agencyId?: NullableStringFieldUpdateOperationsInput | string | null
     country?: StringFieldUpdateOperationsInput | string
@@ -181889,6 +191775,78 @@ export namespace Prisma {
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaAgencyAgreementUpdateWithoutTenancyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutCeaAgencyAgreementsNestedInput
+    agent?: StakeholderUpdateOneRequiredWithoutCeaAgencyAgreementsNestedInput
+    agency?: AgencyUpdateOneWithoutCeaAgencyAgreementsNestedInput
+  }
+
+  export type CeaAgencyAgreementUncheckedUpdateWithoutTenancyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CeaAgencyAgreementUncheckedUpdateManyWithoutTenancyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    agencyId?: NullableStringFieldUpdateOperationsInput | string | null
+    formCode?: EnumCeaAgencyFormCodeFieldUpdateOperationsInput | $Enums.CeaAgencyFormCode
+    status?: EnumCeaDocumentStatusFieldUpdateOperationsInput | $Enums.CeaDocumentStatus
+    isRenewalAgreement?: BoolFieldUpdateOperationsInput | boolean
+    renewalOrdinal?: NullableStringFieldUpdateOperationsInput | string | null
+    agreementDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    commencementDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    salespersonSignature?: NullableJsonNullValueInput | InputJsonValue
+    clientSignatures?: NullableJsonNullValueInput | InputJsonValue
+    signingRound?: IntFieldUpdateOperationsInput | number
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
