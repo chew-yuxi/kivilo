@@ -5,8 +5,10 @@ import { Prisma, type CeaAgencyAgreement, type CeaAgencyFormCode, type CeaDocume
 import { actsAsAgent, managedTenancies } from '@/lib/auth'
 import { decryptIdNumber, encryptIdNumber, maskIdNumber } from '@/lib/cdd/crypto'
 import { CddInputError, CddStateError } from '@/lib/cdd/errors'
+import { normalizeIdNumber } from '@/lib/cdd/id-number'
 import { dueDiligenceApplies } from '@/lib/country'
 import { db } from '@/lib/db'
+import { recordServerError } from '@/lib/errors'
 import { propertyLabel } from '@/lib/format'
 import { recordEvent } from '@/lib/property-history'
 import { reportBranding } from '@/lib/report-agent'
@@ -18,6 +20,7 @@ import {
   maxExclusiveExpiryDate,
   parseUtcCalendarDate,
   sanitizeIpAddress,
+  stripTrailingRenewal,
 } from './statutory-text'
 
 /// Pack 1: CEA Prescribed Estate Agency Agreements (Forms 3, 4, 7, 8).
@@ -35,6 +38,7 @@ const MAX_SIGNATURE_LEN = 2_000_000
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const MAX_SENDS_PER_24H = 8
 const RESEND_COOLDOWN_MS = 2 * 60 * 1000
+const MAX_ACTIVE_AGREEMENTS_PER_TENANCY = 10
 
 export type StoredCeaClient = {
   slot: 1 | 2 | 3 | 4
@@ -132,6 +136,10 @@ export type SerializedCeaClient = {
   interpreterIdNumberMasked: string | null
 }
 
+export type SerializedAgreementSignature = Omit<StoredAgreementSignature, 'ipAddress'>
+
+export type SerializedClientSignature = Omit<StoredClientSignature, 'ipAddress'>
+
 export type SerializedCeaAgreement = {
   id: string
   tenancyId: string | null
@@ -167,8 +175,8 @@ export type SerializedCeaAgreement = {
       telephone: string
     }
   }
-  salespersonSignature: StoredAgreementSignature | null
-  clientSignatures: StoredClientSignature[]
+  salespersonSignature: SerializedAgreementSignature | null
+  clientSignatures: SerializedClientSignature[]
 }
 
 const clientInputSchema = z.object({
@@ -248,6 +256,7 @@ const signInPersonSchema = z.discriminatedUnion('role', [
     imageData: z.string(),
     initialsImageData: z.string().nullable().optional(),
     initialsText: z.string().trim().max(8).optional(),
+    expectedUpdatedAt: z.iso.datetime().optional(),
   }),
   z.object({
     role: z.literal('CLIENT'),
@@ -256,6 +265,7 @@ const signInPersonSchema = z.discriminatedUnion('role', [
     initialsImageData: z.string().nullable().optional(),
     initialsText: z.string().trim().max(8).optional(),
     interpreterImageData: z.string().nullable().optional(),
+    expectedUpdatedAt: z.iso.datetime().optional(),
   }),
 ])
 
@@ -316,6 +326,35 @@ export function assertValidSignatureImage(imageData: string, label = 'signature'
   }
 }
 
+/// Strips a leading currency symbol (`S$`, `$`, `SGD`) and commas, validates a positive
+/// decimal money amount (up to 2 decimal places), and returns a clean formatted string
+/// so inputs like `S$S$2,000`, `-500`, or `abc` can never be stored or printed.
+export function cleanPositiveMoneyAmount(raw: string, label = 'Amount'): string {
+  const stripped = raw
+    .trim()
+    .replace(/^(?:SGD|S\$|\$)\s*/i, '')
+    .trim()
+  if (!stripped || !/^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?$/.test(stripped)) {
+    throw new CddInputError(`${label} must be a valid positive amount in Singapore Dollars`)
+  }
+  const compact = stripped.replace(/,/g, '')
+  const numeric = Number(compact)
+  if (!Number.isFinite(numeric) || numeric <= 0) {
+    throw new CddInputError(`${label} must be greater than zero`)
+  }
+  const [intPart, decPart] = compact.split('.')
+  const formattedInt = intPart.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  return decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt
+}
+
+function encryptValidatedIdNumber(raw: string, label: string) {
+  const normalized = normalizeIdNumber(raw)
+  if (normalized.length < 4) {
+    throw new CddInputError(`${label} must contain at least 4 letters or digits`)
+  }
+  return encryptIdNumber(raw.trim())
+}
+
 /// Validates and compiles raw agreement input into Prisma columns + encrypted payload.
 /// Reuses existing encrypted IDs on draft updates only when the role and person match.
 export function validateAndPrepareAgreement(
@@ -354,7 +393,7 @@ export function validateAndPrepareAgreement(
 
   if (form.exclusive) {
     isRenewalAgreement = input.isRenewalAgreement
-    renewalOrdinal = isRenewalAgreement ? (input.renewalOrdinal?.trim() || null) : null
+    renewalOrdinal = isRenewalAgreement ? (stripTrailingRenewal(input.renewalOrdinal ?? '') || null) : null
     if (isRenewalAgreement && !renewalOrdinal) {
       throw new CddInputError('State which renewal this agreement is (for example, 1st or 2nd)')
     }
@@ -377,6 +416,12 @@ export function validateAndPrepareAgreement(
     } catch {
       throw new CddInputError('Expiry date is not valid')
     }
+    if (commencementDate.getTime() < agreementDate.getTime()) {
+      throw new CddInputError('Commencement date cannot be earlier than the agreement date')
+    }
+    if (expiryDate.getTime() < agreementDate.getTime()) {
+      throw new CddInputError('Expiry date cannot be earlier than the agreement date')
+    }
     if (!isWithinThreeCalendarMonths(commencementDate, expiryDate)) {
       const maxEnd = maxExclusiveExpiryDate(commencementDate)
       throw new CddInputError(
@@ -393,7 +438,7 @@ export function validateAndPrepareAgreement(
     }
     expectedRental = {
       amountWords: input.expectedRental.amountWords.trim(),
-      amountNumeric: input.expectedRental.amountNumeric.trim(),
+      amountNumeric: cleanPositiveMoneyAmount(input.expectedRental.amountNumeric, 'Expected rental amount'),
       period: input.expectedRental.period.trim(),
     }
   }
@@ -408,8 +453,12 @@ export function validateAndPrepareAgreement(
   }
 
   // Commission rules
-  if (input.commission.mode === 'FIXED_AMOUNT' && !input.commission.fixedAmount?.trim()) {
-    throw new CddInputError('Enter the fixed commission amount in Singapore Dollars')
+  let cleanedFixedAmount: string | null = null
+  if (input.commission.mode === 'FIXED_AMOUNT') {
+    if (!input.commission.fixedAmount?.trim()) {
+      throw new CddInputError('Enter the fixed commission amount in Singapore Dollars')
+    }
+    cleanedFixedAmount = cleanPositiveMoneyAmount(input.commission.fixedAmount, 'Fixed commission amount')
   }
   if (input.commission.mode === 'RENT_EQUIVALENT' && !input.commission.rentEquivalent?.trim()) {
     throw new CddInputError('Enter the commission rate as a portion of rent')
@@ -417,15 +466,24 @@ export function validateAndPrepareAgreement(
   if (input.commission.gstPayable && !input.commission.gstTreatment) {
     throw new CddInputError('Select whether the commission is inclusive or exclusive of GST')
   }
+  let cleanedRenewalOrdinal: string | null = null
+  let cleanedRenewalFixedAmount: string | null = null
   if (input.commission.renewalPayable) {
-    if (!input.commission.renewalOrdinal?.trim()) {
+    cleanedRenewalOrdinal = stripTrailingRenewal(input.commission.renewalOrdinal ?? '') || null
+    if (!cleanedRenewalOrdinal) {
       throw new CddInputError('State which lease renewal carries further commission (for example, 1st)')
     }
     if (!input.commission.renewalMode) {
       throw new CddInputError('Select how renewal commission is calculated')
     }
-    if (input.commission.renewalMode === 'FIXED_AMOUNT' && !input.commission.renewalFixedAmount?.trim()) {
-      throw new CddInputError('Enter the renewal commission amount in Singapore Dollars')
+    if (input.commission.renewalMode === 'FIXED_AMOUNT') {
+      if (!input.commission.renewalFixedAmount?.trim()) {
+        throw new CddInputError('Enter the renewal commission amount in Singapore Dollars')
+      }
+      cleanedRenewalFixedAmount = cleanPositiveMoneyAmount(
+        input.commission.renewalFixedAmount,
+        'Renewal commission amount',
+      )
     }
     if (input.commission.renewalMode === 'RENT_EQUIVALENT' && !input.commission.renewalRentEquivalent?.trim()) {
       throw new CddInputError('Enter the renewal commission as a portion of rent')
@@ -440,8 +498,9 @@ export function validateAndPrepareAgreement(
     throw new CddInputError('Provide full details of the conflict or potential conflict of interest')
   }
 
-  // Clients (1..4, unique slots, AES-256-GCM encrypted IDs)
+  // Clients (1..4, unique slots, unique non-null emails, AES-256-GCM encrypted IDs)
   const seenSlots = new Set<number>()
+  const seenEmails = new Set<string>()
   const existingClientBySlot = new Map(
     (existingPayload?.clients ?? []).map((client) => [client.slot, client]),
   )
@@ -462,6 +521,13 @@ export function validateAndPrepareAgreement(
         throw new CddInputError(`Duplicate client slot ${client.slot}`)
       }
       seenSlots.add(client.slot)
+      const normalizedEmail = client.email ? client.email.trim().toLowerCase() : null
+      if (normalizedEmail) {
+        if (seenEmails.has(normalizedEmail)) {
+          throw new CddInputError('Each landlord or tenant must have a unique email address for remote signing')
+        }
+        seenEmails.add(normalizedEmail)
+      }
       const prev = existingClientBySlot.get(client.slot)
       const sameClientIdentity =
         canCarryForwardByRole &&
@@ -471,7 +537,10 @@ export function validateAndPrepareAgreement(
       let idNumberEncrypted: string
       let idNumberLast4: string
       if (client.idNumber?.trim()) {
-        const sealed = encryptIdNumber(client.idNumber.trim())
+        const sealed = encryptValidatedIdNumber(
+          client.idNumber,
+          `${form.clientLabel} (${client.slot}) NRIC/FIN/Passport or UEN`,
+        )
         idNumberEncrypted = sealed.encrypted
         idNumberLast4 = sealed.last4
       } else if (sameClientIdentity && prev?.idNumberEncrypted && prev.idNumberLast4) {
@@ -494,7 +563,10 @@ export function validateAndPrepareAgreement(
           Boolean(prev?.interpreterName) &&
           prev!.interpreterName!.trim().toLowerCase() === interpreterName.trim().toLowerCase()
         if (client.interpreterIdNumber?.trim()) {
-          const sealed = encryptIdNumber(client.interpreterIdNumber.trim())
+          const sealed = encryptValidatedIdNumber(
+            client.interpreterIdNumber,
+            `Interpreter NRIC/FIN/Passport for ${form.clientLabel} (${client.slot})`,
+          )
           interpreterIdNumberEncrypted = sealed.encrypted
           interpreterIdNumberLast4 = sealed.last4
         } else if (
@@ -515,7 +587,7 @@ export function validateAndPrepareAgreement(
         idNumberEncrypted,
         idNumberLast4,
         address: client.address.trim(),
-        email: client.email ? client.email.trim().toLowerCase() : null,
+        email: normalizedEmail,
         hasInterpreter: client.hasInterpreter,
         interpreterName,
         interpreterIdNumberEncrypted,
@@ -523,23 +595,29 @@ export function validateAndPrepareAgreement(
       }
     })
 
-  // Salesperson ID number (encrypted if provided, preserved on draft update only for same salesperson)
-  let salespersonIdNumberEncrypted: string | null = null
-  let salespersonIdNumberLast4: string | null = null
+  // Salesperson / Estate Agent ID number (mandatory per statutory Note (3)/(4); preserved on draft update only when name unchanged)
+  let salespersonIdNumberEncrypted: string
+  let salespersonIdNumberLast4: string
   const sameSalesperson =
     Boolean(existingPayload?.salesperson.name) &&
     existingPayload!.salesperson.name.trim().toLowerCase() === input.salesperson.name.trim().toLowerCase()
+  const hasSavedSalespersonId = Boolean(
+    existingPayload?.salesperson.idNumberEncrypted && existingPayload.salesperson.idNumberLast4,
+  )
   if (input.salesperson.idNumber?.trim()) {
-    const sealed = encryptIdNumber(input.salesperson.idNumber.trim())
+    const sealed = encryptValidatedIdNumber(
+      input.salesperson.idNumber,
+      'Salesperson or Estate Agent NRIC/FIN/Passport or UEN',
+    )
     salespersonIdNumberEncrypted = sealed.encrypted
     salespersonIdNumberLast4 = sealed.last4
-  } else if (
-    sameSalesperson &&
-    existingPayload?.salesperson.idNumberEncrypted &&
-    existingPayload.salesperson.idNumberLast4
-  ) {
-    salespersonIdNumberEncrypted = existingPayload.salesperson.idNumberEncrypted
-    salespersonIdNumberLast4 = existingPayload.salesperson.idNumberLast4
+  } else if (sameSalesperson && hasSavedSalespersonId) {
+    salespersonIdNumberEncrypted = existingPayload!.salesperson.idNumberEncrypted!
+    salespersonIdNumberLast4 = existingPayload!.salesperson.idNumberLast4!
+  } else if (!sameSalesperson && hasSavedSalespersonId) {
+    throw new CddInputError('Enter the salesperson NRIC/FIN/Passport number when changing the salesperson name')
+  } else {
+    throw new CddInputError('Salesperson or Estate Agent NRIC/FIN/Passport or UEN is required')
   }
 
   let additionalTermsDate: string | null = null
@@ -564,18 +642,15 @@ export function validateAndPrepareAgreement(
     commission: {
       leasePeriod: input.commission.leasePeriod.trim(),
       mode: input.commission.mode,
-      fixedAmount: input.commission.mode === 'FIXED_AMOUNT' ? input.commission.fixedAmount!.trim() : null,
+      fixedAmount: cleanedFixedAmount,
       rentEquivalent: input.commission.mode === 'RENT_EQUIVALENT' ? input.commission.rentEquivalent!.trim() : null,
       gstPayable: input.commission.gstPayable,
       gstTreatment: input.commission.gstPayable ? input.commission.gstTreatment! : null,
       leaseRecord: !form.exclusive ? (input.commission.leaseRecord?.trim() || null) : null,
       renewalPayable: input.commission.renewalPayable,
-      renewalOrdinal: input.commission.renewalPayable ? input.commission.renewalOrdinal!.trim() : null,
+      renewalOrdinal: cleanedRenewalOrdinal,
       renewalMode: input.commission.renewalPayable ? input.commission.renewalMode! : null,
-      renewalFixedAmount:
-        input.commission.renewalPayable && input.commission.renewalMode === 'FIXED_AMOUNT'
-          ? input.commission.renewalFixedAmount!.trim()
-          : null,
+      renewalFixedAmount: cleanedRenewalFixedAmount,
       renewalRentEquivalent:
         input.commission.renewalPayable && input.commission.renewalMode === 'RENT_EQUIVALENT'
           ? input.commission.renewalRentEquivalent!.trim()
@@ -623,8 +698,30 @@ export function decryptAgreementIdNumber(encrypted: string): string {
 export function serializeAgencyAgreement(row: CeaAgencyAgreement): SerializedCeaAgreement {
   const form = CEA_FORMS[row.formCode]
   const payload = row.payload as unknown as CeaAgreementPayload
-  const salespersonSignature = (row.salespersonSignature ?? null) as StoredAgreementSignature | null
-  const clientSignatures = ((row.clientSignatures ?? []) as StoredClientSignature[])
+  const rawSalespersonSig = (row.salespersonSignature ?? null) as StoredAgreementSignature | null
+  const rawClientSigs = (row.clientSignatures ?? []) as StoredClientSignature[]
+  const salespersonSignature: SerializedAgreementSignature | null = rawSalespersonSig
+    ? {
+        imageData: rawSalespersonSig.imageData,
+        initialsImageData: rawSalespersonSig.initialsImageData,
+        initialsText: rawSalespersonSig.initialsText,
+        signedAt: rawSalespersonSig.signedAt,
+        signedById: rawSalespersonSig.signedById,
+        signerName: rawSalespersonSig.signerName,
+        signingMethod: rawSalespersonSig.signingMethod,
+      }
+    : null
+  const clientSignatures: SerializedClientSignature[] = rawClientSigs.map((sig) => ({
+    slot: sig.slot,
+    imageData: sig.imageData,
+    initialsImageData: sig.initialsImageData,
+    initialsText: sig.initialsText,
+    signedAt: sig.signedAt,
+    signedById: sig.signedById,
+    signerName: sig.signerName,
+    signingMethod: sig.signingMethod,
+    interpreterSignature: sig.interpreterSignature,
+  }))
 
   return {
     id: row.id,
@@ -825,6 +922,18 @@ export async function createAgencyAgreement(tenancyId: string, actorId: string, 
     if (!tenancy || tenancy.agencyId !== meta.agencyId) throw new Error(TENANCY_NOT_FOUND)
     if (!dueDiligenceApplies(tenancy.property.country)) throw new CddInputError(NOT_SINGAPORE)
 
+    const activeCount = await tx.ceaAgencyAgreement.count({
+      where: {
+        tenancyId: tenancy.id,
+        status: { in: ['DRAFT', 'AWAITING_SIGNATURE'] },
+      },
+    })
+    if (activeCount >= MAX_ACTIVE_AGREEMENTS_PER_TENANCY) {
+      throw new CddStateError(
+        `A tenancy can have at most ${MAX_ACTIVE_AGREEMENTS_PER_TENANCY} active estate agency agreements. Void an unused draft before creating another.`,
+      )
+    }
+
     const row = await tx.ceaAgencyAgreement.create({
       data: {
         tenancyId: tenancy.id,
@@ -1018,6 +1127,9 @@ export async function sendAgencyAgreement(agreementId: string, actorId: string) 
     }
 
     const payload = current.payload as unknown as CeaAgreementPayload
+    if (!payload.salesperson.idNumberEncrypted || !payload.salesperson.idNumberLast4) {
+      throw new CddInputError('Enter the salesperson NRIC/FIN/Passport or UEN before sending this agreement')
+    }
     const clientSigs = (current.clientSignatures ?? []) as StoredClientSignature[]
     const signedSlots = new Set(clientSigs.map((s) => s.slot))
     const unsignedClients = payload.clients.filter((c) => !signedSlots.has(c.slot))
@@ -1079,8 +1191,10 @@ export async function sendAgencyAgreement(agreementId: string, actorId: string) 
   if (process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL) {
     const resendClient = new Resend(process.env.RESEND_API_KEY)
     const form = CEA_FORMS[result.agreement.formCode]
+    const minuteBucket = Math.floor(Date.now() / 60_000)
     for (const item of links) {
       if (!item.email) continue
+      const emailHash = createHash('sha256').update(item.email.toLowerCase()).digest('hex').slice(0, 12)
       const { error } = await resendClient.emails.send(
         {
           from: process.env.RESEND_FROM_EMAIL,
@@ -1096,7 +1210,7 @@ export async function sendAgencyAgreement(agreementId: string, actorId: string) 
             `Sign in using the six-digit code sent to ${item.email}. Once all parties have signed, a copy of the signed agreement will be emailed to you immediately.`,
           ].join('\n'),
         },
-        { idempotencyKey: `cea-agreement-send-${result.agreement.id}-r${result.agreement.signingRound}-s${item.slot}-${Date.now()}` },
+        { idempotencyKey: `cea-agreement-send-${result.agreement.id}-r${result.agreement.signingRound}-${emailHash}-m${minuteBucket}` },
       )
       if (!error) item.emailed = true
     }
@@ -1146,7 +1260,16 @@ async function deliverCompletedAgreementCopy(agreementId: string, actorId: strin
       },
       { idempotencyKey: `cea-agreement-signed-copy-${agreement.id}-s${recipient.slot}` },
     )
-    if (!error) emailedCount++
+    if (error) {
+      await recordServerError(error, {
+        context: 'cea_agreement_signed_copy',
+        path: `/api/v1/cea/agreements/${agreement.id}/sign`,
+        userAgent: null,
+        stakeholderId: actorId,
+      }).catch(() => undefined)
+    } else {
+      emailedCount++
+    }
   }
 
   return { emailedCount }
@@ -1181,8 +1304,16 @@ export async function signAgencyAgreementInPerson(
     if (current.status === 'COMPLETED') {
       throw new CddStateError('This agreement has already been completed')
     }
+    if (input.expectedUpdatedAt && current.updatedAt.toISOString() !== input.expectedUpdatedAt) {
+      throw new CddStateError(
+        'This agreement was updated while you were viewing it. Refresh and review the latest terms before signing.',
+      )
+    }
 
     const payload = current.payload as unknown as CeaAgreementPayload
+    if (!payload.salesperson.idNumberEncrypted || !payload.salesperson.idNumberLast4) {
+      throw new CddInputError('Enter the salesperson NRIC/FIN/Passport or UEN before signing this agreement')
+    }
     const nowIso = new Date().toISOString()
     let salespersonSig = (current.salespersonSignature ?? null) as StoredAgreementSignature | null
     const clientSigs = ((current.clientSignatures ?? []) as StoredClientSignature[]).slice()
@@ -1191,13 +1322,15 @@ export async function signAgencyAgreementInPerson(
       if (salespersonSig) {
         throw new CddStateError('Salesperson has already signed this agreement')
       }
+      const actor = await tx.stakeholder.findUnique({ where: { id: actorId }, select: { name: true } })
+      const resolvedSignerName = payload.salesperson.name.trim() || actor?.name?.trim() || 'Salesperson'
       salespersonSig = {
         imageData: input.imageData,
         initialsImageData: input.initialsImageData ?? null,
-        initialsText: input.initialsText?.trim() || extractInitials(payload.salesperson.name),
+        initialsText: input.initialsText?.trim() || extractInitials(resolvedSignerName),
         signedAt: nowIso,
         signedById: actorId,
-        signerName: payload.salesperson.name,
+        signerName: resolvedSignerName,
         signingMethod: 'IN_PERSON',
         ipAddress: cleanIp,
       }
@@ -1270,6 +1403,12 @@ export async function signAgencyAgreementInPerson(
       await deliverCompletedAgreementCopy(updated.id, actorId)
     } catch (err) {
       console.error('Failed to deliver completed CEA agreement PDF copy:', err)
+      await recordServerError(err, {
+        context: 'cea_agreement_signed_copy',
+        path: `/api/v1/cea/agreements/${updated.id}/sign`,
+        userAgent: null,
+        stakeholderId: actorId,
+      }).catch(() => undefined)
     }
   }
 
@@ -1331,6 +1470,9 @@ export async function signAgencyAgreementOwn(
 
   const { updated, justCompleted } = await db.$transaction(async (tx) => {
     const current = await lockAgreementInOrder(tx, agreementId)
+    if (signer.id === current.agentId) {
+      throw new CddStateError('The agent who prepared this agreement cannot sign remotely as a client')
+    }
     const matched = matchingClientSlotsForStakeholder(current, signer)
     if (matched.length === 0) throw new Error(AGREEMENT_NOT_FOUND)
 
@@ -1420,6 +1562,12 @@ export async function signAgencyAgreementOwn(
       await deliverCompletedAgreementCopy(updated.id, signer.id)
     } catch (err) {
       console.error('Failed to deliver completed CEA agreement PDF copy:', err)
+      await recordServerError(err, {
+        context: 'cea_agreement_signed_copy',
+        path: `/sign/cea/${updated.id}`,
+        userAgent: null,
+        stakeholderId: signer.id,
+      }).catch(() => undefined)
     }
   }
 

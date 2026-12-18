@@ -254,6 +254,76 @@ describe('pepEntries', () => {
     expect(result.entries).toEqual([])
     const calledUrl = mockFetch.mock.calls[0][0] as URL
     expect(calledUrl.searchParams.get('names')).toBe('Tan Wei Ming')
+    expect(calledUrl.searchParams.get('includes')).toBe('dilisense_pep')
+    expect(calledUrl.searchParams.get('source_type')).toBeNull()
     expect(calledUrl.searchParams.get('dob')).toBeNull()
+  })
+
+  it('rejects every truncated Dilisense response (even with PEP entries present) and refuses to cache it', async () => {
+    process.env.DILISENSE_API_KEY = 'test-key'
+    const cache = createMemoryCache()
+    const fetcher = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        timestamp: '2026-12-01T10:00:00.000Z',
+        total_hits: 50,
+        found_records: [
+          {
+            id: 'pep-partial',
+            source_type: 'PEP',
+            pep_type: 'FOREIGN',
+            name: 'Tan Partial',
+            date_of_birth: ['1970-01-01'],
+          },
+        ],
+      }),
+    }) as unknown as typeof fetch
+
+    await expect(
+      pepEntries('Tan Partial', new Date('1970-01-01T00:00:00Z'), fetcher, { cache }),
+    ).rejects.toThrow('Dilisense returned a truncated result set; narrow the search with full legal name and date of birth')
+    expect(cache.store.size).toBe(0)
+  })
+
+  it('ignores corrupted cached entries with malformed names and falls back to live fetch', async () => {
+    process.env.DILISENSE_API_KEY = 'test-key'
+    const cache = createMemoryCache()
+    const now = new Date('2026-12-01T10:00:00.000Z')
+    const { queryHash, normalizedName, dobIso } = normalizeDilisenseQuery('Tan Corrupt', null)
+    // Inject corrupt cached entry (empty names / missing weak boolean).
+    cache.store.set(queryHash, {
+      queryHash,
+      normalizedName,
+      dobIso,
+      entries: [
+        {
+          list: 'PEP',
+          reference: 'Dilisense bad',
+          kind: 'INDIVIDUAL',
+          names: [{ name: '', weak: false }],
+          birthYears: [],
+          nationalities: [],
+          listedOn: null,
+          pepType: null,
+          positions: [],
+        },
+      ],
+      checksum: 'bad',
+      fetchedAt: now,
+      expiresAt: new Date(now.getTime() + DILISENSE_CACHE_TTL_MS),
+    })
+
+    const fetcher = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        timestamp: '2026-12-01T10:05:00.000Z',
+        found_records: [],
+      }),
+    }) as unknown as typeof fetch
+
+    const result = await pepEntries('Tan Corrupt', null, fetcher, { cache, now })
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(result.version.cached).toBe(false)
+    expect(result.entries).toEqual([])
   })
 })

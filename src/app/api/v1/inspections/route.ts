@@ -63,6 +63,11 @@ export const GET = authed(async (agent, _params, request) => {
   }))
 })
 
+const optionalEmail = z.preprocess(
+  (value) => (typeof value === 'string' ? value.trim().toLowerCase() || null : value),
+  z.email().nullable(),
+)
+
 const newInspection = z.object({
   clientId: z.uuid().optional(),
   agencyId: z.string().min(1).optional(),
@@ -79,9 +84,9 @@ const newInspection = z.object({
   fullyFurnished: z.boolean().default(true),
   furnishingLevel: z.enum(['FULLY_FURNISHED', 'PARTIALLY_FURNISHED', 'UNFURNISHED']).optional(),
   landlordName: z.string().trim().default(''),
-  landlordEmail: z.email().nullable().default(null),
+  landlordEmail: optionalEmail.default(null),
   tenantName: z.string().trim().min(1),
-  tenantEmail: z.email().nullable().default(null),
+  tenantEmail: optionalEmail.default(null),
   startDate: z.string().min(1),
   endDate: z.string().min(1),
   monthlyRent: optionalTenancyAmount.default(''),
@@ -89,8 +94,11 @@ const newInspection = z.object({
   preservesBlankAmounts: z.boolean().optional(),
   moveOut: moveOutVisit.optional(),
   rooms: z.array(z.string().trim().min(1).max(80)).max(40).optional(),
-  /// Start CEA due diligence on both parties as the check-in is made. Singapore only.
+  /// Start CEA due diligence on the represented party (and optionally an unrepresented
+  /// counterparty) as the check-in is made. Singapore only.
   verifyParties: z.boolean().optional(),
+  representedRole: z.enum(['LANDLORD', 'TENANT']).optional(),
+  counterpartyUnrepresented: z.boolean().optional(),
   memberIds: z.array(z.string().min(1)).max(100).optional(),
   /// Copy rooms, items and reviewed photos from the property's latest completed check-out.
   asIs: z.boolean().optional(),
@@ -109,16 +117,32 @@ const newInspection = z.object({
 /// exactly as the web form does. The signed-in agent is put on the tenancy, which is
 /// what makes the result visible to them and to nobody else.
 export const POST = authed(async (agent, _params, request) => {
-  const { verifyParties, ...input } = newInspection.parse(await request.json())
+  const { verifyParties, representedRole, counterpartyUnrepresented, ...input } =
+    newInspection.parse(await request.json())
   const id = await createInspection(input)
-  // The app offers this only while two free checks remain (or on Pro). A check-in made
+  // The app offers this only while free checks remain (or on Pro). A check-in made
   // when the allowance ran out meanwhile is still made; its parties can be verified later.
   if (input.moveOut || !verifyParties || !clientChecksEnabled()) return { id }
   // CEA due diligence is Singapore law, so a Malaysian property's parties are never
   // checked; the new app does not offer it there.
   const { tenancyId, tenancy } = await db.inspection.findUniqueOrThrow({ where: { id }, select: { tenancyId: true, tenancy: { select: { agencyId: true, property: { select: { country: true } } } } } })
   if (!dueDiligenceApplies(tenancy.property.country)) return { id }
+  // Under CEA dual-representation rules, never mark both landlord and tenant as CLIENT.
+  // Create a CLIENT case for the represented side, and an UNREPRESENTED_COUNTERPARTY
+  // case for the other side unless counterpartyUnrepresented is explicitly false.
+  const represented = representedRole ?? 'LANDLORD'
+  const counterparty: 'LANDLORD' | 'TENANT' = represented === 'LANDLORD' ? 'TENANT' : 'LANDLORD'
+  const includeCounterparty = counterpartyUnrepresented !== false
+  const roles: Array<'LANDLORD' | 'TENANT'> = includeCounterparty
+    ? [represented, counterparty]
+    : [represented]
+  const partyRelations: Partial<Record<'LANDLORD' | 'TENANT', 'CLIENT' | 'UNREPRESENTED_COUNTERPARTY'>> =
+    includeCounterparty
+      ? { [represented]: 'CLIENT', [counterparty]: 'UNREPRESENTED_COUNTERPARTY' }
+      : { [represented]: 'CLIENT' }
   const left = await clientChecksLeft(agent, tenancy.agencyId)
-  if (left === null || left >= 2) await verifyTenancyParties(agent.id, tenancyId)
+  if (left === null || left >= roles.length) {
+    await verifyTenancyParties(agent.id, tenancyId, roles, { partyRelations })
+  }
   return { id }
 }, { pinOwner: true })

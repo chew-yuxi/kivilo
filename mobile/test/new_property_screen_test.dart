@@ -985,7 +985,7 @@ void main() {
   );
 
   testWidgets(
-    'Malaysia renewal TA scan on SG workspace switches country to MY and accepts 5-digit postcode 50480',
+    'Malaysia renewal TA scan on SG workspace shows non-destructive Switch banner, switches on tap, and allows switching back on Address step',
     (tester) async {
       final pdfFile = XFile.fromData(
         Uint8List.fromList([0x25, 0x50, 0x44, 0x46, 0x2D]),
@@ -1022,12 +1022,24 @@ void main() {
 
       expect(
         find.text(
-          'This agreement appears to be in Malaysia, while your workspace is set to Singapore. Check the address and currency before continuing.',
+          'This agreement looks like a Malaysia property. Switch to Malaysia?',
         ),
         findsOneWidget,
       );
+      await _tapText(tester, 'Switch');
+      expect(find.text('Switched to Malaysia.'), findsOneWidget);
 
       await _tapText(tester, 'Continue to review & edit');
+      expect(
+        tester.widget<TextField>(_field('Postcode')).controller!.text,
+        '50480',
+      );
+      // Verify switching back to Singapore and back to Malaysia works cleanly in Address step.
+      expect(find.text('Singapore'), findsOneWidget);
+      expect(find.text('Malaysia'), findsOneWidget);
+      await _tapText(tester, 'Singapore');
+      expect(_field('Postal code'), findsOneWidget);
+      await _tapText(tester, 'Malaysia');
       expect(
         tester.widget<TextField>(_field('Postcode')).controller!.text,
         '50480',

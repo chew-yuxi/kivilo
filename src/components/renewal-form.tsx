@@ -1,11 +1,18 @@
 'use client'
 
 import { TenancyPeriodFields } from './tenancy-period-fields'
-import { useState, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { usePwa } from '@/components/locale'
 
 type RenewalMode = 'ONGOING' | 'CHECK_IN'
+
+const DEFAULT_STARTER_ROOMS = [
+  'Living room',
+  'Kitchen',
+  'Master bedroom',
+  'Bathroom',
+] as const
 
 export function RenewalForm({
   tenancyId,
@@ -32,10 +39,36 @@ export function RenewalForm({
   const w = usePwa()
   const router = useRouter()
   const [mode, setMode] = useState<RenewalMode>('ONGOING')
+  const [starterRooms, setStarterRooms] = useState<string[]>([...DEFAULT_STARTER_ROOMS])
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const field = 'field mt-1'
   const isSingapore = country ? country === 'SG' : currency === 'SGD'
+
+  useEffect(() => {
+    let cancelled = false
+    async function loadPreviousRooms() {
+      try {
+        const res = await fetch(`/api/v1/renewals/${encodeURIComponent(tenancyId)}`)
+        if (!res.ok || cancelled) return
+        const data = (await res.json()) as { rooms?: unknown }
+        if (cancelled || !Array.isArray(data.rooms)) return
+        const cleaned = data.rooms
+          .filter((room): room is string => typeof room === 'string')
+          .map((room) => room.trim())
+          .filter(Boolean)
+        if (cleaned.length > 0) {
+          setStarterRooms(cleaned)
+        }
+      } catch {
+        // Keep default starter rooms if metadata lookup is unavailable.
+      }
+    }
+    void loadPreviousRooms()
+    return () => {
+      cancelled = true
+    }
+  }, [tenancyId])
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -56,14 +89,28 @@ export function RenewalForm({
             deposit: String(data.get('deposit') ?? '').trim(),
             minorRepairCap: String(data.get('minorRepairCap') ?? '').trim(),
             keepCollaborators: data.get('keepCollaborators') === 'on',
+            ...(mode === 'CHECK_IN'
+              ? {
+                  rooms:
+                    starterRooms.length > 0 ? starterRooms : [...DEFAULT_STARTER_ROOMS],
+                }
+              : {}),
           }),
         })
         const payload = (await response.json().catch(() => ({}))) as {
           id?: string
           tenancyId?: string
+          error?: string
           message?: string
         }
         if (!response.ok) {
+          if (response.status === 402 || payload.error === 'plan_limit') {
+            setError(
+              payload.message ??
+                'You have reached the active property limit on the Free plan. Upgrade to Pro or archive an ended property to renew this lease.',
+            )
+            return
+          }
           setError(payload.message ?? w.renewalFailed)
           return
         }

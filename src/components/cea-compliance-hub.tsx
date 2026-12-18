@@ -212,7 +212,7 @@ function formatShortDate(iso: string | null | undefined): string {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
-    timeZone: 'UTC',
+    timeZone: 'Asia/Singapore',
   })
 }
 
@@ -244,10 +244,46 @@ function leaseDurationLabel(startIso: string, endIso: string): string {
   return '12 months'
 }
 
+const VALID_MONEY_GROUPING_RE = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?$/
+
+function sanitizeMoneyInput(raw: string): string {
+  const withoutPrefix = raw
+    .trim()
+    .replace(/^(?:s\$|sgd|\$)\s*/i, '')
+    .trim()
+  if (!VALID_MONEY_GROUPING_RE.test(withoutPrefix)) {
+    return withoutPrefix
+  }
+  return withoutPrefix.replace(/,/g, '')
+}
+
+function expectedRentalInputProblem(raw: string): string | null {
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+  const withoutPrefix = trimmed.replace(/^(?:s\$|sgd|\$)\s*/i, '').trim()
+  if (!VALID_MONEY_GROUPING_RE.test(withoutPrefix)) {
+    return 'Enter a valid SGD amount (for example, 3800, 3,800 or 3800.50).'
+  }
+  const cleaned = withoutPrefix.replace(/,/g, '')
+  const numeric = Number(cleaned)
+  if (!Number.isFinite(numeric) || numeric <= 0 || numeric >= 1_000_000) {
+    return 'Enter an amount greater than 0 and under 1,000,000.'
+  }
+  return null
+}
+
 function amountToWords(raw: string): string {
-  const numeric = Number(raw.replace(/,/g, '').trim())
+  const cleaned = sanitizeMoneyInput(raw)
+  if (!/^\d+(?:\.\d{1,2})?$/.test(cleaned)) return ''
+  const numeric = Number(cleaned)
   if (!Number.isFinite(numeric) || numeric <= 0 || numeric >= 1_000_000) return ''
-  const whole = Math.floor(numeric)
+  let whole = Math.floor(numeric)
+  let cents = Math.round((numeric - whole) * 100)
+  if (cents === 100) {
+    whole += 1
+    cents = 0
+  }
+  if (whole >= 1_000_000) return ''
   const ones = [
     '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
     'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
@@ -270,10 +306,103 @@ function amountToWords(raw: string): string {
   }
   const thousands = Math.floor(whole / 1000)
   const remainder = whole % 1000
-  const parts: string[] = []
-  if (thousands > 0) parts.push(`${chunkToWords(thousands)} Thousand`)
-  if (remainder > 0) parts.push(chunkToWords(remainder))
-  return `${parts.join(' ')} Only`
+  const wholeParts: string[] = []
+  if (thousands > 0) wholeParts.push(`${chunkToWords(thousands)} Thousand`)
+  if (remainder > 0) wholeParts.push(chunkToWords(remainder))
+  const wholeWords = wholeParts.join(' ')
+  const centsWords = cents > 0 ? chunkToWords(cents) : ''
+  if (wholeWords && centsWords) return `${wholeWords} and Cents ${centsWords} Only`
+  if (wholeWords) return `${wholeWords} Only`
+  if (centsWords) return `Cents ${centsWords} Only`
+  return ''
+}
+
+type CddCaseDetailSummary = {
+  idSighted: boolean
+  screened: boolean
+  openMatches: number
+  riskAssessed: boolean
+  assessmentRevision: number | null
+  submissionSeq: number | null
+  resRecommendation: 'RECOMMENDED' | 'NOT_RECOMMENDED' | null
+  resRecommendationReason: string | null
+  approvedAt: string | null
+  loaded: boolean
+  loadFailed?: boolean
+}
+
+function parseCddCaseDetailSummary(raw: unknown): CddCaseDetailSummary {
+  const data = (raw && typeof raw === 'object' ? raw : {}) as {
+    submissionSeq?: unknown
+    particulars?: { kind?: string; idSighted?: boolean } | null
+    beneficialOwners?: Array<{ id: string }>
+    screeningRuns?: Array<{
+      beneficialOwnerId?: string | null
+      candidates?: Array<{ decision?: string | null }>
+    }>
+    riskAssessment?: {
+      assessmentRevision?: unknown
+      approvedAt?: string | null
+      enhancedDetails?: {
+        resRecommendation?: unknown
+        resRecommendationReason?: unknown
+      } | null
+    } | null
+  }
+  const particulars = data.particulars ?? null
+  const activeBos = particulars?.kind === 'ENTITY' && Array.isArray(data.beneficialOwners)
+    ? data.beneficialOwners
+    : []
+  const runs = Array.isArray(data.screeningRuns) ? data.screeningRuns : []
+  const primaryScreened = runs.some((run) => !run.beneficialOwnerId)
+  const allBosScreened = activeBos.every((bo) =>
+    runs.some((run) => run.beneficialOwnerId === bo.id),
+  )
+  const seenSubjects = new Set<string>()
+  let openMatches = 0
+  for (const run of runs) {
+    const key = run.beneficialOwnerId ?? '__PRIMARY__'
+    if (seenSubjects.has(key)) continue
+    seenSubjects.add(key)
+    const candidates = Array.isArray(run.candidates) ? run.candidates : []
+    openMatches += candidates.filter((c) => c.decision == null).length
+  }
+  const rawRec = data.riskAssessment?.enhancedDetails?.resRecommendation
+  const resRecommendation =
+    rawRec === 'RECOMMENDED' || rawRec === 'NOT_RECOMMENDED' ? rawRec : null
+  const rawReason = data.riskAssessment?.enhancedDetails?.resRecommendationReason
+  const resRecommendationReason =
+    typeof rawReason === 'string' && rawReason.trim() ? rawReason.trim() : null
+  const rawAssessmentRevision = data.riskAssessment?.assessmentRevision
+  const assessmentRevision =
+    typeof rawAssessmentRevision === 'number' &&
+    Number.isInteger(rawAssessmentRevision) &&
+    rawAssessmentRevision > 0
+      ? rawAssessmentRevision
+      : null
+  const rawSubmissionSeq = data.submissionSeq
+  const submissionSeq =
+    typeof rawSubmissionSeq === 'number' &&
+    Number.isInteger(rawSubmissionSeq) &&
+    rawSubmissionSeq > 0
+      ? rawSubmissionSeq
+      : null
+
+  return {
+    idSighted: Boolean(particulars?.idSighted),
+    screened: Boolean(particulars) && primaryScreened && allBosScreened,
+    openMatches,
+    riskAssessed: Boolean(data.riskAssessment),
+    assessmentRevision,
+    submissionSeq,
+    resRecommendation,
+    resRecommendationReason,
+    approvedAt:
+      typeof data.riskAssessment?.approvedAt === 'string'
+        ? data.riskAssessment.approvedAt
+        : null,
+    loaded: true,
+  }
 }
 
 function formRoleForCode(formCode: CeaAgencyFormCode): 'LANDLORD' | 'TENANT' {
@@ -537,6 +666,9 @@ export function CeaComplianceHub({
   const [agreementEditorOpen, setAgreementEditorOpen] = useState(false)
   const [editingAgreementId, setEditingAgreementId] = useState<string | null>(null)
   const [editingOriginalRole, setEditingOriginalRole] = useState<'LANDLORD' | 'TENANT' | null>(null)
+  const [editingOriginalSalespersonName, setEditingOriginalSalespersonName] = useState<
+    string | null
+  >(null)
   const [editingOriginalClientsBySlot, setEditingOriginalClientsBySlot] = useState<
     Partial<Record<1 | 2 | 3 | 4, { name: string; interpreterName: string | null }>>
   >({})
@@ -602,15 +734,11 @@ export function CeaComplianceHub({
   const [approverNote, setApproverNote] = useState('')
   const [approvedCases, setApprovedCases] = useState<Record<string, string>>({})
   const [cddCaseMessages, setCddCaseMessages] = useState<Record<string, string>>({})
+  const [cddCaseDetails, setCddCaseDetails] = useState<Record<string, CddCaseDetailSummary>>({})
 
   const checklistCompleted = pack.checklist?.status === 'COMPLETED'
   const checklistLocked = Boolean(pack.checklist && pack.checklist.status !== 'DRAFT')
-  const canRecallChecklist = Boolean(
-    pack.checklist &&
-      pack.checklist.status === 'AWAITING_SIGNATURE' &&
-      !pack.checklist.landlordAcknowledgement &&
-      !pack.checklist.tenantAcknowledgement,
-  )
+  const canRecallChecklist = Boolean(pack.checklist?.canRecall)
   const activeAgreementMeta = useMemo(
     () => FORM_OPTIONS.find((item) => item.code === agreementForm.formCode) ?? FORM_OPTIONS[0],
     [agreementForm.formCode],
@@ -628,6 +756,82 @@ export function CeaComplianceHub({
       errorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     }
   }, [errorBanner, errorSeq])
+
+  const reviewCddIdsKey = useMemo(
+    () =>
+      pack.cddCases
+        .filter((c) => c.status === 'NEEDS_REVIEW')
+        .map((c) => `${c.id}:${c.updatedAt}`)
+        .join('|'),
+    [pack.cddCases],
+  )
+
+  useEffect(() => {
+    const ids = pack.cddCases
+      .filter((c) => c.status === 'NEEDS_REVIEW')
+      .map((c) => c.id)
+    if (ids.length === 0) return
+    let cancelled = false
+    async function loadReviewCaseDetails() {
+      const results = await Promise.all(
+        ids.map(async (id) => {
+          try {
+            const res = await fetch(`/api/v1/cdd/${encodeURIComponent(id)}`)
+            if (!res.ok) {
+              return [
+                id,
+                {
+                  idSighted: false,
+                  screened: false,
+                  openMatches: 0,
+                  riskAssessed: false,
+                  assessmentRevision: null,
+                  submissionSeq: null,
+                  resRecommendation: null,
+                  resRecommendationReason: null,
+                  approvedAt: null,
+                  loaded: true,
+                  loadFailed: true,
+                } satisfies CddCaseDetailSummary,
+              ] as const
+            }
+            const data: unknown = await res.json()
+            return [id, parseCddCaseDetailSummary(data)] as const
+          } catch {
+            return [
+              id,
+              {
+                idSighted: false,
+                screened: false,
+                openMatches: 0,
+                riskAssessed: false,
+                assessmentRevision: null,
+                submissionSeq: null,
+                resRecommendation: null,
+                resRecommendationReason: null,
+                approvedAt: null,
+                loaded: true,
+                loadFailed: true,
+              } satisfies CddCaseDetailSummary,
+            ] as const
+          }
+        }),
+      )
+      if (cancelled) return
+      setCddCaseDetails((prev) => {
+        const next = { ...prev }
+        for (const entry of results) {
+          if (entry) next[entry[0]] = entry[1]
+        }
+        return next
+      })
+    }
+    void loadReviewCaseDetails()
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reviewCddIdsKey])
 
   function showNotice(msg: string) {
     setErrorBanner(null)
@@ -699,16 +903,33 @@ export function CeaComplianceHub({
     )
   }
 
+  function canReuseSavedSalespersonId(): boolean {
+    if (
+      !editingAgreementId ||
+      !editingOriginalSalespersonName ||
+      !agreementForm.existingSalespersonMaskedId
+    ) {
+      return false
+    }
+    return (
+      editingOriginalSalespersonName.trim().length > 0 &&
+      editingOriginalSalespersonName.trim().toLowerCase() ===
+        agreementForm.salespersonName.trim().toLowerCase()
+    )
+  }
+
   function closeAgreementEditor() {
     setAgreementEditorOpen(false)
     setEditingAgreementId(null)
     setEditingOriginalRole(null)
+    setEditingOriginalSalespersonName(null)
     setEditingOriginalClientsBySlot({})
   }
 
   function openNewAgreement(code: CeaAgencyFormCode) {
     setEditingAgreementId(null)
     setEditingOriginalRole(null)
+    setEditingOriginalSalespersonName(null)
     setEditingOriginalClientsBySlot({})
     setAgreementForm(buildInitialAgreementForm(pack, code))
     setAgreementEditorOpen(true)
@@ -718,6 +939,7 @@ export function CeaComplianceHub({
   function openEditAgreement(agreement: SerializedCeaAgreement) {
     setEditingAgreementId(agreement.id)
     setEditingOriginalRole(formRoleForCode(agreement.formCode))
+    setEditingOriginalSalespersonName(agreement.payload.salesperson.name)
     const bySlot: Partial<Record<1 | 2 | 3 | 4, { name: string; interpreterName: string | null }>> =
       {}
     for (const c of agreement.payload.clients) {
@@ -730,11 +952,10 @@ export function CeaComplianceHub({
   }
 
   function switchAgreementFormCode(nextCode: CeaAgencyFormCode) {
-    const prevIsLandlord =
-      agreementForm.formCode === 'FORM_3' || agreementForm.formCode === 'FORM_7'
     const nextIsLandlord = nextCode === 'FORM_3' || nextCode === 'FORM_7'
     const nextExclusive = nextCode === 'FORM_7' || nextCode === 'FORM_8'
     setAgreementForm((cur) => {
+      const prevIsLandlord = cur.formCode === 'FORM_3' || cur.formCode === 'FORM_7'
       const nextClients =
         prevIsLandlord !== nextIsLandlord && !editingAgreementId
           ? [
@@ -760,6 +981,10 @@ export function CeaComplianceHub({
         ...cur,
         formCode: nextCode,
         clients: nextClients,
+        expectedRentalWords:
+          nextCode === 'FORM_7' && cur.expectedRentalNumeric && !cur.expectedRentalWords.trim()
+            ? amountToWords(cur.expectedRentalNumeric)
+            : cur.expectedRentalWords,
         expiryDate: nextExclusive ? clampExclusiveExpiry(startIso, cur.expiryDate) : cur.expiryDate,
       }
     })
@@ -806,6 +1031,14 @@ export function CeaComplianceHub({
     event.preventDefault()
     if (savingAgreement) return
     const form = activeAgreementMeta
+    if (agreementForm.formCode === 'FORM_7') {
+      const rentalProblem = expectedRentalInputProblem(agreementForm.expectedRentalNumeric)
+      if (rentalProblem) {
+        showError(rentalProblem)
+        return
+      }
+    }
+    const seenClientEmails = new Set<string>()
     for (const c of agreementForm.clients) {
       if (!c.idNumber.trim() && !canReuseSavedClientId(c)) {
         showError(
@@ -819,6 +1052,20 @@ export function CeaComplianceHub({
         )
         return
       }
+      const normalizedEmail = c.email.trim().toLowerCase()
+      if (normalizedEmail) {
+        if (seenClientEmails.has(normalizedEmail)) {
+          showError(
+            `Each ${form.role === 'LANDLORD' ? 'landlord' : 'tenant'} must use a unique email address. ${normalizedEmail} is entered more than once.`,
+          )
+          return
+        }
+        seenClientEmails.add(normalizedEmail)
+      }
+    }
+    if (!agreementForm.salespersonIdNumber.trim() && !canReuseSavedSalespersonId()) {
+      showError('Enter the NRIC, FIN, Passport, or UEN for the salesperson.')
+      return
     }
     setSavingAgreement(true)
     setErrorBanner(null)
@@ -857,11 +1104,11 @@ export function CeaComplianceHub({
         expectedRental:
           agreementForm.formCode === 'FORM_7'
             ? {
-                amountNumeric: agreementForm.expectedRentalNumeric.trim(),
+                amountNumeric: sanitizeMoneyInput(agreementForm.expectedRentalNumeric),
                 amountWords:
                   agreementForm.expectedRentalWords.trim() ||
                   amountToWords(agreementForm.expectedRentalNumeric) ||
-                  agreementForm.expectedRentalNumeric.trim(),
+                  sanitizeMoneyInput(agreementForm.expectedRentalNumeric),
                 period: agreementForm.expectedRentalPeriod.trim() || 'month',
               }
             : null,
@@ -1046,6 +1293,7 @@ export function CeaComplianceHub({
             imageData,
             initialsText:
               signingInitials.trim() || initialsFromName(agreement.payload.salesperson.name),
+            expectedUpdatedAt: agreement.updatedAt,
           }
         : {
             role: 'CLIENT' as const,
@@ -1057,6 +1305,7 @@ export function CeaComplianceHub({
                 agreement.payload.clients.find((c) => c.slot === signingTarget)?.name ?? '',
               ),
             ...(interpreterSigData ? { interpreterImageData: interpreterSigData } : {}),
+            expectedUpdatedAt: agreement.updatedAt,
           }
     const res = await fetch(`/api/v1/cea/agreements/${encodeURIComponent(agreement.id)}/sign`, {
       method: 'POST',
@@ -1130,13 +1379,34 @@ export function CeaComplianceHub({
       showError(msg)
       return
     }
+    const isForeigner = occupierDraft.residency === 'FOREIGNER'
+    if (
+      isForeigner &&
+      occupierDraft.isDigitalLtp &&
+      occupierDraft.verificationPortal &&
+      occupierDraft.verificationPortal !== 'FILESG_DIGITAL_LTP'
+    ) {
+      const msg = 'Digital Long-Term Passes must be verified via FileSG Digital LTP.'
+      setOccupierError(msg)
+      showError(msg)
+      return
+    }
     setOccupierError(null)
     setOccupiers((prev) => {
       const next = prev.slice()
       const cleaned: DraftOccupier = {
         ...occupierDraft,
         fullName: occupierDraft.fullName.trim(),
+        idOrPassType: isForeigner ? occupierDraft.idOrPassType : 'NRIC',
         idNumber: trimmedId,
+        isDigitalLtp: isForeigner ? occupierDraft.isDigitalLtp : false,
+        passExpiryDate: isForeigner ? occupierDraft.passExpiryDate : '',
+        passportExpiryDate: isForeigner ? occupierDraft.passportExpiryDate : '',
+        verificationPortal: isForeigner
+          ? occupierDraft.isDigitalLtp
+            ? 'FILESG_DIGITAL_LTP'
+            : occupierDraft.verificationPortal
+          : occupierDraft.verificationPortal || 'ICA_NRIC',
         verificationRef: occupierDraft.verificationRef.trim(),
         remarks: occupierDraft.remarks.trim(),
       }
@@ -1189,22 +1459,29 @@ export function CeaComplianceHub({
             hasScSpr,
             hasForeigner,
             checks,
-            occupiers: occupiers.map((o) => ({
-              ...(o.id ? { id: o.id } : {}),
-              fullName: o.fullName.trim(),
-              role: o.role,
-              residency: o.residency,
-              idOrPassType: o.idOrPassType,
-              ...(o.idNumber.trim() ? { idNumber: o.idNumber.trim() } : {}),
-              isDigitalLtp: o.isDigitalLtp,
-              passExpiryDate: o.passExpiryDate.trim() || null,
-              passportExpiryDate: o.passportExpiryDate.trim() || null,
-              faceToFaceVerified: o.faceToFaceVerified,
-              verifiedAt: o.verifiedAt.trim() || null,
-              verificationPortal: o.verificationPortal || null,
-              verificationRef: o.verificationRef.trim() || null,
-              remarks: o.remarks.trim() || null,
-            })),
+            occupiers: occupiers.map((o) => {
+              const isForeigner = o.residency === 'FOREIGNER'
+              return {
+                ...(o.id ? { id: o.id } : {}),
+                fullName: o.fullName.trim(),
+                role: o.role,
+                residency: o.residency,
+                idOrPassType: isForeigner ? o.idOrPassType : 'NRIC',
+                ...(o.idNumber.trim() ? { idNumber: o.idNumber.trim() } : {}),
+                isDigitalLtp: isForeigner ? o.isDigitalLtp : false,
+                passExpiryDate: isForeigner ? o.passExpiryDate.trim() || null : null,
+                passportExpiryDate: isForeigner ? o.passportExpiryDate.trim() || null : null,
+                faceToFaceVerified: o.faceToFaceVerified,
+                verifiedAt: o.verifiedAt.trim() || null,
+                verificationPortal: isForeigner
+                  ? o.isDigitalLtp
+                    ? 'FILESG_DIGITAL_LTP'
+                    : o.verificationPortal || null
+                  : o.verificationPortal || 'ICA_NRIC',
+                verificationRef: o.verificationRef.trim() || null,
+                remarks: o.remarks.trim() || null,
+              }
+            }),
           }),
         },
       )
@@ -1545,8 +1822,18 @@ export function CeaComplianceHub({
   }
 
   async function approveHigherRisk(caseId: string, approverSignatureDataUrl: string) {
-    if (!approverAlignsWithRes && !approverNote.trim()) {
-      const msg = 'Enter a reason when your decision does not align with the salesperson recommendation.'
+    const detail = cddCaseDetails[caseId]
+    const resRec = detail?.resRecommendation ?? null
+    const effectiveAligns =
+      resRec === 'RECOMMENDED'
+        ? approverApproved
+        : resRec === 'NOT_RECOMMENDED'
+          ? !approverApproved
+          : approverAlignsWithRes
+    if ((!approverApproved || !effectiveAligns) && !approverNote.trim()) {
+      const msg = !approverApproved
+        ? 'Enter a reason when you do not approve this higher-risk case.'
+        : 'Enter a reason when your decision does not align with the salesperson recommendation.'
       showError(msg)
       throw new Error(msg)
     }
@@ -1559,9 +1846,15 @@ export function CeaComplianceHub({
         body: JSON.stringify({
           approved: approverApproved,
           designation: approverDesignation.trim() || defaultApproverDesignation,
-          alignsWithResRecommendation: approverAlignsWithRes,
+          alignsWithResRecommendation: effectiveAligns,
           reason: approverNote.trim() || null,
           approverSignatureDataUrl,
+          ...(detail?.assessmentRevision != null
+            ? { expectedAssessmentRevision: detail.assessmentRevision }
+            : {}),
+          ...(detail?.submissionSeq != null
+            ? { expectedSubmissionSeq: detail.submissionSeq }
+            : {}),
         }),
       })
       const data = (await res.json().catch(() => ({}))) as {
@@ -1586,6 +1879,17 @@ export function CeaComplianceHub({
         const next = { ...prev }
         delete next[caseId]
         return next
+      })
+      setCddCaseDetails((prev) => {
+        const existing = prev[caseId]
+        if (!existing) return prev
+        return {
+          ...prev,
+          [caseId]: {
+            ...existing,
+            approvedAt: approverApproved ? (data.approvedAt ?? new Date().toISOString()) : null,
+          },
+        }
       })
       setApprovingCaseId(null)
       setApproverNote('')
@@ -1665,8 +1969,11 @@ export function CeaComplianceHub({
     }
   }
 
+  const escalatedCddCount = pack.cddCases.filter((c) => c.status === 'ESCALATED').length
+  const hasEscalatedCdd = escalatedCddCount > 0
   const pack1Ready = pack.summary.agreementsCompleted > 0
-  const pack3Ready = pack.isHdb || pack.summary.cddCompleted > 0
+  const pack3Ready = !hasEscalatedCdd && (pack.isHdb || pack.summary.cddCompleted > 0)
+  const overallReady = pack.summary.overallReady && !hasEscalatedCdd
   const nextPrimaryStep: 'PACK_1' | 'PACK_2' | 'PACK_3' | 'NONE' = !pack1Ready
     ? 'PACK_1'
     : !checklistCompleted
@@ -1680,13 +1987,16 @@ export function CeaComplianceHub({
     Boolean(signingAgreementId) ||
     Boolean(checklistSigningRole) ||
     Boolean(approvingCaseId)
-  const hasActionableCddReview = pack.cddCases.some(
-    (c) =>
-      c.status === 'NEEDS_REVIEW' &&
-      (c.riskLevel !== 'HIGHER' ||
-        Boolean(getCddApprovedAt(c) ?? approvedCases[c.id]) ||
-        canApproveHighRisk),
-  )
+  const hasActionableCddReview = pack.cddCases.some((c) => {
+    if (c.status !== 'NEEDS_REVIEW') return false
+    const detail = cddCaseDetails[c.id]
+    if (!detail?.loaded || detail.loadFailed) return false
+    const prerequisitesDone =
+      detail.idSighted && detail.screened && detail.openMatches === 0 && detail.riskAssessed
+    if (!prerequisitesDone) return false
+    const approvedAt = getCddApprovedAt(c) ?? detail.approvedAt ?? approvedCases[c.id] ?? null
+    return c.riskLevel !== 'HIGHER' || Boolean(approvedAt) || canApproveHighRisk
+  })
   const rentDisplay =
     Number(pack.defaults.monthlyRent) > 0
       ? `SGD ${Number(pack.defaults.monthlyRent).toLocaleString('en-SG')}/mo`
@@ -1743,12 +2053,18 @@ export function CeaComplianceHub({
           </div>
           <span
             className={`inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-              pack.summary.overallReady
-                ? 'bg-emerald-100 text-emerald-900'
-                : 'bg-amber-100 text-amber-900'
+              hasEscalatedCdd
+                ? 'bg-red-100 text-red-900'
+                : overallReady
+                  ? 'bg-emerald-100 text-emerald-900'
+                  : 'bg-amber-100 text-amber-900'
             }`}
           >
-            {pack.summary.overallReady ? 'All required packs complete' : 'Compliance in progress'}
+            {hasEscalatedCdd
+              ? 'Escalated (review required)'
+              : overallReady
+                ? 'All required packs complete'
+                : 'Compliance in progress'}
           </span>
         </div>
 
@@ -1841,7 +2157,9 @@ export function CeaComplianceHub({
 
           <a
             href="#pack-3"
-            className="rounded-2xl border border-black/[0.08] bg-white p-4 transition-colors hover:bg-[#f5f5f7]"
+            className={`rounded-2xl border bg-white p-4 transition-colors hover:bg-[#f5f5f7] ${
+              hasEscalatedCdd ? 'border-red-300' : 'border-black/[0.08]'
+            }`}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-[#52525b]">
@@ -1849,28 +2167,33 @@ export function CeaComplianceHub({
               </span>
               <span
                 className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                  pack.isHdb
-                    ? 'bg-emerald-100 text-emerald-900'
-                    : pack3Ready
+                  hasEscalatedCdd
+                    ? 'bg-red-100 text-red-900'
+                    : pack.isHdb
                       ? 'bg-emerald-100 text-emerald-900'
-                      : pack.summary.cddTotal > 0
-                        ? 'bg-amber-100 text-amber-900'
-                        : 'bg-slate-100 text-slate-700'
+                      : pack3Ready
+                        ? 'bg-emerald-100 text-emerald-900'
+                        : pack.summary.cddTotal > 0
+                          ? 'bg-amber-100 text-amber-900'
+                          : 'bg-slate-100 text-slate-700'
                 }`}
               >
-                {pack.isHdb
-                  ? 'Exempt (HDB)'
-                  : pack3Ready
-                    ? 'Complete'
-                    : pack.summary.cddTotal > 0
-                      ? 'In progress'
-                      : 'Not started'}
+                {hasEscalatedCdd
+                  ? 'Escalated (review required)'
+                  : pack.isHdb
+                    ? 'Exempt (HDB)'
+                    : pack3Ready
+                      ? 'Complete'
+                      : pack.summary.cddTotal > 0
+                        ? 'In progress'
+                        : 'Not started'}
               </span>
             </div>
             <p className="mt-2 font-semibold text-ink">Client &amp; Counterparty Checks</p>
             <p className="mt-1 text-xs text-[#52525b] tabular-nums">
               {pack.summary.cddCompleted} completed of {pack.summary.cddTotal}{' '}
               {pack.summary.cddTotal === 1 ? 'check' : 'checks'}
+              {hasEscalatedCdd ? `, ${escalatedCddCount} escalated` : ''}
             </p>
           </a>
         </div>
@@ -2541,27 +2864,40 @@ export function CeaComplianceHub({
                 <div className="space-y-3 border-t border-black/[0.06] pt-3">
                   <p className="text-sm font-semibold text-ink">Expected rental (Form 7 Clause 5)</p>
                   <div className="grid gap-4 sm:grid-cols-3">
-                    <div>
-                      <label htmlFor="cea-exp-num" className="block text-sm font-medium text-gray-700">
-                        Amount (SGD)
-                      </label>
-                      <input
-                        id="cea-exp-num"
-                        type="text"
-                        required
-                        placeholder="e.g. 3800"
-                        value={agreementForm.expectedRentalNumeric}
-                        onChange={(e) => {
-                          const val = e.target.value
-                          setAgreementForm((cur) => ({
-                            ...cur,
-                            expectedRentalNumeric: val,
-                            expectedRentalWords: amountToWords(val) || cur.expectedRentalWords,
-                          }))
-                        }}
-                        className="field mt-1"
-                      />
-                    </div>
+                    {(() => {
+                      const expectedRentalError = expectedRentalInputProblem(
+                        agreementForm.expectedRentalNumeric,
+                      )
+                      return (
+                        <div>
+                          <label htmlFor="cea-exp-num" className="block text-sm font-medium text-gray-700">
+                            Amount (SGD)
+                          </label>
+                          <input
+                            id="cea-exp-num"
+                            type="text"
+                            required
+                            placeholder="e.g. 3800"
+                            aria-invalid={expectedRentalError !== null}
+                            value={agreementForm.expectedRentalNumeric}
+                            onChange={(e) => {
+                              const val = e.target.value
+                              setAgreementForm((cur) => ({
+                                ...cur,
+                                expectedRentalNumeric: val,
+                                expectedRentalWords: amountToWords(val),
+                              }))
+                            }}
+                            className="field mt-1"
+                          />
+                          {expectedRentalError && (
+                            <p role="alert" className="mt-1 text-xs text-red-700">
+                              {expectedRentalError}
+                            </p>
+                          )}
+                        </div>
+                      )
+                    })()}
                     <div>
                       <label htmlFor="cea-exp-words" className="block text-sm font-medium text-gray-700">
                         Amount in words
@@ -3341,23 +3677,37 @@ export function CeaComplianceHub({
                     className="field mt-1"
                   />
                 </div>
-                <div>
-                  <label htmlFor="cea-sp-id" className="block text-xs font-medium text-gray-700">
-                    Salesperson NRIC (optional)
-                    {agreementForm.existingSalespersonMaskedId
-                      ? ` (${agreementForm.existingSalespersonMaskedId})`
-                      : ''}
-                  </label>
-                  <input
-                    id="cea-sp-id"
-                    type="text"
-                    value={agreementForm.salespersonIdNumber}
-                    onChange={(e) =>
-                      setAgreementForm((cur) => ({ ...cur, salespersonIdNumber: e.target.value }))
-                    }
-                    className="field mt-1"
-                  />
-                </div>
+                {(() => {
+                  const reusableSalespersonId = canReuseSavedSalespersonId()
+                  return (
+                    <div>
+                      <label htmlFor="cea-sp-id" className="block text-xs font-medium text-gray-700">
+                        Salesperson NRIC, FIN, Passport, or UEN
+                      </label>
+                      <input
+                        id="cea-sp-id"
+                        type="text"
+                        required={!reusableSalespersonId}
+                        placeholder={
+                          reusableSalespersonId
+                            ? 'Leave blank to keep saved ID'
+                            : 'e.g. S1234567A'
+                        }
+                        value={agreementForm.salespersonIdNumber}
+                        onChange={(e) =>
+                          setAgreementForm((cur) => ({ ...cur, salespersonIdNumber: e.target.value }))
+                        }
+                        className="field mt-1"
+                      />
+                      {reusableSalespersonId && agreementForm.existingSalespersonMaskedId && (
+                        <p className="mt-1 text-xs text-[#52525b]">
+                          On file ({agreementForm.existingSalespersonMaskedId}). Leave blank to keep
+                          saved ID.
+                        </p>
+                      )}
+                    </div>
+                  )
+                })()}
               </div>
             </div>
 
@@ -3592,11 +3942,29 @@ export function CeaComplianceHub({
                     value={occupierDraft.residency}
                     onChange={(e) => {
                       const nextRes = e.target.value as OccupierResidency
-                      setOccupierDraft((cur) => ({
-                        ...cur,
-                        residency: nextRes,
-                        idOrPassType: nextRes === 'FOREIGNER' ? 'EMPLOYMENT_PASS' : 'NRIC',
-                      }))
+                      setOccupierError(null)
+                      setOccupierDraft((cur) =>
+                        nextRes === 'FOREIGNER'
+                          ? {
+                              ...cur,
+                              residency: nextRes,
+                              idOrPassType:
+                                cur.idOrPassType === 'NRIC' ? 'EMPLOYMENT_PASS' : cur.idOrPassType,
+                              verificationPortal:
+                                cur.verificationPortal === 'ICA_NRIC'
+                                  ? ''
+                                  : cur.verificationPortal,
+                            }
+                          : {
+                              ...cur,
+                              residency: nextRes,
+                              idOrPassType: 'NRIC',
+                              isDigitalLtp: false,
+                              passExpiryDate: '',
+                              passportExpiryDate: '',
+                              verificationPortal: 'ICA_NRIC',
+                            },
+                      )
                     }}
                     className="field mt-1 bg-white"
                   >
@@ -3613,19 +3981,24 @@ export function CeaComplianceHub({
                   <select
                     id="occ-pass"
                     value={occupierDraft.idOrPassType}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      setOccupierError(null)
                       setOccupierDraft((cur) => ({
                         ...cur,
                         idOrPassType: e.target.value as OccupierPassType,
                       }))
-                    }
+                    }}
                     className="field mt-1 bg-white"
                   >
-                    {Object.entries(PASS_TYPE_LABELS).map(([val, label]) => (
-                      <option key={val} value={val}>
-                        {label}
-                      </option>
-                    ))}
+                    {Object.entries(PASS_TYPE_LABELS)
+                      .filter(([val]) =>
+                        occupierDraft.residency === 'FOREIGNER' ? val !== 'NRIC' : val === 'NRIC',
+                      )
+                      .map(([val, label]) => (
+                        <option key={val} value={val}>
+                          {label}
+                        </option>
+                      ))}
                   </select>
                 </div>
                 <div>
@@ -3644,35 +4017,42 @@ export function CeaComplianceHub({
                     className="field mt-1 bg-white"
                   />
                 </div>
-                <div>
-                  <label htmlFor="occ-pass-exp" className="block text-xs font-medium text-gray-700">
-                    Pass expiry date
-                  </label>
-                  <input
-                    id="occ-pass-exp"
-                    type="date"
-                    value={occupierDraft.passExpiryDate}
-                    onChange={(e) =>
-                      setOccupierDraft((cur) => ({ ...cur, passExpiryDate: e.target.value }))
-                    }
-                    className="field mt-1 bg-white"
-                  />
-                </div>
+                {occupierDraft.residency === 'FOREIGNER' && (
+                  <>
+                    <div>
+                      <label htmlFor="occ-pass-exp" className="block text-xs font-medium text-gray-700">
+                        Pass expiry date
+                      </label>
+                      <input
+                        id="occ-pass-exp"
+                        type="date"
+                        value={occupierDraft.passExpiryDate}
+                        onChange={(e) =>
+                          setOccupierDraft((cur) => ({ ...cur, passExpiryDate: e.target.value }))
+                        }
+                        className="field mt-1 bg-white"
+                      />
+                    </div>
 
-                <div>
-                  <label htmlFor="occ-passport-exp" className="block text-xs font-medium text-gray-700">
-                    Passport expiry date (if foreigner)
-                  </label>
-                  <input
-                    id="occ-passport-exp"
-                    type="date"
-                    value={occupierDraft.passportExpiryDate}
-                    onChange={(e) =>
-                      setOccupierDraft((cur) => ({ ...cur, passportExpiryDate: e.target.value }))
-                    }
-                    className="field mt-1 bg-white"
-                  />
-                </div>
+                    <div>
+                      <label htmlFor="occ-passport-exp" className="block text-xs font-medium text-gray-700">
+                        Passport expiry date (if foreigner)
+                      </label>
+                      <input
+                        id="occ-passport-exp"
+                        type="date"
+                        value={occupierDraft.passportExpiryDate}
+                        onChange={(e) =>
+                          setOccupierDraft((cur) => ({
+                            ...cur,
+                            passportExpiryDate: e.target.value,
+                          }))
+                        }
+                        className="field mt-1 bg-white"
+                      />
+                    </div>
+                  </>
+                )}
                 <div>
                   <label htmlFor="occ-portal" className="block text-xs font-medium text-gray-700">
                     Verified on portal
@@ -3680,20 +4060,31 @@ export function CeaComplianceHub({
                   <select
                     id="occ-portal"
                     value={occupierDraft.verificationPortal}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      setOccupierError(null)
                       setOccupierDraft((cur) => ({
                         ...cur,
                         verificationPortal: e.target.value as VerificationPortal | '',
                       }))
-                    }
+                    }}
                     className="field mt-1 bg-white"
                   >
                     <option value="">Not verified yet</option>
-                    {Object.entries(PORTAL_LABELS).map(([val, label]) => (
-                      <option key={val} value={val}>
-                        {label}
-                      </option>
-                    ))}
+                    {Object.entries(PORTAL_LABELS)
+                      .filter(([val]) => {
+                        if (occupierDraft.residency !== 'FOREIGNER') {
+                          return val === 'ICA_NRIC'
+                        }
+                        if (occupierDraft.isDigitalLtp) {
+                          return val === 'FILESG_DIGITAL_LTP'
+                        }
+                        return val !== 'ICA_NRIC'
+                      })
+                      .map(([val, label]) => (
+                        <option key={val} value={val}>
+                          {label}
+                        </option>
+                      ))}
                   </select>
                 </div>
                 <div>
@@ -3727,17 +4118,29 @@ export function CeaComplianceHub({
                   />
                   <span>Checked photo against person face to face</span>
                 </label>
-                <label className="flex items-center gap-2 text-xs text-ink">
-                  <input
-                    type="checkbox"
-                    checked={occupierDraft.isDigitalLtp}
-                    onChange={(e) =>
-                      setOccupierDraft((cur) => ({ ...cur, isDigitalLtp: e.target.checked }))
-                    }
-                    className="size-4 accent-brand-600"
-                  />
-                  <span>Digital Long-Term Pass (FileSG)</span>
-                </label>
+                {occupierDraft.residency === 'FOREIGNER' && (
+                  <label className="flex items-center gap-2 text-xs text-ink">
+                    <input
+                      type="checkbox"
+                      checked={occupierDraft.isDigitalLtp}
+                      onChange={(e) => {
+                        const checked = e.target.checked
+                        setOccupierError(null)
+                        setOccupierDraft((cur) => ({
+                          ...cur,
+                          isDigitalLtp: checked,
+                          verificationPortal: checked
+                            ? 'FILESG_DIGITAL_LTP'
+                            : cur.verificationPortal === 'FILESG_DIGITAL_LTP'
+                              ? ''
+                              : cur.verificationPortal,
+                        }))
+                      }}
+                      className="size-4 accent-brand-600"
+                    />
+                    <span>Digital Long-Term Pass (FileSG)</span>
+                  </label>
+                )}
               </div>
 
               {occupierError && (
@@ -4323,7 +4726,10 @@ export function CeaComplianceHub({
               type="button"
               onClick={() => openCddStarter('LANDLORD')}
               className={
-                !anyDrawerOpen && nextPrimaryStep === 'PACK_3' && !hasActionableCddReview
+                !anyDrawerOpen &&
+                nextPrimaryStep === 'PACK_3' &&
+                !hasActionableCddReview &&
+                !hasEscalatedCdd
                   ? 'action-primary sm:w-auto'
                   : 'action-secondary sm:w-auto'
               }
@@ -4332,6 +4738,21 @@ export function CeaComplianceHub({
             </button>
           )}
         </div>
+
+        {hasEscalatedCdd && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm text-red-950"
+          >
+            <p className="font-semibold">Escalated (review required)</p>
+            <p className="mt-0.5 text-red-900">
+              {escalatedCddCount === 1
+                ? '1 due diligence check on this tenancy is escalated due to a confirmed match.'
+                : `${escalatedCddCount} due diligence checks on this tenancy are escalated due to confirmed matches.`}{' '}
+              Do not proceed until your compliance officer completes review.
+            </p>
+          </div>
+        )}
 
         {pack.isHdb && (
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3.5 text-sm text-emerald-950">
@@ -4490,12 +4911,43 @@ export function CeaComplianceHub({
           <div className="space-y-3">
             {pack.cddCases.map((item) => {
               const badge = cddStatusBadge(item.status)
-              const caseApprovedAt = getCddApprovedAt(item) ?? approvedCases[item.id] ?? null
+              const detail = cddCaseDetails[item.id]
+              const caseApprovedAt =
+                getCddApprovedAt(item) ?? detail?.approvedAt ?? approvedCases[item.id] ?? null
+              const pendingSteps: string[] = []
+              if (item.status === 'NEEDS_REVIEW' && detail?.loaded && !detail.loadFailed) {
+                if (!detail.idSighted) pendingSteps.push('ID sight check')
+                if (!detail.screened) pendingSteps.push('sanctions and PEP screening')
+                else if (detail.openMatches > 0) {
+                  pendingSteps.push(
+                    detail.openMatches === 1
+                      ? '1 screening match review'
+                      : `${detail.openMatches} screening match reviews`,
+                  )
+                }
+                if (!detail.riskAssessed) pendingSteps.push('risk assessment')
+              }
+              const reviewLoading = item.status === 'NEEDS_REVIEW' && !detail?.loaded
+              const reviewLoadFailed = item.status === 'NEEDS_REVIEW' && Boolean(detail?.loadFailed)
+              const reviewPrerequisitesMet =
+                item.status === 'NEEDS_REVIEW' &&
+                Boolean(detail?.loaded) &&
+                !detail?.loadFailed &&
+                pendingSteps.length === 0
               const needsHigherRiskApproval =
-                item.status === 'NEEDS_REVIEW' && item.riskLevel === 'HIGHER' && !caseApprovedAt
+                reviewPrerequisitesMet && item.riskLevel === 'HIGHER' && !caseApprovedAt
               const showApprove = needsHigherRiskApproval && canApproveHighRisk
-              const showComplete = item.status === 'NEEDS_REVIEW' && !needsHigherRiskApproval
+              const showComplete = reviewPrerequisitesMet && !needsHigherRiskApproval
               const caseMessage = cddCaseMessages[item.id] ?? null
+              const resRec = detail?.resRecommendation ?? null
+              const resRecReason = detail?.resRecommendationReason ?? null
+              const effectiveAlignsWithRes =
+                resRec === 'RECOMMENDED'
+                  ? approverApproved
+                  : resRec === 'NOT_RECOMMENDED'
+                    ? !approverApproved
+                    : approverAlignsWithRes
+              const approvalReasonRequired = !approverApproved || !effectiveAlignsWithRes
               const clientFormUrl =
                 typeof window !== 'undefined'
                   ? `${window.location.origin}/cdd/${item.id}${
@@ -4547,6 +4999,32 @@ export function CeaComplianceHub({
                       </p>
                     </div>
                   </div>
+
+                  {reviewLoading && (
+                    <p className="rounded-xl bg-white px-3.5 py-2.5 text-xs text-[#52525b]">
+                      Checking ID sight, screening, and risk assessment progress...
+                    </p>
+                  )}
+
+                  {reviewLoadFailed && (
+                    <p
+                      role="alert"
+                      className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
+                    >
+                      Could not load ID sight, screening, and risk assessment status. Refresh the
+                      page to continue.
+                    </p>
+                  )}
+
+                  {pendingSteps.length > 0 && (
+                    <p
+                      role="status"
+                      className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
+                    >
+                      Pending before completion: {pendingSteps.join(', ')}. Complete these steps in
+                      the Kivilo app, then return here to complete due diligence.
+                    </p>
+                  )}
 
                   {needsHigherRiskApproval && !canApproveHighRisk && (
                     <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
@@ -4633,64 +5111,101 @@ export function CeaComplianceHub({
                           Approving officer decision (Form C / Form U6 Section D)
                         </p>
                         <p className="mt-0.5 text-xs text-[#52525b]">
-                          Record your approval decision, whether it aligns with the salesperson
-                          recommendation, your designation, and your signature.
+                          Review the salesperson recommendation, choose whether to approve, enter
+                          your designation, and sign below.
                         </p>
                       </div>
 
+                      <div className="rounded-xl border border-black/[0.08] bg-[#f5f5f7] px-3.5 py-2.5 text-xs">
+                        <p className="font-semibold text-[#52525b]">
+                          Salesperson (RES) recorded recommendation
+                        </p>
+                        <p className="mt-1 font-medium text-ink">
+                          {resRec === 'RECOMMENDED'
+                            ? 'Recommended to proceed'
+                            : resRec === 'NOT_RECOMMENDED'
+                              ? 'Not recommended to proceed'
+                              : 'No recommendation recorded'}
+                        </p>
+                        {resRecReason && (
+                          <p className="mt-1 text-[#52525b]">{resRecReason}</p>
+                        )}
+                      </div>
+
                       <div className="grid gap-3 sm:grid-cols-2">
-                        <div>
-                          <span className="block text-xs font-medium text-gray-700">Decision</span>
-                          <div className="mt-1 grid grid-cols-2 gap-2">
+                        <fieldset>
+                          <legend className="block text-xs font-medium text-gray-700">
+                            Decision
+                          </legend>
+                          <div className="mt-1.5 space-y-2">
                             {(
                               [
-                                [true, 'Approved'],
-                                [false, 'Not approved'],
+                                [true, 'Approve to proceed'],
+                                [false, 'Do not approve'],
                               ] as const
                             ).map(([val, label]) => (
-                              <button
+                              <label
                                 key={label}
-                                type="button"
-                                aria-pressed={approverApproved === val}
-                                onClick={() => setApproverApproved(val)}
-                                className={`min-h-11 rounded-xl border px-3 text-xs font-semibold transition ${
+                                className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border px-3 text-xs font-semibold transition ${
                                   approverApproved === val
                                     ? 'border-brand-600 bg-brand-50 text-brand-700'
                                     : 'border-black/[0.08] bg-[#f5f5f7] text-ink'
                                 }`}
                               >
-                                {label}
-                              </button>
+                                <input
+                                  type="radio"
+                                  name={`cdd-approve-decision-${item.id}`}
+                                  checked={approverApproved === val}
+                                  onChange={() => {
+                                    setApproverApproved(val)
+                                    if (resRec === 'RECOMMENDED') {
+                                      setApproverAlignsWithRes(val)
+                                    } else if (resRec === 'NOT_RECOMMENDED') {
+                                      setApproverAlignsWithRes(!val)
+                                    }
+                                  }}
+                                  className="size-4 accent-brand-600"
+                                />
+                                <span>{label}</span>
+                              </label>
                             ))}
                           </div>
-                        </div>
+                        </fieldset>
 
                         <div>
                           <span className="block text-xs font-medium text-gray-700">
-                            Aligns with salesperson recommendation
+                            Alignment with salesperson recommendation
                           </span>
-                          <div className="mt-1 grid grid-cols-2 gap-2">
-                            {(
-                              [
-                                [true, 'Yes'],
-                                [false, 'No'],
-                              ] as const
-                            ).map(([val, label]) => (
-                              <button
-                                key={label}
-                                type="button"
-                                aria-pressed={approverAlignsWithRes === val}
-                                onClick={() => setApproverAlignsWithRes(val)}
-                                className={`min-h-11 rounded-xl border px-3 text-xs font-semibold transition ${
-                                  approverAlignsWithRes === val
-                                    ? 'border-brand-600 bg-brand-50 text-brand-700'
-                                    : 'border-black/[0.08] bg-[#f5f5f7] text-ink'
-                                }`}
-                              >
-                                {label}
-                              </button>
-                            ))}
-                          </div>
+                          {resRec ? (
+                            <p className="mt-1.5 rounded-xl border border-black/[0.08] bg-[#f5f5f7] px-3 py-3 text-xs text-ink">
+                              {effectiveAlignsWithRes
+                                ? 'Matches the recorded salesperson recommendation.'
+                                : 'Differs from the recorded salesperson recommendation. State your reason below.'}
+                            </p>
+                          ) : (
+                            <div className="mt-1.5 grid grid-cols-2 gap-2">
+                              {(
+                                [
+                                  [true, 'Yes'],
+                                  [false, 'No'],
+                                ] as const
+                              ).map(([val, label]) => (
+                                <button
+                                  key={label}
+                                  type="button"
+                                  aria-pressed={approverAlignsWithRes === val}
+                                  onClick={() => setApproverAlignsWithRes(val)}
+                                  className={`min-h-11 rounded-xl border px-3 text-xs font-semibold transition ${
+                                    approverAlignsWithRes === val
+                                      ? 'border-brand-600 bg-brand-50 text-brand-700'
+                                      : 'border-black/[0.08] bg-[#f5f5f7] text-ink'
+                                  }`}
+                                >
+                                  {label}
+                                </button>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       </div>
 
@@ -4715,20 +5230,24 @@ export function CeaComplianceHub({
                             htmlFor={`approve-note-${item.id}`}
                             className="block text-xs font-medium text-gray-700"
                           >
-                            {approverAlignsWithRes
-                              ? 'Notes (optional)'
-                              : 'Reason (required when not aligned)'}
+                            {!approverApproved && !effectiveAlignsWithRes
+                              ? 'Reason (required when declining or disagreeing with RES)'
+                              : !approverApproved
+                                ? 'Reason (required when not approving)'
+                                : !effectiveAlignsWithRes
+                                  ? 'Reason (required when disagreeing with RES)'
+                                  : 'Notes (optional)'}
                           </label>
                           <input
                             id={`approve-note-${item.id}`}
                             type="text"
-                            required={!approverAlignsWithRes}
+                            required={approvalReasonRequired}
                             value={approverNote}
                             onChange={(e) => setApproverNote(e.target.value)}
                             placeholder={
-                              approverAlignsWithRes
-                                ? 'Optional approval remarks'
-                                : 'State why your decision differs'
+                              approvalReasonRequired
+                                ? 'State the reason for your decision'
+                                : 'Optional approval remarks'
                             }
                             className="field mt-1"
                           />
@@ -4737,10 +5256,10 @@ export function CeaComplianceHub({
 
                       <SignatureCanvas
                         key={item.id}
-                        label={`Approving officer signature (${approverApproved ? 'Approved' : 'Not approved'})`}
-                        blocked={cddBusy || (!approverAlignsWithRes && !approverNote.trim())}
+                        label={`Approving officer signature (${approverApproved ? 'Approve to proceed' : 'Do not approve'})`}
+                        blocked={cddBusy || (approvalReasonRequired && !approverNote.trim())}
                         note={
-                          !approverAlignsWithRes && !approverNote.trim()
+                          approvalReasonRequired && !approverNote.trim()
                             ? 'Enter a reason above before signing.'
                             : null
                         }

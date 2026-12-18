@@ -820,6 +820,8 @@ class Api {
     String? designation,
     bool alignsWithResRecommendation = true,
     String? reason,
+    int? expectedAssessmentRevision,
+    int? expectedSubmissionSeq,
   }) => _call(() async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/cdd/$id/approve',
@@ -828,6 +830,8 @@ class Api {
         'designation': ?designation,
         'alignsWithResRecommendation': alignsWithResRecommendation,
         'reason': ?reason,
+        'expectedAssessmentRevision': ?expectedAssessmentRevision,
+        'expectedSubmissionSeq': ?expectedSubmissionSeq,
       },
     );
     return response.data!;
@@ -857,6 +861,7 @@ class Api {
     String? tenancyId,
     String? agencyId,
     String? renewedFromCaseId,
+    bool personal = false,
   }) => _call(() async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/cdd',
@@ -867,6 +872,7 @@ class Api {
         'partyRelation': ?partyRelation,
         'tenancyId': ?tenancyId,
         'agencyId': ?agencyId,
+        if (personal && agencyId == null && tenancyId == null) 'personal': true,
         'renewedFromCaseId': ?renewedFromCaseId,
       },
     );
@@ -893,13 +899,27 @@ class Api {
     await _dio.post<Object>('/api/v1/cdd/$id/id-check');
   });
 
-  Future<void> assessRisk(String id, Map<String, bool> answers, {String? sourceOfFunds}) =>
-      _call(() async {
-        await _dio.post<Object>(
-          '/api/v1/cdd/$id/risk',
-          data: {'answers': answers, 'sourceOfFunds': ?sourceOfFunds},
-        );
-      });
+  Future<void> assessRisk(
+    String id,
+    Map<String, bool> answers, {
+    String? sourceOfFunds,
+    Map<String, dynamic>? redFlags,
+    Map<String, dynamic>? enhancedDetails,
+    Map<String, dynamic>? ongoingReview,
+    String? resSignatureDataUrl,
+  }) => _call(() async {
+    await _dio.post<Object>(
+      '/api/v1/cdd/$id/risk',
+      data: {
+        'answers': answers,
+        'sourceOfFunds': ?sourceOfFunds,
+        'redFlags': ?redFlags,
+        'enhancedDetails': ?enhancedDetails,
+        'ongoingReview': ?ongoingReview,
+        'resSignatureDataUrl': ?resSignatureDataUrl,
+      },
+    );
+  });
 
   /// Sets the particulars aside and waits for corrected ones. A reason is needed unless
   /// they fail a rule; the server returns the one it recorded.

@@ -37,6 +37,12 @@ class _FakeApi extends Api {
   ];
 
   @override
+  Future<List<RenewalReminder>> renewalWork({
+    String? agencyId,
+    bool personal = false,
+  }) => renewals();
+
+  @override
   Future<TenancyCeaPack> tenancyCeaPack(String tenancyId) async =>
       TenancyCeaPack.fromJson({
         'tenancyId': tenancyId,
@@ -320,6 +326,37 @@ void main() {
       expect(find.byType(CeaComplianceScreen), findsNothing);
       expect(find.text('Renewal due'), findsNothing);
       expect(renewedCalls, 1);
+    },
+  );
+
+  testWidgets(
+    'RenewalReminders passes team agencyId into RenewalScreen',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 1000);
+      addTearDown(tester.view.reset);
+
+      final api = _FakeApi(collaborators: false, country: 'SG', currency: 'SGD');
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: Scaffold(
+            body: RenewalReminders(
+              api: api,
+              agencyId: 'agency-team-42',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Start renewal'));
+      await tester.pumpAndSettle();
+
+      final renewalScreen = tester.widget<RenewalScreen>(
+        find.byType(RenewalScreen),
+      );
+      expect(renewalScreen.agencyId, 'agency-team-42');
     },
   );
 }

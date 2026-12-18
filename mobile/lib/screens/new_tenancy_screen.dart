@@ -311,8 +311,13 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final palette = context.kivilo;
+    final rawCountry = widget.country?.trim().toUpperCase();
+    final effectiveCountry = (rawCountry == null || rawCountry.isEmpty)
+        ? null
+        : rawCountry;
     final isSingapore =
-        widget.country == 'SG' || widget.currency.toUpperCase() == 'SGD';
+        effectiveCountry == 'SG' ||
+        (effectiveCountry == null && widget.currency.toUpperCase() == 'SGD');
     return PopScope<void>(
       canPop: !_saving,
       child: Scaffold(

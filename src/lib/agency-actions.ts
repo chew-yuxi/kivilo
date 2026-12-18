@@ -292,11 +292,78 @@ export async function assignTenancy(tenancyId: string, raw: z.input<typeof assig
     }
     await tx.tenancy.update({ where: { id: tenancyId }, data: { agencyId, agentId: leadAgentId } })
     if (agencyId !== tenancy.agencyId) {
+      await tx.$queryRaw`SELECT "id" FROM "CddCase" WHERE "tenancyId" = ${tenancyId} AND "status" <> 'COMPLETE' ORDER BY "id" FOR UPDATE`
+      const movedCases = await tx.cddCase.findMany({
+        where: { tenancyId, status: { not: 'COMPLETE' } },
+        select: {
+          id: true,
+          riskAssessment: {
+            select: {
+              assessmentRevision: true,
+              approvedById: true,
+              approvedAt: true,
+              enhancedDetails: true,
+              ongoingReview: true,
+            },
+          },
+        },
+      })
       await Promise.all([
-        tx.cddCase.updateMany({ where: { tenancyId }, data: { agencyId } }),
+        tx.cddCase.updateMany({ where: { tenancyId, status: { not: 'COMPLETE' } }, data: { agencyId } }),
         tx.ceaAgencyAgreement.updateMany({ where: { tenancyId }, data: { agencyId } }),
         tx.ceaRentalChecklist.updateMany({ where: { tenancyId }, data: { agencyId } }),
       ])
+      for (const moved of movedCases) {
+        const risk = moved.riskAssessment
+        if (!risk) continue
+        const existingEnhanced =
+          risk.enhancedDetails && typeof risk.enhancedDetails === 'object' && !Array.isArray(risk.enhancedDetails)
+            ? (risk.enhancedDetails as Record<string, unknown>)
+            : null
+        const existingOngoing =
+          risk.ongoingReview && typeof risk.ongoingReview === 'object' && !Array.isArray(risk.ongoingReview)
+            ? (risk.ongoingReview as Record<string, unknown>)
+            : null
+        const hadApproval = Boolean(risk.approvedById || risk.approvedAt || existingEnhanced?.approval)
+        const hadEaReview = Boolean(existingOngoing?.eaReview)
+        if (!hadApproval && !hadEaReview) continue
+        const nextRevision = risk.assessmentRevision + 1
+        const clearedEnhanced = existingEnhanced
+          ? (Object.fromEntries(
+              Object.entries(existingEnhanced).filter(([key]) => key !== 'approval'),
+            ) as unknown as Prisma.InputJsonValue)
+          : undefined
+        const clearedOngoing = existingOngoing
+          ? (Object.fromEntries(
+              Object.entries(existingOngoing).filter(([key]) => key !== 'eaReview'),
+            ) as unknown as Prisma.InputJsonValue)
+          : undefined
+        await tx.cddRiskAssessment.update({
+          where: { caseId: moved.id },
+          data: {
+            approvedById: null,
+            approvedAt: null,
+            assessmentRevision: nextRevision,
+            ...(clearedEnhanced !== undefined ? { enhancedDetails: clearedEnhanced } : {}),
+            ...(clearedOngoing !== undefined ? { ongoingReview: clearedOngoing } : {}),
+          },
+        })
+        await tx.cddEvent.create({
+          data: {
+            caseId: moved.id,
+            actorId: actor.id,
+            kind: 'RISK_APPROVAL_RESET',
+            detail: {
+              reason: 'AGENCY_CHANGED',
+              previousAgencyId: tenancy.agencyId,
+              newAgencyId: agencyId,
+              previousRevision: risk.assessmentRevision,
+              newRevision: nextRevision,
+              previousApprovedById: risk.approvedById ?? null,
+            },
+          },
+        })
+      }
     }
     if (input.memberIds !== undefined) {
       await tx.tenancyCollaborator.deleteMany({ where: {

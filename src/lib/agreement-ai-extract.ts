@@ -69,11 +69,18 @@ export type AgreementExtractFlag = {
   severity: 'warning' | 'info'
 }
 
+export type AgreementCountryMismatch = {
+  workspaceCountry: AgreementCountry
+  detectedCountry: AgreementCountry
+  detectedCurrency: AgreementCurrency | null
+}
+
 export type AgreementExtractResult = {
   extracted: ExtractedTenancyFields
   flags: AgreementExtractFlag[]
   source: 'pdf' | 'images'
   disclaimer: string
+  countryMismatch?: AgreementCountryMismatch
 }
 
 export type AgreementExtractFile = {
@@ -801,10 +808,14 @@ function parseAndSanitizeResponse(
   const rawExtracted = parsedTop.data.extracted
   const extractedCountry = parseCountry(rawExtracted.country)
   const extractedCurrency = parseCurrency(rawExtracted.currency)
+  const currencyCountry: AgreementCountry | null =
+    extractedCurrency === 'MYR' ? 'MY' : extractedCurrency === 'SGD' ? 'SG' : null
+  const detectedCountry: AgreementCountry | null = extractedCountry ?? currencyCountry
+  const hasWorkspaceCountryMismatch = Boolean(
+    countryHint && detectedCountry && detectedCountry !== countryHint,
+  )
   const effectiveCountry: AgreementCountry | null =
-    extractedCountry ??
-    countryHint ??
-    (extractedCurrency === 'MYR' ? 'MY' : extractedCurrency === 'SGD' ? 'SG' : null)
+    detectedCountry ?? countryHint ?? null
 
   let propertyType = parsePropertyType(rawExtracted.propertyType)
   if (effectiveCountry === 'MY' && propertyType === 'HDB') {
@@ -836,22 +847,28 @@ function parseAndSanitizeResponse(
   const hasMoneyFields =
     monthlyRent !== null || deposit !== null || minorRepairCap !== null
 
+  // Preserve the document's detected currency when it conflicts with the workspace country
+  // so amounts are never silently relabeled between MYR and SGD without conversion.
   let currency: AgreementCurrency | null = extractedCurrency
-  if (effectiveCountry === 'MY') {
-    if (currency === 'SGD' || (currency === null && hasMoneyFields)) {
-      currency = 'MYR'
+  if (!hasWorkspaceCountryMismatch) {
+    if (effectiveCountry === 'MY') {
+      if (currency === 'SGD' || (currency === null && hasMoneyFields)) {
+        currency = 'MYR'
+      }
+    } else if (effectiveCountry === 'SG') {
+      if (currency === 'MYR' || (currency === null && hasMoneyFields)) {
+        currency = 'SGD'
+      }
     }
-  } else if (effectiveCountry === 'SG') {
-    if (currency === 'MYR' || (currency === null && hasMoneyFields)) {
-      currency = 'SGD'
-    }
+  } else if (currency === null && hasMoneyFields) {
+    currency = detectedCountry === 'MY' ? 'MYR' : detectedCountry === 'SG' ? 'SGD' : null
   }
 
   const extracted: ExtractedTenancyFields = {
     addressLine1,
     unit,
     postalCode: parsePostalCode(rawExtracted.postalCode, effectiveCountry),
-    country: extractedCountry,
+    country: extractedCountry ?? (hasWorkspaceCountryMismatch ? detectedCountry : null),
     propertyType,
     landlordName: sanitizeNullableString(rawExtracted.landlordName, 120),
     landlordEmail: sanitizeNullableEmail(rawExtracted.landlordEmail),
@@ -933,11 +950,21 @@ function parseAndSanitizeResponse(
     }
   }
 
+  const countryMismatch: AgreementCountryMismatch | undefined =
+    hasWorkspaceCountryMismatch && countryHint && detectedCountry
+      ? {
+          workspaceCountry: countryHint,
+          detectedCountry,
+          detectedCurrency: currency,
+        }
+      : undefined
+
   return {
     extracted,
     flags: flags.slice(0, AGREEMENT_MAX_FLAGS),
     source,
     disclaimer: AGREEMENT_EXTRACT_DISCLAIMER,
+    ...(countryMismatch ? { countryMismatch } : {}),
   }
 }
 

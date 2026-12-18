@@ -717,6 +717,7 @@ class CeaRentalChecklist {
     required this.signingRound,
     this.contentHash,
     required this.hasPdf,
+    this.canRecall,
     this.completedAt,
     this.createdAt,
     this.updatedAt,
@@ -740,6 +741,7 @@ class CeaRentalChecklist {
   final int signingRound;
   final String? contentHash;
   final bool hasPdf;
+  final bool? canRecall;
   final DateTime? completedAt;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -799,6 +801,7 @@ class CeaRentalChecklist {
       signingRound: (json['signingRound'] as num?)?.toInt() ?? 1,
       contentHash: json['contentHash'] as String?,
       hasPdf: json['hasPdf'] as bool? ?? false,
+      canRecall: json['canRecall'] as bool?,
       completedAt: DateTime.tryParse(json['completedAt'] as String? ?? ''),
       createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
       updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? ''),

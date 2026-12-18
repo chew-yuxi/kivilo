@@ -7,11 +7,17 @@ import { db } from '@/lib/db'
 import { createDownloadUrl, downloadCapture, uploadBytes } from '@/lib/storage'
 import {
   ceaAgreementScope,
-  extractInitials,
   serializeAgencyAgreement,
   type SerializedCeaAgreement,
 } from './agency-agreements'
-import { CEA_FORMS, formatCeaDate, stripLeadingPer, stripTrailingRent } from './statutory-text'
+import {
+  CEA_FORMS,
+  formatCeaDate,
+  formatSgtCeaDate,
+  stripLeadingPer,
+  stripTrailingRenewal,
+  stripTrailingRent,
+} from './statutory-text'
 
 Font.registerHyphenationCallback((word) => [word])
 
@@ -295,12 +301,13 @@ export function needsPinkOverflowSheet(additionalTerms: string | null | undefine
 function clientInitialsSummary(agreement: SerializedCeaAgreement): string {
   const sigBySlot = new Map(agreement.clientSignatures.map((sig) => [sig.slot, sig]))
   return agreement.payload.clients
-    .map((c) => sigBySlot.get(c.slot)?.initialsText ?? extractInitials(c.name))
+    .map((c) => sigBySlot.get(c.slot)?.initialsText?.trim() ?? '')
+    .filter(Boolean)
     .join('/')
 }
 
 function agentInitialsSummary(agreement: SerializedCeaAgreement): string {
-  return agreement.salespersonSignature?.initialsText ?? extractInitials(agreement.payload.salesperson.name)
+  return agreement.salespersonSignature?.initialsText?.trim() ?? ''
 }
 
 function Choice({
@@ -325,7 +332,7 @@ function Choice({
       {' / '}
       <Text style={selected === 'B' ? s.fieldValue : s.struck}>{optionB}</Text>
       {noteSuffix}
-      <Text style={s.initialMark}>{` [${initials}]`}</Text>
+      {initials ? <Text style={s.initialMark}>{` [${initials}]`}</Text> : null}
     </Text>
   )
 }
@@ -341,6 +348,12 @@ function PageChrome({
 }) {
   const clientInitials = clientInitialsSummary(agreement)
   const agentInitials = agentInitialsSummary(agreement)
+  const statusBadge =
+    agreement.status === 'DRAFT'
+      ? ' [DRAFT]'
+      : agreement.status === 'VOIDED'
+        ? ' [VOID]'
+        : ''
   const hashDisplay = agreement.contentHash
     ? `SHA-256 ${agreement.contentHash.slice(0, 16)}`
     : `Draft ${agreement.id.slice(0, 10)}`
@@ -357,8 +370,8 @@ function PageChrome({
         <Text style={isPinkSheet ? { color: BLACK } : undefined}>{headerLine}</Text>
         <Text style={isPinkSheet ? { color: BLACK } : undefined}>
           {isPinkSheet
-            ? 'Attachment: Pink Sheet (Additional Terms)'
-            : `Ref: ${agreement.id.slice(0, 10).replace(/_+$/, '').toUpperCase()}`}
+            ? `Attachment: Pink Sheet (Additional Terms)${statusBadge}`
+            : `Ref: ${agreement.id.slice(0, 10).replace(/_+$/, '').toUpperCase()}${statusBadge}`}
         </Text>
       </View>
       <View
@@ -382,11 +395,15 @@ function PageChrome({
             <Text style={[s.initialBoxLabel, isPinkSheet ? { color: BLACK } : {}]}>
               {CEA_FORMS[agreement.formCode].clientLabel} Initials
             </Text>
-            <Text style={[s.initialBoxValue, isPinkSheet ? { color: BLACK } : {}]}>{clientInitials}</Text>
+            <Text style={[s.initialBoxValue, isPinkSheet ? { color: BLACK } : {}]}>
+              {clientInitials || ' '}
+            </Text>
           </View>
           <View style={[s.initialBox, isPinkSheet ? { borderColor: BLACK } : {}]}>
             <Text style={[s.initialBoxLabel, isPinkSheet ? { color: BLACK } : {}]}>Agent Initials</Text>
-            <Text style={[s.initialBoxValue, isPinkSheet ? { color: BLACK } : {}]}>{agentInitials}</Text>
+            <Text style={[s.initialBoxValue, isPinkSheet ? { color: BLACK } : {}]}>
+              {agentInitials || ' '}
+            </Text>
           </View>
         </View>
       </View>
@@ -399,15 +416,14 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
   const p = agreement.payload
   const clientInitials = clientInitialsSummary(agreement)
   const agentInitials = agentInitialsSummary(agreement)
-  const deletionInitials = agreement.salespersonSignature
-    ? `${clientInitials} / ${agentInitials}`
-    : clientInitials
+  const deletionInitials = [clientInitials, agentInitials].filter(Boolean).join(' / ')
   const sigBySlot = new Map(agreement.clientSignatures.map((sig) => [sig.slot, sig]))
   const clientsBySlot = new Map(p.clients.map((client) => [client.slot, client]))
   const additionalLines = splitAdditionalTermsLines(p.additionalTerms)
   const usePinkSheet = needsPinkOverflowSheet(p.additionalTerms)
   const idNote = `(${form.signaturePage.idNoteNumber})`
-  const estateAgentNote = form.exclusive ? '(5)' : '(4)'
+  // Official CEA Form 7 prints (5) on Name of Estate Agent; Forms 3, 4, and 8 print (4).
+  const estateAgentNote = form.formCode === 'FORM_7' ? '(5)' : '(4)'
 
   const formatCommissionAmount = (
     mode: 'FIXED_AMOUNT' | 'RENT_EQUIVALENT',
@@ -427,7 +443,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
         {noteSuffix}
         {' '}
         <Text style={mode === 'RENT_EQUIVALENT' ? s.fieldValue : s.struck}>rent</Text>
-        <Text style={s.initialMark}>{` [${deletionInitials}]`}</Text>
+        {deletionInitials ? <Text style={s.initialMark}>{` [${deletionInitials}]`}</Text> : null}
       </Text>
     )
   }
@@ -451,10 +467,12 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
               <Text style={!agreement.isRenewalAgreement ? s.fieldValue : s.struck}>ORIGINAL</Text>
               {' / '}
               <Text style={agreement.isRenewalAgreement ? s.fieldValue : s.struck}>
-                {agreement.isRenewalAgreement ? agreement.renewalOrdinal : '____________'}(2){' '}
+                {agreement.isRenewalAgreement
+                  ? (stripTrailingRenewal(agreement.renewalOrdinal ?? '') || '____________')
+                  : '____________'}(2){' '}
                 {form.renewalSubtitleSuffix}
               </Text>
-              <Text style={s.initialMark}>{` [${deletionInitials}]`}</Text>
+              {deletionInitials ? <Text style={s.initialMark}>{` [${deletionInitials}]`}</Text> : null}
             </Text>
           )}
         </View>
@@ -528,7 +546,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
             <Text style={s.clauseHeading} minPresenceAhead={50}>
               {form.clauseNumbers.validityPeriod}. {form.clauseTitles[form.clauseNumbers.validityPeriod]}
             </Text>
-            <View style={s.subClause}>
+            <View style={s.subClause} wrap={false}>
               <Text style={s.subClauseMarker}>( a )</Text>
               <Text style={s.subClauseBody}>
                 {form.validityPeriodText.clauseAStart}
@@ -550,7 +568,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
                 {form.validityPeriodText.clauseAEnd}
               </Text>
             </View>
-            <View style={s.subClause}>
+            <View style={s.subClause} wrap={false}>
               <Text style={s.subClauseMarker}>( b )</Text>
               <Text style={s.subClauseBody}>{form.validityPeriodText.clauseB}</Text>
             </View>
@@ -670,28 +688,30 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
         </View>
 
         {form.commissionText.exclusivePostExpiryClauseB && (
-          <View style={s.subClause}>
+          <View style={s.subClause} wrap={false}>
             <Text style={s.subClauseMarker}>( b )</Text>
             <Text style={s.subClauseBody}>{form.commissionText.exclusivePostExpiryClauseB}</Text>
           </View>
         )}
 
-        <View style={s.subClause}>
+        <View style={s.subClause} wrap={false}>
           <Text style={s.subClauseMarker}>{`( ${form.commissionText.noFaultClauseLetter} )`}</Text>
           <Text style={s.subClauseBody}>{form.commissionText.noFaultText}</Text>
         </View>
 
-        <View style={s.subClause}>
+        <View style={s.subClause} wrap={false}>
           <Text style={s.subClauseMarker}>{`( ${form.commissionText.hdbClauseLetter} )`}</Text>
           <Text style={s.subClauseBody}>{form.commissionText.hdbText}</Text>
         </View>
 
-        <View style={s.subClause}>
+        <View style={s.subClause} wrap={false}>
           <Text style={s.subClauseMarker}>{`( ${form.commissionText.renewalClauseLetter} )`}</Text>
           <Text style={s.subClauseBody}>
             {'On '}
             <Text style={s.fieldValue}>
-              {p.commission.renewalPayable && p.commission.renewalOrdinal ? p.commission.renewalOrdinal : '__________________'}
+              {p.commission.renewalPayable && p.commission.renewalOrdinal
+                ? (stripTrailingRenewal(p.commission.renewalOrdinal) || '__________________')
+                : '__________________'}
             </Text>
             {`(${form.commissionText.renewalOrdinalNoteNumber})`}
             {form.commissionText.renewalBeforeChoice}
@@ -727,7 +747,10 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
         <Text style={s.clauseHeading} minPresenceAhead={50}>
           {form.clauseNumbers.disclosure}. {form.clauseTitles[form.clauseNumbers.disclosure]}
         </Text>
-        <View style={s.subClause}>
+        <View
+          style={s.subClause}
+          wrap={Boolean(p.disclosure.conflictDetails && p.disclosure.conflictDetails.length >= 300)}
+        >
           <Text style={s.subClauseMarker}>( a )</Text>
           <View style={s.subClauseBody}>
             <Text>
@@ -737,7 +760,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
                 optionA="has"
                 optionB="does not have"
                 initials={deletionInitials}
-                noteSuffix={`(1)(${form.disclosureText.conflictNoteNumber})`}
+                noteSuffix={`(1) (${form.disclosureText.conflictNoteNumber})`}
               />
               {form.disclosureText.clauseAAfterChoice}
             </Text>
@@ -748,7 +771,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
             </View>
           </View>
         </View>
-        <View style={s.subClause}>
+        <View style={s.subClause} wrap={false}>
           <Text style={s.subClauseMarker}>( b )</Text>
           <Text style={s.subClauseBody}>{form.disclosureText.clauseB}</Text>
         </View>
@@ -758,12 +781,12 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
           {form.clauseNumbers.coBroking}. {form.clauseTitles[form.clauseNumbers.coBroking]}
         </Text>
         {form.coBrokingText.inspectionClauseA && (
-          <View style={s.subClause}>
+          <View style={s.subClause} wrap={false}>
             <Text style={s.subClauseMarker}>( a )</Text>
             <Text style={s.subClauseBody}>{form.coBrokingText.inspectionClauseA}</Text>
           </View>
         )}
-        <View style={s.subClause}>
+        <View style={s.subClause} wrap={false}>
           <Text style={s.subClauseMarker}>{`( ${form.coBrokingText.coBrokeClauseLetter} )`}</Text>
           <Text style={s.subClauseBody}>
             {form.coBrokingText.coBrokeBeforeChoice}
@@ -776,7 +799,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
             {form.coBrokingText.coBrokeAfterChoice}
           </Text>
         </View>
-        <View style={s.subClause}>
+        <View style={s.subClause} wrap={false}>
           <Text style={s.subClauseMarker}>{`( ${form.coBrokingText.sharingClauseLetter} )`}</Text>
           <Text style={s.subClauseBody}>{form.coBrokingText.sharingText}</Text>
         </View>
@@ -812,29 +835,37 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
         <Text style={s.clauseHeading} minPresenceAhead={70}>
           {form.clauseNumbers.disputeResolution}. {form.clauseTitles[form.clauseNumbers.disputeResolution]}
         </Text>
-        <View style={s.subClause}>
+        <View style={s.subClause} wrap={false}>
           <Text style={s.subClauseMarker}>( a )</Text>
           <Text style={s.subClauseBody}>{form.disputeResolutionText.clauseA}</Text>
         </View>
-        <View style={s.subClause}>
+        <View style={s.subClause} wrap={false}>
           <Text style={s.subClauseMarker}>( b )</Text>
           <Text style={s.subClauseBody}>{form.disputeResolutionText.clauseBIntro}</Text>
         </View>
-        <Text style={[s.bold, { marginLeft: 24, marginTop: 4 }]}>{form.disputeResolutionText.mediationHeading}</Text>
-        <View style={s.indentSubClause}>
-          <Text style={s.subClauseMarker}>(i)</Text>
-          <Text style={s.subClauseBody}>{form.disputeResolutionText.mediationI}</Text>
+        <View wrap={false}>
+          <Text style={[s.bold, { marginLeft: 24, marginTop: 4 }]} minPresenceAhead={45}>
+            {form.disputeResolutionText.mediationHeading}
+          </Text>
+          <View style={s.indentSubClause}>
+            <Text style={s.subClauseMarker}>(i)</Text>
+            <Text style={s.subClauseBody}>{form.disputeResolutionText.mediationI}</Text>
+          </View>
         </View>
-        <View style={s.indentSubClause}>
+        <View style={s.indentSubClause} wrap={false}>
           <Text style={s.subClauseMarker}>(ii)</Text>
           <Text style={s.subClauseBody}>{form.disputeResolutionText.mediationII}</Text>
         </View>
-        <Text style={[s.bold, { marginLeft: 24, marginTop: 4 }]}>{form.disputeResolutionText.arbitrationHeading}</Text>
-        <View style={s.indentSubClause}>
-          <Text style={s.subClauseMarker}>(iii)</Text>
-          <Text style={s.subClauseBody}>{form.disputeResolutionText.arbitrationIII}</Text>
+        <View wrap={false}>
+          <Text style={[s.bold, { marginLeft: 24, marginTop: 4 }]} minPresenceAhead={45}>
+            {form.disputeResolutionText.arbitrationHeading}
+          </Text>
+          <View style={s.indentSubClause}>
+            <Text style={s.subClauseMarker}>(iii)</Text>
+            <Text style={s.subClauseBody}>{form.disputeResolutionText.arbitrationIII}</Text>
+          </View>
         </View>
-        <View style={s.indentSubClause}>
+        <View style={s.indentSubClause} wrap={false}>
           <Text style={s.subClauseMarker}>(iv)</Text>
           <Text style={s.subClauseBody}>{form.disputeResolutionText.arbitrationIV}</Text>
         </View>
@@ -851,18 +882,19 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
           </Text>
           {[0, 1, 2, 3, 4].map((lineIdx) => {
             const effectiveAdditionalDate = formatCeaDate(p.additionalTermsDate ?? agreement.agreementDate)
+            const initialsLine = `Dated: ${effectiveAdditionalDate}   Initials: ${clientInitials ? `[${clientInitials}]` : '______'} / ${agentInitials ? `[${agentInitials}]` : '______'}`
             let content = ''
             if (usePinkSheet) {
               if (lineIdx === 0) {
-                content = 'See attached separate pink sheet of paper for Additional Terms (printed in black ink).'
+                content = 'See attached Additional Terms attachment (to be printed in black ink on pink paper).'
               } else if (lineIdx === 1) {
-                content = `Dated: ${effectiveAdditionalDate}   Initials: [${clientInitials}] / [${agentInitialsSummary(agreement)}]`
+                content = initialsLine
               }
             } else if (p.additionalTerms) {
               if (lineIdx < 4) {
                 content = additionalLines[lineIdx] ?? ''
               } else {
-                content = `Dated: ${effectiveAdditionalDate}   Initials: [${clientInitials}] / [${agentInitialsSummary(agreement)}]`
+                content = initialsLine
               }
             }
             return (
@@ -897,7 +929,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
                 <Text>
                   Date:{' '}
                   <Text style={s.fieldValue}>
-                    {sig ? formatCeaDate(sig.signedAt.slice(0, 10)) : '________________'}
+                    {sig ? formatSgtCeaDate(sig.signedAt) : '________________'}
                   </Text>
                 </Text>
               </View>
@@ -913,7 +945,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
                     ) : (
                       <View style={s.sigLine} />
                     )}
-                    <Text>Signed by interpreter</Text>
+                    <Text>Signed by interpreter:</Text>
                     <Text>
                       Interpreter’s NRIC No.{idNote}:{' '}
                       <Text style={s.fieldValue}>{client.interpreterIdNumberMasked ?? ''}</Text>
@@ -922,7 +954,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
                       Date:{' '}
                       <Text style={s.fieldValue}>
                         {sig?.interpreterSignature
-                          ? formatCeaDate(sig.interpreterSignature.signedAt.slice(0, 10))
+                          ? formatSgtCeaDate(sig.interpreterSignature.signedAt)
                           : '________________'}
                       </Text>
                     </Text>
@@ -933,15 +965,14 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
                     <Text style={s.struck}>Signed by interpreter:_________</Text>
                     <Text style={s.struck}>Interpreter’s NRIC No.{idNote}:</Text>
                     <Text style={s.struck}>Date:</Text>
-                    {client && (
-                      <Text style={s.initialMark}>
-                        {`[${
-                          agreement.salespersonSignature
-                            ? `${sig?.initialsText ?? extractInitials(client.name)} / ${agentInitials}`
-                            : (sig?.initialsText ?? extractInitials(client.name))
-                        }]`}
-                      </Text>
-                    )}
+                    {client && (() => {
+                      const slotInitials = [sig?.initialsText?.trim() ?? '', agentInitials]
+                        .filter(Boolean)
+                        .join(' / ')
+                      return slotInitials ? (
+                        <Text style={s.initialMark}>{`[${slotInitials}]`}</Text>
+                      ) : null
+                    })()}
                   </>
                 )}
               </View>
@@ -978,7 +1009,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
           </Text>
           <Text>
             NRIC No.{idNote}:{' '}
-            <Text style={s.fieldValue}>{p.salesperson.idNumberMasked ?? 'Not provided'}</Text>
+            <Text style={s.fieldValue}>{p.salesperson.idNumberMasked ?? '______________'}</Text>
           </Text>
           <Text>
             Address: <Text style={s.fieldValue}>{p.salesperson.address}</Text>
@@ -988,10 +1019,12 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
               selected={p.salesperson.capacity === 'SALESPERSON' ? 'A' : 'B'}
               optionA="Salesperson Registration"
               optionB="Estate Agent Licence"
-              initials={deletionInitials}
+              initials=""
               noteSuffix=""
             />
-            {' No.(1): '}
+            {' No.(1)'}
+            {deletionInitials ? <Text style={s.initialMark}>{` [${deletionInitials}]`}</Text> : null}
+            {': '}
             <Text style={s.fieldValue}>{p.salesperson.registrationNo}</Text>
           </Text>
           <Text>
@@ -1001,7 +1034,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
             Date:{' '}
             <Text style={s.fieldValue}>
               {agreement.salespersonSignature
-                ? formatCeaDate(agreement.salespersonSignature.signedAt.slice(0, 10))
+                ? formatSgtCeaDate(agreement.salespersonSignature.signedAt)
                 : '________________'}
             </Text>
           </Text>
@@ -1061,9 +1094,10 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
             ADDITIONAL TERMS (ATTACHMENT TO PRESCRIBED FORM {form.formNumber})
           </Text>
           <Text style={[s.paragraph, { color: BLACK, fontSize: 9.5 }]}>
-            Printed in black ink on pink paper in a font not smaller than the prescribed terms, in accordance with
-            Clause {form.clauseNumbers.additionalTerms} of CEA Prescribed Estate Agency Agreement Form {form.formNumber}.
-            The Additional Terms cannot conflict with, vary or otherwise limit the prescribed terms of this Agreement.
+            Additional Terms attachment (to be printed in black ink on pink paper in a font not smaller than the
+            prescribed terms, in accordance with Clause {form.clauseNumbers.additionalTerms} of CEA Prescribed Estate
+            Agency Agreement Form {form.formNumber}). The Additional Terms cannot conflict with, vary or otherwise
+            limit the prescribed terms of this Agreement.
           </Text>
           <Text style={[s.paragraph, { color: BLACK, fontSize: 9.5 }]}>
             Property: <Text style={s.fieldValue}>{p.propertyDescription}</Text>
@@ -1083,11 +1117,11 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
           </View>
           <View style={{ marginTop: 14, flexDirection: 'row', justifyContent: 'space-between' }} wrap={false}>
             <Text style={{ color: BLACK, fontSize: 9.5 }}>
-              {form.clientLabel} Initials: <Text style={s.fieldValue}>{clientInitials}</Text>
+              {form.clientLabel} Initials: <Text style={s.fieldValue}>{clientInitials || '____________'}</Text>
             </Text>
             <Text style={{ color: BLACK, fontSize: 9.5 }}>
               Estate Agent / Salesperson Initials:{' '}
-              <Text style={s.fieldValue}>{agentInitialsSummary(agreement)}</Text>
+              <Text style={s.fieldValue}>{agentInitials || '____________'}</Text>
             </Text>
           </View>
         </Page>

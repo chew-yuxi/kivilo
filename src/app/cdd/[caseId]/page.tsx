@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { currentStakeholder } from '@/lib/auth'
 import { caseForClient, casePartyRelationForClient } from '@/lib/cdd/cases'
+import { db } from '@/lib/db'
 import { createDownloadUrl } from '@/lib/storage'
 import { CddParticularsForm } from '@/components/cdd-particulars-form'
 import { KiviloMark } from '@/components/kivilo-mark'
@@ -33,8 +34,27 @@ export default async function ParticularsPage({ params, searchParams }: PageProp
     if (error.message === 'Case not found') return null
     throw error
   })
-  const partyRelation = found ? await casePartyRelationForClient(caseId, client.id) : 'CLIENT'
+  const [partyRelation, caseProperty] = found
+    ? await Promise.all([
+        casePartyRelationForClient(caseId, client.id),
+        db.cddCase.findFirst({
+          where: {
+            id: caseId,
+            clientId: client.id,
+            AND: [
+              { OR: [{ propertyId: null }, { property: { trashedAt: null } }] },
+              { OR: [{ tenancyId: null }, { tenancy: { property: { trashedAt: null } } }] },
+            ],
+          },
+          select: {
+            property: { select: { type: true } },
+            tenancy: { select: { property: { select: { type: true } } } },
+          },
+        }),
+      ])
+    : (['CLIENT', null] as const)
   const isUcp = partyRelation === 'UNREPRESENTED_COUNTERPARTY'
+  const isHdbProperty = (caseProperty?.tenancy?.property.type ?? caseProperty?.property?.type) === 'HDB'
   const logoUrl = found?.logoPath ? await createDownloadUrl(found.logoPath, 60 * 60) : null
   const requestedBy = found && [found.agentName, found.agencyName].filter(Boolean).join(', ')
 
@@ -83,7 +103,7 @@ export default async function ParticularsPage({ params, searchParams }: PageProp
             </span>
             <h1 className="mt-6 text-2xl font-bold text-gray-900">Details sent</h1>
             <p className="mx-auto mt-2 max-w-sm text-gray-600">
-              {found.agentName} will check them before your rental goes ahead. There is nothing
+              {found.agentName} will review them before the rental goes ahead. There is nothing
               more for you to do.
             </p>
             <dl className="mt-8 divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white px-4 text-left text-sm">
@@ -109,14 +129,18 @@ export default async function ParticularsPage({ params, searchParams }: PageProp
               </p>
             )}
             <p className="mt-2 text-gray-600">
-              {isUcp
-                ? `${found.agentName} is the property agent handling this rental${found.property ? ` for ${found.property}` : ''}. Under Singapore law, property agents must verify unrepresented counterparties before a deal. It takes about three minutes.`
-                : `${found.agentName} is your agent${found.property ? ` for ${found.property}` : ''}, acting for you as the ${found.clientRole === 'LANDLORD' ? 'landlord' : 'tenant'}. Singapore law requires property agents to verify who their clients are before a deal. It takes about three minutes.`}
+              {isHdbProperty
+                ? isUcp
+                  ? `${found.agentName} is the property agent handling this HDB rental${found.property ? ` for ${found.property}` : ''} and does not represent you. Anti-money laundering checks are not legally required for HDB residential rentals, so this check is optional and requested by the agency. It takes about three minutes.`
+                  : `${found.agentName} is your agent${found.property ? ` for ${found.property}` : ''}, acting for you as the ${found.clientRole === 'LANDLORD' ? 'landlord' : 'tenant'}. Anti-money laundering checks are not legally required for HDB residential rentals, so this check is optional and requested by the agency. It takes about three minutes.`
+                : isUcp
+                  ? `${found.agentName} is the property agent handling this rental${found.property ? ` for ${found.property}` : ''} and does not represent you. Under Singapore law, property agents must verify unrepresented counterparties before a deal. It takes about three minutes.`
+                  : `${found.agentName} is your agent${found.property ? ` for ${found.property}` : ''}, acting for you as the ${found.clientRole === 'LANDLORD' ? 'landlord' : 'tenant'}. Singapore law requires property agents to verify who their clients are before a deal. It takes about three minutes.`}
             </p>
             <ul className="mt-5 grid grid-cols-3 gap-2 text-center text-xs text-gray-600">
               <Trust icon="lock" text="Your ID number is encrypted" />
               <Trust icon="eye" text="Only its last 4 characters are ever shown" />
-              <Trust icon="shield" text="Kept 5 years, as the law requires" />
+              <Trust icon="shield" text="Kept five years after completion of the estate agency work" />
             </ul>
             <div className="mt-6">
               <CddParticularsForm
@@ -125,7 +149,10 @@ export default async function ParticularsPage({ params, searchParams }: PageProp
                 partyRelation={partyRelation}
               />
             </div>
-            <p className="mt-6 text-center text-xs text-gray-400">
+            <p className="mt-6 text-center text-xs text-gray-500">
+              Under CEA Regulation 14, these records are retained for five years after completion of the estate agency work.
+            </p>
+            <p className="mt-2 text-center text-xs text-gray-400">
               Signed in as {client.email ?? client.name}.{' '}
               <Link href="/privacy#client-checks" className="underline">How your details are handled</Link>.
             </p>

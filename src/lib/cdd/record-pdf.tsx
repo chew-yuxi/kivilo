@@ -21,9 +21,9 @@ import { signatureDataUrlProblem } from './particulars-rules'
 import { completedRecord } from './review'
 import {
   RISK_QUESTIONS,
-  type OngoingReviewInput,
   type RedFlagsInput,
   type StoredEnhancedDetails,
+  type StoredOngoingReview,
 } from './risk'
 
 /// The official CEA PMLPFTF 30 June 2025 compliance pack PDF for a completed due-diligence
@@ -48,8 +48,10 @@ const EVENTS: Record<string, string> = {
   ID_SIGHTED: 'Original ID seen',
   MATCH_DECIDED: 'Possible match decided',
   RISK_ASSESSED: 'Risk assessed',
+  RISK_APPROVAL_RESET: 'Prior approval cleared after reassessment',
   RISK_APPROVED: 'Higher-risk case approved by designated officer',
   RISK_NOT_APPROVED: 'Higher-risk case not approved by designated officer',
+  ONGOING_EA_REVIEWED: 'Estate Agent ongoing review recorded',
   COMPLETED: 'Completed and locked',
 }
 const SOURCES: Record<string, string> = {
@@ -101,6 +103,9 @@ type StoredEntityDetails = {
 type StoredOnBehalfOfDetails = {
   authorised?: boolean
   name?: string | null
+  idType?: string | null
+  idNumberLast4?: string | null
+  dateOfBirth?: string | null
   entityName?: string | null
   registrationNumberLast4?: string | null
   registrationNumberMasked?: string | null
@@ -108,6 +113,20 @@ type StoredOnBehalfOfDetails = {
   address?: string | null
   occupation?: string | null
   notes?: string | null
+}
+
+type StoredDeclaringResSnapshot = {
+  id?: string
+  name?: string
+  ceaRegistration?: string | null
+  agencyName?: string | null
+  agencyLicence?: string | null
+}
+
+/// Detects characters outside basic Latin/WinAnsi so callers know whether a bundled
+/// Unicode font is needed for full glyph coverage in Helvetica PDFs.
+export function containsNonWinAnsi(value: string): boolean {
+  return /[^\u0009\u000A\u000D\u0020-\u00FF\u2018\u2019\u201C\u201D\u2022]/u.test(value)
 }
 
 type ListVersionEntry = {
@@ -170,24 +189,57 @@ export async function cddRecordModel(caseId: string, agentId: string) {
   const completedDetail =
     completed.detail && typeof completed.detail === 'object' && !Array.isArray(completed.detail)
       ? (completed.detail as {
+          snapshotFrozen?: boolean
           agentName?: string | null
           ceaRegistration?: string | null
           agencyName?: string | null
           agencyLicence?: string | null
+          propertyAddress?: string | null
+          propertyType?: string | null
+          isHdb?: boolean
+          monthlyRental?: string | null
+          completedByName?: string | null
+          assessedByName?: string | null
+          approvedByName?: string | null
+          approvingDesignation?: string | null
+          actorNames?: Record<string, string> | null
+          completionSnapshot?: {
+            actorNames?: Record<string, string> | null
+          } | null
         })
       : null
+  const frozenActorNames = (() => {
+    const raw = completedDetail?.completionSnapshot?.actorNames ?? completedDetail?.actorNames
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+    return raw as Record<string, unknown>
+  })()
   const recomputed = addendumHash(await completedRecord(db, caseId, completed.actorId!))
+  const candidateDeciderIds = found.screeningRuns.flatMap((run) =>
+    run.candidates.map((candidate) => candidate.decidedById),
+  )
   const actorIds = found.events
     .map((event) => event.actorId)
-    .concat([found.agentId, found.riskAssessment?.approvedById ?? null, found.riskAssessment?.assessedById ?? null])
+    .concat([
+      found.agentId,
+      found.riskAssessment?.approvedById ?? null,
+      found.riskAssessment?.assessedById ?? null,
+      found.particulars?.idSightedById ?? null,
+      found.particulars?.submittedById ?? null,
+      ...candidateDeciderIds,
+    ])
     .filter((id): id is string => Boolean(id))
-  const people = new Map(
-    (await db.stakeholder.findMany({
-      where: { id: { in: [...new Set(actorIds)] } },
-      select: { id: true, name: true },
-    })).map((person) => [person.id, person.name]),
-  )
-  const name = (id: string | null | undefined) => (id && people.get(id)) ?? 'Unknown'
+  const peopleRows = await db.stakeholder.findMany({
+    where: { id: { in: [...new Set(actorIds)] } },
+    select: { id: true, name: true, branding: true },
+  })
+  const people = new Map(peopleRows.map((person) => [person.id, person.name]))
+  const peopleById = new Map(peopleRows.map((person) => [person.id, person]))
+  const name = (id: string | null | undefined) => {
+    if (!id) return 'Unknown'
+    const frozen = frozenActorNames?.[id]
+    if (typeof frozen === 'string' && frozen.length > 0) return frozen
+    return people.get(id) ?? 'Unknown'
+  }
   const branding = reportBranding({
     reportAgentFrozen: true,
     reportAgent: found.agent,
@@ -217,19 +269,77 @@ export async function cddRecordModel(caseId: string, agentId: string) {
   const enhancedDetails: StoredEnhancedDetails | null = rawEnhanced
     ? { ...rawEnhanced, approval: authoritativeApproval }
     : null
-  const ongoingReview = (risk.ongoingReview as OngoingReviewInput | null) ?? null
+  const ongoingReview = (risk.ongoingReview as StoredOngoingReview | null) ?? null
   const entityDetails = (p.entityDetails as StoredEntityDetails | null) ?? null
   const onBehalfOf = (p.onBehalfOfDetails as StoredOnBehalfOfDetails | null) ?? null
   const prop = found.tenancy?.property ?? found.property
-  const propertyAddress = prop
+  const livePropertyAddress = prop
     ? [[prop.unit, prop.line1].filter(Boolean).join(' '), `Singapore ${prop.postalCode}`].join(', ')
     : null
-  const propertyTypeLabel = prop ? (PROPERTY_TYPE_LABELS[prop.type] ?? prop.type) : null
-  const monthlyRental =
+  const livePropertyTypeLabel = prop ? (PROPERTY_TYPE_LABELS[prop.type] ?? prop.type) : null
+  const liveMonthlyRental =
     enhancedDetails?.monthlyRental ||
     (found.tenancy?.monthlyRentEntered !== false && found.tenancy?.monthlyRent
       ? `S$${found.tenancy.monthlyRent.toString()}`
       : null)
+
+  const frozenAgency =
+    completedDetail?.agencyName !== undefined
+      ? completedDetail.agencyName
+      : (branding?.agencyName ?? null)
+  const frozenAgencyLicence =
+    completedDetail?.agencyLicence !== undefined
+      ? completedDetail.agencyLicence
+      : (branding?.agencyLicence ?? null)
+  const frozenAgent =
+    completedDetail?.agentName ||
+    (found.agent.name && found.agent.name !== 'Deleted user' ? found.agent.name : null) ||
+    found.agent.name
+  const frozenCeaRegistration =
+    completedDetail?.ceaRegistration !== undefined
+      ? completedDetail.ceaRegistration
+      : (branding?.ceaRegistration ?? null)
+  const propertyAddress =
+    completedDetail?.propertyAddress !== undefined ? completedDetail.propertyAddress : livePropertyAddress
+  const propertyTypeLabel =
+    completedDetail?.propertyType !== undefined ? completedDetail.propertyType : livePropertyTypeLabel
+  const isHdb = completedDetail?.isHdb !== undefined ? Boolean(completedDetail.isHdb) : prop?.type === 'HDB'
+  const monthlyRental =
+    completedDetail?.monthlyRental !== undefined ? completedDetail.monthlyRental : liveMonthlyRental
+
+  const storedDeclaring =
+    risk.declaringResSnapshot && typeof risk.declaringResSnapshot === 'object' && !Array.isArray(risk.declaringResSnapshot)
+      ? (risk.declaringResSnapshot as StoredDeclaringResSnapshot)
+      : null
+  const assessorPerson = peopleById.get(risk.assessedById)
+  const assessorBranding = assessorPerson
+    ? reportBranding({
+        reportAgentFrozen: true,
+        reportAgent: assessorPerson,
+        reportAgency: found.agency,
+        tenancy: { agent: null, agency: null },
+      })
+    : null
+  const declaringRes = storedDeclaring?.name
+    ? {
+        name: storedDeclaring.name,
+        ceaRegistration: storedDeclaring.ceaRegistration ?? null,
+        agencyName: storedDeclaring.agencyName ?? null,
+        agencyLicence: storedDeclaring.agencyLicence ?? null,
+      }
+    : risk.assessedById === found.agentId
+      ? {
+          name: frozenAgent,
+          ceaRegistration: frozenCeaRegistration,
+          agencyName: frozenAgency,
+          agencyLicence: frozenAgencyLicence,
+        }
+      : {
+          name: completedDetail?.assessedByName || name(risk.assessedById),
+          ceaRegistration: assessorBranding?.ceaRegistration ?? null,
+          agencyName: assessorBranding?.agencyName ?? frozenAgency,
+          agencyLicence: assessorBranding?.agencyLicence ?? frozenAgencyLicence,
+        }
 
   const formatMatches = (candidates: typeof primaryRun.candidates) =>
     candidates.map((candidate) => ({
@@ -251,7 +361,17 @@ export async function cddRecordModel(caseId: string, agentId: string) {
 
   const boScreenings = activeBos.map((bo, index) => {
     const boRun = currentRuns.find((run) => run.beneficialOwnerId === bo.id) ?? null
-    const extra = entityDetails?.beneficialOwnerExtras?.[index]
+    const legacyExtras = entityDetails?.beneficialOwnerExtras ?? []
+    const indexedExtra = legacyExtras[index]
+    const legacyFallback =
+      bo.address == null &&
+      bo.occupation == null &&
+      bo.ordinal === 0 &&
+      indexedExtra &&
+      (!indexedExtra.legalName ||
+        indexedExtra.legalName.trim().toLowerCase() === bo.legalName.trim().toLowerCase())
+        ? indexedExtra
+        : undefined
     return {
       id: bo.id,
       legalName: bo.legalName,
@@ -260,8 +380,8 @@ export async function cddRecordModel(caseId: string, agentId: string) {
       dateOfBirth: bo.dateOfBirth ? day.format(bo.dateOfBirth) : 'Not given',
       ownershipPercent: bo.ownershipPercent !== null ? `${Number(bo.ownershipPercent)}%` : null,
       pepDeclared: bo.pepDeclared,
-      address: extra?.address ?? null,
-      occupation: extra?.occupation ?? null,
+      address: bo.address ?? legacyFallback?.address ?? null,
+      occupation: bo.occupation ?? legacyFallback?.occupation ?? null,
       ranAt: boRun?.ranAt ?? null,
       sources: boRun ? formatSources(boRun.listVersions) : [],
       matches: boRun ? formatMatches(boRun.candidates) : [],
@@ -318,20 +438,17 @@ export async function cddRecordModel(caseId: string, agentId: string) {
     partyRelation: found.partyRelation,
     renewedFromReference: found.renewedFromCaseId ? caseReference(found.renewedFromCaseId) : null,
     completedAt: found.completedAt!,
-    completedBy: name(completed.actorId),
-    contentHash: found.contentHash!,
-    verified: recomputed === found.contentHash,
-    agency: branding?.agencyName ?? completedDetail?.agencyName ?? null,
-    agencyLicence: branding?.agencyLicence ?? completedDetail?.agencyLicence ?? null,
-    agent:
-      (found.agent.name && found.agent.name !== 'Deleted user' ? found.agent.name : null) ??
-      completedDetail?.agentName ??
-      found.agent.name,
-    ceaRegistration: branding?.ceaRegistration ?? completedDetail?.ceaRegistration ?? null,
+    completedBy: completedDetail?.completedByName || name(completed.actorId),
+    contentHash: found.contentHash ?? null,
+    verified: Boolean(found.contentHash) && recomputed === found.contentHash,
+    agency: frozenAgency,
+    agencyLicence: frozenAgencyLicence,
+    agent: frozenAgent,
+    ceaRegistration: frozenCeaRegistration,
     clientRole: found.clientRole === 'LANDLORD' ? 'Landlord' : 'Tenant',
     property: propertyAddress,
     propertyType: propertyTypeLabel,
-    isHdb: prop?.type === 'HDB',
+    isHdb,
     monthlyRental,
     acknowledgement: acknowledgementFor(found.partyRelation),
     client: {
@@ -347,6 +464,7 @@ export async function cddRecordModel(caseId: string, agentId: string) {
       entityDetails,
       signatureDataUrl: safeSignatureDataUrl(p.clientSignatureDataUrl),
       pep: p.pepDeclared ? `Declared: ${p.pepDetails ?? 'Yes'}` : 'None declared',
+      submittedInPerson: p.submittedInPerson,
       obtained: p.submittedInPerson
         ? `Taken in person by ${name(p.submittedById)}`
         : 'Sent by the client through their own signed-in account',
@@ -373,10 +491,11 @@ export async function cddRecordModel(caseId: string, agentId: string) {
       enhancedDetails,
       ongoingReview,
       resSignatureDataUrl: safeSignatureDataUrl(risk.resSignatureDataUrl),
-      assessed: `${name(risk.assessedById)}, ${when.format(risk.assessedAt)}`,
+      declaringRes,
+      assessed: `${declaringRes.name}, ${when.format(risk.assessedAt)}`,
       assessedAt: risk.assessedAt,
       approvedById: risk.approvedById,
-      approvedBy: risk.approvedById ? name(risk.approvedById) : null,
+      approvedBy: completedDetail?.approvedByName || (risk.approvedById ? name(risk.approvedById) : null),
       approvedAt: risk.approvedAt,
     },
     trail: found.events.map((event) => ({
@@ -421,10 +540,36 @@ const s = StyleSheet.create({
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <View style={s.row} wrap={false}>
+    <View style={s.row} wrap={value.length > 250}>
       <Text style={s.label}>{label}</Text>
       <Text style={s.value}>{value}</Text>
     </View>
+  )
+}
+
+function OnBehalfOfRows({ details }: { details: StoredOnBehalfOfDetails }) {
+  const maskedReg =
+    details.registrationNumberMasked ||
+    (details.registrationNumberLast4 ? maskIdNumber(details.registrationNumberLast4) : null)
+  const maskedId = details.idNumberLast4
+    ? formatIdLabel(details.idType ?? 'ID', details.idNumberLast4)
+    : null
+  return (
+    <>
+      <Row
+        label="Authorised to act on behalf"
+        value={details.authorised === true ? 'Yes' : details.authorised === false ? 'No' : 'Not stated'}
+      />
+      {details.entityName && <Row label="Principal entity name" value={details.entityName} />}
+      {details.name && <Row label="Principal full name" value={details.name} />}
+      {maskedReg && <Row label="Principal UEN / Reg. No." value={maskedReg} />}
+      {maskedId && <Row label="Principal identity document" value={maskedId} />}
+      {details.nationality && <Row label="Principal nationality" value={details.nationality} />}
+      {details.dateOfBirth && <Row label="Principal date of birth" value={details.dateOfBirth} />}
+      {details.occupation && <Row label="Principal occupation" value={details.occupation} />}
+      {details.address && <Row label="Principal address" value={details.address} />}
+      {details.notes && <Row label="Acting on behalf notes" value={details.notes} />}
+    </>
   )
 }
 
@@ -449,6 +594,14 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
   const clientSigUrl = safeSignatureDataUrl(m.client.signatureDataUrl)
   const resSigUrl = safeSignatureDataUrl(m.risk.resSignatureDataUrl)
   const approverSigUrl = safeSignatureDataUrl(approval?.approverSignatureDataUrl)
+  const declaringRes = m.risk.declaringRes ?? {
+    name: m.agent,
+    ceaRegistration: m.ceaRegistration,
+    agencyName: m.agency,
+    agencyLicence: m.agencyLicence,
+  }
+  const hashLabel = m.contentHash ?? 'Unverified'
+  const shortHash = m.contentHash ? m.contentHash.slice(0, 16) : 'Unverified'
   const allRedFlags = RED_FLAG_INDICATORS.map((rf) => {
     const val = m.risk.redFlags?.indicators?.[rf.code]
     return {
@@ -508,7 +661,7 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
                 value={
                   e.entityType === 'OTHERS' && e.entityTypeOther
                     ? `Others: ${e.entityTypeOther}`
-                    : (e.entityType ? ENTITY_TYPE_LABELS[e.entityType] ?? e.entityType : 'Entity')
+                    : (e.entityType ? ENTITY_TYPE_LABELS[e.entityType as keyof typeof ENTITY_TYPE_LABELS] ?? e.entityType : 'Entity')
                 }
               />
               {e.incorporationDate && <Row label="Date of incorporation" value={e.incorporationDate} />}
@@ -553,6 +706,13 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
                   <Text style={s.small}>PEP Declared: {bo.pepDeclared ? 'Yes' : 'No'}</Text>
                 </View>
               ))}
+              {m.client.onBehalfOf && (
+                <>
+                  <Text style={s.subheading}>Acting on Behalf Details</Text>
+                  <Row label="Acting capacity" value={m.client.actingCapacity} />
+                  <OnBehalfOfRows details={m.client.onBehalfOf} />
+                </>
+              )}
             </>
           ) : (
             <>
@@ -563,18 +723,7 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
               <Row label="Occupation" value={m.client.occupation} />
               <Row label="Residential address" value={m.client.address} />
               <Row label="Acting capacity" value={m.client.actingCapacity} />
-              {m.client.onBehalfOf && (
-                <Row
-                  label="Acting on behalf of"
-                  value={[
-                    m.client.onBehalfOf.entityName || m.client.onBehalfOf.name,
-                    m.client.onBehalfOf.authorised !== undefined
-                      ? (m.client.onBehalfOf.authorised ? 'Authorised: Yes' : 'Authorised: No')
-                      : null,
-                    m.client.onBehalfOf.notes,
-                  ].filter(Boolean).join(', ') || 'Details recorded'}
-                />
-              )}
+              {m.client.onBehalfOf && <OnBehalfOfRows details={m.client.onBehalfOf} />}
               <Row label="Public position" value={m.client.pep} />
             </>
           )}
@@ -597,7 +746,14 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
                 <Image src={clientSigUrl} style={s.sigImage} />
               </View>
             ) : (
-              <Row label="Signature" value="Acknowledged electronically via signed-in account" />
+              <Row
+                label="Signature"
+                value={
+                  m.client.submittedInPerson
+                    ? 'Particulars taken in person by RES (signature not captured on device)'
+                    : 'Acknowledged electronically via signed-in account'
+                }
+              />
             )}
           </View>
         </View>
@@ -662,21 +818,25 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
           )}
 
           {m.beneficialOwners.map((bo, idx) => (
-            <View key={bo.id} style={s.card} wrap={false}>
-              <Text style={s.bold}>Beneficial Owner {idx + 1} Screening: {bo.legalName} ({bo.idLabel})</Text>
-              <Text style={s.small}>
-                {bo.ranAt ? `Screened ${when.format(bo.ranAt)}` : 'Not screened'}
-              </Text>
-              {bo.sources.map((src) => (
-                <Text key={src.name} style={s.small}>
-                  {src.name}: {src.version}, fingerprint {src.fingerprint}
+            <View key={bo.id} style={s.card}>
+              <View wrap={false}>
+                <Text style={s.bold}>Beneficial Owner {idx + 1} Screening: {bo.legalName} ({bo.idLabel})</Text>
+                <Text style={s.small}>
+                  {bo.ranAt ? `Screened ${when.format(bo.ranAt)}` : 'Not screened'}
                 </Text>
-              ))}
-              {bo.matches.length === 0 ? (
+                {bo.sources.map((src) => (
+                  <Text key={src.name} style={s.small}>
+                    {src.name}: {src.version}, fingerprint {src.fingerprint}
+                  </Text>
+                ))}
+              </View>
+              {!bo.ranAt ? (
+                <Text style={{ marginTop: 3, color: AMBER }}>Screening not completed for this subject.</Text>
+              ) : bo.matches.length === 0 ? (
                 <Text style={{ marginTop: 3, color: GREEN }}>No possible match on any source.</Text>
               ) : (
                 bo.matches.map((match) => (
-                  <View key={match.reference} style={{ marginTop: 4 }}>
+                  <View key={match.reference} style={{ marginTop: 4 }} wrap={false}>
                     <Text style={s.bold}>{match.name} ({match.score}% name similarity)</Text>
                     <Text style={s.small}>{match.source}, {match.reference}</Text>
                     <Text style={{ color: match.confirmed ? RED : INK }}>
@@ -730,6 +890,12 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
 
           <Text style={s.subheading}>Section 3: RES Risk Determination and Declaration</Text>
           <Row label="Result" value={m.risk.level} />
+          {m.risk.redFlags?.strConsidered !== undefined && (
+            <Row label="STR Considered" value={m.risk.redFlags.strConsidered ? 'Yes' : 'No'} />
+          )}
+          {m.risk.redFlags?.strFiled !== undefined && (
+            <Row label="STR Filed (SONAR)" value={m.risk.redFlags.strFiled ? 'Yes' : 'No'} />
+          )}
           {m.risk.redFlags?.riskConclusion && (
             <Row label="Reasons for Conclusion" value={m.risk.redFlags.riskConclusion} />
           )}
@@ -737,11 +903,11 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
           <Row label="Assessed by" value={`${m.risk.assessed}, checklist ${m.risk.version}`} />
           <View style={s.box} wrap={false}>
             <Text>
-              I, {m.agent} (RES Name), {m.ceaRegistration ?? 'N/A'} (Registration No.), declare that the above
+              I, {declaringRes.name} (RES Name), {declaringRes.ceaRegistration ?? 'N/A'} (Registration No.), declare that the above
               information provided are true, accurate and complete to the best of my knowledge and understanding.
             </Text>
             <View style={{ marginTop: 4 }}>
-              <Row label="Estate Agent Name" value={m.agency ?? 'Personal practice'} />
+              <Row label="Estate Agent Name" value={declaringRes.agencyName ?? 'Personal practice'} />
               <Row label="Date of Completion" value={when.format(m.risk.assessedAt)} />
               {m.risk.redFlags?.submittedToEaAt && (
                 <Row label="Date of Submitting to EA" value={m.risk.redFlags.submittedToEaAt} />
@@ -857,12 +1023,17 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
             {approval && (
               <Row
                 label="Aligns with RES recommendation"
-                value={approval.alignsWithResRecommendation ? 'Yes' : `No (${approval.reason ?? 'Reason not stated'})`}
+                value={approval.alignsWithResRecommendation ? 'Yes' : 'No'}
               />
+            )}
+            {approval?.reason && (
+              <Row label="Approving Officer Remarks" value={approval.reason} />
             )}
             {approval?.separationOfDutiesWarning && (
               <Text style={[s.small, { marginTop: 3, color: AMBER }]}>
-                Note: Risk assessment and approval were performed by the same person (sole proprietor / single designated officer).
+                {approval.soleProprietor
+                  ? 'Note: Risk assessment and approval were performed by the same person (sole proprietor).'
+                  : 'Note: Risk assessment and approval were performed by the same person (agency owner or manager acting as both RES and approving officer).'}
               </Text>
             )}
             {approverSigUrl && (
@@ -960,20 +1131,20 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
         <View style={s.section} wrap={false}>
           <Text style={s.heading} minPresenceAhead={48}>{nextSection()}. Fingerprint</Text>
           <Text>SHA-256 of the locked record:</Text>
-          <Text style={{ fontFamily: 'Courier', marginTop: 3 }}>{m.contentHash}</Text>
+          <Text style={{ fontFamily: 'Courier', marginTop: 3 }}>{hashLabel}</Text>
           <Text style={{ marginTop: 6, color: m.verified ? GREEN : RED }}>
             {m.verified
               ? 'Recomputed from the stored record when this file was made: it matches, so nothing has changed since completion.'
               : 'Recomputed from the stored record when this file was made: it DOES NOT match. Report this to Kivilo.'}
           </Text>
           <Text style={[s.small, { marginTop: 8 }]}>
-            Keep this record for at least five years after the business relationship ends. Full identity numbers are held
-            encrypted and are never printed.
+            Keep this record for at least five years after the completion of the estate agency work (Regulation 14,
+            Estate Agents (PMLPFTF) Regulations 2021). Full identity numbers are held encrypted and are never printed.
           </Text>
         </View>
 
         <View fixed style={s.footer}>
-          <Text>{m.reference}, {m.contentHash.slice(0, 16)}, Prepared with Kivilo</Text>
+          <Text>{m.reference}, {shortHash}, Prepared with Kivilo</Text>
           <Text fixed render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
         </View>
       </Page>
@@ -981,11 +1152,22 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
   )
 }
 
-/// Draws the record, stores it privately by what it says, and returns a ten-minute link.
+/// Draws the record, stores it privately once on completion, and returns a ten-minute link.
 export async function cddRecordPdfUrl(caseId: string, agentId: string) {
+  const scoped = await caseInScope(caseId, agentId)
+  if (scoped.status !== 'COMPLETE') throw new CddStateError('Only a completed due diligence has a record to download')
   const model = await cddRecordModel(caseId, agentId)
+  if (scoped.pdfPath && model.verified) {
+    return { url: await createDownloadUrl(scoped.pdfPath, 10 * 60, `Kivilo due diligence ${model.reference}.pdf`) }
+  }
   const pdf = await renderToBuffer(<CddRecordDocument model={model} />)
   const digest = createHash('sha256').update(pdf).digest('hex').slice(0, 16)
   const path = await uploadBytes(`cdd/${caseId}/${digest}.pdf`, pdf, 'application/pdf')
+  if (model.verified) {
+    await db.cddCase.updateMany({
+      where: { id: caseId, status: 'COMPLETE', pdfPath: null },
+      data: { pdfPath: path },
+    })
+  }
   return { url: await createDownloadUrl(path, 10 * 60, `Kivilo due diligence ${model.reference}.pdf`) }
 }

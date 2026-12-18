@@ -226,13 +226,28 @@ export function agencyInvitationEmail(notification: { title: string; body: strin
   }
 }
 
-/// To a client whose agent needs their CEA due-diligence particulars. The page asks them to
-/// sign in as themselves, so the link is not a credential. It never mentions screening.
-export function cddRequestEmail(notification: { title: string; body: string; href: string }) {
+/// To a client or unrepresented counterparty whose facilitating salesperson needs their
+/// CEA due-diligence particulars. The page asks them to sign in as themselves, so the
+/// link is not a credential. It never mentions screening.
+export function cddRequestEmail(notification: {
+  title: string
+  body: string
+  href: string
+  partyRelation?: 'CLIENT' | 'UNREPRESENTED_COUNTERPARTY'
+}) {
   const origin = process.env.KIVILO_APP_URL
   if (!origin) throw new Error('KIVILO_APP_URL must be set')
   const link = new URL(notification.href, origin).href
   const safe = (value: string) => value.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  const isUcp =
+    notification.partyRelation === 'UNREPRESENTED_COUNTERPARTY' ||
+    /\b(unrepresented counterparty|unrepresented counterparties|salesperson facilitating)\b/i.test(notification.body)
+  const retentionLine = isUcp
+    ? 'The estate agent keeps the record for five years, as Singapore law requires.'
+    : 'Your agent keeps the record for five years, as Singapore law requires.'
+  const footerLine = isUcp
+    ? 'Sent by Kivilo on behalf of the salesperson facilitating this transaction'
+    : 'Sent by Kivilo on behalf of your property agent'
   return {
     subject: notification.title,
     text: [notification.body, '', `Fill in your details: ${link}`, '',
@@ -248,17 +263,25 @@ export function cddRequestEmail(notification: { title: string; body: string; hre
       <a href="${safe(link)}" style="display:block;background:#ec4899;color:#ffffff;text-decoration:none;text-align:center;font-size:15px;font-weight:600;padding:14px 20px;border-radius:12px">Verify your identity</a>
       <p style="margin:24px 0 0;padding:16px;background:#f9fafb;border-radius:12px;font-size:13px;line-height:20px;color:#6b7280">
         Sign in with the email address this message was sent to. Your ID number is encrypted,
-        and only its last four characters are ever shown. Your agent keeps the record for five
-        years, as Singapore law requires.
+        and only its last four characters are ever shown. ${retentionLine}
       </p>
     </div>
-    <p style="max-width:460px;margin:16px auto 0;text-align:center;font-size:12px;color:#9ca3af">Sent by Kivilo on behalf of your property agent</p>
+    <p style="max-width:460px;margin:16px auto 0;text-align:center;font-size:12px;color:#9ca3af">${footerLine}</p>
   </body>
 </html>`,
   }
 }
 
-export async function sendCddRequest(to: string, notification: { id: string; title: string; body: string; href: string }) {
+export async function sendCddRequest(
+  to: string,
+  notification: {
+    id: string
+    title: string
+    body: string
+    href: string
+    partyRelation?: 'CLIENT' | 'UNREPRESENTED_COUNTERPARTY'
+  },
+) {
   const { subject, text, html } = cddRequestEmail(notification)
   const { error } = await resend().emails.send({ from: sender(), to, subject, text, html }, {
     idempotencyKey: `cdd-request-${notification.id}`,

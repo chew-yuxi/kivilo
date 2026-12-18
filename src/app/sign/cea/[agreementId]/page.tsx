@@ -9,7 +9,14 @@ import {
   matchingClientSlotsForStakeholder,
   serializeAgencyAgreement,
 } from '@/lib/cea/agency-agreements'
-import { CEA_FORMS, formatCeaDate, stripLeadingPer, stripTrailingRent } from '@/lib/cea/statutory-text'
+import {
+  CEA_FORMS,
+  formatCeaDate,
+  formatSgtCeaDate,
+  stripLeadingPer,
+  stripTrailingRenewal,
+  stripTrailingRent,
+} from '@/lib/cea/statutory-text'
 import { db } from '@/lib/db'
 import { requestLocale } from '@/lib/i18n/request'
 
@@ -53,7 +60,8 @@ export default async function SignCeaAgreementPage({
     },
   })
 
-  const matchedSlots = row ? matchingClientSlotsForStakeholder(row, signer) : []
+  const matchedSlots =
+    row && signer.id !== row.agentId ? matchingClientSlotsForStakeholder(row, signer) : []
   if (!row || matchedSlots.length === 0) {
     return (
       <div lang={locale} className="mx-auto max-w-md px-6 py-24 text-center">
@@ -87,7 +95,8 @@ export default async function SignCeaAgreementPage({
   const agreement = serializeAgencyAgreement(row)
   const form = CEA_FORMS[agreement.formCode]
   const p = agreement.payload
-  const estateAgentNote = form.exclusive ? '(5)' : '(4)'
+  // Official CEA Form 7 prints (5) on Name of Estate Agent; Forms 3, 4, and 8 print (4).
+  const estateAgentNote = form.formCode === 'FORM_7' ? '(5)' : '(4)'
   const idNote = `(${form.signaturePage.idNoteNumber})`
   const signedSlotMap = new Map(agreement.clientSignatures.map((sig) => [sig.slot, sig]))
   const nextUnsignedSlot = matchedSlots.find((c) => !signedSlotMap.has(c.slot)) ?? null
@@ -157,7 +166,8 @@ export default async function SignCeaAgreementPage({
               {' / '}
               {agreement.isRenewalAgreement ? (
                 <span className="font-bold text-gray-950">
-                  {agreement.renewalOrdinal}(2) {form.renewalSubtitleSuffix}
+                  {stripTrailingRenewal(agreement.renewalOrdinal ?? '') || '____________'}(2){' '}
+                  {form.renewalSubtitleSuffix}
                 </span>
               ) : (
                 <del className="font-normal text-gray-400">
@@ -334,7 +344,7 @@ export default async function SignCeaAgreementPage({
             ({form.commissionText.renewalClauseLetter}) On{' '}
             <span className="font-semibold">
               {p.commission.renewalPayable && p.commission.renewalOrdinal
-                ? p.commission.renewalOrdinal
+                ? (stripTrailingRenewal(p.commission.renewalOrdinal) || '__________________')
                 : '__________________'}
             </span>
             ({form.commissionText.renewalOrdinalNoteNumber})
@@ -378,7 +388,7 @@ export default async function SignCeaAgreementPage({
               selected={p.disclosure.hasConflict ? 'A' : 'B'}
               optionA="has"
               optionB="does not have"
-              noteSuffix={`(1)(${form.disclosureText.conflictNoteNumber})`}
+              noteSuffix={`(1) (${form.disclosureText.conflictNoteNumber})`}
             />
             {form.disclosureText.clauseAAfterChoice}
           </p>
@@ -480,6 +490,64 @@ export default async function SignCeaAgreementPage({
         <section className="space-y-3 border-t border-gray-200 pt-5">
           <h2 className="font-bold text-gray-950">{form.signaturePage.heading}</h2>
           <p className="text-xs text-gray-700">{form.signaturePage.initialNote}</p>
+          <div className="space-y-2">
+            {p.clients.map((client) => {
+              const sig = signedSlotMap.get(client.slot)
+              return (
+                <div
+                  key={client.slot}
+                  className="grid gap-3 rounded-md border border-gray-200 bg-gray-50 p-4 text-xs text-gray-800 sm:grid-cols-2"
+                >
+                  <div className="space-y-1">
+                    <p className="font-semibold text-gray-950">
+                      Signed by {form.clientLabel} ({client.slot})
+                    </p>
+                    <p>
+                      Name: <span className="font-semibold text-gray-950">{client.name}</span>
+                    </p>
+                    <p>
+                      Date:{' '}
+                      <span className="font-semibold tabular-nums text-gray-950">
+                        {sig ? formatSgtCeaDate(sig.signedAt) : 'Pending signature'}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    {client.hasInterpreter ? (
+                      <>
+                        <p>
+                          *Through the interpretation of{' '}
+                          <span className="font-semibold text-gray-950">{client.interpreterName}</span>
+                        </p>
+                        <p className="font-semibold text-gray-950">Signed by interpreter:</p>
+                        <p>
+                          Interpreter’s NRIC No.{idNote}:{' '}
+                          <span className="font-mono font-semibold text-gray-950">
+                            {client.interpreterIdNumberMasked ?? '______________'}
+                          </span>
+                        </p>
+                        <p>
+                          Date:{' '}
+                          <span className="font-semibold tabular-nums text-gray-950">
+                            {sig?.interpreterSignature
+                              ? formatSgtCeaDate(sig.interpreterSignature.signedAt)
+                              : 'Pending signature'}
+                          </span>
+                        </p>
+                      </>
+                    ) : (
+                      <div className="text-gray-400 line-through">
+                        <p>*Through the interpretation of ______________________</p>
+                        <p>Signed by interpreter: _________</p>
+                        <p>Interpreter’s NRIC No.{idNote}:</p>
+                        <p>Date:</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
           <div className="space-y-1.5 rounded-md border border-gray-200 bg-gray-50 p-4 text-xs text-gray-800">
             <p>
               Signed by{' '}
@@ -503,7 +571,7 @@ export default async function SignCeaAgreementPage({
             <p>
               NRIC No.{idNote}:{' '}
               <span className="font-mono font-semibold text-gray-950">
-                {p.salesperson.idNumberMasked ?? 'Not provided'}
+                {p.salesperson.idNumberMasked ?? '______________'}
               </span>
             </p>
             <p>
@@ -525,7 +593,7 @@ export default async function SignCeaAgreementPage({
               Date:{' '}
               <span className="font-semibold tabular-nums text-gray-950">
                 {agreement.salespersonSignature
-                  ? formatCeaDate(agreement.salespersonSignature.signedAt.slice(0, 10))
+                  ? formatSgtCeaDate(agreement.salespersonSignature.signedAt)
                   : 'Pending signature'}
               </span>
             </p>

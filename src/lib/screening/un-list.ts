@@ -56,20 +56,45 @@ function birthYears(dates: Node[]): number[] {
   return [...years].filter(Number.isFinite).sort()
 }
 
+function originalScriptNames(node: Node): ListedName[] {
+  const raw = node.NAME_ORIGINAL_SCRIPT
+  const values = Array.isArray(raw) ? raw : raw !== undefined ? [raw] : []
+  const result: ListedName[] = []
+  for (const item of values) {
+    if (typeof item !== 'string') continue
+    for (const segment of item.split(/[;\r\n]+/)) {
+      const cleaned = segment.trim()
+      if (cleaned) result.push({ name: cleaned, weak: false })
+    }
+  }
+  return result
+}
+
 function entry(node: Node, kind: ListEntry['kind']): ListEntry {
   const primary = ['FIRST_NAME', 'SECOND_NAME', 'THIRD_NAME', 'FOURTH_NAME']
     .map((key) => text(node, key))
     .filter(Boolean)
     .join(' ')
+  const originalScripts = originalScriptNames(node)
   const aliases = nodes(node[kind === 'INDIVIDUAL' ? 'INDIVIDUAL_ALIAS' : 'ENTITY_ALIAS'])
     .map((alias) => ({ name: text(alias, 'ALIAS_NAME'), weak: text(alias, 'QUALITY') === 'Low' }))
     .filter((alias): alias is ListedName => alias.name !== null)
+  const seen = new Set<string>()
+  const names: ListedName[] = []
+  for (const candidate of [{ name: primary, weak: false }, ...originalScripts, ...aliases]) {
+    const trimmed = candidate.name.trim()
+    if (!trimmed) continue
+    const key = `${trimmed.toLowerCase()}|${candidate.weak}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    names.push({ name: trimmed, weak: candidate.weak })
+  }
   const nationality = node.NATIONALITY as Node | undefined
   return {
     list: 'UN',
     reference: text(node, 'REFERENCE_NUMBER') ?? text(node, 'DATAID') ?? '',
     kind,
-    names: [{ name: primary, weak: false }, ...aliases],
+    names,
     birthYears: kind === 'INDIVIDUAL' ? birthYears(nodes(node.INDIVIDUAL_DATE_OF_BIRTH)) : [],
     nationalities: nationality ? nodes(nationality.VALUE).map(String) : [],
     listedOn: text(node, 'LISTED_ON'),

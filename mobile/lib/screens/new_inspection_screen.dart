@@ -69,6 +69,8 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
   final _form = GlobalKey<FormState>();
   final _errorKey = GlobalKey();
   bool _verifyParties = true;
+  String _representedRole = 'LANDLORD';
+  bool _counterpartyUnrepresented = true;
   late final _api = widget.api ?? Api();
   late final ReadCache _cache = widget.cache ?? ReadCache();
   late AgencySummary? _agency = widget.initialAgency;
@@ -528,6 +530,19 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
         _assigned
           ..clear()
           ..addAll(((draft['assigned'] as List?) ?? const []).cast<String>());
+        if (draft.containsKey('verifyParties')) {
+          _verifyParties = draft['verifyParties'] as bool? ?? _verifyParties;
+        }
+        final savedRepresentedRole = draft['representedRole'] as String?;
+        if (savedRepresentedRole == 'LANDLORD' ||
+            savedRepresentedRole == 'TENANT') {
+          _representedRole = savedRepresentedRole!;
+        }
+        if (draft.containsKey('counterpartyUnrepresented')) {
+          _counterpartyUnrepresented =
+              draft['counterpartyUnrepresented'] as bool? ??
+              _counterpartyUnrepresented;
+        }
       });
     } finally {
       _restoringDraft = false;
@@ -588,6 +603,9 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
       'sameLandlord': _sameLandlord,
       'asIs': _asIs,
       'assigned': [..._assigned],
+      'verifyParties': _verifyParties,
+      'representedRole': _representedRole,
+      'counterpartyUnrepresented': _counterpartyUnrepresented,
     };
     // Each write waits for the one before, so an older copy never replaces a newer one.
     _pendingDraftWrite = _pendingDraftWrite.then((_) async {
@@ -862,7 +880,13 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
           'asIsFromInspectionId': _existing!.latestCompletedCheckOutId,
         } else
           'rooms': _rooms,
-        if (_offersVerification) 'verifyParties': _verifyParties,
+        if (_offersVerification) ...{
+          'verifyParties': _verifyParties,
+          if (_verifyParties) ...{
+            'representedRole': _representedRole,
+            'counterpartyUnrepresented': _counterpartyUnrepresented,
+          },
+        },
         if (memberIds.isNotEmpty) 'memberIds': memberIds,
       });
       await _pendingDraftWrite;
@@ -1343,18 +1367,98 @@ class _NewInspectionScreenState extends State<NewInspectionScreen> {
                   const SizedBox(height: 16),
                   Card(
                     margin: EdgeInsets.zero,
-                    child: SwitchListTile(
-                      contentPadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
-                      title: Text(t.verifyBothPartiesCea),
-                      subtitle: Text(
-                        'Kivilo emails the landlord and tenant a short identity form and screens '
-                        'them. CEA requires this before the tenancy is signed.'
-                        '${widget.freeChecksLeft == null ? '' : ' Uses 2 of your ${widget.freeChecksLeft} free client checks.'}',
-                      ),
-                      value: _verifyParties,
-                      onChanged: _busy
-                          ? null
-                          : (value) => setState(() => _verifyParties = value),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SwitchListTile(
+                          contentPadding: const EdgeInsets.fromLTRB(
+                            16,
+                            6,
+                            12,
+                            6,
+                          ),
+                          title: Text(t.verifyBothPartiesCea),
+                          subtitle: Text(
+                            _verifyParties
+                                ? (_counterpartyUnrepresented
+                                          ? 'Kivilo emails your client and the unrepresented ${_representedRole == 'LANDLORD' ? 'tenant' : 'landlord'} a short identity form and screens them. CEA requires this before the tenancy is signed.'
+                                          : 'Kivilo emails your ${_representedRole == 'LANDLORD' ? 'landlord' : 'tenant'} a short identity form and screens them. CEA requires this before the tenancy is signed.') +
+                                      (widget.freeChecksLeft == null
+                                          ? ''
+                                          : ' Uses ${_counterpartyUnrepresented ? 2 : 1} of your ${widget.freeChecksLeft} free client checks.')
+                                : 'Kivilo emails a short identity form and screens them. CEA requires this before the tenancy is signed.'
+                                      '${widget.freeChecksLeft == null ? '' : ' Uses up to 2 of your ${widget.freeChecksLeft} free client checks.'}',
+                          ),
+                          value: _verifyParties,
+                          onChanged: _busy
+                              ? null
+                              : (value) => _change(() => _verifyParties = value),
+                        ),
+                        if (_verifyParties) ...[
+                          const Divider(height: 1),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  'Who do you represent?',
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.labelMedium,
+                                ),
+                                const SizedBox(height: 8),
+                                KiviloSegmentedControl<String>(
+                                  value: _representedRole,
+                                  options: const [
+                                    KiviloSegmentOption(
+                                      value: 'LANDLORD',
+                                      label: 'Landlord',
+                                    ),
+                                    KiviloSegmentOption(
+                                      value: 'TENANT',
+                                      label: 'Tenant',
+                                    ),
+                                  ],
+                                  onChanged: _busy
+                                      ? null
+                                      : (value) {
+                                          if (value != null) {
+                                            _change(
+                                              () => _representedRole = value,
+                                            );
+                                          }
+                                        },
+                                ),
+                              ],
+                            ),
+                          ),
+                          CheckboxListTile(
+                            contentPadding: const EdgeInsets.fromLTRB(
+                              16,
+                              0,
+                              12,
+                              6,
+                            ),
+                            controlAffinity: ListTileControlAffinity.leading,
+                            dense: true,
+                            value: _counterpartyUnrepresented,
+                            title: Text(
+                              '${_representedRole == 'LANDLORD' ? 'Tenant' : 'Landlord'} is unrepresented (verify them too)',
+                            ),
+                            onChanged: _busy
+                                ? null
+                                : (value) {
+                                    if (value != null) {
+                                      _change(
+                                        () =>
+                                            _counterpartyUnrepresented = value,
+                                      );
+                                    }
+                                  },
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ],

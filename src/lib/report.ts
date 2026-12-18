@@ -30,7 +30,7 @@ export const reportInclude = {
       agent: { include: { branding: true } },
       agency: { include: { branding: true } },
       // CEA due diligence the agent completed on either party; never anything about screening.
-      cddCases: { where: { status: 'COMPLETE' }, orderBy: { completedAt: 'desc' }, select: { clientRole: true, completedAt: true } },
+      cddCases: { where: { status: 'COMPLETE' }, orderBy: { completedAt: 'desc' }, select: { clientId: true, clientRole: true, completedAt: true } },
     },
   },
   conductedBy: true,
@@ -272,8 +272,21 @@ function depositStatementView(
 }
 
 /// When the agent completed CEA customer due diligence on each party, or null. Only a
-/// completed check is shown, so the report never says anything about one in progress.
-export function verifiedParties(cases: { clientRole: 'LANDLORD' | 'TENANT'; completedAt: Date | null }[]) {
-  const at = (role: 'LANDLORD' | 'TENANT') => cases.find((found) => found.clientRole === role)?.completedAt ?? null
+/// completed check matching both role and party identity (when supplied) is shown, so the
+/// report never says anything about one in progress or belonging to a different person.
+export function verifiedParties(
+  cases: { clientId?: string | null; clientRole: 'LANDLORD' | 'TENANT'; completedAt: Date | null }[],
+  parties?: { landlordId: string; tenantId: string },
+) {
+  const at = (role: 'LANDLORD' | 'TENANT') => {
+    const expectedClientId = parties ? (role === 'LANDLORD' ? parties.landlordId : parties.tenantId) : null
+    return (
+      cases.find(
+        (found) =>
+          found.clientRole === role &&
+          (!expectedClientId || found.clientId === expectedClientId),
+      )?.completedAt ?? null
+    )
+  }
   return { landlord: at('LANDLORD'), tenant: at('TENANT') }
 }

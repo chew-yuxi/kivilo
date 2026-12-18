@@ -5,7 +5,7 @@ import { LandlordInviteButton, PartyInviteButton } from '@/components/landlord-i
 import { NewTenancyCard } from '@/components/new-tenancy-card'
 import { StartTenancyInspectionButton } from '@/components/start-tenancy-inspection-button'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { requireAgent } from '@/lib/auth'
 import { contactSuggestions } from '@/lib/contacts'
 import { propertyOverview } from '@/lib/property-work'
@@ -44,6 +44,10 @@ export default async function PropertyPage({
     throw error
   }
   const current = property.terms[0] ?? null
+  const renewableTerm = property.terms.find((term) => term.canRenew) ?? null
+  if (isRenewalGoal && renewableTerm) {
+    redirect(`/renewals/${encodeURIComponent(renewableTerm.tenancyId)}`)
+  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
@@ -228,6 +232,11 @@ export default async function PropertyPage({
             ) : null}
             {term.canOpenDocuments && (
               <Link href={`/tenancies/${term.tenancyId}/documents`} className="action-secondary">{w.documents}</Link>
+            )}
+            {term.canRenew && (
+              <Link href={`/renewals/${term.tenancyId}`} className="action-secondary">
+                Renew lease
+              </Link>
             )}
             {property.country === 'SG' && property.state !== 'TRASHED' && term.monthlyRent !== null && (
               <Link

@@ -2,6 +2,7 @@ import { clientChecksEnabled, requireClientChecksEnabled } from './availability'
 import { createHash } from 'node:crypto'
 import type {
   CddActingCapacity,
+  CddBeneficialOwner,
   CddClientRole,
   CddIdType,
   CddParticulars,
@@ -155,10 +156,48 @@ async function validateRenewedFromCase(
   if (prior.clientRole !== target.clientRole) {
     throw new CddInputError('The prior due diligence case is for a different party role')
   }
-  if (target.clientId && prior.clientId !== target.clientId) {
+  if (!target.clientId || prior.clientId !== target.clientId) {
     throw new CddInputError('The prior due diligence case belongs to a different client')
   }
   return { ...prior, effectivePropertyId: priorPropertyId }
+}
+
+const DUAL_CLIENT_ERROR =
+  'You cannot represent both the landlord and the tenant as your client on the same tenancy. Record the other side as an unrepresented counterparty instead.'
+
+async function findPriorCompletedRenewalCaseId(
+  tx: Prisma.TransactionClient,
+  actorId: string,
+  renewedFromTenancyId: string,
+  target: {
+    clientId: string
+    clientRole: CddClientRole
+    agencyId: string | null
+    propertyId: string
+  },
+): Promise<string | null> {
+  const prior = await tx.cddCase.findFirst({
+    where: {
+      tenancyId: renewedFromTenancyId,
+      clientId: target.clientId,
+      clientRole: target.clientRole,
+      status: 'COMPLETE',
+      ...cddCaseScope(actorId),
+    },
+    orderBy: [{ completedAt: 'desc' }, { createdAt: 'desc' }],
+    select: {
+      id: true,
+      agencyId: true,
+      propertyId: true,
+      tenancy: { select: { agencyId: true, propertyId: true } },
+    },
+  })
+  if (!prior) return null
+  const priorAgencyId = prior.tenancy?.agencyId ?? prior.agencyId
+  const priorPropertyId = prior.tenancy?.propertyId ?? prior.propertyId
+  if (priorAgencyId !== target.agencyId) return null
+  if (priorPropertyId && priorPropertyId !== target.propertyId) return null
+  return prior.id
 }
 
 export type StartDeal = {
@@ -167,8 +206,10 @@ export type StartDeal = {
   clientRole: CddClientRole
   partyRelation?: CddPartyRelation
   renewedFromCaseId?: string | null
+  propertyId?: string | null
   tenancyId?: string | null
   agencyId?: string | null
+  personal?: boolean
 }
 
 /// "Start a deal": due diligence begins before any lease or check-in exists. Naming an
@@ -177,38 +218,150 @@ export async function startDeal(actorId: string, input: StartDeal) {
   requireClientChecksEnabled()
   const name = input.clientName.trim()
   if (!name) throw new CddInputError('Enter the client’s name')
+  if (input.agencyId && input.personal === true) {
+    throw new CddInputError('Choose either a team or a personal workspace, not both')
+  }
   const email = input.clientEmail?.trim().toLowerCase() || null
   const partyRelation: CddPartyRelation = input.partyRelation ?? 'CLIENT'
   return db.$transaction(async (tx) => {
-    let tenancy: { id: string; propertyId: string; agencyId: string | null } | null = null
+    let tenancy: {
+      id: string
+      propertyId: string
+      agencyId: string | null
+      landlordId: string
+      tenantId: string
+      renewedFromId: string | null
+      landlord: { id: string; email: string | null }
+      tenant: { id: string; email: string | null }
+    } | null = null
+    let linkedProperty: { id: string; agencyId: string | null } | null = null
     if (input.tenancyId) {
       await lockAgencyTenancy(input.tenancyId, tx)
       const found = await tx.tenancy.findFirst({
         where: { id: input.tenancyId, ...actsAsAgent(actorId) },
-        select: { id: true, propertyId: true, agencyId: true, property: { select: { country: true } } },
+        select: {
+          id: true,
+          propertyId: true,
+          agencyId: true,
+          landlordId: true,
+          tenantId: true,
+          renewedFromId: true,
+          landlord: { select: { id: true, email: true } },
+          tenant: { select: { id: true, email: true } },
+          property: { select: { country: true } },
+        },
       })
       if (!found) throw new Error('Tenancy not found')
       if (!dueDiligenceApplies(found.property.country)) throw new CddInputError(NOT_SINGAPORE)
+      if (input.agencyId && found.agencyId && input.agencyId !== found.agencyId) {
+        throw new CddInputError('The selected team does not match this tenancy')
+      }
       tenancy = found
+    } else if (input.propertyId) {
+      const propMeta = await tx.property.findUnique({
+        where: { id: input.propertyId },
+        select: {
+          agencyId: true,
+          tenancies: {
+            where: actsAsAgent(actorId),
+            orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
+            take: 1,
+            select: { agencyId: true },
+          },
+        },
+      })
+      if (!propMeta) throw new Error('Property not found')
+      const expectedPropAgencyId = propMeta.tenancies[0]?.agencyId ?? propMeta.agencyId ?? null
+      if (expectedPropAgencyId) {
+        await tx.$queryRaw`SELECT "id" FROM "Agency" WHERE "id" = ${expectedPropAgencyId} FOR SHARE`
+        await requireAgencyMembership(expectedPropAgencyId, actorId, tx)
+      }
+      await tx.$queryRaw`SELECT "id" FROM "Property" WHERE "id" = ${input.propertyId} FOR KEY SHARE`
+      const prop = await tx.property.findFirst({
+        where: {
+          id: input.propertyId,
+          trashedAt: null,
+          OR: [
+            { tenancies: { some: actsAsAgent(actorId) } },
+            { createdById: actorId, agencyId: null },
+            { agency: { members: { some: { stakeholderId: actorId, status: 'ACTIVE' } } } },
+          ],
+        },
+        select: {
+          id: true,
+          country: true,
+          agencyId: true,
+          tenancies: {
+            where: actsAsAgent(actorId),
+            orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
+            take: 1,
+            select: { agencyId: true },
+          },
+        },
+      })
+      if (!prop) throw new Error('Property not found')
+      if (!dueDiligenceApplies(prop.country)) throw new CddInputError(NOT_SINGAPORE)
+      const resolvedPropAgencyId = prop.tenancies[0]?.agencyId ?? prop.agencyId ?? null
+      if (resolvedPropAgencyId !== expectedPropAgencyId) throw new Error('Property not found')
+      if (input.agencyId && resolvedPropAgencyId && input.agencyId !== resolvedPropAgencyId) {
+        throw new CddInputError('The selected team does not match this property')
+      }
+      linkedProperty = { id: prop.id, agencyId: resolvedPropAgencyId }
     }
-    const agencyId = tenancy?.agencyId ?? input.agencyId ?? null
-    if (agencyId && !tenancy) {
+
+    let agencyId: string | null = tenancy
+      ? tenancy.agencyId
+      : linkedProperty
+        ? (linkedProperty.agencyId ?? input.agencyId ?? null)
+        : (input.agencyId ?? null)
+
+    if (!tenancy && !linkedProperty && !agencyId && input.personal !== true && !input.renewedFromCaseId) {
+      const activeMemberships = await tx.agencyMembership.findMany({
+        where: { stakeholderId: actorId, status: 'ACTIVE' },
+        select: { agencyId: true, role: true },
+      })
+      const agentMemberships = activeMemberships.filter((m) => m.role === 'AGENT')
+      if (agentMemberships.length === 1 && activeMemberships.length === 1) {
+        agencyId = agentMemberships[0].agencyId
+      } else if (agentMemberships.length > 0) {
+        throw new CddInputError('Choose a team or personal workspace before starting this check')
+      }
+    }
+
+    if (agencyId && !tenancy && agencyId !== linkedProperty?.agencyId) {
       await tx.$queryRaw`SELECT "id" FROM "Agency" WHERE "id" = ${agencyId} FOR SHARE`
       await requireAgencyMembership(agencyId, actorId, tx)
     }
     const existingClient = email
       ? await tx.stakeholder.findUnique({ where: { email }, select: { id: true } })
       : null
+    let boundClientId: string | null = existingClient?.id ?? null
+    if (tenancy) {
+      const tenancyParty = input.clientRole === 'LANDLORD' ? tenancy.landlord : tenancy.tenant
+      const tenancyPartyEmail = tenancyParty.email?.trim().toLowerCase() ?? null
+      if (email && tenancyPartyEmail !== null && email !== tenancyPartyEmail) {
+        throw new CddInputError(
+          `Client email must match the ${input.clientRole.toLowerCase()} on file for this tenancy (${tenancyPartyEmail})`,
+        )
+      }
+      if (email && existingClient && existingClient.id !== tenancyParty.id) {
+        throw new CddInputError(
+          `That email belongs to a different person than the ${input.clientRole.toLowerCase()} recorded on this tenancy`,
+        )
+      }
+      boundClientId = tenancyParty.id
+    }
     let priorPropertyId: string | null = null
-    if (input.renewedFromCaseId) {
-      const prior = await validateRenewedFromCase(tx, actorId, input.renewedFromCaseId, {
-        propertyId: tenancy?.propertyId ?? null,
+    let effectiveRenewedFromCaseId: string | null = input.renewedFromCaseId ?? null
+    if (effectiveRenewedFromCaseId) {
+      const prior = await validateRenewedFromCase(tx, actorId, effectiveRenewedFromCaseId, {
+        propertyId: tenancy?.propertyId ?? linkedProperty?.id ?? null,
         agencyId,
         clientRole: input.clientRole,
-        clientId: existingClient?.id ?? null,
+        clientId: boundClientId,
       })
       priorPropertyId = prior.effectivePropertyId
-      if (!tenancy && priorPropertyId) {
+      if (!tenancy && !linkedProperty && priorPropertyId) {
         await tx.$queryRaw`SELECT "id" FROM "Property" WHERE "id" = ${priorPropertyId} FOR KEY SHARE`
         const prop = await tx.property.findUnique({
           where: { id: priorPropertyId },
@@ -216,22 +369,46 @@ export async function startDeal(actorId: string, input: StartDeal) {
         })
         if (!prop || prop.trashedAt) throw new Error(NOT_FOUND)
       }
+    } else if (tenancy?.renewedFromId && boundClientId) {
+      effectiveRenewedFromCaseId = await findPriorCompletedRenewalCaseId(tx, actorId, tenancy.renewedFromId, {
+        clientId: boundClientId,
+        clientRole: input.clientRole,
+        agencyId,
+        propertyId: tenancy.propertyId,
+      })
+    }
+    if (tenancy && partyRelation === 'CLIENT') {
+      const oppositeRole: CddClientRole = input.clientRole === 'LANDLORD' ? 'TENANT' : 'LANDLORD'
+      const existingOppositeClient = await tx.cddCase.findFirst({
+        where: {
+          tenancyId: tenancy.id,
+          agentId: actorId,
+          clientRole: oppositeRole,
+          partyRelation: 'CLIENT',
+        },
+        select: { id: true },
+      })
+      if (existingOppositeClient) {
+        throw new CddStateError(DUAL_CLIENT_ERROR)
+      }
     }
     if (agencyId || !(await hasActiveProTeam(actorId, tx))) {
       await assertCanStartClientChecks(await tx.stakeholder.findUniqueOrThrow({ where: { id: actorId } }), agencyId, 1, tx)
     }
-    const client = email
-      ? await tx.stakeholder.upsert({ where: { email }, update: {}, create: { name, email } })
-      : await tx.stakeholder.create({ data: { name } })
+    const clientId = boundClientId
+      ? boundClientId
+      : email
+        ? (await tx.stakeholder.upsert({ where: { email }, update: {}, create: { name, email } })).id
+        : (await tx.stakeholder.create({ data: { name } })).id
     const created = await tx.cddCase.create({
       data: {
         agentId: actorId,
-        clientId: client.id,
+        clientId,
         clientRole: input.clientRole,
         partyRelation,
-        renewedFromCaseId: input.renewedFromCaseId ?? null,
+        renewedFromCaseId: effectiveRenewedFromCaseId,
         tenancyId: tenancy?.id,
-        propertyId: tenancy?.propertyId ?? priorPropertyId,
+        propertyId: tenancy?.propertyId ?? linkedProperty?.id ?? priorPropertyId,
         agencyId,
       },
     })
@@ -243,7 +420,7 @@ export async function startDeal(actorId: string, input: StartDeal) {
         detail: {
           clientRole: input.clientRole,
           partyRelation,
-          ...(input.renewedFromCaseId ? { renewedFromCaseId: input.renewedFromCaseId } : {}),
+          ...(effectiveRenewedFromCaseId ? { renewedFromCaseId: effectiveRenewedFromCaseId } : {}),
         },
       },
     })
@@ -270,34 +447,84 @@ export async function verifyTenancyParties(
 ) {
   requireClientChecksEnabled()
   const uniqueRoles = [...new Set(roles)]
+  if (
+    uniqueRoles.includes('LANDLORD') &&
+    uniqueRoles.includes('TENANT') &&
+    options.partyRelations?.LANDLORD === 'CLIENT' &&
+    options.partyRelations?.TENANT === 'CLIENT'
+  ) {
+    throw new CddInputError('Under CEA rules, one salesperson cannot represent both landlord and tenant as clients on the same tenancy')
+  }
   const started = await db.$transaction(async (tx) => {
     await lockAgencyTenancy(tenancyId, tx)
     const tenancy = await tx.tenancy.findFirst({
       where: { id: tenancyId, ...actsAsAgent(actorId) },
       select: {
-        id: true, propertyId: true, agencyId: true, landlordId: true, tenantId: true,
-        cddCases: { select: { clientRole: true } },
+        id: true,
+        propertyId: true,
+        agencyId: true,
+        landlordId: true,
+        tenantId: true,
+        renewedFromId: true,
+        cddCases: { select: { clientId: true, clientRole: true, agentId: true, partyRelation: true } },
         property: { select: { country: true } },
       },
     })
     if (!tenancy) throw new Error('Tenancy not found')
     if (!dueDiligenceApplies(tenancy.property.country)) throw new CddInputError(NOT_SINGAPORE)
-    const missing = uniqueRoles.filter((role) => !tenancy.cddCases.some((existing) => existing.clientRole === role))
+    const missing = uniqueRoles.filter((role) => {
+      const currentPartyId = role === 'LANDLORD' ? tenancy.landlordId : tenancy.tenantId
+      return !tenancy.cddCases.some(
+        (existing) => existing.clientRole === role && existing.clientId === currentPartyId,
+      )
+    })
+    const defaultPairRelations = uniqueRoles.includes('LANDLORD') && uniqueRoles.includes('TENANT') && !options.partyRelations && !options.partyRelation
+    const actorClientRoles = new Set<CddClientRole>(
+      tenancy.cddCases
+        .filter((existing) => existing.agentId === actorId && existing.partyRelation === 'CLIENT')
+        .map((existing) => existing.clientRole),
+    )
+    const planned = missing.map((role) => {
+      const oppositeRole: CddClientRole = role === 'LANDLORD' ? 'TENANT' : 'LANDLORD'
+      const partyRelation: CddPartyRelation =
+        options.partyRelations?.[role] ??
+        options.partyRelation ??
+        (defaultPairRelations && (role === 'TENANT' || actorClientRoles.has(oppositeRole))
+          ? 'UNREPRESENTED_COUNTERPARTY'
+          : 'CLIENT')
+      return { role, partyRelation }
+    })
+    // Enforce CEA single-representation rule under the tenancy lock against both existing
+    // cases for this agent and the roles being created in this call.
+    for (const item of planned) {
+      if (item.partyRelation !== 'CLIENT') continue
+      const oppositeRole: CddClientRole = item.role === 'LANDLORD' ? 'TENANT' : 'LANDLORD'
+      if (actorClientRoles.has(oppositeRole)) {
+        throw new CddStateError(DUAL_CLIENT_ERROR)
+      }
+      actorClientRoles.add(item.role)
+    }
     if (missing.length) {
       await assertCanStartClientChecks(await tx.stakeholder.findUniqueOrThrow({ where: { id: actorId } }), tenancy.agencyId, missing.length, tx)
     }
     const created: { role: CddClientRole; caseId: string; partyRelation: CddPartyRelation }[] = []
-    for (const role of uniqueRoles) {
-      if (tenancy.cddCases.some((existing) => existing.clientRole === role)) continue
-      const partyRelation: CddPartyRelation = options.partyRelations?.[role] ?? options.partyRelation ?? 'CLIENT'
-      const renewedFromCaseId = options.renewedFromCaseIds?.[role] ?? options.renewedFromCaseId ?? null
+    for (const { role, partyRelation } of planned) {
       const targetClientId = role === 'LANDLORD' ? tenancy.landlordId : tenancy.tenantId
+      const explicitRenewedFromCaseId = options.renewedFromCaseIds?.[role] ?? options.renewedFromCaseId ?? null
+      let renewedFromCaseId = explicitRenewedFromCaseId
       if (renewedFromCaseId) {
         await validateRenewedFromCase(tx, actorId, renewedFromCaseId, {
           propertyId: tenancy.propertyId,
           agencyId: tenancy.agencyId,
           clientRole: role,
           clientId: targetClientId,
+        })
+      } else if (tenancy.renewedFromId) {
+        renewedFromCaseId = await findPriorCompletedRenewalCaseId(tx, actorId, tenancy.renewedFromId, {
+          clientId: targetClientId,
+          clientRole: role,
+          agencyId: tenancy.agencyId,
+          propertyId: tenancy.propertyId,
         })
       }
       const found = await tx.cddCase.create({
@@ -349,7 +576,9 @@ export async function partyChecks(tenancyIds: string[], actorId: string) {
     where: { tenancyId: { in: tenancyIds }, ...cddCaseScope(actorId) },
     orderBy: { createdAt: 'desc' },
     include: {
+      tenancy: { select: { landlordId: true, tenantId: true } },
       particulars: true,
+      beneficialOwners: { where: { archivedAt: null }, orderBy: [{ ordinal: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }] },
       events: { where: { kind: 'REQUEST_SENT' }, orderBy: { createdAt: 'desc' }, take: 1, select: { createdAt: true } },
     },
   })
@@ -358,13 +587,17 @@ export async function partyChecks(tenancyIds: string[], actorId: string) {
   )
   for (const found of cases) {
     const entry = checks.get(found.tenancyId!)!
+    const expectedClientId =
+      found.clientRole === 'LANDLORD' ? found.tenancy?.landlordId : found.tenancy?.tenantId
+    if (expectedClientId && found.clientId !== expectedClientId) continue
     const key = found.clientRole === 'LANDLORD' ? 'landlord' : 'tenant'
     if (entry[key]) continue
+    const activeBos = found.particulars?.kind === 'ENTITY' ? found.beneficialOwners : []
     entry[key] = {
       caseId: found.id,
       status: found.status,
       partyRelation: found.partyRelation,
-      needsCorrection: Boolean(found.particulars && found.status !== 'COMPLETE' && storedParticularsProblem(found.particulars)),
+      needsCorrection: Boolean(found.particulars && found.status !== 'COMPLETE' && storedParticularsProblem(found.particulars, activeBos)),
       requestedAt: found.events[0]?.createdAt ?? null,
       completedAt: found.completedAt,
     }
@@ -454,6 +687,9 @@ type PreparedBeneficialOwner = {
   dateOfBirth: Date
   ownershipPercent: number | null
   pepDeclared: boolean
+  ordinal: number
+  address: string | null
+  occupation: string | null
 }
 
 function checkedParticulars(input: Particulars): {
@@ -481,7 +717,7 @@ function checkedParticulars(input: Particulars): {
     if (problem) throw new CddInputError(problem.message)
     const entity = input.entityDetails
     const { encrypted, last4 } = encryptIdNumber(entity.registrationNumber)
-    const beneficialOwners: PreparedBeneficialOwner[] = input.beneficialOwners.map((bo) => {
+    const beneficialOwners: PreparedBeneficialOwner[] = input.beneficialOwners.map((bo, index) => {
       const boEnc = encryptIdNumber(bo.idNumber)
       return {
         legalName: bo.legalName.trim(),
@@ -492,6 +728,9 @@ function checkedParticulars(input: Particulars): {
         dateOfBirth: new Date(`${bo.dateOfBirth}T00:00:00Z`),
         ownershipPercent: bo.ownershipPercent ?? null,
         pepDeclared: Boolean(bo.pepDeclared),
+        ordinal: index,
+        address: bo.address?.trim() || null,
+        occupation: bo.occupation?.trim() || null,
       }
     })
     const boExtras = input.beneficialOwners.map((bo) => ({
@@ -573,12 +812,15 @@ export async function requestParticulars(caseId: string, agentId: string, option
       where: { caseId, kind: 'REQUEST_SENT', createdAt: { gt: new Date((options.now ?? new Date()).getTime() - 10 * 60 * 1000) } },
     })
     if (client.email && !recent) {
+      const isUcp = found.partyRelation === 'UNREPRESENTED_COUNTERPARTY'
       await tx.notification.create({
         data: {
           recipientId: found.clientId,
           kind: 'CDD_REQUEST',
           title: `${options.reminder ? 'Reminder: ' : ''}${agent.name} needs your details for your rental`,
-          body: `${agent.name} is your property agent and needs your details as on your ID. Agents in Singapore must confirm who their clients are before a deal, under CEA rules. It takes about three minutes.`,
+          body: isUcp
+            ? `${agent.name} is the salesperson facilitating this rental transaction and needs your details as on your ID. Under Singapore CEA rules, salespersons must verify unrepresented counterparties before a deal. It takes about three minutes.`
+            : `${agent.name} is your property agent and needs your details as on your ID. Agents in Singapore must confirm who their clients are before a deal, under CEA rules. It takes about three minutes.`,
           href: particularsPath(caseId),
           dedupeKey: `cdd-request:${caseId}:${Date.now()}`,
         },
@@ -599,8 +841,66 @@ export async function particularsStillWanted(caseId: string) {
 /// Stored particulars measured against today's rules. Rules only tighten, so particulars
 /// accepted under an older rule can fail a newer one; the case then needs them corrected
 /// before any review step (`openCase` in review.ts) and says so to the agent.
-export function storedParticularsProblem(p: CddParticulars) {
-  if (p.kind !== 'INDIVIDUAL') return null
+export function storedParticularsProblem(p: CddParticulars, activeBos?: CddBeneficialOwner[]) {
+  const onBehalfOfDetails =
+    p.onBehalfOfDetails && typeof p.onBehalfOfDetails === 'object' && !Array.isArray(p.onBehalfOfDetails)
+      ? (p.onBehalfOfDetails as OnBehalfOfDetails)
+      : null
+  if (p.kind === 'ENTITY') {
+    const rawEntity =
+      p.entityDetails && typeof p.entityDetails === 'object' && !Array.isArray(p.entityDetails)
+        ? (p.entityDetails as Record<string, unknown>)
+        : null
+    if (!rawEntity) return null
+    const rawSeniorMgmt = Array.isArray(rawEntity.seniorManagement) ? rawEntity.seniorManagement : []
+    const entityDetails: EntityDetails = {
+      entityName: typeof rawEntity.entityName === 'string' ? rawEntity.entityName : p.legalName,
+      registrationNumber: decryptIdNumber(p.idNumberEncrypted),
+      registeredAddress: typeof rawEntity.registeredAddress === 'string' ? rawEntity.registeredAddress : p.address,
+      principalBusinessAddress:
+        typeof rawEntity.principalBusinessAddress === 'string' ? rawEntity.principalBusinessAddress : null,
+      telephone: typeof rawEntity.telephone === 'string' ? rawEntity.telephone : null,
+      email: typeof rawEntity.email === 'string' ? rawEntity.email : null,
+      incorporationDate: typeof rawEntity.incorporationDate === 'string' ? rawEntity.incorporationDate : '',
+      countryOfIncorporation:
+        typeof rawEntity.countryOfIncorporation === 'string' ? rawEntity.countryOfIncorporation : p.nationality,
+      businessActivity: typeof rawEntity.businessActivity === 'string' ? rawEntity.businessActivity : (p.occupation ?? ''),
+      entityType: rawEntity.entityType as EntityDetails['entityType'],
+      entityTypeOther: typeof rawEntity.entityTypeOther === 'string' ? rawEntity.entityTypeOther : null,
+      representativeAuthorised: Boolean(rawEntity.representativeAuthorised),
+      representativeName: typeof rawEntity.representativeName === 'string' ? rawEntity.representativeName : null,
+      seniorManagementAreBeneficialOwners: Boolean(rawEntity.seniorManagementAreBeneficialOwners),
+      seniorManagement: rawSeniorMgmt.map((item) => {
+        const sm = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>
+        return {
+          designation: typeof sm.designation === 'string' ? sm.designation : '',
+          fullName: typeof sm.fullName === 'string' ? sm.fullName : '',
+          idType: (sm.idType as 'NRIC' | 'FIN' | 'PASSPORT' | null | undefined) ?? null,
+          nationality: typeof sm.nationality === 'string' ? sm.nationality : '',
+        }
+      }),
+    }
+    const boList = (activeBos ?? []).map((bo) => ({
+      legalName: bo.legalName,
+      idType: bo.idType as 'NRIC' | 'FIN' | 'PASSPORT',
+      idNumber: decryptIdNumber(bo.idNumberEncrypted),
+      nationality: bo.nationality,
+      dateOfBirth: bo.dateOfBirth?.toISOString().slice(0, 10) ?? '',
+      address: bo.address ?? null,
+      occupation: bo.occupation ?? null,
+      ownershipPercent: bo.ownershipPercent !== null ? Number(bo.ownershipPercent) : null,
+      pepDeclared: bo.pepDeclared,
+    }))
+    return entityParticularsProblem({
+      entityDetails,
+      beneficialOwners: boList,
+      actingCapacity: p.actingCapacity,
+      onBehalfOfDetails,
+      clientSignatureDataUrl: p.clientSignatureDataUrl,
+      pepDeclared: p.pepDeclared,
+      pepDetails: p.pepDetails,
+    }, p.submittedAt)
+  }
   return particularsProblem({
     legalName: p.legalName,
     idType: p.idType,
@@ -610,6 +910,7 @@ export function storedParticularsProblem(p: CddParticulars) {
     address: p.address,
     occupation: p.occupation,
     actingCapacity: p.actingCapacity,
+    onBehalfOfDetails,
     clientSignatureDataUrl: p.clientSignatureDataUrl,
     pepDeclared: p.pepDeclared,
     pepDetails: p.pepDetails,
@@ -625,7 +926,7 @@ export async function currentBeneficialOwners(
   if (particularsKind !== 'ENTITY') return []
   return client.cddBeneficialOwner.findMany({
     where: { caseId, archivedAt: null },
-    orderBy: { createdAt: 'asc' },
+    orderBy: [{ ordinal: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
   })
 }
 
@@ -649,15 +950,16 @@ export async function submitOwnParticulars(caseId: string, clientId: string, inp
       },
     })
     if (!found) throw new Error(NOT_FOUND)
+    const nextSeq = (found.submissionSeq ?? 0) + 1
     await tx.cddParticulars.create({
       data: { ...particulars, caseId, submittedById: clientId, submittedInPerson: false, submittedAt },
     })
     if (beneficialOwners.length > 0) {
       await tx.cddBeneficialOwner.createMany({
-        data: beneficialOwners.map((bo) => ({ ...bo, caseId, createdAt: submittedAt })),
+        data: beneficialOwners.map((bo) => ({ ...bo, caseId, submissionSeq: nextSeq, createdAt: submittedAt })),
       })
     }
-    await tx.cddCase.update({ where: { id: caseId }, data: { status: 'NEEDS_REVIEW' } })
+    await tx.cddCase.update({ where: { id: caseId }, data: { status: 'NEEDS_REVIEW', submissionSeq: nextSeq } })
     await tx.cddEvent.create({
       data: {
         caseId,
@@ -679,6 +981,7 @@ export async function submitParticularsInPerson(caseId: string, agentId: string,
     await lockCddCaseInOrder(tx, caseId)
     const found = await caseInScope(caseId, agentId, tx)
     if (found.status !== 'WAITING_FOR_CLIENT') throw new CddStateError('Particulars are already in')
+    const nextSeq = (found.submissionSeq ?? 0) + 1
     await tx.cddParticulars.create({
       data: {
         ...particulars,
@@ -692,10 +995,10 @@ export async function submitParticularsInPerson(caseId: string, agentId: string,
     })
     if (beneficialOwners.length > 0) {
       await tx.cddBeneficialOwner.createMany({
-        data: beneficialOwners.map((bo) => ({ ...bo, caseId, createdAt: submittedAt })),
+        data: beneficialOwners.map((bo) => ({ ...bo, caseId, submissionSeq: nextSeq, createdAt: submittedAt })),
       })
     }
-    await tx.cddCase.update({ where: { id: caseId }, data: { status: 'NEEDS_REVIEW' } })
+    await tx.cddCase.update({ where: { id: caseId }, data: { status: 'NEEDS_REVIEW', submissionSeq: nextSeq } })
     await tx.cddEvent.create({
       data: {
         caseId,
@@ -725,7 +1028,11 @@ async function screenAfterSubmission(caseId: string) {
 /// Run on submission, by the agent's retry, and again at renewal; each run records the exact
 /// list versions it used.
 export async function screenCase(caseId: string, options: { skipCache?: boolean } = {}) {
-  const particulars = await db.cddParticulars.findUniqueOrThrow({ where: { caseId } })
+  const particulars = await db.cddParticulars.findUniqueOrThrow({
+    where: { caseId },
+    include: { case: { select: { renewedFromCaseId: true } } },
+  })
+  const skipCache = options.skipCache ?? (particulars.case.renewedFromCaseId !== null)
   const expectedSubmittedAt = particulars.submittedAt.getTime()
   const beneficialOwners = await currentBeneficialOwners(caseId, particulars.kind, db)
   const { entries, versions } = await currentSanctionsLists()
@@ -738,7 +1045,7 @@ export async function screenCase(caseId: string, options: { skipCache?: boolean 
 
   if (particulars.kind === 'INDIVIDUAL') {
     const pep = await pepEntries(particulars.legalName, particulars.dateOfBirth, undefined, {
-      skipCache: options.skipCache,
+      skipCache,
     })
     primaryCandidates = screen(
       { kind: 'INDIVIDUAL', name: particulars.legalName, birthYear: primaryBirthYear },
@@ -766,7 +1073,7 @@ export async function screenCase(caseId: string, options: { skipCache?: boolean 
   for (const bo of beneficialOwners) {
     const boBirthYear = bo.dateOfBirth?.getUTCFullYear() ?? null
     const boPep = await pepEntries(bo.legalName, bo.dateOfBirth, undefined, {
-      skipCache: options.skipCache,
+      skipCache,
     })
     const boCandidates = screen(
       { kind: 'INDIVIDUAL', name: bo.legalName, birthYear: boBirthYear },
@@ -851,6 +1158,57 @@ export async function screenCase(caseId: string, options: { skipCache?: boolean 
       totalCandidates += boRun.candidates.length
     }
 
+    if (totalCandidates > 0) {
+      const existingRisk = await tx.cddRiskAssessment.findUnique({ where: { caseId } })
+      const existingEnhanced =
+        existingRisk?.enhancedDetails && typeof existingRisk.enhancedDetails === 'object' && !Array.isArray(existingRisk.enhancedDetails)
+          ? (existingRisk.enhancedDetails as Record<string, unknown>)
+          : null
+      const existingOngoing =
+        existingRisk?.ongoingReview && typeof existingRisk.ongoingReview === 'object' && !Array.isArray(existingRisk.ongoingReview)
+          ? (existingRisk.ongoingReview as Record<string, unknown>)
+          : null
+      if (
+        existingRisk &&
+        (existingRisk.approvedById ||
+          existingRisk.approvedAt ||
+          existingEnhanced?.approval ||
+          existingOngoing?.eaReview)
+      ) {
+        const nextRevision = existingRisk.assessmentRevision + 1
+        const clearedEnhanced = existingEnhanced
+          ? (Object.fromEntries(
+              Object.entries(existingEnhanced).filter(([key]) => key !== 'approval'),
+            ) as unknown as Prisma.InputJsonValue)
+          : undefined
+        const clearedOngoing = existingOngoing
+          ? ({ ...existingOngoing, eaReview: null } as unknown as Prisma.InputJsonValue)
+          : undefined
+        await tx.cddRiskAssessment.update({
+          where: { caseId },
+          data: {
+            approvedById: null,
+            approvedAt: null,
+            assessmentRevision: nextRevision,
+            ...(clearedEnhanced !== undefined ? { enhancedDetails: clearedEnhanced } : {}),
+            ...(clearedOngoing !== undefined ? { ongoingReview: clearedOngoing } : {}),
+          },
+        })
+        await tx.cddEvent.create({
+          data: {
+            caseId,
+            kind: 'RISK_APPROVAL_RESET',
+            detail: {
+              reason: 'RESCREEN_NEW_MATCHES',
+              candidates: totalCandidates,
+              previousRevision: existingRisk.assessmentRevision,
+              newRevision: nextRevision,
+            },
+          },
+        })
+      }
+    }
+
     await tx.cddEvent.create({
       data: {
         caseId,
@@ -872,7 +1230,8 @@ export async function rescreen(caseId: string, agentId: string) {
   if (found.status === 'COMPLETE') throw new CddStateError('This due diligence is complete and locked')
   if (found.status === 'ESCALATED') throw new CddStateError('This deal is escalated and cannot continue here')
   const particulars = await db.cddParticulars.findUnique({ where: { caseId } })
-  if (particulars && storedParticularsProblem(particulars)) {
+  const activeBos = particulars ? await currentBeneficialOwners(caseId, particulars.kind, db) : []
+  if (particulars && storedParticularsProblem(particulars, activeBos)) {
     throw new CddStateError('The particulars need correcting first')
   }
   await screenCase(caseId, { skipCache: true })
@@ -980,7 +1339,7 @@ export async function casesForAgent(agentId: string) {
       updatedAt: true,
       client: { select: { name: true } },
       particulars: true,
-      beneficialOwners: { where: { archivedAt: null }, select: { id: true } },
+      beneficialOwners: { where: { archivedAt: null }, orderBy: [{ ordinal: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }] },
       riskAssessment: { select: { level: true, approvedById: true, approvedAt: true } },
       property: { select: { type: true } },
       tenancy: { select: { id: true, property: { select: { line1: true, unit: true, type: true } } } },
@@ -1020,7 +1379,7 @@ export async function casesForAgent(agentId: string) {
         openMatches: countOpenMatchesAcrossSubjects(currentRuns),
         screened: Boolean(found.particulars) && primaryScreened && allBosScreened,
         particularsIn: found.particulars !== null,
-        needsCorrection: Boolean(found.particulars && found.status !== 'COMPLETE' && storedParticularsProblem(found.particulars)),
+        needsCorrection: Boolean(found.particulars && found.status !== 'COMPLETE' && storedParticularsProblem(found.particulars, activeBos)),
         idSighted: Boolean(found.particulars?.idSightedAt),
         riskAssessed: found.riskAssessment !== null,
         approvedAt: found.riskAssessment?.approvedAt ?? null,
@@ -1042,7 +1401,7 @@ export async function caseForAgent(caseId: string, agentId: string) {
       property: { select: { type: true } },
       tenancy: { select: { agencyId: true, agentId: true, property: { select: { type: true } } } },
       particulars: true,
-      beneficialOwners: { where: { archivedAt: null }, orderBy: { createdAt: 'asc' } },
+      beneficialOwners: { where: { archivedAt: null }, orderBy: [{ ordinal: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }] },
       riskAssessment: true,
       events: { where: { kind: 'REQUEST_SENT' }, orderBy: { createdAt: 'desc' }, take: 1, select: { createdAt: true } },
       screeningRuns: { orderBy: { ranAt: 'desc' }, include: { candidates: { orderBy: { score: 'desc' } } } },
@@ -1073,6 +1432,15 @@ export async function caseForAgent(caseId: string, agentId: string) {
   const canApproveHighRisk = isSoleProprietor ? leadAgentId === agentId : Boolean(managerMembership)
   const { particulars, beneficialOwners, riskAssessment, events, property, tenancy, screeningRuns, ...rest } = found
   const activeBos = particulars && particulars.kind === 'ENTITY' ? beneficialOwners : []
+  const legacyExtras =
+    particulars?.entityDetails &&
+    typeof particulars.entityDetails === 'object' &&
+    !Array.isArray(particulars.entityDetails) &&
+    Array.isArray((particulars.entityDetails as { beneficialOwnerExtras?: unknown }).beneficialOwnerExtras)
+      ? ((particulars.entityDetails as {
+          beneficialOwnerExtras: Array<{ legalName?: string; address?: string | null; occupation?: string | null }>
+        }).beneficialOwnerExtras)
+      : []
   const activeBoIds = new Set(activeBos.map((bo) => bo.id))
   const currentRuns = particulars
     ? screeningRuns.filter(
@@ -1083,6 +1451,8 @@ export async function caseForAgent(caseId: string, agentId: string) {
     : []
   return {
     ...rest,
+    submissionSeq: found.submissionSeq,
+    assessmentRevision: riskAssessment?.assessmentRevision ?? null,
     screeningRuns: currentRuns,
     canApproveHighRisk,
     isSoleProprietor,
@@ -1091,17 +1461,32 @@ export async function caseForAgent(caseId: string, agentId: string) {
     /// When the form was last emailed to the client, so the agent knows it went.
     requestedAt: events[0]?.createdAt ?? null,
     /// Set when the stored particulars fail today's rules and must be corrected.
-    particularsProblem: particulars && found.status !== 'COMPLETE' ? storedParticularsProblem(particulars) : null,
-    beneficialOwners: activeBos.map((bo) => ({
-      id: bo.id,
-      legalName: bo.legalName,
-      idType: bo.idType,
-      idNumber: maskIdNumber(bo.idNumberLast4),
-      nationality: bo.nationality,
-      dateOfBirth: bo.dateOfBirth?.toISOString().slice(0, 10) ?? null,
-      ownershipPercent: bo.ownershipPercent !== null ? Number(bo.ownershipPercent) : null,
-      pepDeclared: bo.pepDeclared,
-    })),
+    particularsProblem: particulars && found.status !== 'COMPLETE' ? storedParticularsProblem(particulars, activeBos) : null,
+    beneficialOwners: activeBos.map((bo, index) => {
+      const indexedExtra = legacyExtras[index]
+      const legacy =
+        bo.address == null &&
+        bo.occupation == null &&
+        bo.ordinal === 0 &&
+        indexedExtra &&
+        (!indexedExtra.legalName ||
+          indexedExtra.legalName.trim().toLowerCase() === bo.legalName.trim().toLowerCase())
+          ? indexedExtra
+          : undefined
+      return {
+        id: bo.id,
+        ordinal: bo.ordinal,
+        legalName: bo.legalName,
+        idType: bo.idType,
+        idNumber: maskIdNumber(bo.idNumberLast4),
+        nationality: bo.nationality,
+        dateOfBirth: bo.dateOfBirth?.toISOString().slice(0, 10) ?? null,
+        address: bo.address ?? legacy?.address ?? null,
+        occupation: bo.occupation ?? legacy?.occupation ?? null,
+        ownershipPercent: bo.ownershipPercent !== null ? Number(bo.ownershipPercent) : null,
+        pepDeclared: bo.pepDeclared,
+      }
+    }),
     riskAssessment: riskAssessment && {
       checklistVersion: riskAssessment.checklistVersion,
       answers: riskAssessment.answers,
@@ -1110,6 +1495,7 @@ export async function caseForAgent(caseId: string, agentId: string) {
       ongoingReview: riskAssessment.ongoingReview,
       hasResSignature: Boolean(riskAssessment.resSignatureDataUrl),
       level: riskAssessment.level,
+      assessmentRevision: riskAssessment.assessmentRevision,
       assessedAt: riskAssessment.assessedAt,
       approvedById: riskAssessment.approvedById,
       approvedBy: approver?.name ?? null,
@@ -1227,49 +1613,70 @@ export async function caseCounts(agentId: string) {
 export const REMINDER_AFTER_HOURS = [24, 48]
 
 export async function sendDueReminders(now = new Date(), limit = 50) {
-  if (!clientChecksEnabled()) return []
+  if (!clientChecksEnabled() || limit <= 0) return []
   const minElapsedMs = REMINDER_AFTER_HOURS[0] * 60 * 60 * 1000
-  const waiting = await db.cddCase.findMany({
-    where: {
-      status: 'WAITING_FOR_CLIENT',
-      particulars: null,
-      client: { email: { not: null } },
-      events: { some: { kind: 'REQUEST_SENT', createdAt: { lte: new Date(now.getTime() - minElapsedMs) } } },
-    },
-    orderBy: { createdAt: 'asc' },
-    take: limit,
-    select: {
-      id: true,
-      agentId: true,
-      agencyId: true,
-      tenancy: { select: { agentId: true } },
-      agency: {
-        select: {
-          members: {
-            where: { status: 'ACTIVE', role: { in: ['OWNER', 'MANAGER'] } },
-            take: 1,
-            select: { stakeholderId: true },
+  const batchSize = Math.max(limit * 2, 100)
+  const dueCases: Array<{
+    id: string
+    agentId: string
+    tenancy: { agentId: string | null } | null
+    agency: { members: Array<{ stakeholderId: string }> } | null
+  }> = []
+  let cursorId: string | undefined
+  while (dueCases.length < limit) {
+    const waiting = await db.cddCase.findMany({
+      where: {
+        status: 'WAITING_FOR_CLIENT',
+        particulars: null,
+        client: { email: { not: null } },
+        AND: [
+          { OR: [{ propertyId: null }, { property: { trashedAt: null } }] },
+          { OR: [{ tenancyId: null }, { tenancy: { property: { trashedAt: null } } }] },
+        ],
+        events: { some: { kind: 'REQUEST_SENT', createdAt: { lte: new Date(now.getTime() - minElapsedMs) } } },
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      take: batchSize,
+      ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+      select: {
+        id: true,
+        agentId: true,
+        agencyId: true,
+        tenancy: { select: { agentId: true } },
+        agency: {
+          select: {
+            members: {
+              where: { status: 'ACTIVE', role: { in: ['OWNER', 'MANAGER'] } },
+              take: 1,
+              select: { stakeholderId: true },
+            },
           },
         },
+        events: {
+          where: { kind: { in: ['REQUEST_SENT', 'PARTICULARS_REJECTED'] } },
+          orderBy: { createdAt: 'desc' },
+          take: 20,
+          select: { kind: true, createdAt: true, detail: true },
+        },
       },
-      events: {
-        where: { kind: { in: ['REQUEST_SENT', 'PARTICULARS_REJECTED'] } },
-        orderBy: { createdAt: 'desc' },
-        take: 20,
-        select: { kind: true, createdAt: true, detail: true },
-      },
-    },
-  })
-  const dueCases = waiting.filter((found) => {
-    // Reminders count from the latest request; a correction starts the count again.
-    const since = found.events.findIndex((event) => event.kind === 'PARTICULARS_REJECTED')
-    const requests = (since < 0 ? found.events : found.events.slice(0, since)).filter((event) => event.kind === 'REQUEST_SENT')
-    if (requests.length === 0) return false
-    const reminders = requests.filter((event) => (event.detail as { reminder?: boolean } | null)?.reminder).length
-    if (reminders >= REMINDER_AFTER_HOURS.length) return false
-    const due = requests[0].createdAt.getTime() + REMINDER_AFTER_HOURS[reminders] * 60 * 60 * 1000
-    return now.getTime() >= due
-  })
+    })
+    if (waiting.length === 0) break
+    cursorId = waiting[waiting.length - 1].id
+    for (const found of waiting) {
+      // Reminders count from the latest request; a correction starts the count again.
+      const since = found.events.findIndex((event) => event.kind === 'PARTICULARS_REJECTED')
+      const requests = (since < 0 ? found.events : found.events.slice(0, since)).filter((event) => event.kind === 'REQUEST_SENT')
+      if (requests.length === 0) continue
+      const reminders = requests.filter((event) => (event.detail as { reminder?: boolean } | null)?.reminder).length
+      if (reminders >= REMINDER_AFTER_HOURS.length) continue
+      const due = requests[0].createdAt.getTime() + REMINDER_AFTER_HOURS[reminders] * 60 * 60 * 1000
+      if (now.getTime() >= due) {
+        dueCases.push(found)
+        if (dueCases.length >= limit) break
+      }
+    }
+    if (waiting.length < batchSize) break
+  }
   const sent: string[] = []
   const concurrency = 4
   let nextIndex = 0

@@ -76,6 +76,8 @@ class CddBeneficialOwner {
     required this.idNumber,
     required this.nationality,
     this.dateOfBirth,
+    this.address,
+    this.occupation,
     this.ownershipPercent,
     this.pepDeclared = false,
   });
@@ -88,6 +90,8 @@ class CddBeneficialOwner {
   final String idNumber;
   final String nationality;
   final String? dateOfBirth;
+  final String? address;
+  final String? occupation;
   final double? ownershipPercent;
   final bool pepDeclared;
 
@@ -99,6 +103,8 @@ class CddBeneficialOwner {
         idNumber: json['idNumber'] as String,
         nationality: json['nationality'] as String,
         dateOfBirth: json['dateOfBirth'] as String?,
+        address: json['address'] as String?,
+        occupation: json['occupation'] as String?,
         ownershipPercent: (json['ownershipPercent'] as num?)?.toDouble(),
         pepDeclared: json['pepDeclared'] as bool? ?? false,
       );
@@ -132,6 +138,7 @@ class CddParticulars {
     this.idSightedAt,
     this.occupation,
     this.actingCapacity = 'SELF',
+    this.onBehalfOfDetails,
   });
 
   final String kind;
@@ -152,6 +159,7 @@ class CddParticulars {
   final DateTime? idSightedAt;
   final String? occupation;
   final String actingCapacity;
+  final Map<String, dynamic>? onBehalfOfDetails;
 
   bool get isEntity => kind == 'ENTITY' || kind == 'COMPANY';
 
@@ -172,6 +180,8 @@ class CddParticulars {
     idSightedAt: DateTime.tryParse(json['idSightedAt'] as String? ?? ''),
     occupation: json['occupation'] as String?,
     actingCapacity: json['actingCapacity'] as String? ?? 'SELF',
+    onBehalfOfDetails: (json['onBehalfOfDetails'] as Map?)
+        ?.cast<String, dynamic>(),
   );
 }
 
@@ -279,6 +289,9 @@ class CddCase {
     this.riskLevel,
     this.riskAssessedAt,
     this.riskAnswers = const {},
+    this.riskRedFlags,
+    this.riskEnhancedDetails,
+    this.riskOngoingReview,
     this.riskQuestions = const [],
     this.completedAt,
     this.contentHash,
@@ -289,6 +302,8 @@ class CddCase {
     this.approvedBy,
     this.renewedFromCaseId,
     this.isHdbExemptHint = false,
+    this.assessmentRevision,
+    this.submissionSeq,
   });
 
   /// What is wrong with the stored particulars under today's rules, if anything.
@@ -304,6 +319,9 @@ class CddCase {
   final String? riskLevel;
   final DateTime? riskAssessedAt;
   final Map<String, Object?> riskAnswers;
+  final Map<String, dynamic>? riskRedFlags;
+  final Map<String, dynamic>? riskEnhancedDetails;
+  final Map<String, dynamic>? riskOngoingReview;
 
   /// The checklist the server asks today, in order.
   final List<CddRiskQuestion> riskQuestions;
@@ -327,6 +345,8 @@ class CddCase {
   final String? approvedBy;
   final String? renewedFromCaseId;
   final bool isHdbExemptHint;
+  final int? assessmentRevision;
+  final int? submissionSeq;
 
   /// Newest screening run per subject (`__PRIMARY__` or beneficial owner id),
   /// preserving order. Mirrors backend `countOpenMatchesAcrossSubjects`.
@@ -341,6 +361,26 @@ class CddCase {
     }
     return latest;
   }
+
+  /// True when the primary subject and every active beneficial owner each have
+  /// a screening run in [latestRunsBySubject].
+  bool get allSubjectsScreened {
+    final covered = <String>{
+      for (final run in latestRunsBySubject)
+        run.beneficialOwnerId ?? '__PRIMARY__',
+    };
+    if (!covered.contains('__PRIMARY__')) return false;
+    for (final bo in beneficialOwners) {
+      if (!covered.contains(bo.id)) return false;
+    }
+    return true;
+  }
+
+  String? get resRecommendation =>
+      riskEnhancedDetails?['resRecommendation'] as String?;
+
+  Map<String, dynamic>? get riskApproval =>
+      (riskEnhancedDetails?['approval'] as Map?)?.cast<String, dynamic>();
 
   List<CddMatch> get openMatches => [
     for (final run in latestRunsBySubject)
@@ -441,6 +481,11 @@ class CddCase {
       riskLevel: risk?['level'] as String?,
       riskAssessedAt: DateTime.tryParse(risk?['assessedAt'] as String? ?? ''),
       riskAnswers: (risk?['answers'] as Map?)?.cast<String, Object?>() ?? const {},
+      riskRedFlags: (risk?['redFlags'] as Map?)?.cast<String, dynamic>(),
+      riskEnhancedDetails: (risk?['enhancedDetails'] as Map?)
+          ?.cast<String, dynamic>(),
+      riskOngoingReview: (risk?['ongoingReview'] as Map?)
+          ?.cast<String, dynamic>(),
       riskQuestions: [
         for (final question in json['riskQuestions'] as List? ?? const [])
           CddRiskQuestion.fromJson((question as Map).cast<String, dynamic>()),
@@ -459,6 +504,10 @@ class CddCase {
       approvedBy: risk?['approvedBy'] as String?,
       renewedFromCaseId: json['renewedFromCaseId'] as String?,
       isHdbExemptHint: json['isHdbExemptHint'] as bool? ?? false,
+      assessmentRevision:
+          ((risk?['assessmentRevision'] ?? json['assessmentRevision']) as num?)
+              ?.toInt(),
+      submissionSeq: (json['submissionSeq'] as num?)?.toInt(),
       canApproveHighRisk: json['canApproveHighRisk'] as bool? ?? false,
       isSoleProprietor: json['isSoleProprietor'] as bool? ?? false,
       id: json['id'] as String,
@@ -651,3 +700,284 @@ class CddCaseList {
   final List<CddCaseSummary> cases;
   final int? freeChecksLeft;
 }
+
+/// Official CEA PMLPFTF Annex A red flag indicator (Form B / Form U5).
+class CddRedFlagIndicator {
+  const CddRedFlagIndicator({
+    required this.code,
+    required this.no,
+    required this.text,
+    required this.ucpText,
+  });
+
+  final String code;
+  final int no;
+  final String text;
+  final String ucpText;
+
+  String labelFor(String partyRelation) =>
+      partyRelation == 'UNREPRESENTED_COUNTERPARTY' ? ucpText : text;
+}
+
+const List<CddRedFlagIndicator> cddRedFlagIndicators = [
+  CddRedFlagIndicator(
+    code: 'rf_1',
+    no: 1,
+    text:
+        'Is the client linked to negative news or crime (e.g. named in crime reports or UN Security Council Resolutions)?',
+    ucpText:
+        'Is the UCP linked to negative news or crime (e.g. named in crime reports or UN Security Council Resolutions)?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_2',
+    no: 2,
+    text:
+        'Has the client provided multiple travel documents or documents from citizenship by investment (CBI) and residency by investment (RBI) programmes countries or FATF-flagged countries?',
+    ucpText:
+        'Has the UCP provided multiple travel documents or documents from citizenship by investment (CBI) and residency by investment (RBI) programmes countries or FATF-flagged countries?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_3',
+    no: 3,
+    text:
+        'Does the client appear to be a shell company refusing to disclose the identity of its BO(s)?',
+    ucpText:
+        'Does the UCP appear to be a shell company refusing to disclose the identity of its BO(s)?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_4',
+    no: 4,
+    text:
+        'Is the client overly concerned about AML/CPF/CFT requirements and due diligence checks?',
+    ucpText:
+        'Is the UCP overly concerned about AML/CFT requirements and due diligence checks?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_5',
+    no: 5,
+    text:
+        'Is the client resistant to providing additional information about BO or source of funds?',
+    ucpText:
+        'Is the UCP resistant to providing additional information about BO or source of funds?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_6',
+    no: 6,
+    text:
+        'Does the client appear hesitant to put their name on property transaction documents?',
+    ucpText:
+        'Does the UCP appear hesitant to put their name on property transaction documents?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_7',
+    no: 7,
+    text:
+        'Is the client using different names on Option to Purchase, closing documents and deposit receipts?',
+    ucpText:
+        'Is the UCP using different names on Option to Purchase, closing documents and deposit receipts?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_8',
+    no: 8,
+    text:
+        'Is the client purchasing property in the name of nominees (excluding spouse/child)?',
+    ucpText:
+        'Is the UCP purchasing property in the name of nominees (excluding spouse/child)?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_9',
+    no: 9,
+    text:
+        'Is the client acting as a proxy and attempting to conceal the identity of a BO?',
+    ucpText:
+        'Is the UCP acting as a proxy and attempting to conceal the identity of a BO?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_10',
+    no: 10,
+    text:
+        'Does the client appear to be structuring the transaction to hide the identity of a BO?',
+    ucpText:
+        'Does the UCP appear to be structuring the transaction to hide the identity of a BO?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_11',
+    no: 11,
+    text:
+        'Has the client inadequately explained last-minute changes to a purchasing party?',
+    ucpText:
+        'Has the UCP inadequately explained last-minute changes to a purchasing party?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_12',
+    no: 12,
+    text:
+        'Has the client used different identification documents/passports for purchases?',
+    ucpText:
+        'Has the UCP used different identification documents/passports for purchases?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_13',
+    no: 13,
+    text:
+        'Has the client provided suspicious addresses (unknown/false/PO box)?',
+    ucpText:
+        'Has the UCP provided suspicious addresses (unknown/false/PO box)?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_14',
+    no: 14,
+    text:
+        'Is the client taking on debt significantly higher than the property value?',
+    ucpText:
+        'Is the UCP taking on debt significantly higher than the property value?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_15',
+    no: 15,
+    text:
+        'Is the client unconcerned about property value, location, or condition?',
+    ucpText:
+        'Is the UCP unconcerned about property value, location, or condition?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_16',
+    no: 16,
+    text:
+        'Is the client purchasing property without inspection or reviewing materials?',
+    ucpText:
+        'Is the UCP purchasing property without inspection or reviewing materials?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_17',
+    no: 17,
+    text:
+        'Is the client purchasing multiple properties quickly without due consideration?',
+    ucpText:
+        'Is the UCP purchasing multiple properties quickly without due consideration?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_18',
+    no: 18,
+    text:
+        'Is the client a new legal entity with large transaction amounts?',
+    ucpText:
+        'Is the UCP a new legal entity with large transaction amounts?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_19',
+    no: 19,
+    text:
+        'Does the client\'s business activity not appear to match the purpose of the transaction?',
+    ucpText:
+        'Does the UCP\'s business activity not match the transaction purpose?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_20',
+    no: 20,
+    text:
+        'Is the client purchasing high-end property without professional assistance?',
+    ucpText:
+        'Is the UCP purchasing high-end property without professional assistance?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_21',
+    no: 21,
+    text: 'Are there cash transactions exceeding S\$20,000?',
+    ucpText: 'Are there cash transactions exceeding S\$20,000?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_22',
+    no: 22,
+    text: 'Is there a substantial cash down payment (>S\$20,000)?',
+    ucpText: 'Is there a substantial cash down payment (>S\$20,000)?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_23',
+    no: 23,
+    text: 'Is the rent paid far in advance (>3 months)?',
+    ucpText: 'Is the rent paid far in advance (>3 months)?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_24',
+    no: 24,
+    text:
+        'Are there unexplained third-party payments or unusual funding sources?',
+    ucpText:
+        'Are there unexplained third-party payments or unusual funding sources?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_25',
+    no: 25,
+    text:
+        'Is the transaction value significantly different from the market value?',
+    ucpText:
+        'Is the transaction value significantly different from market value?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_26',
+    no: 26,
+    text:
+        'Are there successive transactions with unusual price differences?',
+    ucpText:
+        'Are there successive transactions with unusual price differences?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_27',
+    no: 27,
+    text:
+        'Does the transaction involve unnecessarily complex legal structures?',
+    ucpText:
+        'Does the transaction involve unnecessarily complex legal structures?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_28',
+    no: 28,
+    text: 'Is the property purchased without a loan?',
+    ucpText: 'Is the property purchased without a loan?',
+  ),
+  CddRedFlagIndicator(
+    code: 'rf_29',
+    no: 29,
+    text: 'Is there a transfer of property within an unusually short period?',
+    ucpText: 'Is there a transfer of property within an unusually short period?',
+  ),
+];
+
+const List<String> ecddSourceOfFundsOptions = [
+  'Personal Savings',
+  'Employment Income',
+  'Business Income',
+  'Sale of Property',
+  'Investments',
+  'Loan / Financing',
+  'Inheritance / Gift',
+  'Others',
+];
+
+const List<String> ecddSourceOfFundsDocs = [
+  'Bank Statements',
+  'Employment Letter/Pay Slips',
+  'Tax Returns',
+  'Audited Financial Statements',
+  'Sale & Purchase Agreement',
+  'Loan Offer Letter',
+];
+
+const List<String> ecddSourceOfWealthOptions = [
+  'Business Ownership',
+  'Employment Income',
+  'Investments',
+  'Property Portfolio',
+  'Inheritance',
+  'Others',
+];
+
+const List<String> ecddSourceOfWealthDocs = [
+  'Company Financial Statements',
+  'Employment Letter/Pay Slips',
+  'Tax Returns',
+  'Investment Certificates',
+  'Property Ownership Documents',
+  'Others',
+];

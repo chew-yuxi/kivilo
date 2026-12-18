@@ -1,10 +1,14 @@
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kivilo/models/agency.dart';
 import 'package:kivilo/models/cdd.dart';
 import 'package:kivilo/screens/cdd_screen.dart';
+import 'package:kivilo/screens/new_inspection_screen.dart';
 import 'package:kivilo/services/api.dart';
+import 'package:kivilo/services/read_cache.dart';
 import 'package:kivilo/services/report_pdf_file.dart';
 import 'package:kivilo/ui/kivilo_components.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
@@ -86,6 +90,15 @@ class _Api extends Api {
   final inPerson = <Map<String, dynamic>>[];
 
   int? freeChecksLeft;
+  String? workspacePref;
+  List<AgencySummary> activeAgencies = const [];
+
+  @override
+  Future<String?> workspacePreference() async => workspacePref;
+
+  @override
+  Future<AgencyIndex> agencies() async =>
+      AgencyIndex(agencies: activeAgencies, invitations: const []);
 
   @override
   Future<CddCaseList> cddCases() async => CddCaseList(freeChecksLeft: freeChecksLeft, cases: [
@@ -112,8 +125,15 @@ class _Api extends Api {
     String? tenancyId,
     String? agencyId,
     String? renewedFromCaseId,
+    bool personal = false,
   }) async {
-    started.add({'name': clientName, 'email': clientEmail, 'role': clientRole});
+    started.add({
+      'name': clientName,
+      'email': clientEmail,
+      'role': clientRole,
+      'agencyId': ?agencyId,
+      if (personal && agencyId == null && tenancyId == null) 'personal': true,
+    });
     return 'case-1';
   }
 
@@ -124,6 +144,7 @@ class _Api extends Api {
   }
 
   final risks = <Map<String, bool>>[];
+  final fullRiskPayloads = <Map<String, Object?>>[];
   int records = 0;
 
   @override
@@ -155,8 +176,24 @@ class _Api extends Api {
   }
 
   @override
-  Future<void> assessRisk(String id, Map<String, bool> answers, {String? sourceOfFunds}) async {
+  Future<void> assessRisk(
+    String id,
+    Map<String, bool> answers, {
+    String? sourceOfFunds,
+    Map<String, dynamic>? redFlags,
+    Map<String, dynamic>? enhancedDetails,
+    Map<String, dynamic>? ongoingReview,
+    String? resSignatureDataUrl,
+  }) async {
     risks.add(answers);
+    fullRiskPayloads.add({
+      'answers': answers,
+      'sourceOfFunds': sourceOfFunds,
+      'redFlags': redFlags,
+      'enhancedDetails': enhancedDetails,
+      'ongoingReview': ongoingReview,
+      'resSignatureDataUrl': resSignatureDataUrl,
+    });
     json = _case(status: 'NEEDS_REVIEW', submitted: true, decision: 'NOT_A_MATCH', idSighted: true, risk: 'STANDARD');
   }
 
@@ -166,7 +203,18 @@ class _Api extends Api {
     json = _case(status: 'COMPLETE', submitted: true, decision: 'NOT_A_MATCH', idSighted: true, risk: 'STANDARD');
   }
 
-  final approvals = <({String id, String? designation, String? reason})>[];
+  final approvals =
+      <
+        ({
+          String id,
+          bool approved,
+          bool alignsWithResRecommendation,
+          String? designation,
+          String? reason,
+          int? expectedAssessmentRevision,
+          int? expectedSubmissionSeq,
+        })
+      >[];
 
   @override
   Future<Map<String, dynamic>> approveCddCase(
@@ -175,12 +223,37 @@ class _Api extends Api {
     String? designation,
     bool alignsWithResRecommendation = true,
     String? reason,
+    int? expectedAssessmentRevision,
+    int? expectedSubmissionSeq,
   }) async {
-    approvals.add((id: id, designation: designation, reason: reason));
+    approvals.add((
+      id: id,
+      approved: approved,
+      alignsWithResRecommendation: alignsWithResRecommendation,
+      designation: designation,
+      reason: reason,
+      expectedAssessmentRevision: expectedAssessmentRevision,
+      expectedSubmissionSeq: expectedSubmissionSeq,
+    ));
     final risk = (json['riskAssessment'] as Map?)?.cast<String, dynamic>();
     if (risk != null) {
-      risk['approvedAt'] = '2026-10-31T04:00:00.000Z';
-      risk['approvedBy'] = 'Agency Owner';
+      if (approved) {
+        risk['approvedAt'] = '2026-10-31T04:00:00.000Z';
+        risk['approvedBy'] = 'Agency Owner';
+      } else {
+        risk['approvedAt'] = null;
+        risk['approvedBy'] = null;
+      }
+      final enhanced = Map<String, dynamic>.from(
+        (risk['enhancedDetails'] as Map?)?.cast<String, dynamic>() ?? const {},
+      );
+      enhanced['approval'] = {
+        'approved': approved,
+        'alignsWithResRecommendation': alignsWithResRecommendation,
+        'designation': designation,
+        'reason': reason,
+      };
+      risk['enhancedDetails'] = enhanced;
     }
     return {'approved': approved};
   }
@@ -219,7 +292,12 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Client’s email'), 'wei@example.com');
     await _tap(tester, find.widgetWithText(FilledButton, 'Start'));
 
-    expect(api.started.single, {'name': 'Wei Ling', 'email': 'wei@example.com', 'role': 'TENANT'});
+    expect(api.started.single, {
+      'name': 'Wei Ling',
+      'email': 'wei@example.com',
+      'role': 'TENANT',
+      'personal': true,
+    });
     expect(find.byType(CddCaseScreen), findsOneWidget);
     expect(find.text('Email the form'), findsOneWidget);
     expect(find.text('Share the link'), findsOneWidget);
@@ -759,6 +837,626 @@ void main() {
       expect(find.text('Approved on'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'Start a deal sends active team agencyId by default and omits it when Personal is explicitly selected',
+    (tester) async {
+      final api = _Api(_case())
+        ..workspacePref = 'agency-team-1'
+        ..activeAgencies = const [
+          AgencySummary(
+            id: 'agency-team-1',
+            name: 'Cairnhill Realty',
+            role: 'AGENT',
+            memberCount: 5,
+          ),
+        ];
+      await _show(tester, CddListScreen(api: api));
+      await _tap(tester, find.text('Start a deal'));
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Client’s name'),
+        'Lim Mei',
+      );
+      await _tap(tester, find.widgetWithText(FilledButton, 'Start'));
+
+      expect(api.started.single['agencyId'], 'agency-team-1');
+      expect(api.started.single.containsKey('personal'), isFalse);
+
+      // Explicit personal workspace sends personal: true (bool) and no agencyId.
+      final personalApi = _Api(_case())
+        ..workspacePref = 'agency-team-1'
+        ..activeAgencies = const [
+          AgencySummary(
+            id: 'agency-team-1',
+            name: 'Cairnhill Realty',
+            role: 'AGENT',
+            memberCount: 5,
+          ),
+        ];
+      await tester.pumpWidget(const SizedBox());
+      await _show(tester, CddListScreen(api: personalApi, personal: true));
+      await _tap(tester, find.text('Start a deal'));
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Client’s name'),
+        'Tan Ah Kow',
+      );
+      await _tap(tester, find.widgetWithText(FilledButton, 'Start'));
+
+      expect(personalApi.started.single.containsKey('agencyId'), isFalse);
+      expect(personalApi.started.single['personal'], isTrue);
+
+      // Switching Team dropdown from a team to Personal also sends personal: true and no agencyId.
+      final switchedApi = _Api(_case())
+        ..workspacePref = 'agency-team-1'
+        ..activeAgencies = const [
+          AgencySummary(
+            id: 'agency-team-1',
+            name: 'Cairnhill Realty',
+            role: 'AGENT',
+            memberCount: 5,
+          ),
+        ];
+      await tester.pumpWidget(const SizedBox());
+      await _show(tester, CddListScreen(api: switchedApi));
+      await _tap(tester, find.text('Start a deal'));
+      await _tap(tester, find.text('Cairnhill Realty'));
+      await _tap(tester, find.text('Personal'));
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Client’s name'),
+        'Lee Siew Lan',
+      );
+      await _tap(tester, find.widgetWithText(FilledButton, 'Start'));
+
+      expect(switchedApi.started.single.containsKey('agencyId'), isFalse);
+      expect(switchedApi.started.single['personal'], isTrue);
+    },
+  );
+
+  testWidgets(
+    'CddRiskScreen supports 1-tap Mark all 29 No, red-flag Higher Risk + Form C/U6 ECDD + Form D ongoing review, and BO PEP lock',
+    (tester) async {
+      // 1. Mark all 29 indicators: No sends all 29 rf_1..rf_29 = false.
+      final standardJson = _case(
+        status: 'NEEDS_REVIEW',
+        submitted: true,
+        decision: 'NOT_A_MATCH',
+        idSighted: true,
+      );
+      final api1 = _Api(standardJson);
+      await _show(
+        tester,
+        CddRiskScreen(item: CddCase.fromJson(standardJson), api: api1),
+      );
+      for (final no in find.text('No').evaluate().toList()) {
+        await tester.tap(find.byWidget(no.widget));
+      }
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Mark all 29 indicators: No'));
+      expect(find.text('All 29 indicators reviewed: none flagged.'), findsOneWidget);
+      await _tap(tester, find.widgetWithText(FilledButton, 'Save assessment'));
+
+      final rf1 = api1.fullRiskPayloads.single['redFlags'] as Map<String, dynamic>;
+      final indicators1 = rf1['indicators'] as Map<String, bool>;
+      expect(indicators1.length, 29);
+      expect(indicators1.values.every((v) => v == false), isTrue);
+
+      // 2. UCP renewal case with BO pepDeclared locks PEP to Yes, expands 29 UCP red flags,
+      // toggles a red flag to Yes, fills Form U6 ECDD + Form D ongoing review, and submits.
+      final ucpRenewalJson = _case(
+        status: 'NEEDS_REVIEW',
+        submitted: true,
+        decision: 'NOT_A_MATCH',
+        idSighted: true,
+      );
+      ucpRenewalJson['partyRelation'] = 'UNREPRESENTED_COUNTERPARTY';
+      ucpRenewalJson['renewedFromCaseId'] = 'prior-case-1';
+      ucpRenewalJson['beneficialOwners'] = [
+        {
+          'id': 'bo-pep',
+          'legalName': 'Tan BO',
+          'idType': 'NRIC',
+          'idNumber': '*****111A',
+          'nationality': 'Singapore',
+          'pepDeclared': true,
+        },
+      ];
+      final api2 = _Api(ucpRenewalJson);
+      await tester.pumpWidget(const SizedBox());
+      await _show(
+        tester,
+        CddRiskScreen(item: CddCase.fromJson(ucpRenewalJson), api: api2),
+      );
+
+      final pepControl = tester
+          .widgetList<KiviloSegmentedControl<bool>>(
+            find.byType(KiviloSegmentedControl<bool>),
+          )
+          .first;
+      expect(pepControl.value, isTrue);
+      expect(pepControl.onChanged, isNull);
+      expect(
+        find.text('Locked to Yes because a beneficial owner declared a PEP status.'),
+        findsOneWidget,
+      );
+
+      // Answer second core question No (index 1, after locked PEP question).
+      await _tap(tester, find.text('No').at(1));
+
+      // Expand 29 indicators and verify UCP wording + trigger rf_1 = Yes.
+      await _tap(tester, find.text('Review all 29 indicators'));
+      expect(find.textContaining('Is the UCP linked to negative news'), findsOneWidget);
+      final rfYesChip = find.widgetWithText(ChoiceChip, 'Yes').first;
+      await _tap(tester, rfYesChip);
+      // Collapse 29 indicators so STR toggle, Form U6, and Form D are immediately visible.
+      await _tap(tester, find.text('Hide 29 indicators'));
+      expect(find.text('STR considered'), findsOneWidget);
+      expect(find.text('Reasons for risk conclusion'), findsOneWidget);
+      await _tap(tester, find.text('STR considered'));
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Reasons for risk conclusion'),
+        'Verified media report is unrelated namesake',
+      );
+
+      // Form U6 ECDD fields
+      await tester.scrollUntilVisible(
+        find.text('Form U6: Enhanced due diligence'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Form U6: Enhanced due diligence'), findsOneWidget);
+      await _tap(tester, find.text('Investment'));
+      await _tap(tester, find.widgetWithText(FilterChip, 'Personal Savings'));
+      await _tap(tester, find.widgetWithText(FilterChip, 'Bank Statements'));
+      await _tap(tester, find.widgetWithText(FilterChip, 'Business Ownership'));
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Estimated net worth (S\$)'),
+        '2500000',
+      );
+      await _tap(
+        tester,
+        find.widgetWithText(FilterChip, 'Company Financial Statements'),
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Basis for higher-risk rating'),
+        'BO declared PEP status',
+      );
+      await _tap(tester, find.text('Not recommended to proceed'));
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Reasons for recommendation'),
+        'Pending additional wealth verification',
+      );
+
+      // Form D Ongoing Due Diligence fields
+      await tester.scrollUntilVisible(
+        find.text('Form D: Ongoing due diligence'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Form D: Ongoing due diligence'), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Nature of relationship'),
+        '2-year lease renewal',
+      );
+      await _tap(tester, find.text('Updates required'));
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Follow-up details'),
+        'Collect renewed passport copy',
+      );
+
+      await _tap(tester, find.widgetWithText(FilledButton, 'Save assessment'));
+
+      final payload = api2.fullRiskPayloads.single;
+      final redFlags = payload['redFlags'] as Map<String, dynamic>;
+      expect((redFlags['indicators'] as Map)['rf_1'], isTrue);
+      expect(redFlags['strConsidered'], isTrue);
+      expect(
+        redFlags['riskConclusion'],
+        'Verified media report is unrelated namesake',
+      );
+      final enhanced = payload['enhancedDetails'] as Map<String, dynamic>;
+      expect(enhanced['transactionPurpose'], 'INVESTMENT');
+      expect(enhanced['sourceOfFundsCategories'], ['Personal Savings']);
+      expect(enhanced['sourceOfFundsDocuments'], ['Bank Statements']);
+      expect(enhanced['sourceOfWealthCategories'], ['Business Ownership']);
+      expect(enhanced['estimatedNetWorth'], '2500000');
+      expect(enhanced['sourceOfWealthDocuments'], ['Company Financial Statements']);
+      expect(enhanced['highRiskBasis'], 'BO declared PEP status');
+      expect(enhanced['resRecommendation'], 'NOT_RECOMMENDED');
+      expect(
+        enhanced['resRecommendationReason'],
+        'Pending additional wealth verification',
+      );
+      final ongoing = payload['ongoingReview'] as Map<String, dynamic>;
+      expect(ongoing['natureOfRelationship'], '2-year lease renewal');
+      expect(ongoing['resFollowUpAction'], 'UPDATES_REQUIRED');
+      expect(ongoing['resFollowUpDetails'], 'Collect renewed passport copy');
+    },
+  );
+
+  testWidgets(
+    'Higher-risk approval drawer honors RES recommendation, allows declining, and requires reason on disagreement',
+    (tester) async {
+      final json = _case(
+        status: 'NEEDS_REVIEW',
+        submitted: true,
+        decision: 'NOT_A_MATCH',
+        idSighted: true,
+        risk: 'HIGHER',
+      );
+      json['canApproveHighRisk'] = true;
+      json['isSoleProprietor'] = false;
+      final risk = Map<String, dynamic>.from(json['riskAssessment'] as Map);
+      risk['enhancedDetails'] = {
+        'resRecommendation': 'NOT_RECOMMENDED',
+        'resRecommendationReason': 'Incomplete wealth documents',
+      };
+      json['riskAssessment'] = risk;
+
+      final api = _Api(json);
+      await _show(tester, CddCaseScreen(id: 'case-1', api: api));
+      await _tap(
+        tester,
+        find.widgetWithText(FilledButton, 'Approve higher-risk case'),
+      );
+
+      expect(
+        find.text('RES recommendation: Not recommended to proceed'),
+        findsOneWidget,
+      );
+      expect(find.text('Incomplete wealth documents'), findsOneWidget);
+      // Approving against NOT_RECOMMENDED disagrees with RES -> requires reason!
+      expect(
+        find.textContaining('differs from the RES recommendation'),
+        findsOneWidget,
+      );
+      final approveBtn = find.widgetWithText(FilledButton, 'Approve');
+      expect(tester.widget<FilledButton>(approveBtn).onPressed, isNull);
+
+      // Switch to Do not approve -> still requires reason, alignsWithResRecommendation = true.
+      await _tap(tester, find.text('Do not approve'));
+      final declineBtn = find.widgetWithText(FilledButton, 'Do not approve');
+      expect(tester.widget<FilledButton>(declineBtn).onPressed, isNull);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Reason (required)'),
+        'Declined pending audited statements',
+      );
+      await tester.pumpAndSettle();
+      await _tap(tester, declineBtn);
+
+      expect(api.approvals.single.approved, isFalse);
+      expect(api.approvals.single.alignsWithResRecommendation, isTrue);
+      expect(
+        api.approvals.single.reason,
+        'Declined pending audited statements',
+      );
+      expect(
+        find.text('Higher risk: not approved to proceed'),
+        findsOneWidget,
+      );
+      expect(find.text('Complete due diligence'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'CddCase verifies all subjects screened, shows Confirmed PEP alongside ruled-out matches, and renders entity/BO/on-behalf particulars',
+    (tester) async {
+      final json = _case(
+        status: 'NEEDS_REVIEW',
+        submitted: true,
+        decision: 'NOT_A_MATCH',
+        idSighted: true,
+      );
+      final p = Map<String, dynamic>.from(json['particulars'] as Map);
+      p['kind'] = 'ENTITY';
+      p['actingCapacity'] = 'ON_BEHALF_OF_ENTITY';
+      p['onBehalfOfDetails'] = {
+        'entityName': 'Parent Holdings Pte Ltd',
+        'authorised': true,
+      };
+      p['entityDetails'] = {
+        'entityName': 'Acme Pte Ltd',
+        'registeredAddress': '10 Marina Blvd',
+        'countryOfIncorporation': 'Singapore',
+        'entityType': 'COMPANY',
+        'telephone': '+65 6123 4567',
+        'email': 'corp@acme.sg',
+        'beneficialOwnerExtras': [
+          {
+            'legalName': 'BO One',
+            'address': '12 Orchard Rd #05-01',
+            'occupation': 'Managing Director',
+          },
+        ],
+      };
+      json['particulars'] = p;
+      json['beneficialOwners'] = [
+        {
+          'id': 'bo-1',
+          'legalName': 'BO One',
+          'idType': 'NRIC',
+          'idNumber': '*****111A',
+          'nationality': 'Singapore',
+          'pepDeclared': false,
+        },
+        {
+          'id': 'bo-2',
+          'legalName': 'BO Two',
+          'idType': 'NRIC',
+          'idNumber': '*****222B',
+          'nationality': 'Singapore',
+          'pepDeclared': false,
+        },
+      ];
+      // Only primary + bo-1 have runs; bo-2 is missing -> allSubjectsScreened must be false!
+      json['screeningRuns'] = [
+        {
+          'ranAt': '2026-10-30T07:00:00.000Z',
+          'beneficialOwnerId': null,
+          'listVersions': [
+            {'source': 'UN', 'publishedAt': '2026-10-28T00:00:00.000Z'},
+          ],
+          'candidates': [
+            {
+              'id': 'm-ruled',
+              'source': 'UN',
+              'reference': 'UN.1',
+              'matchedName': 'OTHER',
+              'score': 0.85,
+              'details': const {},
+              'decision': 'NOT_A_MATCH',
+              'reason': 'Different DOB',
+            },
+          ],
+        },
+        {
+          'ranAt': '2026-10-30T07:01:00.000Z',
+          'beneficialOwnerId': 'bo-1',
+          'listVersions': [
+            {'source': 'PEP', 'publishedAt': null},
+          ],
+          'candidates': [
+            {
+              'id': 'm-pep',
+              'source': 'PEP',
+              'reference': 'PEP.1',
+              'matchedName': 'BO ONE',
+              'score': 0.99,
+              'details': const {},
+              'decision': 'CONFIRMED_MATCH',
+              'reason': 'Confirmed MP',
+            },
+          ],
+        },
+      ];
+
+      final incomplete = CddCase.fromJson(json);
+      expect(incomplete.allSubjectsScreened, isFalse);
+
+      final api = _Api(json);
+      await _show(tester, CddCaseScreen(id: 'case-1', api: api));
+      expect(
+        find.text('Screening incomplete. Screen the remaining subjects now'),
+        findsOneWidget,
+      );
+      expect(find.text('Screen now'), findsOneWidget);
+
+      // Scroll to particulars and verify entity phone/email, on-behalf principal, and BO address/occupation.
+      await tester.scrollUntilVisible(
+        find.text('+65 6123 4567'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('+65 6123 4567'), findsOneWidget);
+      expect(find.text('corp@acme.sg'), findsOneWidget);
+      expect(find.text('Parent Holdings Pte Ltd'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('12 Orchard Rd #05-01'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('12 Orchard Rd #05-01'), findsOneWidget);
+      expect(find.text('Managing Director'), findsOneWidget);
+
+      // Add bo-2 run -> now allSubjectsScreened is true, and status shows BOTH Confirmed PEP and 1 ruled out!
+      (json['screeningRuns'] as List).add({
+        'ranAt': '2026-10-30T07:02:00.000Z',
+        'beneficialOwnerId': 'bo-2',
+        'listVersions': [
+          {'source': 'UN', 'publishedAt': '2026-10-28T00:00:00.000Z'},
+        ],
+        'candidates': const [],
+      });
+      final completeScreen = CddCase.fromJson(json);
+      expect(completeScreen.allSubjectsScreened, isTrue);
+      await tester.pumpWidget(const SizedBox());
+      await _show(tester, CddCaseScreen(id: 'case-1', api: _Api(json)));
+      expect(
+        find.text('Confirmed PEP, 1 possible match ruled out, UN 2026-10-28, PEP check'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'Higher-risk approval passes expectedAssessmentRevision and expectedSubmissionSeq when present',
+    (tester) async {
+      final json = _case(
+        status: 'NEEDS_REVIEW',
+        submitted: true,
+        decision: 'NOT_A_MATCH',
+        idSighted: true,
+        risk: 'HIGHER',
+      );
+      json['canApproveHighRisk'] = true;
+      json['isSoleProprietor'] = false;
+      json['submissionSeq'] = 2;
+      final risk = Map<String, dynamic>.from(json['riskAssessment'] as Map);
+      risk['assessmentRevision'] = 3;
+      json['riskAssessment'] = risk;
+
+      final parsed = CddCase.fromJson(json);
+      expect(parsed.assessmentRevision, 3);
+      expect(parsed.submissionSeq, 2);
+
+      final api = _Api(json);
+      await _show(tester, CddCaseScreen(id: 'case-1', api: api));
+      await _tap(
+        tester,
+        find.widgetWithText(FilledButton, 'Approve higher-risk case'),
+      );
+      await _tap(tester, find.widgetWithText(FilledButton, 'Approve'));
+
+      expect(api.approvals.single.expectedAssessmentRevision, 3);
+      expect(api.approvals.single.expectedSubmissionSeq, 2);
+    },
+  );
+
+  test('Api.startDeal and Api.approveCddCase serialize strict wire payloads', () async {
+    final sent = <({String path, Map<String, dynamic> data})>[];
+    final dio = Dio(BaseOptions(baseUrl: 'https://api.example'));
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          sent.add((
+            path: options.path,
+            data: Map<String, dynamic>.from(options.data as Map),
+          ));
+          handler.resolve(
+            Response<Map<String, dynamic>>(
+              requestOptions: options,
+              statusCode: 200,
+              data: {'id': 'case-wire-1', 'approved': true},
+            ),
+          );
+        },
+      ),
+    );
+    final api = Api(dio: dio, attachAuth: false);
+
+    // 1. Personal standalone deal sends boolean personal: true and no agencyId.
+    await api.startDeal(
+      clientName: 'Tan Wei Ming',
+      clientRole: 'LANDLORD',
+      personal: true,
+    );
+    expect(sent.last.path, '/api/v1/cdd');
+    expect(sent.last.data['personal'], isTrue);
+    expect(sent.last.data['personal'], isA<bool>());
+    expect(sent.last.data.containsKey('agencyId'), isFalse);
+
+    // 2. Tenancy-linked deal omits personal even if true is passed.
+    await api.startDeal(
+      clientName: 'Tan Wei Ming',
+      clientRole: 'LANDLORD',
+      tenancyId: 'tenancy-1',
+      personal: true,
+    );
+    expect(sent.last.data.containsKey('personal'), isFalse);
+    expect(sent.last.data['tenancyId'], 'tenancy-1');
+
+    // 3. approveCddCase sends expectedAssessmentRevision and expectedSubmissionSeq when non-null.
+    await api.approveCddCase(
+      'case-wire-1',
+      approved: true,
+      expectedAssessmentRevision: 4,
+      expectedSubmissionSeq: 2,
+    );
+    expect(sent.last.path, '/api/v1/cdd/case-wire-1/approve');
+    expect(sent.last.data['expectedAssessmentRevision'], 4);
+    expect(sent.last.data['expectedSubmissionSeq'], 2);
+
+    // 4. approveCddCase omits them when null.
+    await api.approveCddCase('case-wire-1', approved: true);
+    expect(sent.last.data.containsKey('expectedAssessmentRevision'), isFalse);
+    expect(sent.last.data.containsKey('expectedSubmissionSeq'), isFalse);
+  });
+
+  testWidgets(
+    'NewInspectionScreen sends explicit representedRole and counterpartyUnrepresented when verifyParties is enabled',
+    (tester) async {
+      final api = _CheckInApi();
+      await _show(
+        tester,
+        NewInspectionScreen(
+          api: api,
+          cache: _NoDraftCache(),
+          offerVerification: true,
+        ),
+      );
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Address (required)'),
+        '10 Marina Blvd',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Postal code (required)'),
+        '018983',
+      );
+      final furnished = find.text('Fully furnished');
+      await tester.ensureVisible(furnished);
+      await tester.pumpAndSettle();
+      await tester.tap(furnished);
+      await tester.pumpAndSettle();
+
+      final landlord = find.widgetWithText(TextFormField, 'Landlord name (required)');
+      await tester.ensureVisible(landlord);
+      await tester.pumpAndSettle();
+      await tester.enterText(landlord, 'Lim Landlord');
+
+      final tenant = find.widgetWithText(TextFormField, 'Tenant name (required)');
+      await tester.ensureVisible(tenant);
+      await tester.pumpAndSettle();
+      await tester.enterText(tenant, 'Tan Tenant');
+
+      final repHeading = find.text('Who do you represent?');
+      await tester.ensureVisible(repHeading);
+      await tester.pumpAndSettle();
+      expect(repHeading, findsOneWidget);
+      expect(
+        find.text('Tenant is unrepresented (verify them too)'),
+        findsOneWidget,
+      );
+
+      // Switch representation to Tenant and uncheck unrepresented counterparty.
+      await _tap(tester, find.text('Tenant'));
+      expect(
+        find.text('Landlord is unrepresented (verify them too)'),
+        findsOneWidget,
+      );
+      await _tap(
+        tester,
+        find.text('Landlord is unrepresented (verify them too)'),
+      );
+
+      await _tap(tester, find.text('Create check-in'));
+
+      expect(api.created.single['verifyParties'], isTrue);
+      expect(api.created.single['representedRole'], 'TENANT');
+      expect(api.created.single['counterpartyUnrepresented'], isFalse);
+    },
+  );
+}
+
+class _CheckInApi extends Api {
+  _CheckInApi() : super(attachAuth: false);
+  final created = <Map<String, dynamic>>[];
+
+  @override
+  Future<String> createInspection(Map<String, dynamic> body) async {
+    created.add(body);
+    return 'insp-1';
+  }
+}
+
+class _NoDraftCache extends ReadCache {
+  @override
+  Future<Object?> read(String key) async => null;
+
+  @override
+  Future<bool> write(String key, Object? value) async => true;
+
+  @override
+  Future<void> remove(String key) async {}
 }
 
 class _PdfFile extends ReportPdfFile {

@@ -119,6 +119,129 @@ String normalizeCeaEvidenceFileName(String rawName, String mimeType) {
   return '$base$expectedExt';
 }
 
+final _validMoneyGroupingRe = RegExp(
+  r'^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?$',
+);
+
+/// Strips leading SGD/S$/$ prefix and valid thousands-grouped commas from numeric
+/// amount inputs. Malformed commas (such as `1,50`) are preserved so validation
+/// rejects them instead of silently changing the value.
+String stripSgdCurrencyPrefix(String raw) {
+  final withoutPrefix = raw
+      .trim()
+      .replaceFirst(RegExp(r'^(?:S\$|SGD|\$)\s*', caseSensitive: false), '')
+      .trim();
+  if (!_validMoneyGroupingRe.hasMatch(withoutPrefix)) {
+    return withoutPrefix;
+  }
+  return withoutPrefix.replaceAll(',', '');
+}
+
+/// Converts a positive SGD amount (including cents) into official English words
+/// for Form 7 Clause 5 expected rental.
+String sgdAmountToWords(String raw) {
+  final cleaned = stripSgdCurrencyPrefix(raw);
+  if (cleaned.isEmpty || !RegExp(r'^\d{1,6}(\.\d{1,2})?$').hasMatch(cleaned)) {
+    return '';
+  }
+  final parsed = double.tryParse(cleaned);
+  if (parsed == null || parsed <= 0 || parsed >= 1000000) return '';
+  final totalCents = (parsed * 100).round();
+  final whole = totalCents ~/ 100;
+  final cents = totalCents % 100;
+  const ones = [
+    '',
+    'One',
+    'Two',
+    'Three',
+    'Four',
+    'Five',
+    'Six',
+    'Seven',
+    'Eight',
+    'Nine',
+    'Ten',
+    'Eleven',
+    'Twelve',
+    'Thirteen',
+    'Fourteen',
+    'Fifteen',
+    'Sixteen',
+    'Seventeen',
+    'Eighteen',
+    'Nineteen',
+  ];
+  const tens = [
+    '',
+    '',
+    'Twenty',
+    'Thirty',
+    'Forty',
+    'Fifty',
+    'Sixty',
+    'Seventy',
+    'Eighty',
+    'Ninety',
+  ];
+  String chunkToWords(int n) {
+    final out = <String>[];
+    var rem = n;
+    if (rem >= 100) {
+      out.add('${ones[rem ~/ 100]} Hundred');
+      rem %= 100;
+    }
+    if (rem >= 20) {
+      out.add(tens[rem ~/ 10]);
+      if (rem % 10 > 0) out.add(ones[rem % 10]);
+    } else if (rem > 0) {
+      out.add(ones[rem]);
+    }
+    return out.join(' ');
+  }
+
+  final wholeParts = <String>[];
+  final thousands = whole ~/ 1000;
+  final remainder = whole % 1000;
+  if (thousands > 0) wholeParts.add('${chunkToWords(thousands)} Thousand');
+  if (remainder > 0) wholeParts.add(chunkToWords(remainder));
+  final wholeWords = wholeParts.join(' ');
+  if (cents == 0) {
+    return wholeWords.isEmpty ? '' : '$wholeWords Only';
+  }
+  final centsWords = chunkToWords(cents);
+  if (wholeWords.isEmpty) {
+    return 'Cents $centsWords Only';
+  }
+  return '$wholeWords and Cents $centsWords Only';
+}
+
+String _defaultCeaInitials(String name) {
+  final parts = name
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty)
+      .toList();
+  if (parts.isEmpty) return 'NA';
+  if (parts.length == 1) {
+    final first = parts.first;
+    return first.substring(0, first.length < 2 ? first.length : 2).toUpperCase();
+  }
+  return parts.take(4).map((p) => p[0]).join().toUpperCase();
+}
+
+String _singaporeTodayIso() {
+  final sgt = DateTime.now().toUtc().add(const Duration(hours: 8));
+  return formatCeaIsoDate(DateTime.utc(sgt.year, sgt.month, sgt.day));
+}
+
+String _verificationPortalLabel(String? portal) => switch (portal) {
+  'ICA_NRIC' => 'ICA (NRIC)',
+  'ICA_PHYSICAL_LTP' => 'ICA (Physical LTP)',
+  'FILESG_DIGITAL_LTP' => 'FileSG (Digital LTP)',
+  'MOM_SGWORKPASS' => 'MOM SGWorkPass',
+  _ => '',
+};
+
 ButtonStyle _tonalButtonStyle(BuildContext context, {bool onCard = true}) {
   final kivilo = context.kivilo;
   return FilledButton.styleFrom(
@@ -1156,6 +1279,11 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
 
   CeaAgencyAgreement? _agreement;
   String? _originalRole;
+  String? _originalSalespersonName;
+  String? _existingSalespersonIdMasked;
+  late String _savedAdditionalTerms;
+  String? _savedAdditionalTermsDate;
+  bool _rentalWordsEditedManually = false;
   late String _formCode;
   late bool _isRenewalAgreement;
   late DateTime _agreementDate;
@@ -1177,6 +1305,7 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
   late String _commissionMode;
   late final TextEditingController _fixedAmount;
   late final TextEditingController _rentEquivalent;
+  late final TextEditingController _leaseRecord;
   late bool _gstPayable;
   late String _gstTreatment;
   late bool _renewalCommissionPayable;
@@ -1227,6 +1356,75 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
     return original != null && original.isNotEmpty && original == current;
   }
 
+  bool get _canReuseSalespersonId {
+    final masked = _existingSalespersonIdMasked;
+    if (masked == null || masked.isEmpty) return false;
+    final original = _originalSalespersonName?.trim().toLowerCase();
+    final current = _spName.text.trim().toLowerCase();
+    return original != null && original.isNotEmpty && original == current;
+  }
+
+  String? _idNumberError(String? value, {required bool canReuse}) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty && canReuse) return null;
+    if (trimmed.length < 4) {
+      return 'Enter at least 4 characters';
+    }
+    final alnumCount = RegExp(r'[A-Za-z0-9]').allMatches(trimmed).length;
+    if (alnumCount < 4) {
+      return 'Enter at least 4 letters or digits';
+    }
+    return null;
+  }
+
+  String? _positiveAmountError(String? value, String emptyMessage) {
+    final cleaned = stripSgdCurrencyPrefix(value ?? '');
+    if (cleaned.isEmpty) return emptyMessage;
+    if (!RegExp(r'^\d{1,9}(\.\d{1,2})?$').hasMatch(cleaned)) {
+      return 'Enter a valid positive SGD amount';
+    }
+    final parsed = double.tryParse(cleaned);
+    if (parsed == null || parsed <= 0) {
+      return 'Amount must be greater than zero';
+    }
+    return null;
+  }
+
+  bool _hasDuplicateClientEmail(int index, String normalizedEmail) {
+    if (normalizedEmail.isEmpty) return false;
+    for (var j = 0; j < _clients.length; j++) {
+      if (j == index) continue;
+      if (_clients[j].email.text.trim().toLowerCase() == normalizedEmail) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  String? _validateClientEmail(int index, String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(trimmed)) {
+      return 'Enter a valid email address';
+    }
+    if (_hasDuplicateClientEmail(index, trimmed.toLowerCase())) {
+      return 'Each client must have a different email address';
+    }
+    return null;
+  }
+
+  String? _duplicateClientEmailMessage() {
+    final seen = <String>{};
+    for (final client in _clients) {
+      final email = client.email.text.trim().toLowerCase();
+      if (email.isEmpty) continue;
+      if (!seen.add(email)) {
+        return 'Each client must have a different email address.';
+      }
+    }
+    return null;
+  }
+
   DateTime get _effectiveCommencement =>
       _commencementOnAgreementDate ? _agreementDate : _commencementDate;
 
@@ -1238,6 +1436,10 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
     final existing = widget.existing;
     _agreement = existing;
     _originalRole = existing?.clientRole;
+    _originalSalespersonName = existing?.payload.salesperson.name;
+    _existingSalespersonIdMasked = existing?.payload.salesperson.idNumberMasked;
+    _savedAdditionalTerms = (existing?.payload.additionalTerms ?? '').trim();
+    _savedAdditionalTermsDate = existing?.payload.additionalTermsDate;
     final now = DateTime.now();
     final today = DateTime.utc(now.year, now.month, now.day);
 
@@ -1280,9 +1482,9 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
     _expectedRentalNumeric = TextEditingController(
       text: existing?.payload.expectedRental?.amountNumeric ?? defaultMonthlyRent,
     );
-    _expectedRentalWords = TextEditingController(
-      text: existing?.payload.expectedRental?.amountWords ?? '',
-    );
+    final initialWords = existing?.payload.expectedRental?.amountWords ?? '';
+    _rentalWordsEditedManually = initialWords.trim().isNotEmpty;
+    _expectedRentalWords = TextEditingController(text: initialWords);
     _expectedRentalPeriod = TextEditingController(
       text: existing?.payload.expectedRental?.period ?? 'month',
     );
@@ -1299,6 +1501,9 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
     );
     _rentEquivalent = TextEditingController(
       text: existing?.payload.commission.rentEquivalent ?? '1 month',
+    );
+    _leaseRecord = TextEditingController(
+      text: existing?.payload.commission.leaseRecord ?? '',
     );
     _gstPayable = existing?.payload.commission.gstPayable ?? true;
     _gstTreatment = existing?.payload.commission.gstTreatment ?? 'EXCLUSIVE';
@@ -1391,6 +1596,7 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
       _leasePeriod,
       _fixedAmount,
       _rentEquivalent,
+      _leaseRecord,
       _renewalCommOrdinal,
       _renewalCommFixed,
       _renewalCommRentEquiv,
@@ -1424,6 +1630,7 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
       _leasePeriod,
       _fixedAmount,
       _rentEquivalent,
+      _leaseRecord,
       _renewalCommOrdinal,
       _renewalCommFixed,
       _renewalCommRentEquiv,
@@ -1463,12 +1670,13 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
       final isNowLandlord = _isLandlordForm;
       if (_agreement == null &&
           wasLandlord != isNowLandlord &&
-          _clients.length == 1) {
+          _clients.isNotEmpty) {
         final target = isNowLandlord
             ? widget.defaults.landlord
             : widget.defaults.tenant;
         _clients.first.name.text = target.name;
         _clients.first.email.text = target.email ?? '';
+        _clients.first.idNumber.clear();
       }
     });
   }
@@ -1502,6 +1710,21 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
   Map<String, dynamic> _buildPayload() {
     final startIso = formatCeaIsoDate(_effectiveCommencement);
     final expiryIso = formatCeaIsoDate(_expiryDate);
+    final cleanedExpectedRental = stripSgdCurrencyPrefix(
+      _expectedRentalNumeric.text,
+    );
+    final expectedWords = _expectedRentalWords.text.trim().isNotEmpty
+        ? _expectedRentalWords.text.trim()
+        : sgdAmountToWords(cleanedExpectedRental);
+    final currentTerms = _additionalTerms.text.trim();
+    final String? computedAdditionalTermsDate;
+    if (currentTerms != _savedAdditionalTerms) {
+      computedAdditionalTermsDate = currentTerms.isEmpty
+          ? null
+          : _singaporeTodayIso();
+    } else {
+      computedAdditionalTermsDate = _savedAdditionalTermsDate;
+    }
     return {
       'formCode': _formCode,
       'isRenewalAgreement': _isExclusive ? _isRenewalAgreement : false,
@@ -1543,26 +1766,25 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
       'propertyDescription': _propertyDescription.text.trim(),
       if (_isForm7)
         'expectedRental': {
-          'amountWords': _expectedRentalWords.text.trim(),
-          'amountNumeric': _expectedRentalNumeric.text.trim(),
+          'amountWords': expectedWords,
+          'amountNumeric': cleanedExpectedRental,
           'period': _expectedRentalPeriod.text.trim(),
         },
       'commission': {
         'leasePeriod': _leasePeriod.text.trim(),
         'mode': _commissionMode,
         'fixedAmount': _commissionMode == 'FIXED_AMOUNT'
-            ? _fixedAmount.text.trim()
+            ? stripSgdCurrencyPrefix(_fixedAmount.text)
             : null,
         'rentEquivalent': _commissionMode == 'RENT_EQUIVALENT'
             ? _rentEquivalent.text.trim()
             : null,
         'gstPayable': _gstPayable,
         'gstTreatment': _gstPayable ? _gstTreatment : null,
-        if (!_isExclusive &&
-            (_agreement ?? widget.existing)?.payload.commission.leaseRecord !=
-                null)
-          'leaseRecord':
-              (_agreement ?? widget.existing)!.payload.commission.leaseRecord,
+        if (!_isExclusive)
+          'leaseRecord': _leaseRecord.text.trim().isEmpty
+              ? null
+              : _leaseRecord.text.trim(),
         'renewalPayable': _renewalCommissionPayable,
         'renewalOrdinal': _renewalCommissionPayable
             ? _renewalCommOrdinal.text.trim()
@@ -1570,7 +1792,7 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
         'renewalMode': _renewalCommissionPayable ? _renewalCommMode : null,
         'renewalFixedAmount':
             _renewalCommissionPayable && _renewalCommMode == 'FIXED_AMOUNT'
-            ? _renewalCommFixed.text.trim()
+            ? stripSgdCurrencyPrefix(_renewalCommFixed.text)
             : null,
         'renewalRentEquivalent':
             _renewalCommissionPayable && _renewalCommMode == 'RENT_EQUIVALENT'
@@ -1586,14 +1808,8 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
       },
       'coBroking': {'allowed': _coBrokingAllowed},
       if (_isLandlordForm) 'landlordWarranty': _landlordWarranty,
-      'additionalTerms': _additionalTerms.text.trim().isEmpty
-          ? null
-          : _additionalTerms.text.trim(),
-      'additionalTermsDate':
-          (_agreement ?? widget.existing)?.payload.additionalTermsDate ??
-          (_additionalTerms.text.trim().isEmpty
-              ? null
-              : formatCeaIsoDate(_agreementDate)),
+      'additionalTerms': currentTerms.isEmpty ? null : currentTerms,
+      'additionalTermsDate': computedAdditionalTermsDate,
       'salesperson': {
         'capacity': _salespersonCapacity,
         'name': _spName.text.trim(),
@@ -1609,8 +1825,16 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
   Future<bool> _saveDraft({bool showSnack = true}) async {
     FocusManager.instance.primaryFocus?.unfocus();
     if (_saving || !_isEditable) return true;
+    final duplicateEmailError = _duplicateClientEmailMessage();
     if (!(_formKey.currentState?.validate() ?? true)) {
-      _setError('Please check the highlighted fields before saving.');
+      _setError(
+        duplicateEmailError ??
+            'Please check the highlighted fields before saving.',
+      );
+      return false;
+    }
+    if (duplicateEmailError != null) {
+      _setError(duplicateEmailError);
       return false;
     }
     setState(() {
@@ -1626,6 +1850,10 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
       setState(() {
         _agreement = saved;
         _originalRole = saved.clientRole;
+        _originalSalespersonName = saved.payload.salesperson.name;
+        _existingSalespersonIdMasked = saved.payload.salesperson.idNumberMasked;
+        _savedAdditionalTerms = (saved.payload.additionalTerms ?? '').trim();
+        _savedAdditionalTermsDate = saved.payload.additionalTermsDate;
         for (var i = 0; i < _clients.length; i++) {
           final matched = saved.payload.clients
               .where((c) => c.slot == i + 1)
@@ -1709,6 +1937,16 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
       }
     }
 
+    final confirmedInitials = await showKiviloDrawer<String>(
+      context: context,
+      builder: (_) => _InitialsConfirmDrawer(
+        signerName: signerName,
+        initialValue: _defaultCeaInitials(signerName),
+        formShortTitle: current.shortTitle,
+      ),
+    );
+    if (confirmedInitials == null || !mounted) return;
+
     final signed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => SignatureScreen.capture(
@@ -1718,12 +1956,17 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
               ? 'Salesperson signature'
               : 'Client signature',
           customPrompt:
-              'Sign below for CEA ${current.shortTitle}. Your signature and initials will be placed on the official PDF.',
+              'Sign below for CEA ${current.shortTitle}. Your signature and initials ($confirmedInitials) will be placed on the official PDF.',
           onSignatureCaptured: (imageData) async {
             final updated = await _api.signCeaAgreement(current.id, {
               'role': role,
               if (role == 'CLIENT' && slot != null) 'slot': slot,
               'imageData': imageData,
+              'initialsText': confirmedInitials,
+              if (current.updatedAt != null)
+                'expectedUpdatedAt': current.updatedAt!
+                    .toUtc()
+                    .toIso8601String(),
               'interpreterImageData': ?interpreterImageData,
             });
             if (mounted) setState(() => _agreement = updated);
@@ -2261,17 +2504,10 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
                               ? 'On file (${_clients[i].existingIdMasked})'
                               : 'For example, S1234567D',
                         ),
-                        validator: (v) {
-                          final trimmed = v?.trim() ?? '';
-                          if (trimmed.isEmpty &&
-                              _canReuseClientId(_clients[i])) {
-                            return null;
-                          }
-                          if (trimmed.length < 4) {
-                            return 'Enter at least 4 characters';
-                          }
-                          return null;
-                        },
+                        validator: (v) => _idNumberError(
+                          v,
+                          canReuse: _canReuseClientId(_clients[i]),
+                        ),
                       ),
                       const SizedBox(height: 10),
                       TextFormField(
@@ -2289,16 +2525,7 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
                         decoration: const InputDecoration(
                           labelText: 'Email (for remote signing and signed copy)',
                         ),
-                        validator: (v) {
-                          final trimmed = v?.trim() ?? '';
-                          if (trimmed.isEmpty) return null;
-                          if (!RegExp(
-                            r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                          ).hasMatch(trimmed)) {
-                            return 'Enter a valid email address';
-                          }
-                          return null;
-                        },
+                        validator: (v) => _validateClientEmail(i, v),
                       ),
                       const SizedBox(height: 6),
                       SwitchListTile.adaptive(
@@ -2339,16 +2566,12 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
                           ),
                           validator: (v) {
                             if (!_clients[i].hasInterpreter) return null;
-                            final trimmed = v?.trim() ?? '';
-                            if (trimmed.isEmpty &&
-                                _clients[i].existingInterpreterIdMasked !=
-                                    null) {
-                              return null;
-                            }
-                            if (trimmed.length < 4) {
-                              return 'Enter at least 4 characters';
-                            }
-                            return null;
+                            return _idNumberError(
+                              v,
+                              canReuse:
+                                  _clients[i].existingInterpreterIdMasked !=
+                                  null,
+                            );
                           },
                         ),
                       ],
@@ -2398,24 +2621,40 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
                     decimal: true,
                   ),
                   style: _tabularStyle,
+                  onChanged: (value) {
+                    if (!_rentalWordsEditedManually) {
+                      final generated = sgdAmountToWords(value);
+                      if (generated.isNotEmpty) {
+                        _expectedRentalWords.text = generated;
+                      }
+                    }
+                  },
                   decoration: const InputDecoration(
                     labelText: 'Expected rental (SGD figures)',
                   ),
                   validator: (v) => _isForm7
-                      ? _requiredText(v, 'Enter expected rental amount')
+                      ? _positiveAmountError(v, 'Enter expected rental amount')
                       : null,
                 ),
                 const SizedBox(height: 10),
                 TextFormField(
                   controller: _expectedRentalWords,
                   enabled: _isEditable && !_saving,
+                  onChanged: (value) {
+                    _rentalWordsEditedManually = value.trim().isNotEmpty;
+                  },
                   decoration: const InputDecoration(
                     labelText: 'Expected rental in words',
                     hintText: 'For example, Four Thousand Five Hundred',
                   ),
-                  validator: (v) => _isForm7
-                      ? _requiredText(v, 'Enter expected rental in words')
-                      : null,
+                  validator: (v) {
+                    if (!_isForm7) return null;
+                    if ((v?.trim().isNotEmpty ?? false)) return null;
+                    if (sgdAmountToWords(_expectedRentalNumeric.text).isNotEmpty) {
+                      return null;
+                    }
+                    return 'Enter expected rental in words';
+                  },
                 ),
                 const SizedBox(height: 10),
                 TextFormField(
@@ -2490,9 +2729,22 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
                     labelText: 'Fixed commission (SGD)',
                   ),
                   validator: (v) => _commissionMode == 'FIXED_AMOUNT'
-                      ? _requiredText(v, 'Enter fixed commission amount')
+                      ? _positiveAmountError(v, 'Enter fixed commission amount')
                       : null,
                 ),
+              if (!_isExclusive) ...[
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _leaseRecord,
+                  enabled: _isEditable && !_saving,
+                  maxLength: 400,
+                  decoration: const InputDecoration(
+                    labelText: 'Lease record (optional)',
+                    hintText: 'Reference or details of the lease concluded',
+                    counterText: '',
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
@@ -2607,7 +2859,7 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
                     validator: (v) =>
                         _renewalCommissionPayable &&
                             _renewalCommMode == 'FIXED_AMOUNT'
-                        ? _requiredText(
+                        ? _positiveAmountError(
                             v,
                             'Enter renewal fixed commission amount',
                           )
@@ -2764,6 +3016,9 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
               TextFormField(
                 controller: _spName,
                 enabled: _isEditable && !_saving,
+                onChanged: _existingSalespersonIdMasked != null
+                    ? (_) => setState(() {})
+                    : null,
                 decoration: const InputDecoration(labelText: 'Salesperson name'),
                 validator: (v) => _requiredText(v, 'Enter salesperson name'),
               ),
@@ -2773,29 +3028,13 @@ class _CeaAgreementEditorScreenState extends State<CeaAgreementEditorScreen> {
                 enabled: _isEditable && !_saving,
                 textCapitalization: TextCapitalization.characters,
                 decoration: InputDecoration(
-                  labelText: 'Salesperson NRIC or FIN (optional)',
-                  hintText:
-                      (_agreement ?? widget.existing)
-                                  ?.payload
-                                  .salesperson
-                                  .idNumberMasked !=
-                              null &&
-                          (_agreement ?? widget.existing)!
-                              .payload
-                              .salesperson
-                              .idNumberMasked!
-                              .isNotEmpty
-                      ? 'On file (${(_agreement ?? widget.existing)!.payload.salesperson.idNumberMasked})'
+                  labelText: 'Salesperson NRIC, FIN, Passport or UEN',
+                  hintText: _canReuseSalespersonId
+                      ? 'On file ($_existingSalespersonIdMasked)'
                       : 'For example, S1234567D',
                 ),
-                validator: (v) {
-                  final trimmed = v?.trim() ?? '';
-                  if (trimmed.isEmpty) return null;
-                  if (trimmed.length < 4) {
-                    return 'Enter at least 4 characters';
-                  }
-                  return null;
-                },
+                validator: (v) =>
+                    _idNumberError(v, canReuse: _canReuseSalespersonId),
               ),
               const SizedBox(height: 10),
               TextFormField(
@@ -3028,6 +3267,83 @@ class _DateTile extends StatelessWidget {
   }
 }
 
+class _InitialsConfirmDrawer extends StatefulWidget {
+  const _InitialsConfirmDrawer({
+    required this.signerName,
+    required this.initialValue,
+    required this.formShortTitle,
+  });
+
+  final String signerName;
+  final String initialValue;
+  final String formShortTitle;
+
+  @override
+  State<_InitialsConfirmDrawer> createState() => _InitialsConfirmDrawerState();
+}
+
+class _InitialsConfirmDrawerState extends State<_InitialsConfirmDrawer> {
+  late final _initials = TextEditingController(text: widget.initialValue);
+  String? _error;
+
+  @override
+  void dispose() {
+    _initials.dispose();
+    super.dispose();
+  }
+
+  void _continue() {
+    final trimmed = _initials.text.trim().toUpperCase();
+    if (trimmed.isEmpty || trimmed.length > 8) {
+      setState(() => _error = 'Enter 1 to 8 characters for initials.');
+      return;
+    }
+    Navigator.of(context).pop(trimmed);
+  }
+
+  @override
+  Widget build(BuildContext context) => KiviloDrawer(
+    title: const Text('Confirm initials'),
+    content: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Confirm ${widget.signerName}\'s initials to place on CEA ${widget.formShortTitle} before signing.',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 14),
+        TextField(
+          controller: _initials,
+          maxLength: 8,
+          textCapitalization: TextCapitalization.characters,
+          onChanged: (_) {
+            if (_error != null) setState(() => _error = null);
+          },
+          decoration: const InputDecoration(
+            labelText: 'Signer initials',
+            hintText: 'For example, TML',
+            counterText: '',
+          ),
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: 8),
+          KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
+        ],
+      ],
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        onPressed: _continue,
+        child: const Text('Continue to sign'),
+      ),
+    ],
+  );
+}
+
 class _SignatureActionRow extends StatelessWidget {
   const _SignatureActionRow({
     required this.title,
@@ -3163,13 +3479,40 @@ class _CeaChecklistScreenState extends State<CeaChecklistScreen> {
   late List<CeaChecklistEvidence> _evidenceFiles;
   final Map<String, TextEditingController> _remarkControllers = {};
   bool _busy = false;
+  bool _dirty = false;
   String? _error;
 
   bool get _isCompleted => _checklist?.status == 'COMPLETED';
   bool get _isEditable => _checklist == null || _checklist!.status == 'DRAFT';
+  bool get _hasLegacyInvalidChecklistState {
+    final c = _checklist;
+    if (c == null) return false;
+    if (c.occupiers.isEmpty) return true;
+    if (!c.hasScSpr && !c.hasForeigner) return true;
+    if (c.hasScSpr &&
+        const ['sc1', 'sc2', 'sc3']
+            .any((k) => (c.checks[k]?.checked ?? 'NA') != 'YES')) {
+      return true;
+    }
+    if (c.hasForeigner &&
+        const ['fg1', 'fg2', 'fg3']
+            .any((k) => (c.checks[k]?.checked ?? 'NA') != 'YES')) {
+      return true;
+    }
+    return false;
+  }
+
   bool get _canRecall =>
-      _checklist?.status == 'AWAITING_SIGNATURE' &&
-      !(_checklist!.hasAnyAcknowledgement);
+      _checklist?.canRecall ??
+      (_checklist?.status == 'AWAITING_SIGNATURE' &&
+          (!(_checklist!.hasAnyAcknowledgement) ||
+              _hasLegacyInvalidChecklistState));
+
+  void _markDirty() {
+    if (!_dirty && _isEditable) {
+      setState(() => _dirty = true);
+    }
+  }
 
   void _setError(String message) {
     setState(() => _error = message);
@@ -3178,11 +3521,76 @@ class _CeaChecklistScreenState extends State<CeaChecklistScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// Non-destructive residency sync: enables the matching section when occupiers
+  /// are added or updated, without silently clearing the other section's answers.
   void _recomputeResidencyFromOccupiers() {
-    _hasScSpr = _occupiers.any(
-      (o) => o.residency == 'SC' || o.residency == 'SPR',
+    if (_occupiers.any((o) => o.residency == 'SC' || o.residency == 'SPR')) {
+      _hasScSpr = true;
+    }
+    if (_occupiers.any((o) => o.residency == 'FOREIGNER')) {
+      _hasForeigner = true;
+    }
+  }
+
+  String? _declarationReadinessError() {
+    if (_occupiers.isEmpty) {
+      return 'Add at least one tenant or occupier before signing the declaration.';
+    }
+    if (!_hasScSpr && !_hasForeigner) {
+      return 'Select Singapore Citizen / SPR or Foreigner checks before signing the declaration.';
+    }
+    if (_hasScSpr) {
+      for (final (key, _) in _scChecksSpec) {
+        if ((_checks[key]?.checked ?? 'NA') != 'YES') {
+          return 'Complete all applicable Singapore Citizen / SPR checks (mark Yes) before signing.';
+        }
+      }
+    }
+    if (_hasForeigner) {
+      for (final (key, _) in _fgChecksSpec) {
+        if ((_checks[key]?.checked ?? 'NA') != 'YES') {
+          return 'Complete all applicable Foreigner pass checks (mark Yes) before signing.';
+        }
+      }
+    }
+    return null;
+  }
+
+  Future<void> _confirmLeaveDirty() async {
+    final choice = await showKiviloDrawer<String>(
+      context: context,
+      builder: (drawerContext) => KiviloDrawer(
+        title: const Text('Unsaved checklist changes'),
+        content: Text(
+          'Save your Annex A checklist changes before leaving, or discard them?',
+          style: Theme.of(drawerContext).textTheme.bodyMedium,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(drawerContext).pop('discard'),
+            child: const Text('Discard'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(drawerContext).pop('keep'),
+            child: const Text('Keep editing'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(drawerContext).pop('save'),
+            child: const Text('Save & leave'),
+          ),
+        ],
+      ),
     );
-    _hasForeigner = _occupiers.any((o) => o.residency == 'FOREIGNER');
+    if (!mounted) return;
+    if (choice == 'discard') {
+      setState(() => _dirty = false);
+      Navigator.of(context).pop();
+    } else if (choice == 'save') {
+      final savedOk = await _saveChecklist(showSnack: false);
+      if (savedOk && mounted) {
+        Navigator.of(context).pop();
+      }
+    }
   }
 
   @override
@@ -3202,7 +3610,7 @@ class _CeaChecklistScreenState extends State<CeaChecklistScreen> {
     for (final key in const ['sc1', 'sc2', 'sc3', 'fg1', 'fg2', 'fg3']) {
       _remarkControllers[key] = TextEditingController(
         text: _checks[key]?.remarks ?? '',
-      );
+      )..addListener(_markDirty);
     }
   }
 
@@ -3243,6 +3651,7 @@ class _CeaChecklistScreenState extends State<CeaChecklistScreen> {
         _checklist = saved;
         _occupiers = List<CeaChecklistOccupier>.from(saved.occupiers);
         _evidenceFiles = List<CeaChecklistEvidence>.from(saved.evidenceFiles);
+        _dirty = false;
       });
       if (showSnack) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -3285,6 +3694,7 @@ class _CeaChecklistScreenState extends State<CeaChecklistScreen> {
         _occupiers.add(result);
       }
       _recomputeResidencyFromOccupiers();
+      _dirty = true;
     });
   }
 
@@ -3483,6 +3893,13 @@ class _CeaChecklistScreenState extends State<CeaChecklistScreen> {
     required String title,
   }) async {
     if (_isCompleted || _busy) return;
+    if (_isEditable) {
+      final readinessError = _declarationReadinessError();
+      if (readinessError != null) {
+        _setError(readinessError);
+        return;
+      }
+    }
 
     ({String name, String registrationNo, String estateAgent})? resDetails;
     var effectiveName = signerName;
@@ -3550,6 +3967,11 @@ class _CeaChecklistScreenState extends State<CeaChecklistScreen> {
   Future<void> _sendRemoteAcknowledgements() async {
     if (_isCompleted || _busy) return;
     if (_isEditable) {
+      final readinessError = _declarationReadinessError();
+      if (readinessError != null) {
+        _setError(readinessError);
+        return;
+      }
       final savedOk = await _saveChecklist(showSnack: false);
       if (!savedOk || !mounted) return;
     }
@@ -3704,8 +4126,15 @@ class _CeaChecklistScreenState extends State<CeaChecklistScreen> {
     final status = _checklist?.status ?? 'DRAFT';
     final (statusFill, statusInk) = _ceaStatusColors(kivilo, status);
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Occupier & pass checklist')),
+    return PopScope<void>(
+      canPop: !_dirty || _busy || !_isEditable,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _dirty && !_busy && _isEditable) {
+          _confirmLeaveDirty();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Occupier & pass checklist')),
       bottomNavigationBar: _isEditable
           ? _BorderlessFooter(
               child: FilledButton(
@@ -3837,6 +4266,17 @@ class _CeaChecklistScreenState extends State<CeaChecklistScreen> {
                               ),
                             ),
                           ],
+                          if (_verificationPortalLabel(
+                            _occupiers[i].verificationPortal,
+                          ).isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              'Verified via: ${_verificationPortalLabel(_occupiers[i].verificationPortal)}${_occupiers[i].verificationRef != null && _occupiers[i].verificationRef!.trim().isNotEmpty ? ' (${_occupiers[i].verificationRef!.trim()})' : ''}',
+                              style: text.bodySmall?.copyWith(
+                                color: kivilo.inkSecondary,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -3856,6 +4296,7 @@ class _CeaChecklistScreenState extends State<CeaChecklistScreen> {
                             : () => setState(() {
                                 _occupiers.removeAt(i);
                                 _recomputeResidencyFromOccupiers();
+                                _dirty = true;
                               }),
                         icon: const Icon(Icons.delete_outline, size: 18),
                       ),
@@ -4014,7 +4455,10 @@ class _CeaChecklistScreenState extends State<CeaChecklistScreen> {
               value: _hasScSpr,
               onChanged: !_isEditable || _busy
                   ? null
-                  : (v) => setState(() => _hasScSpr = v),
+                  : (v) => setState(() {
+                      _hasScSpr = v;
+                      _dirty = true;
+                    }),
               title: const Text('Singapore Citizen or SPR tenant / occupier'),
             ),
             if (_hasScSpr) ...[
@@ -4030,6 +4474,7 @@ class _CeaChecklistScreenState extends State<CeaChecklistScreen> {
                       checked: next,
                       remarks: _remarkControllers[key]!.text,
                     );
+                    _dirty = true;
                   }),
                 ),
                 const SizedBox(height: 10),
@@ -4041,7 +4486,10 @@ class _CeaChecklistScreenState extends State<CeaChecklistScreen> {
               value: _hasForeigner,
               onChanged: !_isEditable || _busy
                   ? null
-                  : (v) => setState(() => _hasForeigner = v),
+                  : (v) => setState(() {
+                      _hasForeigner = v;
+                      _dirty = true;
+                    }),
               title: const Text('Foreigner tenant / occupier'),
             ),
             if (_hasForeigner) ...[
@@ -4057,6 +4505,7 @@ class _CeaChecklistScreenState extends State<CeaChecklistScreen> {
                       checked: next,
                       remarks: _remarkControllers[key]!.text,
                     );
+                    _dirty = true;
                   }),
                 ),
                 const SizedBox(height: 10),
@@ -4150,6 +4599,7 @@ class _CeaChecklistScreenState extends State<CeaChecklistScreen> {
             ],
           ],
         ),
+      ),
       ),
     );
   }
@@ -4445,12 +4895,21 @@ class _OccupierDrawerState extends State<_OccupierDrawer> {
   late final _idNumber = TextEditingController(
     text: widget.existing?.idNumberPlain ?? '',
   );
+  late final _verificationRef = TextEditingController(
+    text: widget.existing?.verificationRef ?? '',
+  );
   late String _role =
       widget.existing?.role ?? widget.suggestedRole ?? 'OCCUPIER';
   late String _residency = widget.existing?.residency ?? 'FOREIGNER';
   late String _passType = widget.existing?.idOrPassType ?? 'EMPLOYMENT_PASS';
   DateTime? _passExpiry;
+  DateTime? _passportExpiry;
   late bool _isDigitalLtp = widget.existing?.isDigitalLtp ?? false;
+  late String _verificationPortal =
+      widget.existing?.verificationPortal ??
+      (_residency == 'SC' || _residency == 'SPR'
+          ? 'ICA_NRIC'
+          : (_isDigitalLtp ? 'FILESG_DIGITAL_LTP' : 'MOM_SGWORKPASS'));
   late bool _faceToFace = widget.existing?.faceToFaceVerified ?? false;
   String? _error;
 
@@ -4458,21 +4917,26 @@ class _OccupierDrawerState extends State<_OccupierDrawer> {
   void initState() {
     super.initState();
     _passExpiry = parseCeaIsoDate(widget.existing?.passExpiryDate);
+    _passportExpiry = parseCeaIsoDate(widget.existing?.passportExpiryDate);
   }
 
   @override
   void dispose() {
     _name.dispose();
     _idNumber.dispose();
+    _verificationRef.dispose();
     super.dispose();
   }
 
-  Future<void> _pickPassExpiry() async {
+  Future<void> _pickDateField({
+    required DateTime? current,
+    required ValueChanged<DateTime> onPicked,
+  }) async {
     final firstDate = DateTime(2015, 1, 1);
     final lastDate = DateTime(2050, 12, 31);
     final now = DateTime.now();
-    final candidate = _passExpiry != null
-        ? DateTime(_passExpiry!.year, _passExpiry!.month, _passExpiry!.day)
+    final candidate = current != null
+        ? DateTime(current.year, current.month, current.day)
         : DateTime(now.year + 1, now.month, now.day);
     final initialDate = candidate.isBefore(firstDate)
         ? firstDate
@@ -4487,7 +4951,7 @@ class _OccupierDrawerState extends State<_OccupierDrawer> {
     );
     if (picked != null && mounted) {
       setState(
-        () => _passExpiry = DateTime.utc(picked.year, picked.month, picked.day),
+        () => onPicked(DateTime.utc(picked.year, picked.month, picked.day)),
       );
     }
   }
@@ -4506,25 +4970,31 @@ class _OccupierDrawerState extends State<_OccupierDrawer> {
       );
       return;
     }
+    final isForeigner = _residency == 'FOREIGNER';
+    final refTrimmed = _verificationRef.text.trim();
     Navigator.of(context).pop(
       CeaChecklistOccupier(
         id: widget.existing?.id ?? '',
         fullName: name,
         role: _role,
         residency: _residency,
-        idOrPassType: _passType,
+        idOrPassType: isForeigner ? _passType : 'NRIC',
         idNumberLast4: widget.existing?.idNumberLast4,
         idNumberMasked: widget.existing?.idNumberMasked,
         idNumberPlain: idTrimmed.isEmpty ? null : idTrimmed,
-        isDigitalLtp: _isDigitalLtp,
-        passExpiryDate: _passExpiry == null
-            ? null
-            : formatCeaIsoDate(_passExpiry!),
-        passportExpiryDate: widget.existing?.passportExpiryDate,
+        isDigitalLtp: isForeigner ? _isDigitalLtp : false,
+        passExpiryDate: isForeigner && _passExpiry != null
+            ? formatCeaIsoDate(_passExpiry!)
+            : null,
+        passportExpiryDate: isForeigner && _passportExpiry != null
+            ? formatCeaIsoDate(_passportExpiry!)
+            : null,
         faceToFaceVerified: _faceToFace,
         verifiedAt: widget.existing?.verifiedAt,
-        verificationPortal: widget.existing?.verificationPortal,
-        verificationRef: widget.existing?.verificationRef,
+        verificationPortal: _verificationPortal.isEmpty
+            ? null
+            : _verificationPortal,
+        verificationRef: refTrimmed.isEmpty ? null : refTrimmed,
         remarks: widget.existing?.remarks,
       ),
     );
@@ -4566,8 +5036,20 @@ class _OccupierDrawerState extends State<_OccupierDrawer> {
               _residency = v;
               if (v == 'SC' || v == 'SPR') {
                 _passType = 'NRIC';
-              } else if (_passType == 'NRIC') {
-                _passType = 'EMPLOYMENT_PASS';
+                _isDigitalLtp = false;
+                _passExpiry = null;
+                _passportExpiry = null;
+                _verificationPortal = 'ICA_NRIC';
+              } else {
+                if (_passType == 'NRIC') {
+                  _passType = 'EMPLOYMENT_PASS';
+                }
+                if (_verificationPortal == 'ICA_NRIC' ||
+                    _verificationPortal.isEmpty) {
+                  _verificationPortal = _isDigitalLtp
+                      ? 'FILESG_DIGITAL_LTP'
+                      : 'MOM_SGWORKPASS';
+                }
               }
             });
           },
@@ -4609,6 +5091,37 @@ class _OccupierDrawerState extends State<_OccupierDrawer> {
                 : null,
           ),
         ),
+        const SizedBox(height: 12),
+        KiviloSelectField<String>(
+          label: 'Verification portal',
+          value: _verificationPortal,
+          options: const [
+            KiviloSelectOption(value: 'ICA_NRIC', label: 'ICA (NRIC)'),
+            KiviloSelectOption(
+              value: 'ICA_PHYSICAL_LTP',
+              label: 'ICA (Physical LTP)',
+            ),
+            KiviloSelectOption(
+              value: 'FILESG_DIGITAL_LTP',
+              label: 'FileSG (Digital LTP)',
+            ),
+            KiviloSelectOption(
+              value: 'MOM_SGWORKPASS',
+              label: 'MOM SGWorkPass',
+            ),
+          ],
+          onChanged: (v) => setState(() => _verificationPortal = v),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _verificationRef,
+          maxLength: 120,
+          decoration: const InputDecoration(
+            labelText: 'Verification reference (optional)',
+            hintText: 'For example, ICA acknowledgement ref',
+            counterText: '',
+          ),
+        ),
         if (_residency == 'FOREIGNER') ...[
           const SizedBox(height: 12),
           _DateTile(
@@ -4617,13 +5130,33 @@ class _OccupierDrawerState extends State<_OccupierDrawer> {
                 ? 'Not set'
                 : formatCeaDisplayDate(_passExpiry!),
             enabled: true,
-            onTap: _pickPassExpiry,
+            onTap: () => _pickDateField(
+              current: _passExpiry,
+              onPicked: (d) => _passExpiry = d,
+            ),
+          ),
+          const SizedBox(height: 10),
+          _DateTile(
+            label: 'Passport expiry date (optional)',
+            value: _passportExpiry == null
+                ? 'Not set'
+                : formatCeaDisplayDate(_passportExpiry!),
+            enabled: true,
+            onTap: () => _pickDateField(
+              current: _passportExpiry,
+              onPicked: (d) => _passportExpiry = d,
+            ),
           ),
           const SizedBox(height: 6),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             value: _isDigitalLtp,
-            onChanged: (v) => setState(() => _isDigitalLtp = v),
+            onChanged: (v) => setState(() {
+              _isDigitalLtp = v;
+              if (v) {
+                _verificationPortal = 'FILESG_DIGITAL_LTP';
+              }
+            }),
             title: const Text('Digital Long-Term Pass (LTP) via FileSG'),
           ),
         ],

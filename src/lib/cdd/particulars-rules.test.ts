@@ -85,6 +85,7 @@ describe('entityParticularsProblem (Form A2 / U2)', () => {
       businessActivity: 'Real Estate Investment',
       entityType: 'COMPANY' as const,
       representativeAuthorised: true,
+      representativeName: 'Tan Wei Ling',
       seniorManagement: [
         { designation: 'Director', fullName: 'Tan Wei Ling', nationality: 'Singapore' },
       ],
@@ -112,11 +113,103 @@ describe('entityParticularsProblem (Form A2 / U2)', () => {
     expect(entityParticularsProblem({ ...validEntity, beneficialOwners: [] }, today)?.field).toBe('beneficialOwners')
     expect(entityParticularsProblem({
       ...validEntity,
-      entityDetails: { ...validEntity.entityDetails, registrationNumber: '12' },
+      entityDetails: { ...validEntity.entityDetails, registrationNumber: '1234' },
     }, today)?.field).toBe('entityDetails')
     expect(entityParticularsProblem({
       ...validEntity,
       beneficialOwners: [{ ...validEntity.beneficialOwners[0], idNumber: 'S1234567A' }],
     }, today)?.field).toBe('beneficialOwners')
+  })
+
+  it('requires representative authorisation, representative name, and senior management unless BOs', async () => {
+    const { entityParticularsProblem } = await import('./particulars-rules')
+    expect(entityParticularsProblem({
+      ...validEntity,
+      entityDetails: { ...validEntity.entityDetails, representativeAuthorised: false },
+    }, today)?.field).toBe('entityDetails')
+    expect(entityParticularsProblem({
+      ...validEntity,
+      entityDetails: { ...validEntity.entityDetails, representativeName: ' ' },
+    }, today)?.field).toBe('entityDetails')
+    expect(entityParticularsProblem({
+      ...validEntity,
+      entityDetails: { ...validEntity.entityDetails, seniorManagement: [], seniorManagementAreBeneficialOwners: false },
+    }, today)?.field).toBe('entityDetails')
+    expect(entityParticularsProblem({
+      ...validEntity,
+      entityDetails: { ...validEntity.entityDetails, seniorManagement: [], seniorManagementAreBeneficialOwners: true },
+    }, today)).toBeNull()
+  })
+
+  it('requires principal details and authorisation when acting on behalf of another party', async () => {
+    expect(check({ actingCapacity: 'ON_BEHALF_OF_INDIVIDUAL', onBehalfOfDetails: null })?.field).toBe('actingCapacity')
+    expect(check({
+      actingCapacity: 'ON_BEHALF_OF_INDIVIDUAL',
+      onBehalfOfDetails: { name: 'Lim Ah Seng', authorised: false },
+    })?.field).toBe('actingCapacity')
+    expect(check({
+      actingCapacity: 'ON_BEHALF_OF_INDIVIDUAL',
+      onBehalfOfDetails: { name: 'Lim Ah Seng', authorised: true },
+    })).toBeNull()
+    expect(check({
+      actingCapacity: 'ON_BEHALF_OF_ENTITY',
+      onBehalfOfDetails: { entityName: 'Acme Pte Ltd', authorised: true },
+    })).toBeNull()
+  })
+
+  it('evaluates age and incorporation date using Singapore civil date rather than UTC', () => {
+    // 2026-10-30T16:30:00Z is 2026-10-31 00:30 in Asia/Singapore.
+    const sgMidnightPlus30m = new Date('2026-10-30T16:30:00Z')
+    expect(
+      particularsProblem({ ...good, idType: 'NRIC', idNumber: 'T0812345J', dateOfBirth: '2008-10-31' }, sgMidnightPlus30m),
+    ).toBeNull()
+  })
+
+  it('accepts every canonical and selectable entity type across Zod input, rules, and labels, and enforces BO ownership precision', async () => {
+    const { ENTITY_TYPES, ENTITY_TYPE_LABELS, SELECTABLE_ENTITY_TYPES } = await import('./cea-forms')
+    const { entityParticulars, startDealInput } = await import('./input')
+    const { entityParticularsProblem } = await import('./particulars-rules')
+
+    expect(SELECTABLE_ENTITY_TYPES).toHaveLength(8)
+    for (const type of ENTITY_TYPES) {
+      expect(ENTITY_TYPE_LABELS[type]).toBeTruthy()
+      const candidate = {
+        kind: 'ENTITY' as const,
+        ...validEntity,
+        entityDetails: {
+          ...validEntity.entityDetails,
+          entityType: type,
+          entityTypeOther: type === 'OTHERS' ? 'Co-operative' : null,
+          email: '   ',
+        },
+      }
+      const parsed = entityParticulars.parse(candidate)
+      expect(parsed.entityDetails.email).toBeNull()
+      expect(entityParticularsProblem(parsed, today)).toBeNull()
+    }
+
+    // Blank/whitespace emails preprocess to null on startDealInput.
+    expect(startDealInput.parse({ clientName: 'Tan', clientEmail: '   ', clientRole: 'TENANT' }).clientEmail).toBeNull()
+    expect(startDealInput.parse({ clientName: 'Tan', clientEmail: '', clientRole: 'TENANT' }).clientEmail).toBeNull()
+
+    // Ownership percent precision: accepts valid 2-decimal values (including IEEE 754 edge cases like 1.14 / 18.15), rejects < 0.01 or > 2 decimals.
+    for (const okPct of [0.01, 1.14, 18.15, 33.33, 100]) {
+      const payload = {
+        kind: 'ENTITY' as const,
+        ...validEntity,
+        beneficialOwners: [{ ...validEntity.beneficialOwners[0], ownershipPercent: okPct }],
+      }
+      expect(entityParticulars.safeParse(payload).success).toBe(true)
+      expect(entityParticularsProblem(payload, today)).toBeNull()
+    }
+    for (const badPct of [0, 0.001, 0.009, 12.345, 50.001, 100.01]) {
+      const payload = {
+        kind: 'ENTITY' as const,
+        ...validEntity,
+        beneficialOwners: [{ ...validEntity.beneficialOwners[0], ownershipPercent: badPct }],
+      }
+      expect(entityParticulars.safeParse(payload).success).toBe(false)
+      expect(entityParticularsProblem(payload, today)?.field).toBe('beneficialOwners')
+    }
   })
 })

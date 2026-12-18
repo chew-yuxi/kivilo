@@ -1182,6 +1182,13 @@ export function formatUtcIsoDate(date: Date): string {
   return `${y}-${m}-${d}`
 }
 
+const SGT_CEA_DATE_FORMATTER = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  timeZone: 'Asia/Singapore',
+})
+
 /// Formats a UTC Date in the official Singapore CEA `dd/mm/yyyy` format.
 export function formatCeaDate(date: Date | string): string {
   const parsed = typeof date === 'string' ? parseUtcCalendarDate(date.slice(0, 10)) : date
@@ -1189,6 +1196,20 @@ export function formatCeaDate(date: Date | string): string {
   const m = String(parsed.getUTCMonth() + 1).padStart(2, '0')
   const y = String(parsed.getUTCFullYear()).padStart(4, '0')
   return `${d}/${m}/${y}`
+}
+
+/// Formats an instant in Singapore Time (`Asia/Singapore`) using official CEA `dd/mm/yyyy` format.
+/// Use for signature, verification, and upload timestamps so signing after midnight SGT
+/// never prints the previous UTC calendar date. Bare `YYYY-MM-DD` dates stay as calendar dates.
+export function formatSgtCeaDate(isoOrDate: string | Date): string {
+  if (typeof isoOrDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(isoOrDate.trim())) {
+    return formatCeaDate(isoOrDate)
+  }
+  const parsed = typeof isoOrDate === 'string' ? new Date(isoOrDate) : isoOrDate
+  if (Number.isNaN(parsed.getTime())) {
+    throw new Error('Date is not a valid timestamp')
+  }
+  return SGT_CEA_DATE_FORMATTER.format(parsed)
 }
 
 /// Computes the exact statutory maximum expiry date for CEA Exclusive Forms 7 & 8:
@@ -1228,6 +1249,12 @@ export function stripTrailingRent(value: string): string {
 /// so Form 7 Clause 5 (`... per <period>.`) never renders `"per per month"`.
 export function stripLeadingPer(value: string): string {
   return value.trim().replace(/^(?:per\s+)+/i, '').trim()
+}
+
+/// Defensively strips a trailing `" renewal"` or `" renewals"` from a renewal ordinal input
+/// so statutory templates (`On <ordinal>(10) renewal of the lease`) never render `"1st renewal(10) renewal"`.
+export function stripTrailingRenewal(value: string): string {
+  return value.trim().replace(/(?:\s+renewals?)+$/i, '').trim()
 }
 
 /// Extracts and bounds the first client IP from an `x-forwarded-for` header.

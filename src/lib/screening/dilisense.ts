@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { db } from '@/lib/db'
+import { recordServerError } from '@/lib/errors'
 import type { ListEntry } from './un-list'
 
 /// Politically exposed persons from Dilisense (plans/compliance-pack.md, tested 30 October
@@ -30,6 +31,7 @@ export type PepVersion = {
   checksum: string
   fetchedAt: string
   cached: boolean
+  truncated?: boolean
 }
 
 export type DilisenseCacheRecord = {
@@ -67,27 +69,64 @@ const cleanStrings = (values: unknown) =>
     ? values.filter((value): value is string => typeof value === 'string' && value.trim().length > 0)
     : []
 
-/// Canonical key for 24-hour Dilisense PEP deduplication: normalized whitespace/case plus UTC YYYY-MM-DD DOB.
+/// Canonical key for 24-hour Dilisense PEP deduplication: v2 prefix, normalized whitespace/case, plus UTC YYYY-MM-DD DOB.
 export function normalizeDilisenseQuery(name: string, dateOfBirth: Date | null) {
   const normalizedName = name.trim().replace(/\s+/g, ' ').toLowerCase()
   const dobIso = dateOfBirth && !Number.isNaN(dateOfBirth.getTime())
     ? dateOfBirth.toISOString().slice(0, 10)
     : null
   const queryHash = createHash('sha256')
-    .update(`${normalizedName}|${dobIso ?? ''}`)
+    .update(`v2|${normalizedName}|${dobIso ?? ''}`)
     .digest('hex')
   return { normalizedName, dobIso, queryHash }
+}
+
+function isValidCachedName(value: unknown): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const record = value as Record<string, unknown>
+  return (
+    typeof record.name === 'string' &&
+    record.name.trim().length > 0 &&
+    typeof record.weak === 'boolean'
+  )
+}
+
+function isValidCachedPepEntry(value: unknown): value is PepEntry {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const entry = value as Record<string, unknown>
+  return (
+    entry.list === 'PEP' &&
+    typeof entry.reference === 'string' &&
+    entry.kind === 'INDIVIDUAL' &&
+    Array.isArray(entry.names) &&
+    entry.names.length > 0 &&
+    entry.names.every(isValidCachedName) &&
+    Array.isArray(entry.birthYears) &&
+    entry.birthYears.every((yearVal) => typeof yearVal === 'number' && Number.isFinite(yearVal)) &&
+    Array.isArray(entry.nationalities) &&
+    entry.nationalities.every((item) => typeof item === 'string') &&
+    (entry.pepType === null || entry.pepType === undefined || typeof entry.pepType === 'string') &&
+    Array.isArray(entry.positions) &&
+    entry.positions.every((item) => typeof item === 'string')
+  )
+}
+
+function logCacheFailure(error: unknown, context: string) {
+  void recordServerError(error, { context, path: '/api/v1/cdd', userAgent: null }).catch(() => {})
 }
 
 const prismaCacheAdapter: DilisenseCacheAdapter = {
   async get(queryHash, now) {
     const row = await db.dilisenseCache.findUnique({ where: { queryHash } })
     if (!row || row.expiresAt <= now) return null
+    if (!Array.isArray(row.entries) || !row.entries.every(isValidCachedPepEntry)) {
+      return null
+    }
     return {
       queryHash: row.queryHash,
       normalizedName: row.normalizedName,
       dobIso: row.dobIso,
-      entries: Array.isArray(row.entries) ? (row.entries as unknown as PepEntry[]) : [],
+      entries: row.entries as unknown as PepEntry[],
       checksum: row.checksum,
       fetchedAt: row.fetchedAt,
       expiresAt: row.expiresAt,
@@ -140,18 +179,22 @@ export async function pepEntries(
   const cache = options.cache !== undefined ? options.cache : defaultCacheAdapter()
 
   if (cache && !options.skipCache) {
-    const hit = await cache.get(queryHash, now)
-    if (hit) {
-      return {
-        entries: hit.entries,
-        version: {
-          source: 'PEP' as const,
-          publishedAt: null,
-          checksum: hit.checksum,
-          fetchedAt: hit.fetchedAt.toISOString(),
-          cached: true,
-        },
+    try {
+      const hit = await cache.get(queryHash, now)
+      if (hit && Array.isArray(hit.entries) && hit.entries.every(isValidCachedPepEntry)) {
+        return {
+          entries: hit.entries,
+          version: {
+            source: 'PEP' as const,
+            publishedAt: null,
+            checksum: hit.checksum,
+            fetchedAt: hit.fetchedAt.toISOString(),
+            cached: true,
+          },
+        }
       }
+    } catch (error) {
+      logCacheFailure(error, 'dilisense-cache-read')
     }
   }
 
@@ -159,6 +202,7 @@ export async function pepEntries(
   if (!key) throw new Error('DILISENSE_API_KEY must be set to check politically exposed persons')
   const url = new URL('/v1/checkIndividual', API())
   url.searchParams.set('names', name.trim().replace(/\s+/g, ' '))
+  url.searchParams.set('includes', 'dilisense_pep')
   if (dobIso) {
     url.searchParams.set('dob', `${dobIso.slice(8, 10)}/${dobIso.slice(5, 7)}/${dobIso.slice(0, 4)}`)
   }
@@ -168,9 +212,9 @@ export async function pepEntries(
     signal: AbortSignal.timeout(10_000),
   })
   if (!response.ok) throw new Error(`Dilisense answered HTTP ${response.status}`)
-  let body: { timestamp?: unknown; found_records?: unknown }
+  let body: { timestamp?: unknown; total_hits?: unknown; found_records?: unknown }
   try {
-    body = (await response.json()) as { timestamp?: unknown; found_records?: unknown }
+    body = (await response.json()) as { timestamp?: unknown; total_hits?: unknown; found_records?: unknown }
   } catch {
     throw new Error('Dilisense returned invalid JSON')
   }
@@ -178,6 +222,13 @@ export async function pepEntries(
     throw new Error('Dilisense returned an unexpected response payload')
   }
   const rawRecords = body.found_records
+  if (
+    typeof body.total_hits === 'number' &&
+    Number.isFinite(body.total_hits) &&
+    body.total_hits > rawRecords.length
+  ) {
+    throw new Error('Dilisense returned a truncated result set; narrow the search with full legal name and date of birth')
+  }
   const records = rawRecords.filter(
     (record): record is DilisenseRecord =>
       typeof record === 'object' &&
@@ -217,7 +268,7 @@ export async function pepEntries(
         expiresAt: new Date(now.getTime() + DILISENSE_CACHE_TTL_MS),
       })
     } catch (error) {
-      console.error('DilisenseCache write failed (non-fatal):', error)
+      logCacheFailure(error, 'dilisense-cache-write')
     }
   }
 

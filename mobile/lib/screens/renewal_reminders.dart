@@ -97,6 +97,7 @@ class _RenewalRemindersState extends State<RenewalReminders> {
         (_) => RenewalScreen(
           tenancyId: id,
           api: _api,
+          agencyId: widget.agencyId,
           billing: AppleBilling.current ?? PlayBilling.current,
           onOngoingRenewed: () {
             renewedOngoing = true;

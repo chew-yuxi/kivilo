@@ -81993,10 +81993,12 @@ export namespace Prisma {
 
   export type CddCaseAvgAggregateOutputType = {
     version: number | null
+    submissionSeq: number | null
   }
 
   export type CddCaseSumAggregateOutputType = {
     version: number | null
+    submissionSeq: number | null
   }
 
   export type CddCaseMinAggregateOutputType = {
@@ -82013,7 +82015,9 @@ export namespace Prisma {
     status: $Enums.CddStatus | null
     riskLevel: $Enums.CddRiskLevel | null
     version: number | null
+    submissionSeq: number | null
     contentHash: string | null
+    pdfPath: string | null
     completedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -82033,7 +82037,9 @@ export namespace Prisma {
     status: $Enums.CddStatus | null
     riskLevel: $Enums.CddRiskLevel | null
     version: number | null
+    submissionSeq: number | null
     contentHash: string | null
+    pdfPath: string | null
     completedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -82053,7 +82059,9 @@ export namespace Prisma {
     status: number
     riskLevel: number
     version: number
+    submissionSeq: number
     contentHash: number
+    pdfPath: number
     completedAt: number
     createdAt: number
     updatedAt: number
@@ -82063,10 +82071,12 @@ export namespace Prisma {
 
   export type CddCaseAvgAggregateInputType = {
     version?: true
+    submissionSeq?: true
   }
 
   export type CddCaseSumAggregateInputType = {
     version?: true
+    submissionSeq?: true
   }
 
   export type CddCaseMinAggregateInputType = {
@@ -82083,7 +82093,9 @@ export namespace Prisma {
     status?: true
     riskLevel?: true
     version?: true
+    submissionSeq?: true
     contentHash?: true
+    pdfPath?: true
     completedAt?: true
     createdAt?: true
     updatedAt?: true
@@ -82103,7 +82115,9 @@ export namespace Prisma {
     status?: true
     riskLevel?: true
     version?: true
+    submissionSeq?: true
     contentHash?: true
+    pdfPath?: true
     completedAt?: true
     createdAt?: true
     updatedAt?: true
@@ -82123,7 +82137,9 @@ export namespace Prisma {
     status?: true
     riskLevel?: true
     version?: true
+    submissionSeq?: true
     contentHash?: true
+    pdfPath?: true
     completedAt?: true
     createdAt?: true
     updatedAt?: true
@@ -82230,7 +82246,9 @@ export namespace Prisma {
     status: $Enums.CddStatus
     riskLevel: $Enums.CddRiskLevel | null
     version: number
+    submissionSeq: number
     contentHash: string | null
+    pdfPath: string | null
     completedAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -82269,7 +82287,9 @@ export namespace Prisma {
     status?: boolean
     riskLevel?: boolean
     version?: boolean
+    submissionSeq?: boolean
     contentHash?: boolean
+    pdfPath?: boolean
     completedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -82300,7 +82320,9 @@ export namespace Prisma {
     status?: boolean
     riskLevel?: boolean
     version?: boolean
+    submissionSeq?: boolean
     contentHash?: boolean
+    pdfPath?: boolean
     completedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -82325,7 +82347,9 @@ export namespace Prisma {
     status?: boolean
     riskLevel?: boolean
     version?: boolean
+    submissionSeq?: boolean
     contentHash?: boolean
+    pdfPath?: boolean
     completedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -82350,13 +82374,15 @@ export namespace Prisma {
     status?: boolean
     riskLevel?: boolean
     version?: boolean
+    submissionSeq?: boolean
     contentHash?: boolean
+    pdfPath?: boolean
     completedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type CddCaseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "clientId" | "clientRole" | "partyRelation" | "renewedFromCaseId" | "propertyId" | "tenancyId" | "agencyId" | "country" | "status" | "riskLevel" | "version" | "contentHash" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["cddCase"]>
+  export type CddCaseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "clientId" | "clientRole" | "partyRelation" | "renewedFromCaseId" | "propertyId" | "tenancyId" | "agencyId" | "country" | "status" | "riskLevel" | "version" | "submissionSeq" | "contentHash" | "pdfPath" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["cddCase"]>
   export type CddCaseInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     agent?: boolean | StakeholderDefaultArgs<ExtArgs>
     client?: boolean | StakeholderDefaultArgs<ExtArgs>
@@ -82423,9 +82449,17 @@ export namespace Prisma {
        */
       version: number
       /**
+       * Monotonic submission counter bumped on every particulars submission / correction.
+       */
+      submissionSeq: number
+      /**
        * SHA-256 over the completed record, like a signature's content fingerprint.
        */
       contentHash: string | null
+      /**
+       * Immutable stored PDF path generated once on completion.
+       */
+      pdfPath: string | null
       completedAt: Date | null
       createdAt: Date
       updatedAt: Date
@@ -82875,7 +82909,9 @@ export namespace Prisma {
     readonly status: FieldRef<"CddCase", 'CddStatus'>
     readonly riskLevel: FieldRef<"CddCase", 'CddRiskLevel'>
     readonly version: FieldRef<"CddCase", 'Int'>
+    readonly submissionSeq: FieldRef<"CddCase", 'Int'>
     readonly contentHash: FieldRef<"CddCase", 'String'>
+    readonly pdfPath: FieldRef<"CddCase", 'String'>
     readonly completedAt: FieldRef<"CddCase", 'DateTime'>
     readonly createdAt: FieldRef<"CddCase", 'DateTime'>
     readonly updatedAt: FieldRef<"CddCase", 'DateTime'>
@@ -84757,10 +84793,14 @@ export namespace Prisma {
 
   export type CddBeneficialOwnerAvgAggregateOutputType = {
     ownershipPercent: Decimal | null
+    ordinal: number | null
+    submissionSeq: number | null
   }
 
   export type CddBeneficialOwnerSumAggregateOutputType = {
     ownershipPercent: Decimal | null
+    ordinal: number | null
+    submissionSeq: number | null
   }
 
   export type CddBeneficialOwnerMinAggregateOutputType = {
@@ -84774,6 +84814,10 @@ export namespace Prisma {
     dateOfBirth: Date | null
     ownershipPercent: Decimal | null
     pepDeclared: boolean | null
+    ordinal: number | null
+    address: string | null
+    occupation: string | null
+    submissionSeq: number | null
     archivedAt: Date | null
     createdAt: Date | null
   }
@@ -84789,6 +84833,10 @@ export namespace Prisma {
     dateOfBirth: Date | null
     ownershipPercent: Decimal | null
     pepDeclared: boolean | null
+    ordinal: number | null
+    address: string | null
+    occupation: string | null
+    submissionSeq: number | null
     archivedAt: Date | null
     createdAt: Date | null
   }
@@ -84804,6 +84852,10 @@ export namespace Prisma {
     dateOfBirth: number
     ownershipPercent: number
     pepDeclared: number
+    ordinal: number
+    address: number
+    occupation: number
+    submissionSeq: number
     archivedAt: number
     createdAt: number
     _all: number
@@ -84812,10 +84864,14 @@ export namespace Prisma {
 
   export type CddBeneficialOwnerAvgAggregateInputType = {
     ownershipPercent?: true
+    ordinal?: true
+    submissionSeq?: true
   }
 
   export type CddBeneficialOwnerSumAggregateInputType = {
     ownershipPercent?: true
+    ordinal?: true
+    submissionSeq?: true
   }
 
   export type CddBeneficialOwnerMinAggregateInputType = {
@@ -84829,6 +84885,10 @@ export namespace Prisma {
     dateOfBirth?: true
     ownershipPercent?: true
     pepDeclared?: true
+    ordinal?: true
+    address?: true
+    occupation?: true
+    submissionSeq?: true
     archivedAt?: true
     createdAt?: true
   }
@@ -84844,6 +84904,10 @@ export namespace Prisma {
     dateOfBirth?: true
     ownershipPercent?: true
     pepDeclared?: true
+    ordinal?: true
+    address?: true
+    occupation?: true
+    submissionSeq?: true
     archivedAt?: true
     createdAt?: true
   }
@@ -84859,6 +84923,10 @@ export namespace Prisma {
     dateOfBirth?: true
     ownershipPercent?: true
     pepDeclared?: true
+    ordinal?: true
+    address?: true
+    occupation?: true
+    submissionSeq?: true
     archivedAt?: true
     createdAt?: true
     _all?: true
@@ -84961,6 +85029,10 @@ export namespace Prisma {
     dateOfBirth: Date | null
     ownershipPercent: Decimal | null
     pepDeclared: boolean
+    ordinal: number
+    address: string | null
+    occupation: string | null
+    submissionSeq: number
     archivedAt: Date | null
     createdAt: Date
     _count: CddBeneficialOwnerCountAggregateOutputType | null
@@ -84995,6 +85067,10 @@ export namespace Prisma {
     dateOfBirth?: boolean
     ownershipPercent?: boolean
     pepDeclared?: boolean
+    ordinal?: boolean
+    address?: boolean
+    occupation?: boolean
+    submissionSeq?: boolean
     archivedAt?: boolean
     createdAt?: boolean
     case?: boolean | CddCaseDefaultArgs<ExtArgs>
@@ -85013,6 +85089,10 @@ export namespace Prisma {
     dateOfBirth?: boolean
     ownershipPercent?: boolean
     pepDeclared?: boolean
+    ordinal?: boolean
+    address?: boolean
+    occupation?: boolean
+    submissionSeq?: boolean
     archivedAt?: boolean
     createdAt?: boolean
     case?: boolean | CddCaseDefaultArgs<ExtArgs>
@@ -85029,6 +85109,10 @@ export namespace Prisma {
     dateOfBirth?: boolean
     ownershipPercent?: boolean
     pepDeclared?: boolean
+    ordinal?: boolean
+    address?: boolean
+    occupation?: boolean
+    submissionSeq?: boolean
     archivedAt?: boolean
     createdAt?: boolean
     case?: boolean | CddCaseDefaultArgs<ExtArgs>
@@ -85045,11 +85129,15 @@ export namespace Prisma {
     dateOfBirth?: boolean
     ownershipPercent?: boolean
     pepDeclared?: boolean
+    ordinal?: boolean
+    address?: boolean
+    occupation?: boolean
+    submissionSeq?: boolean
     archivedAt?: boolean
     createdAt?: boolean
   }
 
-  export type CddBeneficialOwnerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "caseId" | "legalName" | "idType" | "idNumberEncrypted" | "idNumberLast4" | "nationality" | "dateOfBirth" | "ownershipPercent" | "pepDeclared" | "archivedAt" | "createdAt", ExtArgs["result"]["cddBeneficialOwner"]>
+  export type CddBeneficialOwnerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "caseId" | "legalName" | "idType" | "idNumberEncrypted" | "idNumberLast4" | "nationality" | "dateOfBirth" | "ownershipPercent" | "pepDeclared" | "ordinal" | "address" | "occupation" | "submissionSeq" | "archivedAt" | "createdAt", ExtArgs["result"]["cddBeneficialOwner"]>
   export type CddBeneficialOwnerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     case?: boolean | CddCaseDefaultArgs<ExtArgs>
     screeningRuns?: boolean | CddBeneficialOwner$screeningRunsArgs<ExtArgs>
@@ -85079,6 +85167,10 @@ export namespace Prisma {
       dateOfBirth: Date | null
       ownershipPercent: Prisma.Decimal | null
       pepDeclared: boolean
+      ordinal: number
+      address: string | null
+      occupation: string | null
+      submissionSeq: number
       archivedAt: Date | null
       createdAt: Date
     }, ExtArgs["result"]["cddBeneficialOwner"]>
@@ -85516,6 +85608,10 @@ export namespace Prisma {
     readonly dateOfBirth: FieldRef<"CddBeneficialOwner", 'DateTime'>
     readonly ownershipPercent: FieldRef<"CddBeneficialOwner", 'Decimal'>
     readonly pepDeclared: FieldRef<"CddBeneficialOwner", 'Boolean'>
+    readonly ordinal: FieldRef<"CddBeneficialOwner", 'Int'>
+    readonly address: FieldRef<"CddBeneficialOwner", 'String'>
+    readonly occupation: FieldRef<"CddBeneficialOwner", 'String'>
+    readonly submissionSeq: FieldRef<"CddBeneficialOwner", 'Int'>
     readonly archivedAt: FieldRef<"CddBeneficialOwner", 'DateTime'>
     readonly createdAt: FieldRef<"CddBeneficialOwner", 'DateTime'>
   }
@@ -88330,8 +88426,18 @@ export namespace Prisma {
 
   export type AggregateCddRiskAssessment = {
     _count: CddRiskAssessmentCountAggregateOutputType | null
+    _avg: CddRiskAssessmentAvgAggregateOutputType | null
+    _sum: CddRiskAssessmentSumAggregateOutputType | null
     _min: CddRiskAssessmentMinAggregateOutputType | null
     _max: CddRiskAssessmentMaxAggregateOutputType | null
+  }
+
+  export type CddRiskAssessmentAvgAggregateOutputType = {
+    assessmentRevision: number | null
+  }
+
+  export type CddRiskAssessmentSumAggregateOutputType = {
+    assessmentRevision: number | null
   }
 
   export type CddRiskAssessmentMinAggregateOutputType = {
@@ -88339,6 +88445,7 @@ export namespace Prisma {
     checklistVersion: string | null
     resSignatureDataUrl: string | null
     level: $Enums.CddRiskLevel | null
+    assessmentRevision: number | null
     assessedById: string | null
     assessedAt: Date | null
     approvedById: string | null
@@ -88350,6 +88457,7 @@ export namespace Prisma {
     checklistVersion: string | null
     resSignatureDataUrl: string | null
     level: $Enums.CddRiskLevel | null
+    assessmentRevision: number | null
     assessedById: string | null
     assessedAt: Date | null
     approvedById: string | null
@@ -88365,6 +88473,8 @@ export namespace Prisma {
     ongoingReview: number
     resSignatureDataUrl: number
     level: number
+    assessmentRevision: number
+    declaringResSnapshot: number
     assessedById: number
     assessedAt: number
     approvedById: number
@@ -88373,11 +88483,20 @@ export namespace Prisma {
   }
 
 
+  export type CddRiskAssessmentAvgAggregateInputType = {
+    assessmentRevision?: true
+  }
+
+  export type CddRiskAssessmentSumAggregateInputType = {
+    assessmentRevision?: true
+  }
+
   export type CddRiskAssessmentMinAggregateInputType = {
     caseId?: true
     checklistVersion?: true
     resSignatureDataUrl?: true
     level?: true
+    assessmentRevision?: true
     assessedById?: true
     assessedAt?: true
     approvedById?: true
@@ -88389,6 +88508,7 @@ export namespace Prisma {
     checklistVersion?: true
     resSignatureDataUrl?: true
     level?: true
+    assessmentRevision?: true
     assessedById?: true
     assessedAt?: true
     approvedById?: true
@@ -88404,6 +88524,8 @@ export namespace Prisma {
     ongoingReview?: true
     resSignatureDataUrl?: true
     level?: true
+    assessmentRevision?: true
+    declaringResSnapshot?: true
     assessedById?: true
     assessedAt?: true
     approvedById?: true
@@ -88449,6 +88571,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: CddRiskAssessmentAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CddRiskAssessmentSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: CddRiskAssessmentMinAggregateInputType
@@ -88479,6 +88613,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: CddRiskAssessmentCountAggregateInputType | true
+    _avg?: CddRiskAssessmentAvgAggregateInputType
+    _sum?: CddRiskAssessmentSumAggregateInputType
     _min?: CddRiskAssessmentMinAggregateInputType
     _max?: CddRiskAssessmentMaxAggregateInputType
   }
@@ -88492,11 +88628,15 @@ export namespace Prisma {
     ongoingReview: JsonValue | null
     resSignatureDataUrl: string | null
     level: $Enums.CddRiskLevel
+    assessmentRevision: number
+    declaringResSnapshot: JsonValue | null
     assessedById: string
     assessedAt: Date
     approvedById: string | null
     approvedAt: Date | null
     _count: CddRiskAssessmentCountAggregateOutputType | null
+    _avg: CddRiskAssessmentAvgAggregateOutputType | null
+    _sum: CddRiskAssessmentSumAggregateOutputType | null
     _min: CddRiskAssessmentMinAggregateOutputType | null
     _max: CddRiskAssessmentMaxAggregateOutputType | null
   }
@@ -88524,6 +88664,8 @@ export namespace Prisma {
     ongoingReview?: boolean
     resSignatureDataUrl?: boolean
     level?: boolean
+    assessmentRevision?: boolean
+    declaringResSnapshot?: boolean
     assessedById?: boolean
     assessedAt?: boolean
     approvedById?: boolean
@@ -88540,6 +88682,8 @@ export namespace Prisma {
     ongoingReview?: boolean
     resSignatureDataUrl?: boolean
     level?: boolean
+    assessmentRevision?: boolean
+    declaringResSnapshot?: boolean
     assessedById?: boolean
     assessedAt?: boolean
     approvedById?: boolean
@@ -88556,6 +88700,8 @@ export namespace Prisma {
     ongoingReview?: boolean
     resSignatureDataUrl?: boolean
     level?: boolean
+    assessmentRevision?: boolean
+    declaringResSnapshot?: boolean
     assessedById?: boolean
     assessedAt?: boolean
     approvedById?: boolean
@@ -88572,13 +88718,15 @@ export namespace Prisma {
     ongoingReview?: boolean
     resSignatureDataUrl?: boolean
     level?: boolean
+    assessmentRevision?: boolean
+    declaringResSnapshot?: boolean
     assessedById?: boolean
     assessedAt?: boolean
     approvedById?: boolean
     approvedAt?: boolean
   }
 
-  export type CddRiskAssessmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"caseId" | "checklistVersion" | "answers" | "redFlags" | "enhancedDetails" | "ongoingReview" | "resSignatureDataUrl" | "level" | "assessedById" | "assessedAt" | "approvedById" | "approvedAt", ExtArgs["result"]["cddRiskAssessment"]>
+  export type CddRiskAssessmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"caseId" | "checklistVersion" | "answers" | "redFlags" | "enhancedDetails" | "ongoingReview" | "resSignatureDataUrl" | "level" | "assessmentRevision" | "declaringResSnapshot" | "assessedById" | "assessedAt" | "approvedById" | "approvedAt", ExtArgs["result"]["cddRiskAssessment"]>
   export type CddRiskAssessmentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     case?: boolean | CddCaseDefaultArgs<ExtArgs>
   }
@@ -88615,6 +88763,11 @@ export namespace Prisma {
        */
       resSignatureDataUrl: string | null
       level: $Enums.CddRiskLevel
+      assessmentRevision: number
+      /**
+       * Frozen snapshot of the declaring RES (assessedById, name, CEA registration, agency) at assessment time.
+       */
+      declaringResSnapshot: Prisma.JsonValue | null
       assessedById: string
       assessedAt: Date
       /**
@@ -89054,6 +89207,8 @@ export namespace Prisma {
     readonly ongoingReview: FieldRef<"CddRiskAssessment", 'Json'>
     readonly resSignatureDataUrl: FieldRef<"CddRiskAssessment", 'String'>
     readonly level: FieldRef<"CddRiskAssessment", 'CddRiskLevel'>
+    readonly assessmentRevision: FieldRef<"CddRiskAssessment", 'Int'>
+    readonly declaringResSnapshot: FieldRef<"CddRiskAssessment", 'Json'>
     readonly assessedById: FieldRef<"CddRiskAssessment", 'String'>
     readonly assessedAt: FieldRef<"CddRiskAssessment", 'DateTime'>
     readonly approvedById: FieldRef<"CddRiskAssessment", 'String'>
@@ -94077,6 +94232,7 @@ export namespace Prisma {
     tenantResSignature: number
     landlordAcknowledgement: number
     tenantAcknowledgement: number
+    frozenSnapshot: number
     signingRound: number
     contentHash: number
     pdfPath: number
@@ -94145,6 +94301,7 @@ export namespace Prisma {
     tenantResSignature?: true
     landlordAcknowledgement?: true
     tenantAcknowledgement?: true
+    frozenSnapshot?: true
     signingRound?: true
     contentHash?: true
     pdfPath?: true
@@ -94256,6 +94413,7 @@ export namespace Prisma {
     tenantResSignature: JsonValue | null
     landlordAcknowledgement: JsonValue | null
     tenantAcknowledgement: JsonValue | null
+    frozenSnapshot: JsonValue | null
     signingRound: number
     contentHash: string | null
     pdfPath: string | null
@@ -94299,6 +94457,7 @@ export namespace Prisma {
     tenantResSignature?: boolean
     landlordAcknowledgement?: boolean
     tenantAcknowledgement?: boolean
+    frozenSnapshot?: boolean
     signingRound?: boolean
     contentHash?: boolean
     pdfPath?: boolean
@@ -94327,6 +94486,7 @@ export namespace Prisma {
     tenantResSignature?: boolean
     landlordAcknowledgement?: boolean
     tenantAcknowledgement?: boolean
+    frozenSnapshot?: boolean
     signingRound?: boolean
     contentHash?: boolean
     pdfPath?: boolean
@@ -94355,6 +94515,7 @@ export namespace Prisma {
     tenantResSignature?: boolean
     landlordAcknowledgement?: boolean
     tenantAcknowledgement?: boolean
+    frozenSnapshot?: boolean
     signingRound?: boolean
     contentHash?: boolean
     pdfPath?: boolean
@@ -94383,6 +94544,7 @@ export namespace Prisma {
     tenantResSignature?: boolean
     landlordAcknowledgement?: boolean
     tenantAcknowledgement?: boolean
+    frozenSnapshot?: boolean
     signingRound?: boolean
     contentHash?: boolean
     pdfPath?: boolean
@@ -94391,7 +94553,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type CeaRentalChecklistOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tenancyId" | "propertyId" | "agentId" | "agencyId" | "status" | "hasScSpr" | "hasForeigner" | "checks" | "occupiers" | "evidenceFiles" | "landlordResSignature" | "tenantResSignature" | "landlordAcknowledgement" | "tenantAcknowledgement" | "signingRound" | "contentHash" | "pdfPath" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["ceaRentalChecklist"]>
+  export type CeaRentalChecklistOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tenancyId" | "propertyId" | "agentId" | "agencyId" | "status" | "hasScSpr" | "hasForeigner" | "checks" | "occupiers" | "evidenceFiles" | "landlordResSignature" | "tenantResSignature" | "landlordAcknowledgement" | "tenantAcknowledgement" | "frozenSnapshot" | "signingRound" | "contentHash" | "pdfPath" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["ceaRentalChecklist"]>
   export type CeaRentalChecklistInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     tenancy?: boolean | TenancyDefaultArgs<ExtArgs>
     property?: boolean | PropertyDefaultArgs<ExtArgs>
@@ -94444,6 +94606,10 @@ export namespace Prisma {
       tenantResSignature: Prisma.JsonValue | null
       landlordAcknowledgement: Prisma.JsonValue | null
       tenantAcknowledgement: Prisma.JsonValue | null
+      /**
+       * Frozen tenancy & party snapshot captured when sent/signed/completed and bound into contentHash.
+       */
+      frozenSnapshot: Prisma.JsonValue | null
       signingRound: number
       contentHash: string | null
       pdfPath: string | null
@@ -94892,6 +95058,7 @@ export namespace Prisma {
     readonly tenantResSignature: FieldRef<"CeaRentalChecklist", 'Json'>
     readonly landlordAcknowledgement: FieldRef<"CeaRentalChecklist", 'Json'>
     readonly tenantAcknowledgement: FieldRef<"CeaRentalChecklist", 'Json'>
+    readonly frozenSnapshot: FieldRef<"CeaRentalChecklist", 'Json'>
     readonly signingRound: FieldRef<"CeaRentalChecklist", 'Int'>
     readonly contentHash: FieldRef<"CeaRentalChecklist", 'String'>
     readonly pdfPath: FieldRef<"CeaRentalChecklist", 'String'>
@@ -114991,7 +115158,9 @@ export namespace Prisma {
     status: 'status',
     riskLevel: 'riskLevel',
     version: 'version',
+    submissionSeq: 'submissionSeq',
     contentHash: 'contentHash',
+    pdfPath: 'pdfPath',
     completedAt: 'completedAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -115038,6 +115207,10 @@ export namespace Prisma {
     dateOfBirth: 'dateOfBirth',
     ownershipPercent: 'ownershipPercent',
     pepDeclared: 'pepDeclared',
+    ordinal: 'ordinal',
+    address: 'address',
+    occupation: 'occupation',
+    submissionSeq: 'submissionSeq',
     archivedAt: 'archivedAt',
     createdAt: 'createdAt'
   };
@@ -115085,6 +115258,8 @@ export namespace Prisma {
     ongoingReview: 'ongoingReview',
     resSignatureDataUrl: 'resSignatureDataUrl',
     level: 'level',
+    assessmentRevision: 'assessmentRevision',
+    declaringResSnapshot: 'declaringResSnapshot',
     assessedById: 'assessedById',
     assessedAt: 'assessedAt',
     approvedById: 'approvedById',
@@ -115176,6 +115351,7 @@ export namespace Prisma {
     tenantResSignature: 'tenantResSignature',
     landlordAcknowledgement: 'landlordAcknowledgement',
     tenantAcknowledgement: 'tenantAcknowledgement',
+    frozenSnapshot: 'frozenSnapshot',
     signingRound: 'signingRound',
     contentHash: 'contentHash',
     pdfPath: 'pdfPath',
@@ -121733,7 +121909,9 @@ export namespace Prisma {
     status?: EnumCddStatusFilter<"CddCase"> | $Enums.CddStatus
     riskLevel?: EnumCddRiskLevelNullableFilter<"CddCase"> | $Enums.CddRiskLevel | null
     version?: IntFilter<"CddCase"> | number
+    submissionSeq?: IntFilter<"CddCase"> | number
     contentHash?: StringNullableFilter<"CddCase"> | string | null
+    pdfPath?: StringNullableFilter<"CddCase"> | string | null
     completedAt?: DateTimeNullableFilter<"CddCase"> | Date | string | null
     createdAt?: DateTimeFilter<"CddCase"> | Date | string
     updatedAt?: DateTimeFilter<"CddCase"> | Date | string
@@ -121763,7 +121941,9 @@ export namespace Prisma {
     status?: SortOrder
     riskLevel?: SortOrderInput | SortOrder
     version?: SortOrder
+    submissionSeq?: SortOrder
     contentHash?: SortOrderInput | SortOrder
+    pdfPath?: SortOrderInput | SortOrder
     completedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -121796,7 +121976,9 @@ export namespace Prisma {
     status?: EnumCddStatusFilter<"CddCase"> | $Enums.CddStatus
     riskLevel?: EnumCddRiskLevelNullableFilter<"CddCase"> | $Enums.CddRiskLevel | null
     version?: IntFilter<"CddCase"> | number
+    submissionSeq?: IntFilter<"CddCase"> | number
     contentHash?: StringNullableFilter<"CddCase"> | string | null
+    pdfPath?: StringNullableFilter<"CddCase"> | string | null
     completedAt?: DateTimeNullableFilter<"CddCase"> | Date | string | null
     createdAt?: DateTimeFilter<"CddCase"> | Date | string
     updatedAt?: DateTimeFilter<"CddCase"> | Date | string
@@ -121826,7 +122008,9 @@ export namespace Prisma {
     status?: SortOrder
     riskLevel?: SortOrderInput | SortOrder
     version?: SortOrder
+    submissionSeq?: SortOrder
     contentHash?: SortOrderInput | SortOrder
+    pdfPath?: SortOrderInput | SortOrder
     completedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -121854,7 +122038,9 @@ export namespace Prisma {
     status?: EnumCddStatusWithAggregatesFilter<"CddCase"> | $Enums.CddStatus
     riskLevel?: EnumCddRiskLevelNullableWithAggregatesFilter<"CddCase"> | $Enums.CddRiskLevel | null
     version?: IntWithAggregatesFilter<"CddCase"> | number
+    submissionSeq?: IntWithAggregatesFilter<"CddCase"> | number
     contentHash?: StringNullableWithAggregatesFilter<"CddCase"> | string | null
+    pdfPath?: StringNullableWithAggregatesFilter<"CddCase"> | string | null
     completedAt?: DateTimeNullableWithAggregatesFilter<"CddCase"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"CddCase"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"CddCase"> | Date | string
@@ -122009,6 +122195,10 @@ export namespace Prisma {
     dateOfBirth?: DateTimeNullableFilter<"CddBeneficialOwner"> | Date | string | null
     ownershipPercent?: DecimalNullableFilter<"CddBeneficialOwner"> | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFilter<"CddBeneficialOwner"> | boolean
+    ordinal?: IntFilter<"CddBeneficialOwner"> | number
+    address?: StringNullableFilter<"CddBeneficialOwner"> | string | null
+    occupation?: StringNullableFilter<"CddBeneficialOwner"> | string | null
+    submissionSeq?: IntFilter<"CddBeneficialOwner"> | number
     archivedAt?: DateTimeNullableFilter<"CddBeneficialOwner"> | Date | string | null
     createdAt?: DateTimeFilter<"CddBeneficialOwner"> | Date | string
     case?: XOR<CddCaseScalarRelationFilter, CddCaseWhereInput>
@@ -122026,6 +122216,10 @@ export namespace Prisma {
     dateOfBirth?: SortOrderInput | SortOrder
     ownershipPercent?: SortOrderInput | SortOrder
     pepDeclared?: SortOrder
+    ordinal?: SortOrder
+    address?: SortOrderInput | SortOrder
+    occupation?: SortOrderInput | SortOrder
+    submissionSeq?: SortOrder
     archivedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     case?: CddCaseOrderByWithRelationInput
@@ -122046,6 +122240,10 @@ export namespace Prisma {
     dateOfBirth?: DateTimeNullableFilter<"CddBeneficialOwner"> | Date | string | null
     ownershipPercent?: DecimalNullableFilter<"CddBeneficialOwner"> | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFilter<"CddBeneficialOwner"> | boolean
+    ordinal?: IntFilter<"CddBeneficialOwner"> | number
+    address?: StringNullableFilter<"CddBeneficialOwner"> | string | null
+    occupation?: StringNullableFilter<"CddBeneficialOwner"> | string | null
+    submissionSeq?: IntFilter<"CddBeneficialOwner"> | number
     archivedAt?: DateTimeNullableFilter<"CddBeneficialOwner"> | Date | string | null
     createdAt?: DateTimeFilter<"CddBeneficialOwner"> | Date | string
     case?: XOR<CddCaseScalarRelationFilter, CddCaseWhereInput>
@@ -122063,6 +122261,10 @@ export namespace Prisma {
     dateOfBirth?: SortOrderInput | SortOrder
     ownershipPercent?: SortOrderInput | SortOrder
     pepDeclared?: SortOrder
+    ordinal?: SortOrder
+    address?: SortOrderInput | SortOrder
+    occupation?: SortOrderInput | SortOrder
+    submissionSeq?: SortOrder
     archivedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: CddBeneficialOwnerCountOrderByAggregateInput
@@ -122086,6 +122288,10 @@ export namespace Prisma {
     dateOfBirth?: DateTimeNullableWithAggregatesFilter<"CddBeneficialOwner"> | Date | string | null
     ownershipPercent?: DecimalNullableWithAggregatesFilter<"CddBeneficialOwner"> | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolWithAggregatesFilter<"CddBeneficialOwner"> | boolean
+    ordinal?: IntWithAggregatesFilter<"CddBeneficialOwner"> | number
+    address?: StringNullableWithAggregatesFilter<"CddBeneficialOwner"> | string | null
+    occupation?: StringNullableWithAggregatesFilter<"CddBeneficialOwner"> | string | null
+    submissionSeq?: IntWithAggregatesFilter<"CddBeneficialOwner"> | number
     archivedAt?: DateTimeNullableWithAggregatesFilter<"CddBeneficialOwner"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"CddBeneficialOwner"> | Date | string
   }
@@ -122267,6 +122473,8 @@ export namespace Prisma {
     ongoingReview?: JsonNullableFilter<"CddRiskAssessment">
     resSignatureDataUrl?: StringNullableFilter<"CddRiskAssessment"> | string | null
     level?: EnumCddRiskLevelFilter<"CddRiskAssessment"> | $Enums.CddRiskLevel
+    assessmentRevision?: IntFilter<"CddRiskAssessment"> | number
+    declaringResSnapshot?: JsonNullableFilter<"CddRiskAssessment">
     assessedById?: StringFilter<"CddRiskAssessment"> | string
     assessedAt?: DateTimeFilter<"CddRiskAssessment"> | Date | string
     approvedById?: StringNullableFilter<"CddRiskAssessment"> | string | null
@@ -122283,6 +122491,8 @@ export namespace Prisma {
     ongoingReview?: SortOrderInput | SortOrder
     resSignatureDataUrl?: SortOrderInput | SortOrder
     level?: SortOrder
+    assessmentRevision?: SortOrder
+    declaringResSnapshot?: SortOrderInput | SortOrder
     assessedById?: SortOrder
     assessedAt?: SortOrder
     approvedById?: SortOrderInput | SortOrder
@@ -122302,6 +122512,8 @@ export namespace Prisma {
     ongoingReview?: JsonNullableFilter<"CddRiskAssessment">
     resSignatureDataUrl?: StringNullableFilter<"CddRiskAssessment"> | string | null
     level?: EnumCddRiskLevelFilter<"CddRiskAssessment"> | $Enums.CddRiskLevel
+    assessmentRevision?: IntFilter<"CddRiskAssessment"> | number
+    declaringResSnapshot?: JsonNullableFilter<"CddRiskAssessment">
     assessedById?: StringFilter<"CddRiskAssessment"> | string
     assessedAt?: DateTimeFilter<"CddRiskAssessment"> | Date | string
     approvedById?: StringNullableFilter<"CddRiskAssessment"> | string | null
@@ -122318,13 +122530,17 @@ export namespace Prisma {
     ongoingReview?: SortOrderInput | SortOrder
     resSignatureDataUrl?: SortOrderInput | SortOrder
     level?: SortOrder
+    assessmentRevision?: SortOrder
+    declaringResSnapshot?: SortOrderInput | SortOrder
     assessedById?: SortOrder
     assessedAt?: SortOrder
     approvedById?: SortOrderInput | SortOrder
     approvedAt?: SortOrderInput | SortOrder
     _count?: CddRiskAssessmentCountOrderByAggregateInput
+    _avg?: CddRiskAssessmentAvgOrderByAggregateInput
     _max?: CddRiskAssessmentMaxOrderByAggregateInput
     _min?: CddRiskAssessmentMinOrderByAggregateInput
+    _sum?: CddRiskAssessmentSumOrderByAggregateInput
   }
 
   export type CddRiskAssessmentScalarWhereWithAggregatesInput = {
@@ -122339,6 +122555,8 @@ export namespace Prisma {
     ongoingReview?: JsonNullableWithAggregatesFilter<"CddRiskAssessment">
     resSignatureDataUrl?: StringNullableWithAggregatesFilter<"CddRiskAssessment"> | string | null
     level?: EnumCddRiskLevelWithAggregatesFilter<"CddRiskAssessment"> | $Enums.CddRiskLevel
+    assessmentRevision?: IntWithAggregatesFilter<"CddRiskAssessment"> | number
+    declaringResSnapshot?: JsonNullableWithAggregatesFilter<"CddRiskAssessment">
     assessedById?: StringWithAggregatesFilter<"CddRiskAssessment"> | string
     assessedAt?: DateTimeWithAggregatesFilter<"CddRiskAssessment"> | Date | string
     approvedById?: StringNullableWithAggregatesFilter<"CddRiskAssessment"> | string | null
@@ -122702,6 +122920,7 @@ export namespace Prisma {
     tenantResSignature?: JsonNullableFilter<"CeaRentalChecklist">
     landlordAcknowledgement?: JsonNullableFilter<"CeaRentalChecklist">
     tenantAcknowledgement?: JsonNullableFilter<"CeaRentalChecklist">
+    frozenSnapshot?: JsonNullableFilter<"CeaRentalChecklist">
     signingRound?: IntFilter<"CeaRentalChecklist"> | number
     contentHash?: StringNullableFilter<"CeaRentalChecklist"> | string | null
     pdfPath?: StringNullableFilter<"CeaRentalChecklist"> | string | null
@@ -122730,6 +122949,7 @@ export namespace Prisma {
     tenantResSignature?: SortOrderInput | SortOrder
     landlordAcknowledgement?: SortOrderInput | SortOrder
     tenantAcknowledgement?: SortOrderInput | SortOrder
+    frozenSnapshot?: SortOrderInput | SortOrder
     signingRound?: SortOrder
     contentHash?: SortOrderInput | SortOrder
     pdfPath?: SortOrderInput | SortOrder
@@ -122761,6 +122981,7 @@ export namespace Prisma {
     tenantResSignature?: JsonNullableFilter<"CeaRentalChecklist">
     landlordAcknowledgement?: JsonNullableFilter<"CeaRentalChecklist">
     tenantAcknowledgement?: JsonNullableFilter<"CeaRentalChecklist">
+    frozenSnapshot?: JsonNullableFilter<"CeaRentalChecklist">
     signingRound?: IntFilter<"CeaRentalChecklist"> | number
     contentHash?: StringNullableFilter<"CeaRentalChecklist"> | string | null
     pdfPath?: StringNullableFilter<"CeaRentalChecklist"> | string | null
@@ -122789,6 +123010,7 @@ export namespace Prisma {
     tenantResSignature?: SortOrderInput | SortOrder
     landlordAcknowledgement?: SortOrderInput | SortOrder
     tenantAcknowledgement?: SortOrderInput | SortOrder
+    frozenSnapshot?: SortOrderInput | SortOrder
     signingRound?: SortOrder
     contentHash?: SortOrderInput | SortOrder
     pdfPath?: SortOrderInput | SortOrder
@@ -122821,6 +123043,7 @@ export namespace Prisma {
     tenantResSignature?: JsonNullableWithAggregatesFilter<"CeaRentalChecklist">
     landlordAcknowledgement?: JsonNullableWithAggregatesFilter<"CeaRentalChecklist">
     tenantAcknowledgement?: JsonNullableWithAggregatesFilter<"CeaRentalChecklist">
+    frozenSnapshot?: JsonNullableWithAggregatesFilter<"CeaRentalChecklist">
     signingRound?: IntWithAggregatesFilter<"CeaRentalChecklist"> | number
     contentHash?: StringNullableWithAggregatesFilter<"CeaRentalChecklist"> | string | null
     pdfPath?: StringNullableWithAggregatesFilter<"CeaRentalChecklist"> | string | null
@@ -130115,7 +130338,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -130145,7 +130370,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -130165,7 +130392,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -130195,7 +130424,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -130220,7 +130451,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -130235,7 +130468,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -130255,7 +130490,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -130438,6 +130675,10 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    ordinal?: number
+    address?: string | null
+    occupation?: string | null
+    submissionSeq?: number
     archivedAt?: Date | string | null
     createdAt?: Date | string
     case: CddCaseCreateNestedOneWithoutBeneficialOwnersInput
@@ -130455,6 +130696,10 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    ordinal?: number
+    address?: string | null
+    occupation?: string | null
+    submissionSeq?: number
     archivedAt?: Date | string | null
     createdAt?: Date | string
     screeningRuns?: ScreeningRunUncheckedCreateNestedManyWithoutBeneficialOwnerInput
@@ -130470,6 +130715,10 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    ordinal?: IntFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    occupation?: NullableStringFieldUpdateOperationsInput | string | null
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     case?: CddCaseUpdateOneRequiredWithoutBeneficialOwnersNestedInput
@@ -130487,6 +130736,10 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    ordinal?: IntFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    occupation?: NullableStringFieldUpdateOperationsInput | string | null
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     screeningRuns?: ScreeningRunUncheckedUpdateManyWithoutBeneficialOwnerNestedInput
@@ -130503,6 +130756,10 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    ordinal?: number
+    address?: string | null
+    occupation?: string | null
+    submissionSeq?: number
     archivedAt?: Date | string | null
     createdAt?: Date | string
   }
@@ -130517,6 +130774,10 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    ordinal?: IntFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    occupation?: NullableStringFieldUpdateOperationsInput | string | null
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -130532,6 +130793,10 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    ordinal?: IntFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    occupation?: NullableStringFieldUpdateOperationsInput | string | null
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -130720,6 +130985,8 @@ export namespace Prisma {
     ongoingReview?: NullableJsonNullValueInput | InputJsonValue
     resSignatureDataUrl?: string | null
     level: $Enums.CddRiskLevel
+    assessmentRevision?: number
+    declaringResSnapshot?: NullableJsonNullValueInput | InputJsonValue
     assessedById: string
     assessedAt?: Date | string
     approvedById?: string | null
@@ -130736,6 +131003,8 @@ export namespace Prisma {
     ongoingReview?: NullableJsonNullValueInput | InputJsonValue
     resSignatureDataUrl?: string | null
     level: $Enums.CddRiskLevel
+    assessmentRevision?: number
+    declaringResSnapshot?: NullableJsonNullValueInput | InputJsonValue
     assessedById: string
     assessedAt?: Date | string
     approvedById?: string | null
@@ -130750,6 +131019,8 @@ export namespace Prisma {
     ongoingReview?: NullableJsonNullValueInput | InputJsonValue
     resSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     level?: EnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel
+    assessmentRevision?: IntFieldUpdateOperationsInput | number
+    declaringResSnapshot?: NullableJsonNullValueInput | InputJsonValue
     assessedById?: StringFieldUpdateOperationsInput | string
     assessedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130766,6 +131037,8 @@ export namespace Prisma {
     ongoingReview?: NullableJsonNullValueInput | InputJsonValue
     resSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     level?: EnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel
+    assessmentRevision?: IntFieldUpdateOperationsInput | number
+    declaringResSnapshot?: NullableJsonNullValueInput | InputJsonValue
     assessedById?: StringFieldUpdateOperationsInput | string
     assessedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130781,6 +131054,8 @@ export namespace Prisma {
     ongoingReview?: NullableJsonNullValueInput | InputJsonValue
     resSignatureDataUrl?: string | null
     level: $Enums.CddRiskLevel
+    assessmentRevision?: number
+    declaringResSnapshot?: NullableJsonNullValueInput | InputJsonValue
     assessedById: string
     assessedAt?: Date | string
     approvedById?: string | null
@@ -130795,6 +131070,8 @@ export namespace Prisma {
     ongoingReview?: NullableJsonNullValueInput | InputJsonValue
     resSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     level?: EnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel
+    assessmentRevision?: IntFieldUpdateOperationsInput | number
+    declaringResSnapshot?: NullableJsonNullValueInput | InputJsonValue
     assessedById?: StringFieldUpdateOperationsInput | string
     assessedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130810,6 +131087,8 @@ export namespace Prisma {
     ongoingReview?: NullableJsonNullValueInput | InputJsonValue
     resSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     level?: EnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel
+    assessmentRevision?: IntFieldUpdateOperationsInput | number
+    declaringResSnapshot?: NullableJsonNullValueInput | InputJsonValue
     assessedById?: StringFieldUpdateOperationsInput | string
     assessedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -131201,6 +131480,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: number
     contentHash?: string | null
     pdfPath?: string | null
@@ -131229,6 +131509,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: number
     contentHash?: string | null
     pdfPath?: string | null
@@ -131249,6 +131530,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -131277,6 +131559,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -131301,6 +131584,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: number
     contentHash?: string | null
     pdfPath?: string | null
@@ -131321,6 +131605,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -131345,6 +131630,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -137577,7 +137863,9 @@ export namespace Prisma {
     status?: SortOrder
     riskLevel?: SortOrder
     version?: SortOrder
+    submissionSeq?: SortOrder
     contentHash?: SortOrder
+    pdfPath?: SortOrder
     completedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -137585,6 +137873,7 @@ export namespace Prisma {
 
   export type CddCaseAvgOrderByAggregateInput = {
     version?: SortOrder
+    submissionSeq?: SortOrder
   }
 
   export type CddCaseMaxOrderByAggregateInput = {
@@ -137601,7 +137890,9 @@ export namespace Prisma {
     status?: SortOrder
     riskLevel?: SortOrder
     version?: SortOrder
+    submissionSeq?: SortOrder
     contentHash?: SortOrder
+    pdfPath?: SortOrder
     completedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -137621,7 +137912,9 @@ export namespace Prisma {
     status?: SortOrder
     riskLevel?: SortOrder
     version?: SortOrder
+    submissionSeq?: SortOrder
     contentHash?: SortOrder
+    pdfPath?: SortOrder
     completedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -137629,6 +137922,7 @@ export namespace Prisma {
 
   export type CddCaseSumOrderByAggregateInput = {
     version?: SortOrder
+    submissionSeq?: SortOrder
   }
 
   export type EnumCddClientRoleWithAggregatesFilter<$PrismaModel = never> = {
@@ -137789,12 +138083,18 @@ export namespace Prisma {
     dateOfBirth?: SortOrder
     ownershipPercent?: SortOrder
     pepDeclared?: SortOrder
+    ordinal?: SortOrder
+    address?: SortOrder
+    occupation?: SortOrder
+    submissionSeq?: SortOrder
     archivedAt?: SortOrder
     createdAt?: SortOrder
   }
 
   export type CddBeneficialOwnerAvgOrderByAggregateInput = {
     ownershipPercent?: SortOrder
+    ordinal?: SortOrder
+    submissionSeq?: SortOrder
   }
 
   export type CddBeneficialOwnerMaxOrderByAggregateInput = {
@@ -137808,6 +138108,10 @@ export namespace Prisma {
     dateOfBirth?: SortOrder
     ownershipPercent?: SortOrder
     pepDeclared?: SortOrder
+    ordinal?: SortOrder
+    address?: SortOrder
+    occupation?: SortOrder
+    submissionSeq?: SortOrder
     archivedAt?: SortOrder
     createdAt?: SortOrder
   }
@@ -137823,12 +138127,18 @@ export namespace Prisma {
     dateOfBirth?: SortOrder
     ownershipPercent?: SortOrder
     pepDeclared?: SortOrder
+    ordinal?: SortOrder
+    address?: SortOrder
+    occupation?: SortOrder
+    submissionSeq?: SortOrder
     archivedAt?: SortOrder
     createdAt?: SortOrder
   }
 
   export type CddBeneficialOwnerSumOrderByAggregateInput = {
     ownershipPercent?: SortOrder
+    ordinal?: SortOrder
+    submissionSeq?: SortOrder
   }
 
   export type CddBeneficialOwnerNullableScalarRelationFilter = {
@@ -137988,10 +138298,16 @@ export namespace Prisma {
     ongoingReview?: SortOrder
     resSignatureDataUrl?: SortOrder
     level?: SortOrder
+    assessmentRevision?: SortOrder
+    declaringResSnapshot?: SortOrder
     assessedById?: SortOrder
     assessedAt?: SortOrder
     approvedById?: SortOrder
     approvedAt?: SortOrder
+  }
+
+  export type CddRiskAssessmentAvgOrderByAggregateInput = {
+    assessmentRevision?: SortOrder
   }
 
   export type CddRiskAssessmentMaxOrderByAggregateInput = {
@@ -137999,6 +138315,7 @@ export namespace Prisma {
     checklistVersion?: SortOrder
     resSignatureDataUrl?: SortOrder
     level?: SortOrder
+    assessmentRevision?: SortOrder
     assessedById?: SortOrder
     assessedAt?: SortOrder
     approvedById?: SortOrder
@@ -138010,10 +138327,15 @@ export namespace Prisma {
     checklistVersion?: SortOrder
     resSignatureDataUrl?: SortOrder
     level?: SortOrder
+    assessmentRevision?: SortOrder
     assessedById?: SortOrder
     assessedAt?: SortOrder
     approvedById?: SortOrder
     approvedAt?: SortOrder
+  }
+
+  export type CddRiskAssessmentSumOrderByAggregateInput = {
+    assessmentRevision?: SortOrder
   }
 
   export type EnumCddRiskLevelWithAggregatesFilter<$PrismaModel = never> = {
@@ -138247,6 +138569,7 @@ export namespace Prisma {
     tenantResSignature?: SortOrder
     landlordAcknowledgement?: SortOrder
     tenantAcknowledgement?: SortOrder
+    frozenSnapshot?: SortOrder
     signingRound?: SortOrder
     contentHash?: SortOrder
     pdfPath?: SortOrder
@@ -150775,7 +151098,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -150803,7 +151128,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -150833,7 +151160,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -150861,7 +151190,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -150952,6 +151283,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: number
     contentHash?: string | null
     pdfPath?: string | null
@@ -150978,6 +151310,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: number
     contentHash?: string | null
     pdfPath?: string | null
@@ -152732,7 +153065,9 @@ export namespace Prisma {
     status?: EnumCddStatusFilter<"CddCase"> | $Enums.CddStatus
     riskLevel?: EnumCddRiskLevelNullableFilter<"CddCase"> | $Enums.CddRiskLevel | null
     version?: IntFilter<"CddCase"> | number
+    submissionSeq?: IntFilter<"CddCase"> | number
     contentHash?: StringNullableFilter<"CddCase"> | string | null
+    pdfPath?: StringNullableFilter<"CddCase"> | string | null
     completedAt?: DateTimeNullableFilter<"CddCase"> | Date | string | null
     createdAt?: DateTimeFilter<"CddCase"> | Date | string
     updatedAt?: DateTimeFilter<"CddCase"> | Date | string
@@ -152833,6 +153168,7 @@ export namespace Prisma {
     tenantResSignature?: JsonNullableFilter<"CeaRentalChecklist">
     landlordAcknowledgement?: JsonNullableFilter<"CeaRentalChecklist">
     tenantAcknowledgement?: JsonNullableFilter<"CeaRentalChecklist">
+    frozenSnapshot?: JsonNullableFilter<"CeaRentalChecklist">
     signingRound?: IntFilter<"CeaRentalChecklist"> | number
     contentHash?: StringNullableFilter<"CeaRentalChecklist"> | string | null
     pdfPath?: StringNullableFilter<"CeaRentalChecklist"> | string | null
@@ -154117,7 +154453,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -154145,7 +154483,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -154236,6 +154576,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: number
     contentHash?: string | null
     pdfPath?: string | null
@@ -154262,6 +154603,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: number
     contentHash?: string | null
     pdfPath?: string | null
@@ -157970,7 +158312,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -157998,7 +158342,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -158089,6 +158435,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: number
     contentHash?: string | null
     pdfPath?: string | null
@@ -158115,6 +158462,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: number
     contentHash?: string | null
     pdfPath?: string | null
@@ -160266,7 +160614,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -160294,7 +160644,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -160385,6 +160737,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: number
     contentHash?: string | null
     pdfPath?: string | null
@@ -160411,6 +160764,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: number
     contentHash?: string | null
     pdfPath?: string | null
@@ -161276,6 +161630,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -161302,6 +161657,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -178814,6 +179170,10 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    ordinal?: number
+    address?: string | null
+    occupation?: string | null
+    submissionSeq?: number
     archivedAt?: Date | string | null
     createdAt?: Date | string
     screeningRuns?: ScreeningRunCreateNestedManyWithoutBeneficialOwnerInput
@@ -178829,6 +179189,10 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    ordinal?: number
+    address?: string | null
+    occupation?: string | null
+    submissionSeq?: number
     archivedAt?: Date | string | null
     createdAt?: Date | string
     screeningRuns?: ScreeningRunUncheckedCreateNestedManyWithoutBeneficialOwnerInput
@@ -178884,6 +179248,8 @@ export namespace Prisma {
     ongoingReview?: NullableJsonNullValueInput | InputJsonValue
     resSignatureDataUrl?: string | null
     level: $Enums.CddRiskLevel
+    assessmentRevision?: number
+    declaringResSnapshot?: NullableJsonNullValueInput | InputJsonValue
     assessedById: string
     assessedAt?: Date | string
     approvedById?: string | null
@@ -178898,6 +179264,8 @@ export namespace Prisma {
     ongoingReview?: NullableJsonNullValueInput | InputJsonValue
     resSignatureDataUrl?: string | null
     level: $Enums.CddRiskLevel
+    assessmentRevision?: number
+    declaringResSnapshot?: NullableJsonNullValueInput | InputJsonValue
     assessedById: string
     assessedAt?: Date | string
     approvedById?: string | null
@@ -179513,6 +179881,10 @@ export namespace Prisma {
     dateOfBirth?: DateTimeNullableFilter<"CddBeneficialOwner"> | Date | string | null
     ownershipPercent?: DecimalNullableFilter<"CddBeneficialOwner"> | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFilter<"CddBeneficialOwner"> | boolean
+    ordinal?: IntFilter<"CddBeneficialOwner"> | number
+    address?: StringNullableFilter<"CddBeneficialOwner"> | string | null
+    occupation?: StringNullableFilter<"CddBeneficialOwner"> | string | null
+    submissionSeq?: IntFilter<"CddBeneficialOwner"> | number
     archivedAt?: DateTimeNullableFilter<"CddBeneficialOwner"> | Date | string | null
     createdAt?: DateTimeFilter<"CddBeneficialOwner"> | Date | string
   }
@@ -179566,6 +179938,8 @@ export namespace Prisma {
     ongoingReview?: NullableJsonNullValueInput | InputJsonValue
     resSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     level?: EnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel
+    assessmentRevision?: IntFieldUpdateOperationsInput | number
+    declaringResSnapshot?: NullableJsonNullValueInput | InputJsonValue
     assessedById?: StringFieldUpdateOperationsInput | string
     assessedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -179580,6 +179954,8 @@ export namespace Prisma {
     ongoingReview?: NullableJsonNullValueInput | InputJsonValue
     resSignatureDataUrl?: NullableStringFieldUpdateOperationsInput | string | null
     level?: EnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel
+    assessmentRevision?: IntFieldUpdateOperationsInput | number
+    declaringResSnapshot?: NullableJsonNullValueInput | InputJsonValue
     assessedById?: StringFieldUpdateOperationsInput | string
     assessedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -179623,7 +179999,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -179652,7 +180030,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -179687,7 +180067,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -179716,7 +180098,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -179735,7 +180119,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -179764,7 +180150,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -179831,7 +180219,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -179860,7 +180250,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -179895,7 +180287,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -179924,7 +180318,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -179949,6 +180345,10 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    ordinal?: number
+    address?: string | null
+    occupation?: string | null
+    submissionSeq?: number
     archivedAt?: Date | string | null
     createdAt?: Date | string
     case: CddCaseCreateNestedOneWithoutBeneficialOwnersInput
@@ -179965,6 +180365,10 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    ordinal?: number
+    address?: string | null
+    occupation?: string | null
+    submissionSeq?: number
     archivedAt?: Date | string | null
     createdAt?: Date | string
   }
@@ -180030,7 +180434,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -180059,7 +180465,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -180090,6 +180498,10 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    ordinal?: IntFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    occupation?: NullableStringFieldUpdateOperationsInput | string | null
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     case?: CddCaseUpdateOneRequiredWithoutBeneficialOwnersNestedInput
@@ -180106,6 +180518,10 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    ordinal?: IntFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    occupation?: NullableStringFieldUpdateOperationsInput | string | null
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -180212,7 +180628,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -180241,7 +180659,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -180276,7 +180696,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -180305,7 +180727,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -180324,7 +180748,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -180353,7 +180779,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -180388,7 +180816,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -180417,7 +180847,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -186613,7 +187045,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -186632,7 +187066,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -186677,6 +187113,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: number
     contentHash?: string | null
     pdfPath?: string | null
@@ -188515,7 +188952,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -188543,7 +188982,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -188567,7 +189008,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -188582,7 +189025,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -188610,7 +189055,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -188634,7 +189081,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -188724,6 +189173,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -188750,6 +189200,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -188773,6 +189224,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -189625,7 +190077,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -189670,6 +190124,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: number
     contentHash?: string | null
     pdfPath?: string | null
@@ -189979,7 +190434,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -190007,7 +190464,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -190031,7 +190490,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -190121,6 +190582,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -190147,6 +190609,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -190170,6 +190633,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -190570,7 +191034,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -190615,6 +191081,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: number
     contentHash?: string | null
     pdfPath?: string | null
@@ -190948,7 +191415,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -190976,7 +191445,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -191000,7 +191471,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -191090,6 +191563,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -191116,6 +191590,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -191139,6 +191614,7 @@ export namespace Prisma {
     tenantResSignature?: NullableJsonNullValueInput | InputJsonValue
     landlordAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
     tenantAcknowledgement?: NullableJsonNullValueInput | InputJsonValue
+    frozenSnapshot?: NullableJsonNullValueInput | InputJsonValue
     signingRound?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
@@ -191428,7 +191904,9 @@ export namespace Prisma {
     status?: $Enums.CddStatus
     riskLevel?: $Enums.CddRiskLevel | null
     version?: number
+    submissionSeq?: number
     contentHash?: string | null
+    pdfPath?: string | null
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -191758,7 +192236,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -191786,7 +192266,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -191810,7 +192292,9 @@ export namespace Prisma {
     status?: EnumCddStatusFieldUpdateOperationsInput | $Enums.CddStatus
     riskLevel?: NullableEnumCddRiskLevelFieldUpdateOperationsInput | $Enums.CddRiskLevel | null
     version?: IntFieldUpdateOperationsInput | number
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    pdfPath?: NullableStringFieldUpdateOperationsInput | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -194232,6 +194716,10 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    ordinal?: number
+    address?: string | null
+    occupation?: string | null
+    submissionSeq?: number
     archivedAt?: Date | string | null
     createdAt?: Date | string
   }
@@ -194264,6 +194752,10 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    ordinal?: IntFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    occupation?: NullableStringFieldUpdateOperationsInput | string | null
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     screeningRuns?: ScreeningRunUpdateManyWithoutBeneficialOwnerNestedInput
@@ -194279,6 +194771,10 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    ordinal?: IntFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    occupation?: NullableStringFieldUpdateOperationsInput | string | null
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     screeningRuns?: ScreeningRunUncheckedUpdateManyWithoutBeneficialOwnerNestedInput
@@ -194294,6 +194790,10 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    ordinal?: IntFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    occupation?: NullableStringFieldUpdateOperationsInput | string | null
+    submissionSeq?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

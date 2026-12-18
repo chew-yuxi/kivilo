@@ -5,6 +5,7 @@ import 'package:open_filex/open_filex.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../l10n/l10n.dart';
+import '../models/agency.dart';
 import '../models/cdd.dart';
 import '../models/countries.dart';
 import '../services/api.dart';
@@ -83,10 +84,18 @@ class _InlineMessage extends StatelessWidget {
 }
 
 class CddListScreen extends StatefulWidget {
-  const CddListScreen({super.key, this.api, this.billing});
+  const CddListScreen({
+    super.key,
+    this.api,
+    this.billing,
+    this.agencyId,
+    this.personal = false,
+  });
 
   final Api? api;
   final StoreBilling? billing;
+  final String? agencyId;
+  final bool personal;
 
   @override
   State<CddListScreen> createState() => _CddListScreenState();
@@ -110,19 +119,71 @@ class _CddListScreenState extends State<CddListScreen> {
     if (mounted) await _refresh();
   }
 
+  Future<({String? agencyId, List<AgencySummary> agencies})> _resolveWorkspace() async {
+    if (widget.personal) {
+      return (agencyId: null, agencies: const <AgencySummary>[]);
+    }
+    var resolvedAgencyId = widget.agencyId;
+    var activeAgencies = const <AgencySummary>[];
+    String? pref;
+    try {
+      pref = await _api.workspacePreference();
+      if (resolvedAgencyId == null &&
+          pref != null &&
+          pref.isNotEmpty &&
+          !const {'all', 'personal', 'landlord', 'tenant'}.contains(pref)) {
+        resolvedAgencyId = pref;
+      }
+    } catch (_) {
+      // Fall back to explicit widget.agencyId when preference is unavailable.
+    }
+    try {
+      final index = await _api.agencies();
+      activeAgencies = index.agencies;
+      if (widget.agencyId == null && pref == 'personal') {
+        resolvedAgencyId = null;
+      } else if (resolvedAgencyId != null &&
+          activeAgencies.isNotEmpty &&
+          !activeAgencies.any((a) => a.id == resolvedAgencyId)) {
+        resolvedAgencyId = activeAgencies.first.id;
+      } else if (resolvedAgencyId == null &&
+          pref != 'personal' &&
+          activeAgencies.isNotEmpty) {
+        resolvedAgencyId = activeAgencies.first.id;
+      }
+    } catch (_) {
+      // Keep resolvedAgencyId from widget.agencyId or workspacePreference.
+    }
+    return (agencyId: resolvedAgencyId, agencies: activeAgencies);
+  }
+
   Future<void> _openBilling() async {
     final billing = _billing;
     if (billing == null) return;
+    final workspace = await _resolveWorkspace();
+    if (!mounted) return;
     await Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => BillingScreen(api: _api, billing: billing)),
+      MaterialPageRoute(
+        builder: (_) => BillingScreen(
+          api: _api,
+          billing: billing,
+          initialWorkspace: workspace.agencyId ?? 'personal',
+        ),
+      ),
     );
     if (mounted) await _refresh();
   }
 
   Future<void> _start() async {
+    final workspace = await _resolveWorkspace();
+    if (!mounted) return;
     final id = await showKiviloDrawer<String>(
       context: context,
-      builder: (_) => _StartDealDrawer(api: _api),
+      builder: (_) => _StartDealDrawer(
+        api: _api,
+        initialAgencyId: workspace.agencyId,
+        agencies: workspace.agencies,
+      ),
     );
     if (id != null && mounted) await _open(id);
   }
@@ -329,9 +390,15 @@ class _CaseRow extends StatelessWidget {
 }
 
 class _StartDealDrawer extends StatefulWidget {
-  const _StartDealDrawer({required this.api});
+  const _StartDealDrawer({
+    required this.api,
+    this.initialAgencyId,
+    this.agencies = const [],
+  });
 
   final Api api;
+  final String? initialAgencyId;
+  final List<AgencySummary> agencies;
 
   @override
   State<_StartDealDrawer> createState() => _StartDealDrawerState();
@@ -342,6 +409,7 @@ class _StartDealDrawerState extends State<_StartDealDrawer> {
   final _email = TextEditingController();
   String _role = 'LANDLORD';
   String _partyRelation = 'CLIENT';
+  late String? _agencyId = widget.initialAgencyId;
   bool _saving = false;
   String? _error;
 
@@ -364,6 +432,8 @@ class _StartDealDrawerState extends State<_StartDealDrawer> {
         clientEmail: email.isEmpty ? null : email,
         clientRole: _role,
         partyRelation: _partyRelation,
+        agencyId: _agencyId,
+        personal: _agencyId == null,
       );
       if (mounted) Navigator.of(context).pop(id);
     } catch (error) {
@@ -379,6 +449,20 @@ class _StartDealDrawerState extends State<_StartDealDrawer> {
     content: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.agencies.isNotEmpty) ...[
+          KiviloSelectField<String>(
+            label: 'Team',
+            value: _agencyId ?? '',
+            options: [
+              const KiviloSelectOption(value: '', label: 'Personal'),
+              for (final agency in widget.agencies)
+                KiviloSelectOption(value: agency.id, label: agency.name),
+            ],
+            onChanged: (value) =>
+                setState(() => _agencyId = value.isEmpty ? null : value),
+          ),
+          const SizedBox(height: 12),
+        ],
         const Text('Who is your client in this deal?'),
         const SizedBox(height: 12),
         KiviloSegmentedControl<String>(
@@ -656,19 +740,32 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
 
   Future<void> _approveHigherRisk(CddCase item) async {
     final approval =
-        await showKiviloDrawer<({String? designation, String? reason})>(
+        await showKiviloDrawer<
+          ({
+            bool approved,
+            bool alignsWithResRecommendation,
+            String? designation,
+            String? reason,
+          })
+        >(
           context: context,
           builder: (_) => _ApproveHighRiskDrawer(
             isSoleProprietor: item.isSoleProprietor,
+            resRecommendation: item.resRecommendation,
+            resRecommendationReason:
+                item.riskEnhancedDetails?['resRecommendationReason'] as String?,
           ),
         );
     if (approval == null || !mounted) return;
     await _run(
       () => _api.approveCddCase(
         item.id,
-        approved: true,
+        approved: approval.approved,
         designation: approval.designation,
+        alignsWithResRecommendation: approval.alignsWithResRecommendation,
         reason: approval.reason,
+        expectedAssessmentRevision: item.assessmentRevision,
+        expectedSubmissionSeq: item.submissionSeq,
       ),
     );
   }
@@ -707,7 +804,8 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
     final text = Theme.of(context).textTheme;
     final p = item.particulars;
     final latestRuns = item.latestRunsBySubject;
-    final hasScreening = latestRuns.isNotEmpty;
+    final hasAnyRun = latestRuns.isNotEmpty;
+    final hasScreening = item.allSubjectsScreened;
     final escalated = item.status == 'ESCALATED';
     final complete = item.status == 'COMPLETE';
 
@@ -719,6 +817,8 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
     final screened = received && hasScreening && item.openMatches.isEmpty && !escalated;
     final assessed = item.riskLevel != null;
     final approvalRequired = item.riskLevel == 'HIGHER' && item.approvedAt == null;
+    final explicitlyDeclined =
+        approvalRequired && item.riskApproval?['approved'] == false;
     final done = [received, idSeen, screened, assessed && !approvalRequired, complete]
         .where((step) => step)
         .length;
@@ -843,13 +943,15 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
                 status: escalated
                     ? 'Confirmed match'
                     : screened
-                    ? '${ruledOut == 0 ? (item.hasConfirmedPep ? 'Confirmed PEP' : 'No match') : '$ruledOut possible ${ruledOut == 1 ? 'match' : 'matches'} ruled out'}, ${latestLists.join(', ')}'
+                    ? '${_screeningOutcomeLabel(item, ruledOut)}, ${latestLists.join(', ')}'
                     : problem != null
                     ? 'Runs again on the corrected particulars'
                     : !received
                     ? 'Runs when the particulars arrive'
                     : !hasScreening
-                    ? 'Not screened yet. The lists could not be checked when the particulars arrived'
+                    ? (hasAnyRun
+                          ? 'Screening incomplete. Screen the remaining subjects now'
+                          : 'Not screened yet. The lists could not be checked when the particulars arrived')
                     : '${item.openMatches.length} possible ${item.openMatches.length == 1 ? 'match' : 'matches'} to decide',
                 children: [
                   if (received && !hasScreening)
@@ -858,7 +960,7 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
                       icon: const Icon(Icons.refresh, size: 20),
                       label: const Text('Screen now'),
                     ),
-                  if (hasScreening && (item.openMatches.isNotEmpty || escalated))
+                  if (hasAnyRun && (item.openMatches.isNotEmpty || escalated))
                     for (final run in latestRuns)
                       for (final match in run.matches) ...[
                         _MatchCard(
@@ -884,6 +986,8 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
                     ? item.riskLevel == 'HIGHER'
                           ? (item.approvedAt != null
                                 ? 'Higher risk, approved${item.approvedBy != null ? ' by ${item.approvedBy}' : ''}'
+                                : explicitlyDeclined
+                                ? 'Higher risk: not approved to proceed'
                                 : 'Higher risk: prior approval required before completing')
                           : 'Standard risk'
                     : escalated
@@ -982,7 +1086,9 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
           const SizedBox(height: kiviloHeadingGap),
           for (final (index, bo) in item.beneficialOwners.indexed) ...[
             if (index > 0) const SizedBox(height: 10),
-            _Facts(rows: _beneficialOwnerRows(bo)),
+            _Facts(
+              rows: _beneficialOwnerRows(bo, entityDetails: p.entityDetails),
+            ),
           ],
         ],
         if (p.isEntity && seniorManagement.isNotEmpty) ...[
@@ -1030,14 +1136,57 @@ String _entityTypeLabel(String? type, String? other) => switch (type) {
   _ => type?.trim() ?? '',
 };
 
-List<(String, String)> _beneficialOwnerRows(CddBeneficialOwner bo) => [
-  ('Name', bo.legalName),
-  (_cddIdTypeLabel(bo.idType), bo.idNumber),
-  if (bo.dateOfBirth case final born?) ('Date of birth', _tryFormatDate(born)),
-  ('Nationality', bo.nationality),
-  if (bo.ownershipPercent case final pct?) ('Ownership', _formatPercent(pct)),
-  ('Public position', bo.pepDeclared ? 'PEP declared' : 'None declared'),
-];
+String _screeningOutcomeLabel(
+  CddCase item,
+  int ruledOut, {
+  bool compact = false,
+}) {
+  final parts = <String>[
+    if (item.hasConfirmedPep) 'Confirmed PEP',
+    if (ruledOut > 0)
+      compact
+          ? '$ruledOut ruled out'
+          : '$ruledOut possible ${ruledOut == 1 ? 'match' : 'matches'} ruled out',
+  ];
+  return parts.isEmpty ? 'No match' : parts.join(', ');
+}
+
+List<(String, String)> _beneficialOwnerRows(
+  CddBeneficialOwner bo, {
+  Map<String, dynamic>? entityDetails,
+}) {
+  String? extraAddress;
+  String? extraOccupation;
+  final rawExtras = entityDetails?['beneficialOwnerExtras'];
+  if (rawExtras is List) {
+    final targetName = bo.legalName.trim().toLowerCase();
+    for (final entry in rawExtras) {
+      if (entry is! Map) continue;
+      final map = entry.cast<String, dynamic>();
+      if ((map['legalName'] as String?)?.trim().toLowerCase() == targetName) {
+        extraAddress = (map['address'] as String?)?.trim();
+        extraOccupation = (map['occupation'] as String?)?.trim();
+        break;
+      }
+    }
+  }
+  final address = bo.address?.trim().isNotEmpty == true
+      ? bo.address!.trim()
+      : extraAddress;
+  final occupation = bo.occupation?.trim().isNotEmpty == true
+      ? bo.occupation!.trim()
+      : extraOccupation;
+  return [
+    ('Name', bo.legalName),
+    (_cddIdTypeLabel(bo.idType), bo.idNumber),
+    if (bo.dateOfBirth case final born?) ('Date of birth', _tryFormatDate(born)),
+    ('Nationality', bo.nationality),
+    if (address != null && address.isNotEmpty) ('Address', address),
+    if (occupation != null && occupation.isNotEmpty) ('Occupation', occupation),
+    if (bo.ownershipPercent case final pct?) ('Ownership', _formatPercent(pct)),
+    ('Public position', bo.pepDeclared ? 'PEP declared' : 'None declared'),
+  ];
+}
 
 List<(String, String)> _seniorManagementRows(CddParticulars? p) {
   if (p == null || !p.isEntity) return const [];
@@ -1062,7 +1211,38 @@ List<(String, String)> _seniorManagementRows(CddParticulars? p) {
   return rows;
 }
 
+List<(String, String)> _onBehalfOfRows(Map<String, dynamic>? details) {
+  if (details == null || details.isEmpty) return const [];
+  final name = (details['name'] as String?)?.trim();
+  final entityName = (details['entityName'] as String?)?.trim();
+  final regMasked = (details['registrationNumberMasked'] as String?)?.trim();
+  final idLast4 = (details['idNumberLast4'] as String?)?.trim();
+  final nationality = (details['nationality'] as String?)?.trim();
+  final address = (details['address'] as String?)?.trim();
+  final occupation = (details['occupation'] as String?)?.trim();
+  final notes = (details['notes'] as String?)?.trim();
+  final authorised = details['authorised'] as bool?;
+  return [
+    if (name != null && name.isNotEmpty) ('Principal name', name),
+    if (entityName != null && entityName.isNotEmpty) ('Principal entity', entityName),
+    if (regMasked != null && regMasked.isNotEmpty)
+      ('Principal reg. no.', regMasked)
+    else if (idLast4 != null && idLast4.isNotEmpty)
+      ('Principal ID', 'ends $idLast4'),
+    if (nationality != null && nationality.isNotEmpty)
+      ('Principal nationality', nationality),
+    if (address != null && address.isNotEmpty) ('Principal address', address),
+    if (occupation != null && occupation.isNotEmpty)
+      ('Principal occupation', occupation),
+    if (authorised != null) ('Authorisation', authorised ? 'Confirmed' : 'Not confirmed'),
+    if (notes != null && notes.isNotEmpty) ('On-behalf notes', notes),
+  ];
+}
+
 List<(String, String)> _particularsRows(CddParticulars p) {
+  final onBehalf = p.actingCapacity != 'SELF'
+      ? _onBehalfOfRows(p.onBehalfOfDetails)
+      : const <(String, String)>[];
   if (p.isEntity) {
     final e = p.entityDetails;
     final entityName = (e?['entityName'] as String?)?.trim();
@@ -1074,6 +1254,8 @@ List<(String, String)> _particularsRows(CddParticulars p) {
     );
     final regAddress = (e?['registeredAddress'] as String?)?.trim();
     final bizAddress = (e?['principalBusinessAddress'] as String?)?.trim();
+    final telephone = (e?['telephone'] as String?)?.trim();
+    final email = (e?['email'] as String?)?.trim();
     final activity = (e?['businessActivity'] as String?)?.trim() ?? p.occupation?.trim();
     final repName = (e?['representativeName'] as String?)?.trim();
     final repAuthorised = e?['representativeAuthorised'] as bool? ?? false;
@@ -1088,8 +1270,11 @@ List<(String, String)> _particularsRows(CddParticulars p) {
       if (entityType.isNotEmpty) ('Entity type', entityType),
       ('Registered address', (regAddress != null && regAddress.isNotEmpty) ? regAddress : p.address),
       if (bizAddress != null && bizAddress.isNotEmpty) ('Business address', bizAddress),
+      if (telephone != null && telephone.isNotEmpty) ('Telephone', telephone),
+      if (email != null && email.isNotEmpty) ('Email', email),
       if (activity != null && activity.isNotEmpty) ('Business activity', activity),
       if (repSummary != null) ('Authorised representative', repSummary),
+      ...onBehalf,
       ('Public position', p.pepDeclared ? p.pepDetails ?? 'Declared' : 'None declared'),
     ];
   }
@@ -1108,6 +1293,7 @@ List<(String, String)> _particularsRows(CddParticulars p) {
             ? 'Company or entity'
             : 'Another individual',
       ),
+    ...onBehalf,
     ('Public position', p.pepDeclared ? p.pepDetails ?? 'Declared' : 'None declared'),
   ];
 }
@@ -1410,9 +1596,15 @@ class _MismatchDrawerState extends State<_MismatchDrawer> {
 }
 
 class _ApproveHighRiskDrawer extends StatefulWidget {
-  const _ApproveHighRiskDrawer({this.isSoleProprietor = false});
+  const _ApproveHighRiskDrawer({
+    this.isSoleProprietor = false,
+    this.resRecommendation,
+    this.resRecommendationReason,
+  });
 
   final bool isSoleProprietor;
+  final String? resRecommendation;
+  final String? resRecommendationReason;
 
   @override
   State<_ApproveHighRiskDrawer> createState() => _ApproveHighRiskDrawerState();
@@ -1425,6 +1617,15 @@ class _ApproveHighRiskDrawerState extends State<_ApproveHighRiskDrawer> {
         : 'Key Executive Officer',
   );
   final _reason = TextEditingController();
+  bool _approved = true;
+
+  bool get _alignsWithRes => switch (widget.resRecommendation) {
+    'RECOMMENDED' => _approved,
+    'NOT_RECOMMENDED' => !_approved,
+    _ => true,
+  };
+
+  bool get _reasonRequired => !_approved || !_alignsWithRes;
 
   @override
   void dispose() {
@@ -1434,50 +1635,113 @@ class _ApproveHighRiskDrawerState extends State<_ApproveHighRiskDrawer> {
   }
 
   @override
-  Widget build(BuildContext context) => KiviloDrawer(
-    title: const Text('Approve higher-risk case'),
-    content: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'Record sole proprietor, designated officer, or agency manager prior approval under CEA Form C / Form U6 Section D.',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        const SizedBox(height: 14),
-        TextField(
-          controller: _designation,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(labelText: 'Approver designation'),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _reason,
-          minLines: 2,
-          maxLines: 4,
-          decoration: const InputDecoration(
-            labelText: 'Approval remarks (optional)',
-            hintText: 'For example: source of funds verified',
-            alignLabelWithHint: true,
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final recLabel = switch (widget.resRecommendation) {
+      'RECOMMENDED' => 'Recommended to proceed',
+      'NOT_RECOMMENDED' => 'Not recommended to proceed',
+      _ => null,
+    };
+    final canSubmit = !_reasonRequired || _reason.text.trim().isNotEmpty;
+    return KiviloDrawer(
+      title: const Text('Higher-risk decision'),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Record sole proprietor, designated officer, or agency manager decision under CEA Form C / Form U6 Section D.',
+            style: text.bodyMedium,
           ),
+          if (recLabel != null) ...[
+            const SizedBox(height: 12),
+            KiviloNotice(
+              tone: widget.resRecommendation == 'NOT_RECOMMENDED'
+                  ? KiviloTone.warning
+                  : KiviloTone.info,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('RES recommendation: $recLabel', style: text.titleSmall),
+                  if (widget.resRecommendationReason != null &&
+                      widget.resRecommendationReason!.trim().isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      widget.resRecommendationReason!.trim(),
+                      style: text.bodySmall,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          KiviloSegmentedControl<bool>(
+            value: _approved,
+            options: const [
+              KiviloSegmentOption(value: true, label: 'Approve to proceed'),
+              KiviloSegmentOption(value: false, label: 'Do not approve'),
+            ],
+            onChanged: (value) {
+              if (value != null) setState(() => _approved = value);
+            },
+          ),
+          if (!_alignsWithRes) ...[
+            const SizedBox(height: 10),
+            const KiviloNotice(
+              tone: KiviloTone.warning,
+              child: Text(
+                'This decision differs from the RES recommendation. Record your reason below.',
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          TextField(
+            controller: _designation,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(labelText: 'Approver designation'),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _reason,
+            minLines: 2,
+            maxLines: 4,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: _reasonRequired
+                  ? 'Reason (required)'
+                  : 'Approval remarks (optional)',
+              hintText: _approved
+                  ? 'For example: source of funds verified'
+                  : 'Explain why this case is not approved',
+              alignLabelWithHint: true,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          style: _approved ? null : kiviloDangerFilled,
+          onPressed: canSubmit
+              ? () => Navigator.of(context).pop((
+                  approved: _approved,
+                  alignsWithResRecommendation: _alignsWithRes,
+                  designation: _designation.text.trim().isEmpty
+                      ? null
+                      : _designation.text.trim(),
+                  reason: _reason.text.trim().isEmpty
+                      ? null
+                      : _reason.text.trim(),
+                ))
+              : null,
+          child: Text(_approved ? 'Approve' : 'Do not approve'),
         ),
       ],
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Cancel'),
-      ),
-      FilledButton(
-        onPressed: () => Navigator.of(context).pop((
-          designation: _designation.text.trim().isEmpty
-              ? null
-              : _designation.text.trim(),
-          reason: _reason.text.trim().isEmpty ? null : _reason.text.trim(),
-        )),
-        child: const Text('Approve'),
-      ),
-    ],
-  );
+    );
+  }
 }
 
 class _Compared extends StatelessWidget {
@@ -2023,27 +2287,259 @@ class CddRiskScreen extends StatefulWidget {
 
 class _CddRiskScreenState extends State<CddRiskScreen> {
   late final _api = widget.api ?? Api();
-  /// A politically exposed person the agent confirmed in screening; the server refuses a no.
-  late final bool _confirmedPep = widget.item.hasConfirmedPep;
+
+  /// Locked to Yes whenever a PEP match was confirmed or PEP was declared by the client
+  /// or any beneficial owner.
+  late final bool _pepLocked =
+      widget.item.hasConfirmedPep ||
+      widget.item.particulars?.pepDeclared == true ||
+      widget.item.beneficialOwners.any((bo) => bo.pepDeclared);
+
   late final Map<String, bool?> _answers = {
     for (final question in widget.item.riskQuestions)
-      question.key: question.key == 'pep' && _confirmedPep
+      question.key: question.key == 'pep' && _pepLocked
           ? true
-          : widget.item.riskAnswers[question.key] as bool? ??
-              (question.key == 'pep' && widget.item.particulars?.pepDeclared == true ? true : null),
+          : widget.item.riskAnswers[question.key] as bool?,
   };
-  late final _funds = TextEditingController(text: widget.item.riskAnswers['sourceOfFunds'] as String? ?? '');
+
+  late final _funds = TextEditingController(
+    text: widget.item.riskAnswers['sourceOfFunds'] as String? ?? '',
+  );
+
+  // Section 2: CEA Annex A 29 Red Flag Indicators
+  late final Map<String, bool> _redFlagIndicators = {
+    for (final entry
+        in ((widget.item.riskRedFlags?['indicators'] as Map?) ?? const {})
+            .entries)
+      if (entry.key is String && entry.value is bool)
+        entry.key as String: entry.value as bool,
+  };
+  bool _redFlagsExpanded = false;
+  late bool _strConsidered =
+      widget.item.riskRedFlags?['strConsidered'] as bool? ?? false;
+  late bool _strFiled =
+      widget.item.riskRedFlags?['strFiled'] as bool? ?? false;
+  late final _riskConclusion = TextEditingController(
+    text: widget.item.riskRedFlags?['riskConclusion'] as String? ?? '',
+  );
+
+  // Section 3: Form C / Form U6 Enhanced CDD
+  late String? _transactionPurpose =
+      widget.item.riskEnhancedDetails?['transactionPurpose'] as String?;
+  late final _transactionPurposeOther = TextEditingController(
+    text:
+        widget.item.riskEnhancedDetails?['transactionPurposeOther']
+            as String? ??
+        '',
+  );
+  late final Set<String> _sofCategories = {
+    for (final item
+        in (widget.item.riskEnhancedDetails?['sourceOfFundsCategories']
+                as List?) ??
+            const [])
+      if (item is String && item.trim().isNotEmpty) item,
+  };
+  late final _sofLoanInstitution = TextEditingController(
+    text:
+        widget.item.riskEnhancedDetails?['sourceOfFundsLoanInstitution']
+            as String? ??
+        '',
+  );
+  late final _sofOther = TextEditingController(
+    text:
+        widget.item.riskEnhancedDetails?['sourceOfFundsOther'] as String? ?? '',
+  );
+  late final Set<String> _sofDocuments = {
+    for (final item
+        in (widget.item.riskEnhancedDetails?['sourceOfFundsDocuments']
+                as List?) ??
+            const [])
+      if (item is String && item.trim().isNotEmpty) item,
+  };
+  late final Set<String> _sowCategories = {
+    for (final item
+        in (widget.item.riskEnhancedDetails?['sourceOfWealthCategories']
+                as List?) ??
+            const [])
+      if (item is String && item.trim().isNotEmpty) item,
+  };
+  late final _estimatedNetWorth = TextEditingController(
+    text:
+        widget.item.riskEnhancedDetails?['estimatedNetWorth'] as String? ?? '',
+  );
+  late final Set<String> _sowDocuments = {
+    for (final item
+        in (widget.item.riskEnhancedDetails?['sourceOfWealthDocuments']
+                as List?) ??
+            const [])
+      if (item is String && item.trim().isNotEmpty) item,
+  };
+  late final _highRiskBasis = TextEditingController(
+    text: widget.item.riskEnhancedDetails?['highRiskBasis'] as String? ?? '',
+  );
+  late String? _resRecommendation =
+      widget.item.riskEnhancedDetails?['resRecommendation'] as String?;
+  late final _resRecommendationReason = TextEditingController(
+    text:
+        widget.item.riskEnhancedDetails?['resRecommendationReason']
+            as String? ??
+        '',
+  );
+
+  // Section 4: Form D Ongoing Due Diligence (renewals)
+  late final _natureOfRelationship = TextEditingController(
+    text:
+        widget.item.riskOngoingReview?['natureOfRelationship'] as String? ?? '',
+  );
+  late bool? _informationStillCurrent =
+      widget.item.riskOngoingReview?['informationStillCurrent'] as bool?;
+  late bool? _transactionsConsistent =
+      widget.item.riskOngoingReview?['transactionsConsistent'] as bool?;
+  late String? _resFollowUpAction =
+      widget.item.riskOngoingReview?['resFollowUpAction'] as String?;
+  late final _resFollowUpDetails = TextEditingController(
+    text:
+        widget.item.riskOngoingReview?['resFollowUpDetails'] as String? ?? '',
+  );
+
   bool _saving = false;
   String? _error;
 
   @override
   void dispose() {
-    _funds.dispose();
+    for (final controller in [
+      _funds,
+      _riskConclusion,
+      _transactionPurposeOther,
+      _sofLoanInstitution,
+      _sofOther,
+      _estimatedNetWorth,
+      _highRiskBasis,
+      _resRecommendationReason,
+      _natureOfRelationship,
+      _resFollowUpDetails,
+    ]) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
-  bool get _higher => _answers.values.any((answer) => answer == true);
+  bool get _anyRedFlagYes => _redFlagIndicators.values.any((flag) => flag);
+  int get _flaggedRedFlagCount =>
+      _redFlagIndicators.values.where((flag) => flag).length;
+  bool get _higher =>
+      _answers.values.any((answer) => answer == true) || _anyRedFlagYes;
   bool get _answered => _answers.values.every((answer) => answer != null);
+  bool get _hasFunds =>
+      _funds.text.trim().isNotEmpty || _sofCategories.isNotEmpty;
+  bool get _isUcp => widget.item.partyRelation == 'UNREPRESENTED_COUNTERPARTY';
+  bool get _isRenewal => widget.item.renewedFromCaseId != null;
+
+  String get _pepLockedMessage {
+    if (widget.item.hasConfirmedPep) {
+      return 'Locked to Yes because you confirmed a PEP match during screening.';
+    }
+    if (widget.item.particulars?.pepDeclared == true) {
+      return 'Locked to Yes because the client declared a PEP status.';
+    }
+    return 'Locked to Yes because a beneficial owner declared a PEP status.';
+  }
+
+  void _markAllRedFlagsNo() {
+    setState(() {
+      for (final indicator in cddRedFlagIndicators) {
+        _redFlagIndicators[indicator.code] = false;
+      }
+      _strConsidered = false;
+      _strFiled = false;
+    });
+  }
+
+  Map<String, dynamic>? _buildRedFlagsPayload() {
+    final conclusion = _riskConclusion.text.trim();
+    if (_redFlagIndicators.isEmpty &&
+        !_strConsidered &&
+        !_strFiled &&
+        conclusion.isEmpty) {
+      return null;
+    }
+    return {
+      if (_redFlagIndicators.isNotEmpty)
+        'indicators': Map<String, bool>.from(_redFlagIndicators),
+      if (_anyRedFlagYes || _strConsidered) 'strConsidered': _strConsidered,
+      if (_strConsidered || _strFiled) 'strFiled': _strFiled,
+      if (conclusion.isNotEmpty) 'riskConclusion': conclusion,
+    };
+  }
+
+  Map<String, dynamic>? _buildEnhancedDetailsPayload() {
+    if (!_higher) return null;
+    final purposeOther = _transactionPurposeOther.text.trim();
+    final loanInst = _sofLoanInstitution.text.trim();
+    final sofOther = _sofOther.text.trim();
+    final netWorth = _estimatedNetWorth.text.trim();
+    final basis = _highRiskBasis.text.trim();
+    final recReason = _resRecommendationReason.text.trim();
+    final hasAny =
+        _transactionPurpose != null ||
+        purposeOther.isNotEmpty ||
+        _sofCategories.isNotEmpty ||
+        loanInst.isNotEmpty ||
+        sofOther.isNotEmpty ||
+        _sofDocuments.isNotEmpty ||
+        _sowCategories.isNotEmpty ||
+        netWorth.isNotEmpty ||
+        _sowDocuments.isNotEmpty ||
+        basis.isNotEmpty ||
+        _resRecommendation != null ||
+        recReason.isNotEmpty;
+    if (!hasAny) return null;
+    return {
+      if (_transactionPurpose != null) 'transactionPurpose': _transactionPurpose,
+      if (_transactionPurpose == 'OTHERS' && purposeOther.isNotEmpty)
+        'transactionPurposeOther': purposeOther,
+      if (_sofCategories.isNotEmpty)
+        'sourceOfFundsCategories': _sofCategories.toList(),
+      if (_sofCategories.contains('Loan / Financing') && loanInst.isNotEmpty)
+        'sourceOfFundsLoanInstitution': loanInst,
+      if (_sofCategories.contains('Others') && sofOther.isNotEmpty)
+        'sourceOfFundsOther': sofOther,
+      if (_sofDocuments.isNotEmpty)
+        'sourceOfFundsDocuments': _sofDocuments.toList(),
+      if (netWorth.isNotEmpty) 'estimatedNetWorth': netWorth,
+      if (_sowCategories.isNotEmpty)
+        'sourceOfWealthCategories': _sowCategories.toList(),
+      if (_sowDocuments.isNotEmpty)
+        'sourceOfWealthDocuments': _sowDocuments.toList(),
+      if (basis.isNotEmpty) 'highRiskBasis': basis,
+      if (_resRecommendation != null) 'resRecommendation': _resRecommendation,
+      if (recReason.isNotEmpty) 'resRecommendationReason': recReason,
+    };
+  }
+
+  Map<String, dynamic>? _buildOngoingReviewPayload() {
+    if (!_isRenewal) return null;
+    final nature = _natureOfRelationship.text.trim();
+    final followUpDetails = _resFollowUpDetails.text.trim();
+    final hasAny =
+        nature.isNotEmpty ||
+        _informationStillCurrent != null ||
+        _transactionsConsistent != null ||
+        _resFollowUpAction != null ||
+        followUpDetails.isNotEmpty;
+    if (!hasAny) return null;
+    return {
+      if (nature.isNotEmpty) 'natureOfRelationship': nature,
+      if (_informationStillCurrent != null)
+        'informationStillCurrent': _informationStillCurrent,
+      if (_transactionsConsistent != null)
+        'transactionsConsistent': _transactionsConsistent,
+      if (_resFollowUpAction != null) 'resFollowUpAction': _resFollowUpAction,
+      if (_resFollowUpAction == 'UPDATES_REQUIRED' &&
+          followUpDetails.isNotEmpty)
+        'resFollowUpDetails': followUpDetails,
+    };
+  }
 
   Future<void> _save() async {
     setState(() {
@@ -2051,10 +2547,14 @@ class _CddRiskScreenState extends State<CddRiskScreen> {
       _error = null;
     });
     try {
+      final directFunds = _funds.text.trim();
       await _api.assessRisk(
         widget.item.id,
         {for (final entry in _answers.entries) entry.key: entry.value!},
-        sourceOfFunds: _higher ? _funds.text.trim() : null,
+        sourceOfFunds: _higher && directFunds.isNotEmpty ? directFunds : null,
+        redFlags: _buildRedFlagsPayload(),
+        enhancedDetails: _buildEnhancedDetailsPayload(),
+        ongoingReview: _buildOngoingReviewPayload(),
       );
       if (mounted) Navigator.of(context).pop(true);
     } catch (error) {
@@ -2064,9 +2564,54 @@ class _CddRiskScreenState extends State<CddRiskScreen> {
     }
   }
 
+  Widget _chipGroup({
+    required String title,
+    required List<String> options,
+    required Set<String> selected,
+  }) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(title, style: text.titleSmall),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final option in options)
+              FilterChip(
+                label: Text(option),
+                selected: selected.contains(option),
+                onSelected: _saving
+                    ? null
+                    : (picked) => setState(() {
+                        if (picked) {
+                          selected.add(option);
+                        } else {
+                          selected.remove(option);
+                        }
+                      }),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final kivilo = context.kivilo;
+    final reviewedCount = _redFlagIndicators.length;
+    final redFlagSummary = reviewedCount == 0
+        ? 'Not reviewed yet. Mark all 29 as No in one tap or review individually.'
+        : _flaggedRedFlagCount > 0
+        ? '$_flaggedRedFlagCount red ${_flaggedRedFlagCount == 1 ? 'flag' : 'flags'} selected ($reviewedCount of 29 reviewed).'
+        : reviewedCount == cddRedFlagIndicators.length
+        ? 'All 29 indicators reviewed: none flagged.'
+        : '$reviewedCount of 29 indicators reviewed: none flagged.';
+
     return Scaffold(
       appBar: AppBar(title: const Text('Risk assessment')),
       body: KiviloContent(
@@ -2076,86 +2621,513 @@ class _CddRiskScreenState extends State<CddRiskScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-            Text(
-              'Answer for ${widget.item.clientName} and this deal. A yes to any question makes the '
-              'client higher risk, and CEA then expects you to record where their funds come from.',
-              style: text.bodyMedium,
-            ),
-            const SizedBox(height: 16),
-            for (final (i, question) in widget.item.riskQuestions.indexed) ...[
-              Builder(
-                builder: (context) {
-                  final pepLocked = question.key == 'pep' && _confirmedPep;
-                  return Card(
-                    margin: EdgeInsets.zero,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          KiviloEyebrow('Question ${i + 1} of ${widget.item.riskQuestions.length}'),
-                          const SizedBox(height: 6),
-                          Text(question.text, style: text.titleMedium),
-                          if (question.help case final help?) ...[
-                            const SizedBox(height: 4),
-                            Text(help, style: text.bodySmall),
-                          ],
-                          const SizedBox(height: 12),
-                          KiviloSegmentedControl<bool>(
-                            value: _answers[question.key],
-                            allowEmptySelection: !pepLocked,
-                            options: const [
-                              KiviloSegmentOption(value: false, label: 'No'),
-                              KiviloSegmentOption(value: true, label: 'Yes'),
-                            ],
-                            onChanged: pepLocked
-                                ? null
-                                : (value) => setState(() => _answers[question.key] = value),
-                          ),
-                          if (pepLocked) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              'Locked to Yes because you confirmed a PEP match during screening.',
-                              style: text.bodySmall,
+              Text(
+                'Answer for ${widget.item.clientName} and this deal. A yes to any question or red flag makes the '
+                'client higher risk, and CEA then expects you to record enhanced due diligence.',
+                style: text.bodyMedium,
+              ),
+              const SizedBox(height: 16),
+              // Section 1: Core Risk Questions
+              for (final (i, question) in widget.item.riskQuestions.indexed) ...[
+                Builder(
+                  builder: (context) {
+                    final pepLocked = question.key == 'pep' && _pepLocked;
+                    return Card(
+                      margin: EdgeInsets.zero,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            KiviloEyebrow(
+                              'Question ${i + 1} of ${widget.item.riskQuestions.length}',
                             ),
+                            const SizedBox(height: 6),
+                            Text(question.text, style: text.titleMedium),
+                            if (question.help case final help?) ...[
+                              const SizedBox(height: 4),
+                              Text(help, style: text.bodySmall),
+                            ],
+                            const SizedBox(height: 12),
+                            KiviloSegmentedControl<bool>(
+                              value: _answers[question.key],
+                              allowEmptySelection: !pepLocked,
+                              options: const [
+                                KiviloSegmentOption(value: false, label: 'No'),
+                                KiviloSegmentOption(value: true, label: 'Yes'),
+                              ],
+                              onChanged: pepLocked
+                                  ? null
+                                  : (value) => setState(
+                                      () => _answers[question.key] = value,
+                                    ),
+                            ),
+                            if (pepLocked) ...[
+                              const SizedBox(height: 8),
+                              Text(_pepLockedMessage, style: text.bodySmall),
+                            ],
                           ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
+
+              // Section 2: CEA Annex A 29 Red Flag Indicators
+              const SizedBox(height: 4),
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.flag_outlined,
+                            size: 20,
+                            color: _anyRedFlagYes
+                                ? kivilo.amber
+                                : kivilo.inkSecondary,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'CEA Annex A red flag indicators (29)',
+                              style: text.titleMedium,
+                            ),
+                          ),
                         ],
                       ),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (_answered)
-              KiviloNotice(
-                tone: _higher ? KiviloTone.warning : KiviloTone.success,
-                child: Text(_higher ? 'Higher risk' : 'Standard risk', style: text.titleSmall),
-              ),
-            if (_higher) ...[
-              const SizedBox(height: 12),
-              TextField(
-                controller: _funds,
-                minLines: 2,
-                maxLines: 5,
-                onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  labelText: 'Where the client’s funds come from',
-                  hintText: 'For example: salary, payslips from DBS seen',
-                  alignLabelWithHint: true,
+                      const SizedBox(height: 6),
+                      Text(
+                        redFlagSummary,
+                        style: text.bodySmall?.copyWith(
+                          color: _anyRedFlagYes
+                              ? kivilo.amber
+                              : kivilo.inkSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: _saving ? null : _markAllRedFlagsNo,
+                        icon: const Icon(Icons.check_rounded, size: 18),
+                        label: const Text('Mark all 29 indicators: No'),
+                      ),
+                      const SizedBox(height: 8),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => setState(
+                          () => _redFlagsExpanded = !_redFlagsExpanded,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 10,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _redFlagsExpanded
+                                      ? 'Hide 29 indicators'
+                                      : 'Review all 29 indicators',
+                                  style: text.labelLarge?.copyWith(
+                                    color: kivilo.accent,
+                                  ),
+                                ),
+                              ),
+                              AnimatedRotation(
+                                turns: _redFlagsExpanded ? 0.5 : 0,
+                                duration: const Duration(milliseconds: 180),
+                                child: Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  color: kivilo.accent,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (_redFlagsExpanded) ...[
+                        const SizedBox(height: 8),
+                        for (final indicator in cddRedFlagIndicators) ...[
+                          Divider(height: 16, color: kivilo.hairline),
+                          Text(
+                            '${indicator.no}. ${indicator.labelFor(widget.item.partyRelation)}',
+                            style: text.bodyMedium,
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              ChoiceChip(
+                                label: const Text('No'),
+                                selected:
+                                    _redFlagIndicators[indicator.code] == false,
+                                onSelected: _saving
+                                    ? null
+                                    : (_) => setState(
+                                        () => _redFlagIndicators[indicator
+                                            .code] = false,
+                                      ),
+                              ),
+                              ChoiceChip(
+                                label: const Text('Yes'),
+                                selected:
+                                    _redFlagIndicators[indicator.code] == true,
+                                onSelected: _saving
+                                    ? null
+                                    : (_) => setState(
+                                        () => _redFlagIndicators[indicator
+                                            .code] = true,
+                                      ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
+                      if (_anyRedFlagYes) ...[
+                        const SizedBox(height: 14),
+                        const KiviloNotice(
+                          tone: KiviloTone.warning,
+                          child: Text(
+                            'A red flag indicator is Yes. This case is higher risk, and you must consider whether to file a Suspicious Transaction Report (STR).',
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SwitchListTile.adaptive(
+                          contentPadding: EdgeInsets.zero,
+                          value: _strConsidered,
+                          onChanged: _saving
+                              ? null
+                              : (v) => setState(() {
+                                  _strConsidered = v;
+                                  if (!v) _strFiled = false;
+                                }),
+                          title: const Text('STR considered'),
+                        ),
+                        if (_strConsidered)
+                          SwitchListTile.adaptive(
+                            contentPadding: EdgeInsets.zero,
+                            value: _strFiled,
+                            onChanged: _saving
+                                ? null
+                                : (v) => setState(() => _strFiled = v),
+                            title: const Text('STR filed via SONAR'),
+                          ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: _riskConclusion,
+                          enabled: !_saving,
+                          minLines: 2,
+                          maxLines: 4,
+                          decoration: const InputDecoration(
+                            labelText: 'Reasons for risk conclusion',
+                            hintText:
+                                'Summarise why the indicator applies and what checks you did',
+                            alignLabelWithHint: true,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
+              const SizedBox(height: 14),
+
+              if (_answered || _anyRedFlagYes)
+                KiviloNotice(
+                  tone: _higher ? KiviloTone.warning : KiviloTone.success,
+                  child: Text(
+                    _higher ? 'Higher risk' : 'Standard risk',
+                    style: text.titleSmall,
+                  ),
+                ),
+
+              // Section 3: Form C / Form U6 Enhanced CDD (auto-shown when Higher Risk)
+              if (_higher) ...[
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _funds,
+                  enabled: !_saving,
+                  minLines: 2,
+                  maxLines: 5,
+                  onChanged: (_) => setState(() {}),
+                  decoration: const InputDecoration(
+                    labelText: 'Where the client’s funds come from',
+                    hintText: 'For example: salary, payslips from DBS seen',
+                    alignLabelWithHint: true,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        KiviloSectionHeading(
+                          title: _isUcp
+                              ? 'Form U6: Enhanced due diligence'
+                              : 'Form C: Enhanced due diligence',
+                          subtitle:
+                              'Record source of funds, source of wealth, supporting documents, and your recommendation.',
+                        ),
+                        const SizedBox(height: 14),
+                        Text('Transaction purpose', style: text.titleSmall),
+                        const SizedBox(height: 8),
+                        KiviloSegmentedControl<String>(
+                          value: _transactionPurpose,
+                          allowEmptySelection: true,
+                          options: const [
+                            KiviloSegmentOption(
+                              value: 'OWN_STAY',
+                              label: 'Own stay',
+                            ),
+                            KiviloSegmentOption(
+                              value: 'INVESTMENT',
+                              label: 'Investment',
+                            ),
+                            KiviloSegmentOption(
+                              value: 'OTHERS',
+                              label: 'Others',
+                            ),
+                          ],
+                          onChanged: _saving
+                              ? null
+                              : (v) => setState(() => _transactionPurpose = v),
+                        ),
+                        if (_transactionPurpose == 'OTHERS') ...[
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: _transactionPurposeOther,
+                            enabled: !_saving,
+                            decoration: const InputDecoration(
+                              labelText: 'Specify transaction purpose',
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        _chipGroup(
+                          title: 'Source of funds categories',
+                          options: ecddSourceOfFundsOptions,
+                          selected: _sofCategories,
+                        ),
+                        if (_sofCategories.contains('Loan / Financing')) ...[
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: _sofLoanInstitution,
+                            enabled: !_saving,
+                            decoration: const InputDecoration(
+                              labelText: 'Loan or financing institution',
+                            ),
+                          ),
+                        ],
+                        if (_sofCategories.contains('Others')) ...[
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: _sofOther,
+                            enabled: !_saving,
+                            decoration: const InputDecoration(
+                              labelText: 'Specify other source of funds',
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        _chipGroup(
+                          title: 'Source of funds supporting documents',
+                          options: ecddSourceOfFundsDocs,
+                          selected: _sofDocuments,
+                        ),
+                        const SizedBox(height: 16),
+                        _chipGroup(
+                          title: 'Source of wealth categories',
+                          options: ecddSourceOfWealthOptions,
+                          selected: _sowCategories,
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _estimatedNetWorth,
+                          enabled: !_saving,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          decoration: const InputDecoration(
+                            labelText: 'Estimated net worth (S\$)',
+                            hintText: 'For example: 1,200,000',
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        _chipGroup(
+                          title: 'Source of wealth supporting documents',
+                          options: ecddSourceOfWealthDocs,
+                          selected: _sowDocuments,
+                        ),
+                        const SizedBox(height: 14),
+                        TextField(
+                          controller: _highRiskBasis,
+                          enabled: !_saving,
+                          minLines: 2,
+                          maxLines: 4,
+                          decoration: const InputDecoration(
+                            labelText: 'Basis for higher-risk rating',
+                            hintText:
+                                'Explain the risk factors identified for this client or deal',
+                            alignLabelWithHint: true,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text('RES recommendation', style: text.titleSmall),
+                        const SizedBox(height: 8),
+                        KiviloSegmentedControl<String>(
+                          value: _resRecommendation,
+                          allowEmptySelection: true,
+                          options: const [
+                            KiviloSegmentOption(
+                              value: 'RECOMMENDED',
+                              label: 'Recommended to proceed',
+                            ),
+                            KiviloSegmentOption(
+                              value: 'NOT_RECOMMENDED',
+                              label: 'Not recommended to proceed',
+                            ),
+                          ],
+                          onChanged: _saving
+                              ? null
+                              : (v) => setState(() => _resRecommendation = v),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _resRecommendationReason,
+                          enabled: !_saving,
+                          minLines: 2,
+                          maxLines: 4,
+                          decoration: const InputDecoration(
+                            labelText: 'Reasons for recommendation',
+                            hintText:
+                                'State why you recommend or do not recommend proceeding',
+                            alignLabelWithHint: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+
+              // Section 4: Form D Ongoing Due Diligence (shown for renewals)
+              if (_isRenewal) ...[
+                const SizedBox(height: 16),
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const KiviloSectionHeading(
+                          title: 'Form D: Ongoing due diligence',
+                          subtitle:
+                              'Review whether existing client documents and deal activity remain consistent on renewal.',
+                        ),
+                        const SizedBox(height: 14),
+                        TextField(
+                          controller: _natureOfRelationship,
+                          enabled: !_saving,
+                          decoration: const InputDecoration(
+                            labelText: 'Nature of relationship',
+                            hintText: 'For example: residential lease renewal',
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Text('Documents still current', style: text.titleSmall),
+                        const SizedBox(height: 8),
+                        KiviloSegmentedControl<bool>(
+                          value: _informationStillCurrent,
+                          allowEmptySelection: true,
+                          options: const [
+                            KiviloSegmentOption(value: true, label: 'Yes'),
+                            KiviloSegmentOption(value: false, label: 'No'),
+                          ],
+                          onChanged: _saving
+                              ? null
+                              : (v) =>
+                                    setState(() => _informationStillCurrent = v),
+                        ),
+                        const SizedBox(height: 14),
+                        Text('Transactions consistent', style: text.titleSmall),
+                        const SizedBox(height: 8),
+                        KiviloSegmentedControl<bool>(
+                          value: _transactionsConsistent,
+                          allowEmptySelection: true,
+                          options: const [
+                            KiviloSegmentOption(value: true, label: 'Yes'),
+                            KiviloSegmentOption(value: false, label: 'No'),
+                          ],
+                          onChanged: _saving
+                              ? null
+                              : (v) =>
+                                    setState(() => _transactionsConsistent = v),
+                        ),
+                        const SizedBox(height: 14),
+                        Text('RES follow-up', style: text.titleSmall),
+                        const SizedBox(height: 8),
+                        KiviloSegmentedControl<String>(
+                          value: _resFollowUpAction,
+                          allowEmptySelection: true,
+                          options: const [
+                            KiviloSegmentOption(
+                              value: 'NO_CHANGES',
+                              label: 'No changes',
+                            ),
+                            KiviloSegmentOption(
+                              value: 'UPDATES_REQUIRED',
+                              label: 'Updates required',
+                            ),
+                          ],
+                          onChanged: _saving
+                              ? null
+                              : (v) => setState(() => _resFollowUpAction = v),
+                        ),
+                        if (_resFollowUpAction == 'UPDATES_REQUIRED') ...[
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _resFollowUpDetails,
+                            enabled: !_saving,
+                            minLines: 2,
+                            maxLines: 4,
+                            decoration: const InputDecoration(
+                              labelText: 'Follow-up details',
+                              hintText:
+                                  'Describe the updates or documents required',
+                              alignLabelWithHint: true,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
+              ],
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: _saving || !_answered || (_higher && !_hasFunds)
+                    ? null
+                    : _save,
+                child: Text(_saving ? 'Saving…' : 'Save assessment'),
+              ),
             ],
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
-            ],
-            const SizedBox(height: 20),
-            FilledButton(
-              onPressed: _saving || !_answered || (_higher && _funds.text.trim().isEmpty) ? null : _save,
-              child: Text(_saving ? 'Saving…' : 'Save assessment'),
-            ),
-          ],
           ),
         ),
       ),
@@ -2269,7 +3241,7 @@ class _CddCompletedScreenState extends State<CddCompletedScreen> {
             _Facts(rows: [
               ('Client', '${item.clientName}, ${_role(item.clientRole).toLowerCase()}'),
               if (p != null) (_cddIdTypeLabel(p.idType), '${p.idNumber}, original seen'),
-              ('Screening', ruledOut == 0 ? (item.hasConfirmedPep ? 'Confirmed PEP' : 'No match') : '$ruledOut ruled out'),
+              ('Screening', _screeningOutcomeLabel(item, ruledOut, compact: true)),
               if (latestLists.isNotEmpty) ('Lists', latestLists.join(', ')),
               ('Risk', item.riskLevel == 'HIGHER' ? 'Higher, source of funds recorded' : 'Standard'),
               if (item.riskLevel == 'HIGHER' && item.approvedAt != null) ...[

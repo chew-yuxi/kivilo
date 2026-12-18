@@ -82,11 +82,18 @@ export async function createRenewal(tenancyId: string, raw: RenewalInput): Promi
     const source = await tx.tenancy.findUniqueOrThrow({
       where: { id: tenancyId },
       include: {
+        property: { select: { archivedAt: true, trashedAt: true } },
         renewedAs: { include: { inspections: { select: { id: true }, take: 1 } } },
         inspections: { where: { kind: 'CHECK_IN' }, orderBy: { createdAt: 'desc' }, take: 1 },
         collaborators: { select: { stakeholderId: true } },
       },
     })
+    if (source.property?.trashedAt) {
+      throw new Error('Tenancy not found')
+    }
+    if (source.property?.archivedAt) {
+      throw new Error('Unarchive this property before renewing its tenancy')
+    }
     if (source.renewedAs) {
       if (input.mode === 'ONGOING') {
         return { tenancyId: source.renewedAs.id, inspectionId: null } satisfies OngoingRenewalResult
@@ -194,9 +201,17 @@ export async function createRenewal(tenancyId: string, raw: RenewalInput): Promi
           },
         },
       },
-      select: { id: true, furnishingLevel: true },
+      select: { id: true, tenancyId: true, furnishingLevel: true },
     })
     await createStarterRooms(tx, renewal.id, input.rooms, renewal.furnishingLevel, agent.id)
+    await recordEvent(tx, {
+      propertyId: source.propertyId,
+      tenancyId: renewal.tenancyId,
+      inspectionId: renewal.id,
+      actorId: agent.id,
+      kind: 'TENANCY_RENEWED',
+      summary: 'renewed tenancy with a new check-in',
+    })
     return renewal.id
   })
   revalidatePath('/inspections')

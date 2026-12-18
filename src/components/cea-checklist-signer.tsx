@@ -48,11 +48,14 @@ export function CeaChecklistSigner({
         blocked={!acknowledged}
         note={!acknowledged ? 'Tick the confirmation box above before signing.' : null}
         onSign={async (imageData) => {
-          await signOwnCeaChecklistAction({
+          const res = await signOwnCeaChecklistAction({
             checklistId,
             signingRound,
             imageData,
           })
+          if (!res.ok) {
+            throw new Error(res.error)
+          }
         }}
         locale={locale}
       />

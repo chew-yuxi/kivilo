@@ -662,7 +662,7 @@ describe('Pack 1: CEA Statutory PDF rendering & text verification', () => {
     }
   }, 20_000)
 
-  it('strips duplicate rent/per strings, puts footnotes before rent, defaults inline date, and uses Not provided for blank salesperson NRIC', async () => {
+  it('strips duplicate rent/per strings, puts footnotes before rent, defaults inline date, and masks salesperson NRIC', async () => {
     const prepared = validateAndPrepareAgreement(
       baseForm3Input({
         formCode: 'FORM_7',
@@ -694,7 +694,7 @@ describe('Pack 1: CEA Statutory PDF rendering & text verification', () => {
         salesperson: {
           capacity: 'SALESPERSON',
           name: 'Lim Mei Ling',
-          idNumber: null,
+          idNumber: 'S9011223E',
           address: '1 Raffles Place #12-01, Singapore 048616',
           registrationNo: 'R012345Z',
           telephone: '+65 9123 4567',
@@ -736,8 +736,19 @@ describe('Pack 1: CEA Statutory PDF rendering & text verification', () => {
     expect(fullText).toMatch(/0\.5 month\s*\(1\) rent/)
     expect(fullText).toMatch(/per month\s*\./)
     expect(fullText).toContain('Dated: 01/03/2026')
-    expect(fullText).toContain('Not provided')
+    expect(fullText).toContain('*****223E')
+    expect(fullText).not.toContain('Not provided')
     expect(fullText).not.toContain('Not required / On file')
     expect(fullText).toContain('No.(1): R012345Z')
   }, 20_000)
+
+  it('rejects malformed comma grouping in cleanPositiveMoneyAmount while accepting valid amounts', async () => {
+    const { cleanPositiveMoneyAmount } = await import('./agency-agreements')
+    expect(cleanPositiveMoneyAmount('S$2,500.50')).toBe('2,500.50')
+    expect(cleanPositiveMoneyAmount('2500')).toBe('2,500')
+    expect(cleanPositiveMoneyAmount('1,234,567.8')).toBe('1,234,567.8')
+    for (const bad of ['2,500,00', '2,50', ',500', '2,,500', '2,500.', '2,500.123', '0', '-500']) {
+      expect(() => cleanPositiveMoneyAmount(bad)).toThrow()
+    }
+  })
 })

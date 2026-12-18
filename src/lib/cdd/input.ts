@@ -1,4 +1,10 @@
 import { z } from 'zod'
+import { ENTITY_TYPES } from './cea-forms'
+
+const optionalEmail = z.preprocess(
+  (value) => (typeof value === 'string' ? value.trim().toLowerCase() || null : value),
+  z.string().email().max(320).nullable().optional(),
+)
 
 const onBehalfOfDetailsSchema = z.object({
   authorised: z.boolean().optional(),
@@ -47,18 +53,11 @@ const entityDetailsSchema = z.object({
   registeredAddress: z.string().max(500),
   principalBusinessAddress: z.string().max(500).nullable().optional(),
   telephone: z.string().max(40).nullable().optional(),
-  email: z.string().email().max(320).nullable().optional().or(z.literal('')),
+  email: optionalEmail,
   incorporationDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter the date of incorporation'),
   countryOfIncorporation: z.string().max(100),
   businessActivity: z.string().max(200),
-  entityType: z.enum([
-    'LIMITED_PARTNERSHIP',
-    'LIMITED_LIABILITY_PARTNERSHIP',
-    'COMPANY',
-    'CORPORATION',
-    'TRUST',
-    'OTHERS',
-  ]),
+  entityType: z.enum(ENTITY_TYPES),
   entityTypeOther: z.string().max(120).nullable().optional(),
   representativeAuthorised: z.boolean(),
   representativeName: z.string().max(200).nullable().optional(),
@@ -74,7 +73,16 @@ const beneficialOwnerSchema = z.object({
   dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter the beneficial owner date of birth'),
   address: z.string().max(500).nullable().optional(),
   occupation: z.string().max(120).nullable().optional(),
-  ownershipPercent: z.number().min(0).max(100).nullable().optional(),
+  ownershipPercent: z
+    .number()
+    .min(0.01, 'Ownership percentage must be between 0.01 and 100')
+    .max(100, 'Ownership percentage must be between 0.01 and 100')
+    .refine(
+      (value) => Math.abs(Math.round(value * 100) - value * 100) < 1e-9,
+      'Ownership percentage can have at most 2 decimal places',
+    )
+    .nullable()
+    .optional(),
   pepDeclared: z.boolean().default(false),
 })
 
@@ -95,12 +103,14 @@ export const particularsInput = z.union([entityParticulars, individualParticular
 
 export const startDealInput = z.object({
   clientName: z.string().max(200),
-  clientEmail: z.string().email().max(320).nullable().optional(),
+  clientEmail: optionalEmail,
   clientRole: z.enum(['LANDLORD', 'TENANT']),
   partyRelation: z.enum(['CLIENT', 'UNREPRESENTED_COUNTERPARTY']).optional().default('CLIENT'),
   renewedFromCaseId: z.string().min(1).nullable().optional(),
+  propertyId: z.string().min(1).nullable().optional(),
   tenancyId: z.string().min(1).nullable().optional(),
   agencyId: z.string().min(1).nullable().optional(),
+  personal: z.boolean().optional(),
 }).strict()
 
 export const decisionInput = z.object({
@@ -111,7 +121,9 @@ export const decisionInput = z.object({
 export const approveRiskInput = z.object({
   approved: z.boolean().optional().default(true),
   designation: z.string().trim().min(1).max(120).nullable().optional(),
-  alignsWithResRecommendation: z.boolean().optional().default(true),
+  alignsWithResRecommendation: z.boolean().optional(),
   reason: z.string().trim().max(2000).nullable().optional(),
   approverSignatureDataUrl: z.string().max(3_000_000).nullable().optional(),
+  expectedAssessmentRevision: z.number().int().positive().optional(),
+  expectedSubmissionSeq: z.number().int().positive().optional(),
 }).strict()

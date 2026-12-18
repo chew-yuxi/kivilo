@@ -41,6 +41,7 @@ const baseModel = (overrides: Partial<CddRecordModel> = {}): CddRecordModel => (
     entityDetails: null,
     signatureDataUrl: null,
     pep: 'None declared',
+    submittedInPerson: false,
     obtained: 'Sent by the client through their own signed-in account',
     submittedAt: new Date('2026-12-01T08:00:00.000Z'),
     idSeen: 'Jane Agent, 1 Dec 2026, 4:10 pm',
@@ -77,6 +78,12 @@ const baseModel = (overrides: Partial<CddRecordModel> = {}): CddRecordModel => (
     enhancedDetails: null,
     ongoingReview: null,
     resSignatureDataUrl: null,
+    declaringRes: {
+      name: 'Jane Agent',
+      ceaRegistration: 'R012345A',
+      agencyName: 'Kivilo Realty Pte Ltd',
+      agencyLicence: 'L3009999A',
+    },
     assessed: 'Jane Agent, 1 Dec 2026, 4:20 pm',
     assessedAt: new Date('2026-12-01T08:20:00.000Z'),
     approvedById: null,
@@ -174,7 +181,7 @@ describe('CddRecordDocument (CEA PMLPFTF 30 June 2025 Compliance Pack)', () => {
       'Is there a transfer of property within an unusually short period?',
       'Not reviewed',
       'DD-0000PREV',
-      model.contentHash,
+      model.contentHash!,
       'it matches, so nothing has changed since completion',
     ]) {
       expect(text, expected).toContain(expected)
@@ -287,5 +294,135 @@ describe('CddRecordDocument (CEA PMLPFTF 30 June 2025 Compliance Pack)', () => {
     expect(text).toContain('Pending designated officer approval')
     expect(text).not.toContain('Forged Officer')
     expect(text).not.toContain('Fake KEO')
+  })
+
+  it('prints declaring RES attribution, in-person wording, STR flags, approval remarks, Regulation 14 copy, and paginates 20 BO matches cleanly', async () => {
+    const manyMatches = Array.from({ length: 20 }, (_, idx) => ({
+      source: 'Politically exposed persons, Dilisense',
+      sourceCode: 'PEP' as const,
+      reference: `Dilisense pep-${idx + 1}`,
+      name: `Candidate Person ${idx + 1}`,
+      score: 85,
+      decision: 'Not the same person',
+      confirmed: false,
+      reason: `Different birth year and nationality for match ${idx + 1}.`,
+      decided: 'Assessor Lim, 1 Dec 2026, 4:15 pm',
+    }))
+
+    const model = baseModel({
+      contentHash: null,
+      verified: false,
+      client: {
+        ...baseModel().client,
+        kind: 'ENTITY',
+        submittedInPerson: true,
+        signatureDataUrl: null,
+        onBehalfOf: {
+          authorised: true,
+          entityName: 'Parent Trust Ltd',
+          registrationNumberMasked: '*****888Z',
+          nationality: 'Singapore',
+          notes: 'Board resolution sighted.',
+        },
+        entityDetails: {
+          entityName: 'Private Co Pte Ltd',
+          registrationNumberMasked: '*****999A',
+          registeredAddress: '10 Marina Way, Singapore 018983',
+          incorporationDate: '2021-01-01',
+          countryOfIncorporation: 'Singapore',
+          businessActivity: 'Advisory',
+          entityType: 'PRIVATE_COMPANY',
+          representativeAuthorised: true,
+          representativeName: 'Lee Wei',
+          seniorManagementAreBeneficialOwners: true,
+          seniorManagement: [],
+        },
+      },
+      beneficialOwners: [
+        {
+          id: 'bo-unscreened',
+          legalName: 'Unscreened Owner',
+          idLabel: 'NRIC *****111A',
+          nationality: 'Singapore',
+          dateOfBirth: '10 March 1982',
+          ownershipPercent: '50%',
+          pepDeclared: false,
+          address: '12 Orchard Rd',
+          occupation: 'Director',
+          ranAt: null,
+          sources: [],
+          matches: [],
+        },
+        {
+          id: 'bo-many',
+          legalName: 'Many Matches Owner',
+          idLabel: 'NRIC *****222B',
+          nationality: 'Singapore',
+          dateOfBirth: '11 April 1983',
+          ownershipPercent: '50%',
+          pepDeclared: false,
+          address: '14 Orchard Rd',
+          occupation: 'Shareholder',
+          ranAt: new Date('2026-12-01T08:01:00.000Z'),
+          sources: [],
+          matches: manyMatches,
+        },
+      ],
+      risk: {
+        ...baseModel().risk,
+        levelCode: 'HIGHER',
+        level: 'Higher risk',
+        sourceOfFunds: 'Personal Savings',
+        redFlags: {
+          indicators: { rf_23: true },
+          strConsidered: true,
+          strFiled: false,
+          riskConclusion: 'Advance rent reviewed.',
+        },
+        declaringRes: {
+          name: 'Assessor Lim',
+          ceaRegistration: 'R099999Z',
+          agencyName: 'Kivilo Realty Pte Ltd',
+          agencyLicence: 'L3009999A',
+        },
+        enhancedDetails: {
+          transactionPurpose: 'OWN_STAY',
+          resRecommendation: 'RECOMMENDED',
+          approval: {
+            approved: true,
+            approverId: 'mgr-1',
+            approverName: 'Assessor Lim',
+            designation: 'Agency Manager',
+            approvedAt: '2026-12-01T08:25:00.000Z',
+            alignsWithResRecommendation: true,
+            reason: 'Reviewed supporting bank statements in full.',
+            separationOfDutiesWarning: true,
+            soleProprietor: false,
+          },
+        },
+        approvedById: 'mgr-1',
+        approvedBy: 'Assessor Lim',
+        approvedAt: new Date('2026-12-01T08:25:00.000Z'),
+      },
+    })
+
+    const buffer = await renderToBuffer(<CddRecordDocument model={model} />)
+    const pages = await pdfPageTexts(buffer)
+    const text = pages.join(' ')
+    expect(pages.length).toBeGreaterThanOrEqual(3)
+    expect(text).toContain('Private company')
+    expect(text).not.toContain('PRIVATE_COMPANY')
+    expect(text).toContain('Particulars taken in person by RES (signature not captured on device)')
+    expect(text).not.toContain('Acknowledged electronically via signed-in account')
+    expect(text).toContain('I, Assessor Lim (RES Name), R099999Z (Registration No.)')
+    expect(text).toContain('Parent Trust Ltd')
+    expect(text).toContain('STR Considered')
+    expect(text).toContain('STR Filed (SONAR)')
+    expect(text).toContain('Reviewed supporting bank statements in full.')
+    expect(text).toContain('agency owner or manager acting as both RES and approving officer')
+    expect(text).toContain('Screening not completed for this subject.')
+    expect(text).toContain('Candidate Person 20')
+    expect(text).toContain('Regulation 14, Estate Agents (PMLPFTF) Regulations 2021')
+    expect(text).toContain('Unverified')
   })
 })

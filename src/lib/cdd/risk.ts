@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { CddRiskLevel } from '@/generated/prisma'
+import { FATF_LISTS_URL, RED_FLAG_CODES } from './cea-forms'
 
 /// The agent's risk assessment of one client, from CEA's PMLPFTF 2025 risk factors
 /// (Form B / Form U5, Form C / Form U6, and Form D). A yes to any core question or red
@@ -17,7 +18,7 @@ export const RISK_QUESTIONS = [
   {
     key: 'highRiskCountry',
     text: 'Is the client a national or resident of a country on the FATF black or grey list?',
-    help: 'FATF updates the lists in February, June and October. Check the current lists at fatf-gafi.org.',
+    help: `FATF updates the lists in February, June and October. Check the current lists at ${FATF_LISTS_URL}.`,
   },
   {
     key: 'cash',
@@ -39,7 +40,13 @@ export const RISK_QUESTIONS = [
 export type RiskKey = (typeof RISK_QUESTIONS)[number]['key']
 
 export const redFlagsSchema = z.object({
-  indicators: z.record(z.string().max(40), z.boolean()).optional(),
+  indicators: z
+    .record(z.string().max(40), z.boolean())
+    .refine(
+      (record) => Object.keys(record).every((key) => RED_FLAG_CODES.has(key)),
+      'Red flag indicators must use official CEA indicator codes (rf_1 to rf_29)',
+    )
+    .optional(),
   exemptionOrder: z.enum(['NO', 'YES', 'NA']).optional(),
   strConsidered: z.boolean().optional(),
   strFiled: z.boolean().optional(),
@@ -55,6 +62,7 @@ export const enhancedApprovalSchema = z.object({
   approverName: z.string(),
   designation: z.string().max(120).nullable().optional(),
   approvedAt: z.string(),
+  assessmentRevision: z.number().int().positive().optional(),
   alignsWithResRecommendation: z.boolean(),
   reason: z.string().max(2000).nullable().optional(),
   separationOfDutiesWarning: z.boolean(),
@@ -95,6 +103,27 @@ export const storedEnhancedDetailsSchema = enhancedDetailsSchema.extend({
 
 export type StoredEnhancedDetails = z.infer<typeof storedEnhancedDetailsSchema>
 
+export const ongoingEaReviewInputSchema = z.object({
+  agreesWithRes: z.boolean(),
+  riskRatingAction: z.enum(['MAINTAINED', 'INCREASED', 'DECREASED']),
+  followUpActions: z.string().max(1000).nullable().optional(),
+  designation: z.string().trim().min(1).max(120).nullable().optional(),
+  expectedAssessmentRevision: z.number().int().positive().optional(),
+  expectedSubmissionSeq: z.number().int().positive().optional(),
+}).strict()
+
+export type OngoingEaReviewInput = z.infer<typeof ongoingEaReviewInputSchema>
+
+export const storedOngoingEaReviewSchema = z.object({
+  agreesWithRes: z.boolean(),
+  riskRatingAction: z.enum(['MAINTAINED', 'INCREASED', 'DECREASED']),
+  followUpActions: z.string().max(1000).nullable().optional(),
+  actorId: z.string().optional(),
+  approverName: z.string().max(120).nullable().optional(),
+  designation: z.string().max(120).nullable().optional(),
+  reviewedAt: z.string().max(40).nullable().optional(),
+})
+
 export const ongoingReviewSchema = z.object({
   natureOfRelationship: z.string().max(200).nullable().optional(),
   relationshipCommencedAt: z.string().max(40).nullable().optional(),
@@ -111,17 +140,15 @@ export const ongoingReviewSchema = z.object({
   actionsTaken: z.string().max(1000).nullable().optional(),
   resFollowUpAction: z.enum(['NO_CHANGES', 'UPDATES_REQUIRED']).nullable().optional(),
   resFollowUpDetails: z.string().max(1000).nullable().optional(),
-  eaReview: z.object({
-    agreesWithRes: z.boolean(),
-    riskRatingAction: z.enum(['MAINTAINED', 'INCREASED', 'DECREASED']),
-    followUpActions: z.string().max(1000).nullable().optional(),
-    approverName: z.string().max(120).nullable().optional(),
-    designation: z.string().max(120).nullable().optional(),
-    reviewedAt: z.string().max(40).nullable().optional(),
-  }).nullable().optional(),
 })
 
 export type OngoingReviewInput = z.infer<typeof ongoingReviewSchema>
+
+export const storedOngoingReviewSchema = ongoingReviewSchema.extend({
+  eaReview: storedOngoingEaReviewSchema.nullable().optional(),
+})
+
+export type StoredOngoingReview = z.infer<typeof storedOngoingReviewSchema>
 
 export const riskAnswersInput = z.object({
   answers: z.object(

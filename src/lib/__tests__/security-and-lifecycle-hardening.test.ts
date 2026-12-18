@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as errorsMod from '@/lib/errors'
 import { redactSecrets } from '@/lib/errors'
 import { pepEntries, type DilisenseCacheAdapter } from '@/lib/screening/dilisense'
 
@@ -72,7 +73,7 @@ describe('DilisenseCache non-fatal write error handling', () => {
 
   it('returns live PEP entries and logs when cache.set fails transiently', async () => {
     process.env.DILISENSE_API_KEY = 'test-key'
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const errorSpy = vi.spyOn(errorsMod, 'recordServerError').mockResolvedValue()
     const failingCache: DilisenseCacheAdapter = {
       async get() {
         return null
@@ -107,8 +108,8 @@ describe('DilisenseCache non-fatal write error handling', () => {
     expect(result.entries[0].reference).toBe('Dilisense pep-99')
     expect(result.version.cached).toBe(false)
     expect(errorSpy).toHaveBeenCalledWith(
-      'DilisenseCache write failed (non-fatal):',
       expect.any(Error),
+      expect.objectContaining({ context: 'dilisense-cache-write' }),
     )
   })
 })

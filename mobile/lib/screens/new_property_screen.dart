@@ -490,15 +490,25 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
         : trimmed.substring(0, maxLength);
   }
 
-  void _applyExtractedAgreement(AgreementExtractResult result) {
-    final data = result.extracted;
-    if (data.country == 'SG' || data.country == 'MY') {
-      _country = data.country!;
+  void _switchCountry(String nextCountry) {
+    if (nextCountry != 'SG' && nextCountry != 'MY') return;
+    if (nextCountry == _country) return;
+    setState(() {
+      _country = nextCountry;
+      _matches = const [];
       if (_country == 'MY' && _propertyType == 'HDB') {
         _propertyType = 'PRIVATE_NON_LANDED';
         _typeSuggested = false;
       }
-    }
+      final rawPostal = _extractResult?.extracted.postalCode;
+      if (rawPostal != null && rawPostal.trim().isNotEmpty) {
+        _postal.text = _normalizeExtractedPostal(rawPostal);
+      }
+    });
+  }
+
+  void _applyExtractedAgreement(AgreementExtractResult result) {
+    final data = result.extracted;
     if (data.addressLine1 != null && data.addressLine1!.trim().isNotEmpty) {
       _line1.text = _truncateField(data.addressLine1!, 160);
     }
@@ -963,8 +973,13 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
         if (data.airconServicing != null)
           ('Aircon servicing', data.airconServicing!, null, false),
       ];
-      final crossCountryMismatch =
-          data.country != null && data.country != widget.country;
+      final detectedCountry = (data.country == 'SG' || data.country == 'MY')
+          ? data.country
+          : null;
+      final showCountrySwitchPrompt =
+          detectedCountry != null && detectedCountry != _country;
+      final switchedFromWorkspace =
+          !showCountrySwitchPrompt && _country != widget.country;
 
       return [
         const KiviloSectionHeading(
@@ -972,24 +987,57 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
           subtitle:
               'We filled in the matching fields below. Continue to confirm or edit any detail.',
         ),
-        if (crossCountryMismatch) ...[
+        if (showCountrySwitchPrompt) ...[
           const SizedBox(height: 12),
           KiviloNotice(
-            tone: KiviloTone.warning,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            tone: KiviloTone.info,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Icon(
-                  Icons.warning_amber_outlined,
-                  size: 18,
-                  color: kivilo.amber,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      size: 18,
+                      color: kivilo.inkSecondary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'This agreement looks like a ${detectedCountry == 'MY' ? 'Malaysia' : 'Singapore'} property. Switch to ${detectedCountry == 'MY' ? 'Malaysia' : 'Singapore'}?',
+                        style: text.bodySmall?.copyWith(color: kivilo.ink),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: _saving
+                      ? null
+                      : () => _switchCountry(detectedCountry),
+                  child: const Text('Switch'),
+                ),
+              ],
+            ),
+          ),
+        ] else if (switchedFromWorkspace) ...[
+          const SizedBox(height: 12),
+          KiviloNotice(
+            tone: KiviloTone.info,
+            child: Row(
+              children: [
                 Expanded(
                   child: Text(
-                    'This agreement appears to be in ${data.country == 'MY' ? 'Malaysia' : 'Singapore'}, while your workspace is set to ${widget.country == 'MY' ? 'Malaysia' : 'Singapore'}. Check the address and currency before continuing.',
+                    'Switched to ${_country == 'MY' ? 'Malaysia' : 'Singapore'}.',
                     style: text.bodySmall?.copyWith(color: kivilo.ink),
                   ),
+                ),
+                TextButton(
+                  onPressed: _saving
+                      ? null
+                      : () => _switchCountry(widget.country),
+                  child: const Text('Switch back'),
                 ),
               ],
             ),
@@ -1330,6 +1378,25 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                   ..._buildAgreementStep(context),
                 if (_step == _PropertyStep.address) ...[
                   const KiviloSectionHeading(title: 'Address'),
+                  if (_country != widget.country ||
+                      (_extractResult?.extracted.country != null &&
+                          (_extractResult!.extracted.country == 'SG' ||
+                              _extractResult!.extracted.country == 'MY') &&
+                          _extractResult!.extracted.country != _country)) ...[
+                    const SizedBox(height: 10),
+                    KiviloSegmentedControl<String>(
+                      value: _country,
+                      options: const [
+                        KiviloSegmentOption(value: 'SG', label: 'Singapore'),
+                        KiviloSegmentOption(value: 'MY', label: 'Malaysia'),
+                      ],
+                      onChanged: _saving
+                          ? null
+                          : (value) {
+                              if (value != null) _switchCountry(value);
+                            },
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   TextField(
                     controller: _search,

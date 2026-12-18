@@ -216,6 +216,8 @@ class _FakeCeaApi extends Api {
         'salesperson': const {
           'capacity': 'SALESPERSON',
           'name': 'Lim Jia Hao',
+          'idNumberLast4': '888K',
+          'idNumberMasked': '*****888K',
           'address': '10 Marina Boulevard',
           'registrationNo': 'R012345A',
           'telephone': '+6590001111',
@@ -658,6 +660,21 @@ void main() {
       find.widgetWithText(TextFormField, 'Expected rental in words'),
       'Four Thousand Five Hundred',
     );
+    await tester.scrollUntilVisible(
+      find.widgetWithText(
+        TextFormField,
+        'Salesperson NRIC, FIN, Passport or UEN',
+      ),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.enterText(
+      find.widgetWithText(
+        TextFormField,
+        'Salesperson NRIC, FIN, Passport or UEN',
+      ),
+      'S8881112D',
+    );
     await tester.tap(find.widgetWithText(FilledButton, 'Save draft'));
     await tester.pumpAndSettle();
 
@@ -672,7 +689,7 @@ void main() {
     expect(expectedRental['period'], 'month');
   });
 
-  testWidgets('CeaChecklistScreen adds occupiers, recomputes residency dynamically, and saves', (
+  testWidgets('CeaChecklistScreen adds occupiers, preserves residency toggles non-destructively, clears foreigner pass fields on SC switch, and saves verification portal', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -699,7 +716,7 @@ void main() {
     // Blank checklist must not blindly assume a FOREIGNER occupier.
     expect(find.text('Alex Rivera'), findsNothing);
 
-    // Add first occupier (drawer suggests main tenant name; choose Foreigner then edit to SC).
+    // Add first occupier as Foreigner with Digital LTP -> auto-selects FileSG (Digital LTP).
     await tester.scrollUntilVisible(
       find.text('Add occupier'),
       250,
@@ -707,17 +724,27 @@ void main() {
     );
     await tester.tap(find.text('Add occupier'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Digital Long-Term Pass (LTP) via FileSG'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Digital Long-Term Pass (LTP) via FileSG'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
     expect(find.text('Alex Rivera'), findsOneWidget);
+    expect(find.textContaining('FileSG (Digital LTP)'), findsOneWidget);
 
-    // Edit Alex Rivera from Foreigner to SC -> recomputes residency so hasForeigner becomes false.
+    // Edit Alex Rivera from Foreigner to SC -> clears digital LTP / expiry, sets ICA_NRIC,
+    // and non-destructively enables SC without silently turning off Foreigner.
     await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
     await tester.tap(find.text('SC'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
+    expect(find.textContaining('ICA (NRIC)'), findsOneWidget);
 
     // Tap ICA portal link (Long-Term Pass spelled out on first mention)
     await tester.scrollUntilVisible(
@@ -730,13 +757,21 @@ void main() {
     expect(openedUrls, hasLength(1));
     expect(openedUrls.single.host, 'eservices.ica.gov.sg');
 
-    // Save checklist and confirm residency recomputed cleanly.
+    // Save checklist and confirm non-destructive residency + cleared foreigner pass fields.
     await tester.tap(find.widgetWithText(FilledButton, 'Save checklist'));
     await tester.pumpAndSettle();
     expect(api.savedChecklists, hasLength(1));
-    expect((api.savedChecklists.single['occupiers'] as List).length, 1);
+    final savedOccs = api.savedChecklists.single['occupiers'] as List;
+    expect(savedOccs.length, 1);
+    final occ = savedOccs.single as Map<String, dynamic>;
+    expect(occ['residency'], 'SC');
+    expect(occ['idOrPassType'], 'NRIC');
+    expect(occ['isDigitalLtp'], isFalse);
+    expect(occ['passExpiryDate'], isNull);
+    expect(occ['passportExpiryDate'], isNull);
+    expect(occ['verificationPortal'], 'ICA_NRIC');
     expect(api.savedChecklists.single['hasScSpr'], isTrue);
-    expect(api.savedChecklists.single['hasForeigner'], isFalse);
+    expect(api.savedChecklists.single['hasForeigner'], isTrue);
   });
 
   testWidgets('NewPropertyScreen offers Renew a tenancy goal with country-neutral subtitle', (
@@ -1037,7 +1072,7 @@ void main() {
     expect(api.evidenceUploadRequests.single['fileName'], 'IMG_1024.png');
   });
 
-  testWidgets('CeaChecklistScreen shows verbatim RES declaration & HDB acknowledgement drawers and blocks blank fields', (
+  testWidgets('CeaChecklistScreen validates occupiers and YES checks before opening verbatim RES declaration & HDB acknowledgement drawers', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -1062,6 +1097,66 @@ void main() {
           tenancyId: 'tenancy-sg-1',
           defaults: blankDefaults,
           isHdb: true,
+          api: api,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // 1. Blank checklist blocks opening Declaration drawer until >=1 occupier & all applicable checks are YES.
+    await tester.scrollUntilVisible(
+      find.text('Landlord\'s Salesperson (RES) declaration'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.widgetWithText(TextButton, 'Sign in person').first);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Add at least one tenant or occupier before signing the declaration.'),
+      findsWidgets,
+    );
+    expect(find.text('DECLARATION'), findsNothing);
+
+    // 2. Add 1 SC occupier and mark all 3 SC checks YES.
+    final readyChecklist = CeaRentalChecklist.fromJson({
+      'id': 'chk-ready',
+      'tenancyId': 'tenancy-sg-1',
+      'propertyId': 'prop-sg-1',
+      'agentId': 'agent-1',
+      'status': 'DRAFT',
+      'hasScSpr': true,
+      'hasForeigner': false,
+      'checks': const {
+        'sc1': {'checked': 'YES', 'remarks': ''},
+        'sc2': {'checked': 'YES', 'remarks': ''},
+        'sc3': {'checked': 'YES', 'remarks': ''},
+        'fg1': {'checked': 'NA', 'remarks': ''},
+        'fg2': {'checked': 'NA', 'remarks': ''},
+        'fg3': {'checked': 'NA', 'remarks': ''},
+      },
+      'occupiers': const [
+        {
+          'id': 'occ-1',
+          'fullName': 'Alex Rivera',
+          'role': 'MAIN_TENANT',
+          'residency': 'SC',
+          'idOrPassType': 'NRIC',
+          'verificationPortal': 'ICA_NRIC',
+        },
+      ],
+      'evidenceFiles': const [],
+      'signingRound': 1,
+      'hasPdf': false,
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey('cea-checklist-ready'),
+        theme: buildKiviloTheme(),
+        home: CeaChecklistScreen(
+          tenancyId: 'tenancy-sg-1',
+          defaults: blankDefaults,
+          isHdb: true,
+          initialChecklist: readyChecklist,
           api: api,
         ),
       ),
@@ -1257,6 +1352,8 @@ void main() {
         'salesperson': const {
           'capacity': 'SALESPERSON',
           'name': 'Lim Jia Hao',
+          'idNumberLast4': '888K',
+          'idNumberMasked': '*****888K',
           'address': '10 Marina Boulevard',
           'registrationNo': 'R012345A',
           'telephone': '+6590001111',
@@ -1579,11 +1676,11 @@ void main() {
       );
       expect(find.text('On file (*****567D)'), findsNothing);
 
-      // Entering client ID and optional salesperson ID submits cleanly.
+      // Entering client ID and salesperson ID submits cleanly.
       await tester.enterText(idFieldFinder, 'S7654321Z');
       final spIdFinder = find.widgetWithText(
         TextFormField,
-        'Salesperson NRIC or FIN (optional)',
+        'Salesperson NRIC, FIN, Passport or UEN',
       );
       await tester.scrollUntilVisible(
         spIdFinder,
@@ -1599,6 +1696,421 @@ void main() {
       expect(
         (sent['salesperson'] as Map<String, dynamic>)['idNumber'],
         'S9998887A',
+      );
+    },
+  );
+
+  test('sgdAmountToWords handles whole dollars, cents, and currency prefixes cleanly', () {
+    expect(stripSgdCurrencyPrefix('S\$4,500.50'), '4500.50');
+    expect(stripSgdCurrencyPrefix('\$ 3,200'), '3200');
+    expect(sgdAmountToWords('4500'), 'Four Thousand Five Hundred Only');
+    expect(
+      sgdAmountToWords('S\$4,500.50'),
+      'Four Thousand Five Hundred and Cents Fifty Only',
+    );
+    expect(sgdAmountToWords('0'), '');
+    expect(sgdAmountToWords('-100'), '');
+  });
+
+  testWidgets(
+    'Pack 1 Round 3 fixes: salesperson rename guard, duplicate client email check, leaseRecord editing, fresh additionalTermsDate, and role swap on new draft',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(430, 932);
+      addTearDown(tester.view.reset);
+
+      final api = _FakeCeaApi();
+      final pack = _samplePack();
+
+      // 1. New draft: switching Form 3 -> Form 4 swaps slot 1 default to Tenant and clears typed ID.
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: CeaAgreementEditorScreen(
+            tenancyId: pack.tenancyId,
+            defaults: pack.defaults,
+            api: api,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.widgetWithText(TextFormField, 'Full name'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.widgetWithText(TextFormField, 'Full name'),
+            )
+            .controller!
+            .text,
+        'Tan Mei Ling',
+      );
+      await tester.drag(find.byType(ListView).first, const Offset(0, 600));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Form 4'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.widgetWithText(TextFormField, 'Full name'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.widgetWithText(TextFormField, 'Full name'),
+            )
+            .controller!
+            .text,
+        'Alex Rivera',
+      );
+
+      // Add co-client with duplicate email -> blocked on save!
+      await tester.scrollUntilVisible(
+        find.text('Add co-client'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Add co-client'));
+      await tester.pumpAndSettle();
+      final emailFields = find.widgetWithText(
+        TextFormField,
+        'Email (for remote signing and signed copy)',
+      );
+      await tester.enterText(emailFields.last, 'ALEX@EXAMPLE.COM');
+      await tester.tap(find.widgetWithText(FilledButton, 'Save draft'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Each client must have a different email address'),
+        findsWidgets,
+      );
+      expect(api.createdAgreements, isEmpty);
+
+      // 2. Existing draft: salesperson rename invalidates On file ID, leaseRecord edits, and editing additionalTerms refreshes additionalTermsDate.
+      final existingWithSpId = CeaAgencyAgreement.fromJson({
+        'id': 'agr-sp-1',
+        'tenancyId': pack.tenancyId,
+        'propertyId': pack.propertyId,
+        'agentId': 'agent-1',
+        'formCode': 'FORM_3',
+        'formNumber': '3',
+        'exclusive': false,
+        'clientRole': 'LANDLORD',
+        'status': 'DRAFT',
+        'isRenewalAgreement': false,
+        'agreementDate': '2026-06-01',
+        'updatedAt': '2026-06-02T08:00:00.000Z',
+        'signingRound': 1,
+        'hasPdf': false,
+        'payload': {
+          'clients': const [
+            {
+              'slot': 1,
+              'name': 'Tan Mei Ling',
+              'idNumberLast4': '567D',
+              'idNumberMasked': '*****567D',
+              'address': '8 Scotts Road',
+              'hasInterpreter': false,
+            },
+          ],
+          'estateAgent': const {
+            'name': 'Cairnhill Realty Pte Ltd',
+            'licenceNo': 'L3009999A',
+            'address': '10 Marina Boulevard',
+          },
+          'propertyDescription': '8 Scotts Road',
+          'commencementOnAgreementDate': true,
+          'commission': const {
+            'leasePeriod': '24 months',
+            'mode': 'RENT_EQUIVALENT',
+            'rentEquivalent': '1 month',
+            'gstPayable': true,
+            'leaseRecord': 'Old lease ref',
+          },
+          'disclosure': const {'hasConflict': false},
+          'coBroking': const {'allowed': true},
+          'additionalTerms': 'Old term',
+          'additionalTermsDate': '2025-01-01',
+          'salesperson': const {
+            'capacity': 'SALESPERSON',
+            'name': 'Lim Jia Hao',
+            'idNumberLast4': '888K',
+            'idNumberMasked': '*****888K',
+            'address': '10 Marina Boulevard',
+            'registrationNo': 'R012345A',
+            'telephone': '+6590001111',
+          },
+        },
+        'salespersonSignature': null,
+        'clientSignatures': const [],
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('cea-sp-rename'),
+          theme: buildKiviloTheme(),
+          home: CeaAgreementEditorScreen(
+            tenancyId: pack.tenancyId,
+            defaults: pack.defaults,
+            existing: existingWithSpId,
+            api: api,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Edit leaseRecord and additionalTerms
+      final leaseRecordField = find.widgetWithText(
+        TextFormField,
+        'Lease record (optional)',
+      );
+      await tester.scrollUntilVisible(
+        leaseRecordField,
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.enterText(leaseRecordField, 'Updated TA ref #99');
+
+      final termsField = find.widgetWithText(
+        TextFormField,
+        'Additional terms (optional)',
+      );
+      await tester.scrollUntilVisible(
+        termsField,
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.enterText(termsField, 'Updated pet clause');
+
+      // Salesperson ID initially shows On file (*****888K); renaming salesperson hides it and blocks save!
+      final spNameField = find.widgetWithText(TextFormField, 'Salesperson name');
+      await tester.scrollUntilVisible(
+        spNameField,
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('On file (*****888K)'), findsOneWidget);
+      await tester.enterText(spNameField, 'New Salesperson');
+      await tester.pumpAndSettle();
+      expect(find.text('On file (*****888K)'), findsNothing);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Save draft'));
+      await tester.pumpAndSettle();
+      expect(api.updatedAgreements, isEmpty);
+
+      // Provide a valid >=4 alphanumeric salesperson ID -> saves cleanly with updated leaseRecord & fresh additionalTermsDate!
+      await tester.enterText(
+        find.widgetWithText(
+          TextFormField,
+          'Salesperson NRIC, FIN, Passport or UEN',
+        ),
+        'S7776665B',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Save draft'));
+      await tester.pumpAndSettle();
+
+      expect(api.updatedAgreements, hasLength(1));
+      final saved = api.updatedAgreements.single;
+      expect(
+        (saved['commission'] as Map<String, dynamic>)['leaseRecord'],
+        'Updated TA ref #99',
+      );
+      expect(saved['additionalTerms'], 'Updated pet clause');
+      expect(saved['additionalTermsDate'], isNot('2025-01-01'));
+      expect(saved['additionalTermsDate'], isNotNull);
+    },
+  );
+
+  testWidgets(
+    'Pack 1 in-person signing prompts for initialsText and sends expectedUpdatedAt concurrency guard',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(430, 932);
+      addTearDown(tester.view.reset);
+
+      final api = _FakeCeaApi();
+      final pack = _samplePack();
+      final existing = CeaAgencyAgreement.fromJson({
+        'id': 'agr-sign-1',
+        'tenancyId': pack.tenancyId,
+        'propertyId': pack.propertyId,
+        'agentId': 'agent-1',
+        'formCode': 'FORM_3',
+        'formNumber': '3',
+        'exclusive': false,
+        'clientRole': 'LANDLORD',
+        'status': 'DRAFT',
+        'isRenewalAgreement': false,
+        'agreementDate': '2026-06-01',
+        'updatedAt': '2026-06-02T08:15:30.000Z',
+        'signingRound': 1,
+        'hasPdf': false,
+        'payload': {
+          'clients': const [
+            {
+              'slot': 1,
+              'name': 'Tan Mei Ling',
+              'idNumberLast4': '567D',
+              'idNumberMasked': '*****567D',
+              'address': '8 Scotts Road',
+              'hasInterpreter': false,
+            },
+          ],
+          'estateAgent': const {
+            'name': 'Cairnhill Realty Pte Ltd',
+            'licenceNo': 'L3009999A',
+            'address': '10 Marina Boulevard',
+          },
+          'propertyDescription': '8 Scotts Road',
+          'commencementOnAgreementDate': true,
+          'commission': const {
+            'leasePeriod': '24 months',
+            'mode': 'RENT_EQUIVALENT',
+            'rentEquivalent': '1 month',
+            'gstPayable': true,
+          },
+          'disclosure': const {'hasConflict': false},
+          'coBroking': const {'allowed': true},
+          'salesperson': const {
+            'capacity': 'SALESPERSON',
+            'name': 'Lim Jia Hao',
+            'idNumberLast4': '888K',
+            'idNumberMasked': '*****888K',
+            'address': '10 Marina Boulevard',
+            'registrationNo': 'R012345A',
+            'telephone': '+6590001111',
+          },
+        },
+        'salespersonSignature': null,
+        'clientSignatures': const [],
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: CeaAgreementEditorScreen(
+            tenancyId: pack.tenancyId,
+            defaults: pack.defaults,
+            existing: existing,
+            api: api,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Tap Salesperson Sign in person -> opens Confirm initials drawer prefilled with LJH.
+      await tester.tap(find.widgetWithText(TextButton, 'Sign in person').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Confirm initials'), findsOneWidget);
+      final initialsField = find.widgetWithText(TextField, 'Signer initials');
+      expect(tester.widget<TextField>(initialsField).controller!.text, 'LJH');
+      await tester.enterText(initialsField, 'JH');
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue to sign'));
+      await tester.pumpAndSettle();
+
+      // SignatureScreen opens; invoke its capture callback directly to verify API payload.
+      final sigScreen = tester.widget<SignatureScreen>(
+        find.byType(SignatureScreen),
+      );
+      await sigScreen.onSignatureCaptured!('data:image/png;base64,iVBORw0KGgo=');
+      await tester.pumpAndSettle();
+
+      expect(api.signedAgreements, hasLength(1));
+      expect(api.signedAgreements.single['role'], 'SALESPERSON');
+      expect(api.signedAgreements.single['initialsText'], 'JH');
+      expect(
+        api.signedAgreements.single['expectedUpdatedAt'],
+        '2026-06-02T08:15:30.000Z',
+      );
+    },
+  );
+
+  testWidgets(
+    'CeaChecklistScreen PopScope prompts Save or Discard when leaving with unsaved changes',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+
+      final api = _FakeCeaApi();
+      final pack = _samplePack();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => CeaChecklistScreen(
+                      tenancyId: pack.tenancyId,
+                      defaults: pack.defaults,
+                      isHdb: false,
+                      api: api,
+                    ),
+                  ),
+                ),
+                child: const Text('Open checklist'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open checklist'));
+      await tester.pumpAndSettle();
+
+      // Make dirty by toggling SC switch (scroll clear of the bottom Save checklist bar).
+      await tester.scrollUntilVisible(
+        find.text('Singapore Citizen or SPR tenant / occupier'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.drag(find.byType(ListView).first, const Offset(0, -180));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Singapore Citizen or SPR tenant / occupier'));
+      await tester.pumpAndSettle();
+
+      // Attempting to pop opens Unsaved checklist changes drawer.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Unsaved checklist changes'), findsOneWidget);
+      expect(find.text('Save & leave'), findsOneWidget);
+      expect(find.text('Discard'), findsOneWidget);
+
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CeaChecklistScreen), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'NewTenancyScreen uses explicit country MY even when currency is SGD',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: NewTenancyScreen(
+            api: _FakeCeaApi(),
+            propertyId: 'prop-my-sgd',
+            address: 'Arcoris Mont Kiara',
+            currency: 'SGD',
+            country: 'MY',
+            isRenewal: true,
+            defaultLandlordName: 'Ahmad',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('CEA'), findsNothing);
+      expect(
+        find.text('Save the renewed lease terms to track this tenancy.'),
+        findsOneWidget,
       );
     },
   );

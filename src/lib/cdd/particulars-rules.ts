@@ -1,6 +1,9 @@
 import type { CddActingCapacity, CddIdType } from '@/generated/prisma'
 import { COUNTRIES } from '@/lib/countries'
+import { ENTITY_TYPES, type EntityType } from './cea-forms'
 import { idNumberProblem, normalizeIdNumber } from './id-number'
+
+export type { EntityType }
 
 /// Every rule an individual's or entity's particulars must meet before they are stored and
 /// screened. Pure, so the client's form and the agent's in-person form (ported to Dart in
@@ -52,14 +55,6 @@ export type IndividualParticulars = {
   pepDeclared: boolean
   pepDetails?: string | null
 }
-
-export type EntityType =
-  | 'LIMITED_PARTNERSHIP'
-  | 'LIMITED_LIABILITY_PARTNERSHIP'
-  | 'COMPANY'
-  | 'CORPORATION'
-  | 'TRUST'
-  | 'OTHERS'
 
 export type SeniorManagementPerson = {
   designation: string
@@ -150,6 +145,19 @@ export function signatureDataUrlProblem(dataUrl: string | null | undefined): str
   return null
 }
 
+/// Returns Singapore civil calendar date (Asia/Singapore) represented at UTC midnight
+/// so birth-date and incorporation-date checks follow Singapore time rather than UTC.
+function singaporeTodayDate(now: Date): Date {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Singapore',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now)
+  const part = (type: string) => Number(parts.find((entry) => entry.type === type)?.value ?? '0')
+  return new Date(Date.UTC(part('year'), part('month') - 1, part('day')))
+}
+
 /// The client's age in whole years on `today`, from an ISO date.
 function ageOn(born: Date, today: Date) {
   const age = today.getUTCFullYear() - born.getUTCFullYear()
@@ -165,8 +173,37 @@ function parseIsoDate(iso: string | null | undefined): Date | null {
   return parsed
 }
 
+function actingCapacityProblem(
+  actingCapacity: CddActingCapacity | undefined,
+  onBehalfOfDetails: OnBehalfOfDetails | null | undefined,
+): ParticularsProblem | null {
+  if (!actingCapacity || actingCapacity === 'SELF') return null
+  if (!onBehalfOfDetails) {
+    return { field: 'actingCapacity', message: 'Enter the details of the person or entity you are acting on behalf of' }
+  }
+  const principalName = actingCapacity === 'ON_BEHALF_OF_ENTITY'
+    ? (onBehalfOfDetails.entityName?.trim() || onBehalfOfDetails.name?.trim() || '')
+    : (onBehalfOfDetails.name?.trim() || onBehalfOfDetails.entityName?.trim() || '')
+  if (principalName.length < 2) {
+    return {
+      field: 'actingCapacity',
+      message: actingCapacity === 'ON_BEHALF_OF_ENTITY'
+        ? 'Enter the name of the entity you are acting on behalf of'
+        : 'Enter the full name of the individual you are acting on behalf of',
+    }
+  }
+  if (onBehalfOfDetails.authorised !== true) {
+    return {
+      field: 'actingCapacity',
+      message: 'Confirm that you are authorised to act on behalf of the named party',
+    }
+  }
+  return null
+}
+
 /// The first problem, field by field in the order the form asks, or null.
 export function particularsProblem(input: IndividualParticulars, today = new Date()): ParticularsProblem | null {
+  const sgToday = singaporeTodayDate(today)
   const name = input.legalName.trim()
   if (name.length < 2 || [...name.matchAll(/\p{L}/gu)].length < 2) {
     return { field: 'legalName', message: 'Enter the full name as it appears on the ID' }
@@ -179,8 +216,8 @@ export function particularsProblem(input: IndividualParticulars, today = new Dat
   if (!born) {
     return { field: 'dateOfBirth', message: 'Enter the date of birth as it appears on the ID' }
   }
-  const age = ageOn(born, today)
-  if (born > today) return { field: 'dateOfBirth', message: 'The date of birth cannot be in the future' }
+  const age = ageOn(born, sgToday)
+  if (born > sgToday) return { field: 'dateOfBirth', message: 'The date of birth cannot be in the future' }
   if (age < 18) return { field: 'dateOfBirth', message: 'A party to a tenancy must be at least 18' }
   if (age > 120) return { field: 'dateOfBirth', message: 'Check the year of birth' }
 
@@ -196,6 +233,9 @@ export function particularsProblem(input: IndividualParticulars, today = new Dat
   if (address.length < 10 || !/\p{L}/u.test(address) || !/\d/.test(address)) {
     return { field: 'address', message: 'Enter the full residential address, with the block or house number and postal code' }
   }
+
+  const capacityProblem = actingCapacityProblem(input.actingCapacity, input.onBehalfOfDetails)
+  if (capacityProblem) return capacityProblem
 
   const idProblem = idNumberProblem(input.idType, input.idNumber)
   if (idProblem) return { field: 'idNumber', message: idProblem }
@@ -224,21 +264,19 @@ export function particularsProblem(input: IndividualParticulars, today = new Dat
   return null
 }
 
-const VALID_ENTITY_TYPES = new Set<EntityType>([
-  'LIMITED_PARTNERSHIP',
-  'LIMITED_LIABILITY_PARTNERSHIP',
-  'COMPANY',
-  'CORPORATION',
-  'TRUST',
-  'OTHERS',
-])
+const VALID_ENTITY_TYPES = new Set<EntityType>(ENTITY_TYPES)
 
 /// Validates Form A2 / U2 company/entity particulars and every beneficial owner.
 export function entityParticularsProblem(input: EntityParticulars, today = new Date()): ParticularsProblem | null {
+  const sgToday = singaporeTodayDate(today)
   const e = input.entityDetails
   const entityName = e.entityName.trim()
   if (entityName.length < 2 || entityName.length > 200) {
     return { field: 'entityDetails', message: 'Enter the full name of the entity as per ACRA records' }
+  }
+  const normalizedUen = normalizeIdNumber(e.registrationNumber)
+  if (normalizedUen.length < 5) {
+    return { field: 'entityDetails', message: 'Check the UEN or company registration number: at least 5 letters and digits' }
   }
   const uenProblem = idNumberProblem('COMPANY_REGISTRATION', e.registrationNumber)
   if (uenProblem) return { field: 'entityDetails', message: uenProblem }
@@ -249,7 +287,7 @@ export function entityParticularsProblem(input: EntityParticulars, today = new D
   }
 
   const incDate = parseIsoDate(e.incorporationDate)
-  if (!incDate || incDate > today) {
+  if (!incDate || incDate > sgToday) {
     return { field: 'entityDetails', message: 'Enter a valid date of incorporation or registration' }
   }
 
@@ -268,6 +306,20 @@ export function entityParticularsProblem(input: EntityParticulars, today = new D
     return { field: 'entityDetails', message: 'Specify the entity or legal arrangement type' }
   }
 
+  if (e.representativeAuthorised !== true) {
+    return { field: 'entityDetails', message: 'Confirm that the representative is authorised to act for the entity' }
+  }
+  if (!e.representativeName || e.representativeName.trim().length < 2) {
+    return { field: 'entityDetails', message: 'Enter the full name of the authorised representative' }
+  }
+
+  if (!e.seniorManagementAreBeneficialOwners && e.seniorManagement.length === 0) {
+    return {
+      field: 'entityDetails',
+      message: 'Add at least one senior management person, or confirm senior management are the beneficial owners',
+    }
+  }
+
   for (let i = 0; i < e.seniorManagement.length; i++) {
     const sm = e.seniorManagement[i]
     if (sm.fullName.trim().length < 2 || sm.designation.trim().length < 2) {
@@ -277,6 +329,9 @@ export function entityParticularsProblem(input: EntityParticulars, today = new D
       return { field: 'entityDetails', message: `Choose the nationality for senior management person ${i + 1}` }
     }
   }
+
+  const capacityProblem = actingCapacityProblem(input.actingCapacity, input.onBehalfOfDetails)
+  if (capacityProblem) return capacityProblem
 
   if (!Array.isArray(input.beneficialOwners) || input.beneficialOwners.length === 0) {
     return { field: 'beneficialOwners', message: 'Add at least one beneficial owner for this entity' }
@@ -290,10 +345,10 @@ export function entityParticularsProblem(input: EntityParticulars, today = new D
       return { field: 'beneficialOwners', message: `${label}: enter the full name as on the ID` }
     }
     const born = parseIsoDate(bo.dateOfBirth)
-    if (!born || born > today) {
+    if (!born || born > sgToday) {
       return { field: 'beneficialOwners', message: `${label}: enter a valid date of birth` }
     }
-    const age = ageOn(born, today)
+    const age = ageOn(born, sgToday)
     if (age < 18 || age > 120) {
       return { field: 'beneficialOwners', message: `${label}: check the date of birth` }
     }
@@ -318,8 +373,15 @@ export function entityParticularsProblem(input: EntityParticulars, today = new D
       return { field: 'beneficialOwners', message: `${label}: a Singapore citizen uses their NRIC, not a FIN` }
     }
     if (bo.ownershipPercent !== null && bo.ownershipPercent !== undefined) {
-      if (Number.isNaN(bo.ownershipPercent) || bo.ownershipPercent <= 0 || bo.ownershipPercent > 100) {
-        return { field: 'beneficialOwners', message: `${label}: ownership percentage must be between 0 and 100` }
+      if (
+        !Number.isFinite(bo.ownershipPercent) ||
+        bo.ownershipPercent < 0.01 ||
+        bo.ownershipPercent > 100
+      ) {
+        return { field: 'beneficialOwners', message: `${label}: ownership percentage must be between 0.01 and 100` }
+      }
+      if (Math.abs(Math.round(bo.ownershipPercent * 100) - bo.ownershipPercent * 100) >= 1e-9) {
+        return { field: 'beneficialOwners', message: `${label}: ownership percentage can have at most 2 decimal places` }
       }
     }
   }

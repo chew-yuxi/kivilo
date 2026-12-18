@@ -443,6 +443,7 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
         cddRiskRefs,
         cddParticularsRefs,
         screeningDecisionRefs,
+        cddEventRef,
       ] = await Promise.all([
         tx.ceaAgencyAgreement.count({
           where: { agentId: person.id, status: { not: 'DRAFT' } },
@@ -462,6 +463,10 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
         tx.screeningCandidate.count({
           where: { decidedById: person.id },
         }),
+        tx.cddEvent.findFirst({
+          where: { actorId: person.id },
+          select: { id: true },
+        }),
       ])
       const ceaAndCddReferences =
         ceaAgreementRefs +
@@ -469,7 +474,8 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
         cddCaseRefs +
         cddRiskRefs +
         cddParticularsRefs +
-        screeningDecisionRefs
+        screeningDecisionRefs +
+        (cddEventRef ? 1 : 0)
 
       // A tenancy with no inspections or statutory CEA/CDD records has no signed
       // or regulated record to keep an agent link for.

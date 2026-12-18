@@ -172,6 +172,8 @@ export function NewPropertyForm({
   const [taDisclaimer, setTaDisclaimer] = useState<string | null>(null)
   const [taLeasePreview, setTaLeasePreview] = useState<ExtractedLeasePreview | null>(null)
   const [taScanned, setTaScanned] = useState(false)
+  const [suggestedCountry, setSuggestedCountry] = useState<'SG' | 'MY' | null>(null)
+  const [suggestedCountryCurrency, setSuggestedCountryCurrency] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -218,6 +220,21 @@ export function NewPropertyForm({
       extractAbortRef.current = null
     }
     setExtractingTa(false)
+  }
+
+  function switchCountry(target: 'SG' | 'MY') {
+    if (target === country) return
+    searchSeq.current++
+    if (query.trim().length >= 2) {
+      skipSearchRef.current = true
+    }
+    setCountry(target)
+    setSuggestions([])
+    setSearching(false)
+    if (target === 'MY' && propertyType === 'HDB') {
+      setPropertyType('PRIVATE_NON_LANDED')
+      setSuggestedNote(null)
+    }
   }
 
   function handleSearchChange(value: string) {
@@ -331,19 +348,25 @@ export function NewPropertyForm({
       }
 
       const extracted = payload.extracted ?? null
-      const nextCountry: 'SG' | 'MY' =
+      const detectedCountry: 'SG' | 'MY' | null =
         extracted?.country === 'SG' || extracted?.country === 'MY'
           ? extracted.country
-          : country
-      if (nextCountry !== country) {
-        setCountry(nextCountry)
+          : null
+      if (detectedCountry && detectedCountry !== country) {
+        setSuggestedCountry(detectedCountry)
+        setSuggestedCountryCurrency(
+          asTrimmedText(extracted?.currency) ?? (detectedCountry === 'MY' ? 'MYR' : 'SGD'),
+        )
+      } else {
+        setSuggestedCountry(null)
+        setSuggestedCountryCurrency(null)
       }
 
       const filledFields: string[] = []
       const nextLine1 = asTrimmedText(extracted?.addressLine1)
       if (nextLine1) {
         searchSeq.current++
-        if (nextLine1 !== query || nextCountry !== country) {
+        if (nextLine1 !== query) {
           skipSearchRef.current = true
         }
         setLine1(nextLine1)
@@ -359,17 +382,17 @@ export function NewPropertyForm({
       const nextPostal = asTrimmedText(extracted?.postalCode)
       if (nextPostal) {
         setPostalCode(nextPostal)
-        filledFields.push(nextCountry === 'MY' ? 'postcode' : 'postal code')
+        filledFields.push(country === 'MY' ? 'postcode' : 'postal code')
       }
       const nextType = normalizeExtractedPropertyType(
         extracted?.propertyType,
-        nextCountry,
+        country,
       )
       if (nextType) {
         setPropertyType(nextType)
         setSuggestedNote('From tenancy agreement')
         filledFields.push('property type')
-      } else if (nextCountry === 'MY' && propertyType === 'HDB') {
+      } else if (country === 'MY' && propertyType === 'HDB') {
         setPropertyType('PRIVATE_NON_LANDED')
         setSuggestedNote(null)
       }
@@ -545,6 +568,8 @@ export function NewPropertyForm({
                     setTaNotice(null)
                     setTaError(null)
                     setTaScanned(false)
+                    setSuggestedCountry(null)
+                    setSuggestedCountryCurrency(null)
                   }
                   setGoal(key)
                 }
@@ -708,6 +733,44 @@ export function NewPropertyForm({
             </div>
           )}
         </section>
+      )}
+
+      {((suggestedCountry && suggestedCountry !== country) || country !== defaultCountry) && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950"
+        >
+          {suggestedCountry && suggestedCountry !== country ? (
+            <>
+              <p className="font-medium">
+                This agreement looks like a{' '}
+                {suggestedCountry === 'MY' ? 'Malaysia' : 'Singapore'} property (
+                {suggestedCountryCurrency ?? (suggestedCountry === 'MY' ? 'MYR' : 'SGD')}). Switch
+                to {suggestedCountry === 'MY' ? 'Malaysia' : 'Singapore'}?
+              </p>
+              <button
+                type="button"
+                onClick={() => switchCountry(suggestedCountry)}
+                className="action-secondary shrink-0 text-xs"
+              >
+                Switch to {suggestedCountry === 'MY' ? 'Malaysia' : 'Singapore'}
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="font-medium">
+                Using {country === 'MY' ? 'Malaysia (MYR)' : 'Singapore (SGD)'} for this property.
+              </p>
+              <button
+                type="button"
+                onClick={() => switchCountry(defaultCountry)}
+                className="action-secondary shrink-0 text-xs"
+              >
+                Switch back to {defaultCountry === 'MY' ? 'Malaysia' : 'Singapore'}
+              </button>
+            </>
+          )}
+        </div>
       )}
 
       {agencies.length > 0 && (

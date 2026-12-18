@@ -19,7 +19,7 @@ const reportInclude = {
       tenant: true,
       agent: { include: { branding: true } },
       agency: { include: { branding: true } },
-      cddCases: { where: { status: 'COMPLETE' }, orderBy: { completedAt: 'desc' }, select: { clientRole: true, completedAt: true } },
+      cddCases: { where: { status: 'COMPLETE' }, orderBy: { completedAt: 'desc' }, select: { clientId: true, clientRole: true, completedAt: true } },
     },
   },
   conductedBy: { include: { branding: true } },
@@ -163,6 +163,11 @@ export function buildReportModel(row: ReportRow) {
       }
     : null
 
+  const verified = verifiedParties(tenancy.cddCases, {
+    landlordId: tenancy.landlordId,
+    tenantId: tenancy.tenantId,
+  })
+
   return {
     inspectionId: row.id,
     /// Short enough to read out on the phone; unique enough within one agent's reports.
@@ -180,8 +185,8 @@ export function buildReportModel(row: ReportRow) {
     inspector: row.conductedBy?.name ?? null,
     landlord: tenancy.landlord.name,
     tenant: tenancy.tenant.name,
-    landlordVerifiedAt: verifiedParties(tenancy.cddCases).landlord?.toISOString() ?? null,
-    tenantVerifiedAt: verifiedParties(tenancy.cddCases).tenant?.toISOString() ?? null,
+    landlordVerifiedAt: verified.landlord?.toISOString() ?? null,
+    tenantVerifiedAt: verified.tenant?.toISOString() ?? null,
     tenancyStart: tenancy.startDate.toISOString(),
     tenancyEnd: tenancy.endDate.toISOString(),
     deposit: tenancy.deposit.toString(),

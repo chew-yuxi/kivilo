@@ -84,7 +84,10 @@ export function NewTenancyCard({
         return
       }
       const { extracted, flags, disclaimer } = handoff
-      if (handoff.isRenewal) {
+      const urlHasRenewalGoal =
+        typeof window !== 'undefined' &&
+        new URLSearchParams(window.location.search).get('goal') === 'renewal'
+      if (urlHasRenewalGoal && handoff.isRenewal) {
         setIsRenewal(true)
       }
       if (extracted.tenantName) {

@@ -1839,10 +1839,14 @@ model CddCase {
   status      CddStatus     @default(WAITING_FOR_CLIENT)
   riskLevel   CddRiskLevel?
   /// Bumped when a completed case is reopened; earlier versions stay in CddEvent.
-  version     Int           @default(1)
+  version       Int           @default(1)
+  /// Monotonic submission counter bumped on every particulars submission / correction.
+  submissionSeq Int           @default(1)
   /// SHA-256 over the completed record, like a signature's content fingerprint.
-  contentHash String?
-  completedAt DateTime?
+  contentHash   String?
+  /// Immutable stored PDF path generated once on completion.
+  pdfPath       String?
+  completedAt   DateTime?
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
@@ -1909,6 +1913,10 @@ model CddBeneficialOwner {
   dateOfBirth       DateTime? @db.Date
   ownershipPercent  Decimal?  @db.Decimal(5, 2)
   pepDeclared       Boolean
+  ordinal           Int       @default(0)
+  address           String?
+  occupation        String?
+  submissionSeq     Int       @default(1)
   archivedAt        DateTime?
   createdAt         DateTime  @default(now())
 
@@ -1968,9 +1976,12 @@ model CddRiskAssessment {
   ongoingReview    Json?
   /// Optional drawn signature PNG data URL for the RES declaration.
   resSignatureDataUrl String?
-  level            CddRiskLevel
-  assessedById     String
-  assessedAt       DateTime     @default(now())
+  level                CddRiskLevel
+  assessmentRevision   Int          @default(1)
+  /// Frozen snapshot of the declaring RES (assessedById, name, CEA registration, agency) at assessment time.
+  declaringResSnapshot Json?
+  assessedById         String
+  assessedAt           DateTime     @default(now())
   /// Higher risk needs an agency owner's or manager's approval.
   approvedById     String?
   approvedAt       DateTime?
@@ -2085,6 +2096,8 @@ model CeaRentalChecklist {
   tenantResSignature      Json?
   landlordAcknowledgement Json?
   tenantAcknowledgement   Json?
+  /// Frozen tenancy & party snapshot captured when sent/signed/completed and bound into contentHash.
+  frozenSnapshot          Json?
   signingRound            Int               @default(1)
   contentHash             String?
   pdfPath                 String?

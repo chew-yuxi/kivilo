@@ -14,7 +14,7 @@ import { renderToBuffer } from '@react-pdf/renderer'
 import { clientChecksLeft } from '@/lib/plan'
 import { pdfPageTexts } from '@/lib/report-pdf/pdf-text'
 import { CddRecordDocument, cddRecordModel } from './record-pdf'
-import { approveHighRiskCase, assessRisk, completeCase, completedRecord, confirmIdSighted, requestCorrection } from './review'
+import { approveHighRiskCase, assessRisk, completeCase, completedRecord, confirmIdSighted, recordOngoingEaReview, requestCorrection } from './review'
 
 const tag = randomUUID().slice(0, 8)
 const people: string[] = []
@@ -507,19 +507,65 @@ describe('reviewing a case', () => {
     ).rejects.toThrow('Signature must be a PNG image data URL')
     await approveHighRiskCase(started.id, owner.id, { designation: 'KEO' })
 
-    // Re-assessing as HIGHER preserves server-written approval; dropping to STANDARD clears it completely.
+    // Re-assessing as HIGHER invalidates prior approval, bumps assessmentRevision, and logs RISK_APPROVAL_RESET.
     await assessRisk(started.id, agent.id, { ...clear, cash: true }, 'Personal Savings', {
-      enhancedDetails: { transactionPurpose: 'INVESTMENT' },
+      enhancedDetails: { transactionPurpose: 'INVESTMENT', resRecommendation: 'NOT_RECOMMENDED' },
     })
-    const stillApproved = await db.cddRiskAssessment.findUniqueOrThrow({ where: { caseId: started.id } })
-    expect(stillApproved.approvedById).toBe(owner.id)
-    expect((stillApproved.enhancedDetails as Record<string, unknown>)?.approval).toBeTruthy()
+    const invalidated = await db.cddRiskAssessment.findUniqueOrThrow({ where: { caseId: started.id } })
+    expect(invalidated.approvedById).toBeNull()
+    expect(invalidated.approvedAt).toBeNull()
+    expect(invalidated.assessmentRevision).toBe(2)
+    expect((invalidated.enhancedDetails as Record<string, unknown>)?.approval).toBeUndefined()
+    expect(await db.cddEvent.count({ where: { caseId: started.id, kind: 'RISK_APPROVAL_RESET' } })).toBe(1)
 
-    await assessRisk(started.id, agent.id, clear)
+    // Reassessed case (revision 2) rejects omitting expectedAssessmentRevision.
+    await expect(approveHighRiskCase(started.id, owner.id, { approved: true })).rejects.toThrow(
+      'This risk assessment was updated while you were reviewing it',
+    )
+    // Approving against RES NOT_RECOMMENDED requires a reason; refusing also requires a reason.
+    await expect(
+      approveHighRiskCase(started.id, owner.id, { approved: true, expectedAssessmentRevision: 2 }),
+    ).rejects.toThrow('does not align with the RES recommendation')
+    await expect(
+      approveHighRiskCase(started.id, owner.id, { approved: false, expectedAssessmentRevision: 2 }),
+    ).rejects.toThrow('Specify the reason when not approving')
+    await approveHighRiskCase(started.id, owner.id, {
+      approved: false,
+      reason: 'Source of funds verification incomplete',
+      expectedAssessmentRevision: 2,
+    })
+
+    // Ordinary agency agent cannot erase manager refusal by downgrading to STANDARD.
+    await expect(assessRisk(started.id, agent.id, clear)).rejects.toThrow(
+      'This higher-risk case was not approved by your designated officer',
+    )
+    // Agency owner can review and downgrade to STANDARD.
+    await assessRisk(started.id, owner.id, clear)
     const downgraded = await db.cddRiskAssessment.findUniqueOrThrow({ where: { caseId: started.id } })
     expect(downgraded.approvedById).toBeNull()
     expect(downgraded.approvedAt).toBeNull()
     expect(downgraded.enhancedDetails).toBeNull()
+
+    // Partial reassessment omitting redFlags must preserve stored redFlags and keep level HIGHER.
+    await assessRisk(started.id, owner.id, clear, 'Salary', {
+      redFlags: { indicators: { rf_23: true } },
+    })
+    await assessRisk(started.id, owner.id, clear, 'Salary updated')
+    const afterPartial = await db.cddRiskAssessment.findUniqueOrThrow({ where: { caseId: started.id } })
+    expect(afterPartial.level).toBe('HIGHER')
+    expect((afterPartial.redFlags as { indicators?: Record<string, boolean> })?.indicators?.rf_23).toBe(true)
+
+    // Ongoing EA review is restricted to owner/manager.
+    await expect(
+      recordOngoingEaReview(started.id, agent.id, { agreesWithRes: true, riskRatingAction: 'MAINTAINED' }),
+    ).rejects.toThrow('Only an agency owner or manager')
+    const eaReview = await recordOngoingEaReview(started.id, owner.id, {
+      agreesWithRes: true,
+      riskRatingAction: 'MAINTAINED',
+      designation: 'KEO',
+      expectedAssessmentRevision: afterPartial.assessmentRevision,
+    })
+    expect(eaReview.actorId).toBe(owner.id)
 
     // Reassigning the tenancy away from agent removes agent's access via cddCaseScope.
     const replacement = await person('Agency Replacement Hard')
@@ -587,13 +633,23 @@ describe('reviewing a case', () => {
       }),
     ).rejects.toThrow('different property')
 
-    // Mismatched role rejected.
+    // Mismatched email against tenancy party rejected.
     await expect(
       startDeal(agent.id, {
         clientName: clientA.name,
         clientEmail: clientA.email,
         clientRole: 'LANDLORD',
         tenancyId: tenancyA.id,
+        renewedFromCaseId: prior.id,
+      }),
+    ).rejects.toThrow('Client email must match the landlord on file for this tenancy')
+
+    // Mismatched role rejected.
+    await expect(
+      startDeal(agent.id, {
+        clientName: clientA.name,
+        clientEmail: clientA.email,
+        clientRole: 'LANDLORD',
         renewedFromCaseId: prior.id,
       }),
     ).rejects.toThrow('different party role')
@@ -604,7 +660,6 @@ describe('reviewing a case', () => {
         clientName: clientB.name,
         clientEmail: clientB.email,
         clientRole: 'TENANT',
-        tenancyId: tenancyA.id,
         renewedFromCaseId: prior.id,
       }),
     ).rejects.toThrow('different client')
@@ -625,7 +680,7 @@ describe('reviewing a case', () => {
       }),
     ).rejects.toThrow('different team or workspace')
 
-    // Matching renewal succeeds.
+    // Matching renewal succeeds and bypasses 24h Dilisense cache on initial screening.
     const renewed = await startDeal(agent.id, {
       clientName: clientA.name,
       clientEmail: clientA.email,
@@ -634,5 +689,336 @@ describe('reviewing a case', () => {
       renewedFromCaseId: prior.id,
     })
     expect(renewed.renewedFromCaseId).toBe(prior.id)
+    const callsBeforeRenewal = dilisense.mock.calls.filter(([url]) => String(url).includes('Tan+Cache+Test')).length
+    await submitParticularsInPerson(renewed.id, agent.id, { ...ordinary, legalName: 'Tan Cache Test', dateOfBirth: '1986-07-07' })
+    const callsAfterRenewal = dilisense.mock.calls.filter(([url]) => String(url).includes('Tan+Cache+Test')).length
+    expect(callsAfterRenewal).toBe(callsBeforeRenewal + 1)
+  })
+
+  it('enforces declared PEP reconciliation, BO ordering/address/occupation, agency auto-binding, and frozen completion snapshots', async () => {
+    const owner = await person('Agency Owner P0')
+    const agent = await person('Agency Agent P0')
+    const agency = await db.agency.create({ data: { name: `P0 Realty ${tag}` } })
+    agencies.push(agency.id)
+    await db.agencyMembership.createMany({
+      data: [
+        { agencyId: agency.id, stakeholderId: owner.id, role: 'OWNER', status: 'ACTIVE' },
+        { agencyId: agency.id, stakeholderId: agent.id, role: 'AGENT', status: 'ACTIVE' },
+      ],
+    })
+    await db.agentBranding.create({
+      data: { stakeholderId: agent.id, agencyName: `P0 Realty ${tag}`, ceaRegistration: 'R011111A' },
+    })
+    await db.agentBranding.create({
+      data: { stakeholderId: owner.id, agencyName: `P0 Realty ${tag}`, ceaRegistration: 'R022222B' },
+    })
+
+    // Ordinary agency agent omitting agencyId inherits their active agency unless personal: true.
+    const teamCase = await startDeal(agent.id, { clientName: 'Entity Corp', clientRole: 'TENANT' })
+    expect(teamCase.agencyId).toBe(agency.id)
+    const personalCase = await startDeal(agent.id, { clientName: 'Personal Walk-in', clientRole: 'TENANT', personal: true })
+    expect(personalCase.agencyId).toBeNull()
+
+    // Submit entity with two BOs (second BO declares PEP) and verify ordinal, address, occupation, submissionSeq.
+    await submitParticularsInPerson(teamCase.id, agent.id, {
+      kind: 'ENTITY',
+      entityDetails: {
+        entityName: 'Alpha Ventures Pte Ltd',
+        registrationNumber: '202012345K',
+        registeredAddress: '10 Marina Boulevard, #10-01, Singapore 018983',
+        incorporationDate: '2020-05-01',
+        countryOfIncorporation: 'Singapore',
+        businessActivity: 'Investment Holding',
+        entityType: 'COMPANY',
+        representativeAuthorised: true,
+        representativeName: 'Lim First',
+        seniorManagementAreBeneficialOwners: true,
+        seniorManagement: [],
+      },
+      beneficialOwners: [
+        {
+          legalName: 'Lim First',
+          idType: 'NRIC',
+          idNumber: 'S1234567D',
+          nationality: 'Singapore',
+          dateOfBirth: '1985-04-12',
+          address: '10 First Road, Singapore 111111',
+          occupation: 'Director',
+          ownershipPercent: 60,
+          pepDeclared: false,
+        },
+        {
+          legalName: 'Tan Second',
+          idType: 'NRIC',
+          idNumber: 'T0712345G',
+          nationality: 'Singapore',
+          dateOfBirth: '2007-03-19',
+          address: '20 Second Road, Singapore 222222',
+          occupation: 'Senior Advisor',
+          ownershipPercent: 40,
+          pepDeclared: true,
+        },
+      ],
+    })
+    const view = await caseForAgent(teamCase.id, agent.id)
+    expect(view.beneficialOwners.map((bo) => [bo.ordinal, bo.legalName, bo.address, bo.occupation])).toEqual([
+      [0, 'Lim First', '10 First Road, Singapore 111111', 'Director'],
+      [1, 'Tan Second', '20 Second Road, Singapore 222222', 'Senior Advisor'],
+    ])
+
+    // Decide any match on Tan Second (matches fixture Tan Jun Jie? Check open matches and decide if any).
+    for (const run of view.screeningRuns) {
+      for (const cand of run.candidates) {
+        if (cand.decision === null) {
+          await decideCandidate(cand.id, agent.id, 'NOT_A_MATCH', 'Different person and ID')
+        }
+      }
+    }
+
+    // Declared PEP on BO makes answers.pep: false invalid.
+    await expect(assessRisk(teamCase.id, owner.id, clear)).rejects.toThrow(
+      'declared a politically exposed person status',
+    )
+
+    // Owner assesses risk (different RES from originating case.agentId), approves, and completes.
+    await assessRisk(teamCase.id, owner.id, { ...clear, pep: true }, 'Company reserves')
+    await approveHighRiskCase(teamCase.id, owner.id, { designation: 'KEO' })
+    const { contentHash } = await completeCase(teamCase.id, owner.id)
+
+    // Mutate live branding after completion; frozen snapshot and hash must remain intact.
+    await db.agentBranding.update({ where: { stakeholderId: agent.id }, data: { ceaRegistration: 'R999999Z' } })
+    const model = await cddRecordModel(teamCase.id, owner.id)
+    expect(model.verified).toBe(true)
+    expect(model.contentHash).toBe(contentHash)
+    expect(model.ceaRegistration).toBe('R011111A')
+    expect(model.risk.declaringRes.name).toBe(owner.name)
+    expect(model.risk.declaringRes.ceaRegistration).toBe('R022222B')
+
+    await db.agentBranding.deleteMany({ where: { stakeholderId: { in: [agent.id, owner.id] } } })
+  })
+
+  it('guards approval concurrency, clears Form D eaReview on reassessment, binds tenancy parties, blocks dual clients, auto-links renewals, freezes actorNames, avoids BO fallback duplication, and prevents reminder starvation', async () => {
+    const owner = await person('Owner R4')
+    const agent = await person('Agent R4')
+    const landlord = await person('Landlord R4')
+    const tenant = await person('Tenant R4')
+    const agency = await db.agency.create({ data: { name: `R4 Realty ${tag}` } })
+    agencies.push(agency.id)
+    await db.agencyMembership.createMany({
+      data: [
+        { agencyId: agency.id, stakeholderId: owner.id, role: 'OWNER', status: 'ACTIVE' },
+        { agencyId: agency.id, stakeholderId: agent.id, role: 'AGENT', status: 'ACTIVE' },
+      ],
+    })
+    const prop = await db.property.create({
+      data: { line1: '40 Convergence Way', postalCode: '444444', type: 'PRIVATE_NON_LANDED', agencyId: agency.id },
+    })
+    properties.push(prop.id)
+    const tenancy1 = await db.tenancy.create({
+      data: {
+        propertyId: prop.id,
+        landlordId: landlord.id,
+        tenantId: tenant.id,
+        agentId: agent.id,
+        agencyId: agency.id,
+        startDate: new Date('2025-01-01'),
+        endDate: new Date('2025-12-31'),
+        monthlyRent: 4000,
+        deposit: 8000,
+      },
+    })
+    const tenancy2 = await db.tenancy.create({
+      data: {
+        propertyId: prop.id,
+        landlordId: landlord.id,
+        tenantId: tenant.id,
+        agentId: agent.id,
+        agencyId: agency.id,
+        renewedFromId: tenancy1.id,
+        startDate: new Date('2026-01-01'),
+        endDate: new Date('2026-12-31'),
+        monthlyRent: 4200,
+        deposit: 8400,
+      },
+    })
+    tenancies.push(tenancy2.id, tenancy1.id)
+
+    // P1-6: startDeal with tenancyId and no clientEmail binds directly to tenancy.landlordId.
+    const llCase = await startDeal(agent.id, {
+      clientName: landlord.name,
+      clientRole: 'LANDLORD',
+      tenancyId: tenancy1.id,
+    })
+    expect(llCase.clientId).toBe(landlord.id)
+
+    // P1-7: Same agent cannot also create TENANT as CLIENT on the same tenancy via startDeal or verifyTenancyParties.
+    await expect(
+      startDeal(agent.id, {
+        clientName: tenant.name,
+        clientRole: 'TENANT',
+        partyRelation: 'CLIENT',
+        tenancyId: tenancy1.id,
+      }),
+    ).rejects.toThrow('cannot represent both the landlord and the tenant')
+    await expect(
+      verifyTenancyParties(agent.id, tenancy1.id, ['TENANT'], { partyRelation: 'CLIENT' }),
+    ).rejects.toThrow('cannot represent both the landlord and the tenant')
+
+    // Recording the other side as UNREPRESENTED_COUNTERPARTY succeeds.
+    const ucpCase = await startDeal(agent.id, {
+      clientName: tenant.name,
+      clientRole: 'TENANT',
+      partyRelation: 'UNREPRESENTED_COUNTERPARTY',
+      tenancyId: tenancy1.id,
+    })
+    expect(ucpCase.clientId).toBe(tenant.id)
+    expect(ucpCase.partyRelation).toBe('UNREPRESENTED_COUNTERPARTY')
+
+    // Submit entity particulars with two same-named BOs (second intentionally omits address/occupation).
+    await submitParticularsInPerson(llCase.id, agent.id, {
+      kind: 'ENTITY',
+      entityDetails: {
+        entityName: 'Convergence Pte Ltd',
+        registrationNumber: '202112345K',
+        registeredAddress: '40 Convergence Way, #04-01, Singapore 444444',
+        incorporationDate: '2021-01-15',
+        countryOfIncorporation: 'Singapore',
+        businessActivity: 'Property Holding',
+        entityType: 'PRIVATE_COMPANY',
+        representativeAuthorised: true,
+        representativeName: 'Tan Twin',
+        seniorManagementAreBeneficialOwners: true,
+        seniorManagement: [],
+      },
+      beneficialOwners: [
+        {
+          legalName: 'Tan Twin',
+          idType: 'NRIC',
+          idNumber: 'S1234567D',
+          nationality: 'Singapore',
+          dateOfBirth: '1985-04-12',
+          address: '10 Twin Street, Singapore 123456',
+          occupation: 'Director',
+          ownershipPercent: 50,
+          pepDeclared: false,
+        },
+        {
+          legalName: 'Tan Twin',
+          idType: 'NRIC',
+          idNumber: 'T0712345G',
+          nationality: 'Singapore',
+          dateOfBirth: '2007-03-19',
+          address: null,
+          occupation: null,
+          ownershipPercent: 50,
+          pepDeclared: false,
+        },
+      ],
+    })
+    const boView = await caseForAgent(llCase.id, agent.id)
+    expect(boView.submissionSeq).toBe(2)
+    expect(boView.assessmentRevision).toBeNull()
+    expect(boView.beneficialOwners[0].address).toBe('10 Twin Street, Singapore 123456')
+    expect(boView.beneficialOwners[1].address).toBeNull()
+    expect(boView.beneficialOwners[1].occupation).toBeNull()
+
+    // Assess risk as HIGHER, record Form D EA review, then test P1-3 concurrency and P1-4 reassessment clearing eaReview.
+    await assessRisk(llCase.id, agent.id, { ...clear, cash: true }, 'Personal Savings', {
+      ongoingReview: { natureOfRelationship: 'Landlord lease', informationStillCurrent: true },
+    })
+    await recordOngoingEaReview(llCase.id, owner.id, {
+      agreesWithRes: true,
+      riskRatingAction: 'MAINTAINED',
+    })
+    const beforeReassess = await caseForAgent(llCase.id, agent.id)
+    expect(beforeReassess.assessmentRevision).toBe(1)
+    expect((beforeReassess.riskAssessment?.ongoingReview as { eaReview?: { assessmentRevision?: number } })?.eaReview?.assessmentRevision).toBe(1)
+
+    // Reassess without passing ongoingReview: must bump revision to 2 AND clear eaReview to null.
+    await assessRisk(llCase.id, agent.id, { ...clear, cash: true }, 'Bank savings')
+    const afterReassess = await caseForAgent(llCase.id, agent.id)
+    expect(afterReassess.assessmentRevision).toBe(2)
+    expect((afterReassess.riskAssessment?.ongoingReview as { eaReview?: unknown })?.eaReview).toBeNull()
+
+    // P1-3: Stale expectedAssessmentRevision or expectedSubmissionSeq is rejected; current values succeed.
+    await expect(
+      approveHighRiskCase(llCase.id, owner.id, { expectedAssessmentRevision: 1 }),
+    ).rejects.toThrow('This risk assessment was updated while you were reviewing it')
+    await expect(
+      approveHighRiskCase(llCase.id, owner.id, { expectedSubmissionSeq: 1 }),
+    ).rejects.toThrow('This risk assessment was updated while you were reviewing it')
+    await approveHighRiskCase(llCase.id, owner.id, {
+      expectedAssessmentRevision: 2,
+      expectedSubmissionSeq: 2,
+      designation: 'KEO',
+    })
+    const { contentHash } = await completeCase(llCase.id, owner.id)
+
+    // P2: Renaming every actor after completion must NOT alter cddRecordModel names or break verification.
+    const originalAgentName = agent.name
+    const originalOwnerName = owner.name
+    await db.stakeholder.update({ where: { id: agent.id }, data: { name: 'Renamed Agent After Complete' } })
+    await db.stakeholder.update({ where: { id: owner.id }, data: { name: 'Renamed Owner After Complete' } })
+    const pdfModel = await cddRecordModel(llCase.id, owner.id)
+    expect(pdfModel.verified).toBe(true)
+    expect(pdfModel.contentHash).toBe(contentHash)
+    expect(pdfModel.agent).toBe(originalAgentName)
+    expect(pdfModel.completedBy).toBe(originalOwnerName)
+    expect(pdfModel.risk.approvedBy).toBe(originalOwnerName)
+    expect(pdfModel.client.obtained).toContain(originalAgentName)
+    expect(pdfModel.client.idSeen).toContain(originalAgentName)
+    expect(pdfModel.beneficialOwners[1].address).toBeNull()
+    expect(pdfModel.trail.every((entry) => !entry.by.includes('Renamed'))).toBe(true)
+
+    // P1-6: Passing renewedFromCaseId on a non-tenancy deal with no email unconditionally rejects client mismatch.
+    await expect(
+      startDeal(agent.id, {
+        clientName: 'Unknown Person',
+        clientRole: 'LANDLORD',
+        agencyId: agency.id,
+        renewedFromCaseId: llCase.id,
+      }),
+    ).rejects.toThrow('different client')
+
+    // P1-10: Automatic renewal lineage on tenancy2 (renewedFromId = tenancy1.id) auto-links llCase.id!
+    const autoRenewed = await startDeal(agent.id, {
+      clientName: landlord.name,
+      clientRole: 'LANDLORD',
+      tenancyId: tenancy2.id,
+    })
+    expect(autoRenewed.renewedFromCaseId).toBe(llCase.id)
+    expect(autoRenewed.clientId).toBe(landlord.id)
+
+    // P2: Reminder starvation test: 3 exhausted older cases must not starve a 4th due case when limit = 2.
+    const remAgent = await person('Agent Reminder Starve')
+    await db.subscription.create({ data: { stakeholderId: remAgent.id, plan: 'PRO', seats: 1, status: 'comped' } })
+    const baseTime = new Date('2026-11-01T00:00:00Z')
+    const exhaustedIds: string[] = []
+    for (let i = 0; i < 3; i++) {
+      const c = await person(`Exhausted Client ${i}`)
+      const oldCase = await startDeal(remAgent.id, { clientName: c.name, clientEmail: c.email, clientRole: 'TENANT' })
+      exhaustedIds.push(oldCase.id)
+      await db.cddEvent.createMany({
+        data: [
+          { caseId: oldCase.id, actorId: remAgent.id, kind: 'REQUEST_SENT', createdAt: new Date('2020-01-01T00:00:00Z') },
+          { caseId: oldCase.id, actorId: null, kind: 'REQUEST_SENT', detail: { reminder: true }, createdAt: new Date('2020-01-02T00:00:00Z') },
+          { caseId: oldCase.id, actorId: null, kind: 'REQUEST_SENT', detail: { reminder: true }, createdAt: new Date('2020-01-04T00:00:00Z') },
+        ],
+      })
+    }
+    const freshClient = await person('Fresh Reminder Client')
+    const freshCase = await startDeal(remAgent.id, {
+      clientName: freshClient.name,
+      clientEmail: freshClient.email,
+      clientRole: 'TENANT',
+    })
+    await db.cddEvent.create({
+      data: { caseId: freshCase.id, actorId: remAgent.id, kind: 'REQUEST_SENT', createdAt: baseTime },
+    })
+    const reminded = await sendDueReminders(new Date(baseTime.getTime() + 25 * 60 * 60 * 1000), 2)
+    expect(reminded).toContain(freshCase.id)
+    for (const oldId of exhaustedIds) {
+      expect(reminded).not.toContain(oldId)
+    }
   })
 })

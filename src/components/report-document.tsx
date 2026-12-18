@@ -49,7 +49,10 @@ export async function ReportDocument({
   const { tenancy, kind } = inspection
   const { country } = tenancy.property
   const isCheckOut = kind === 'CHECK_OUT'
-  const verified = verifiedParties(tenancy.cddCases)
+  const verified = verifiedParties(tenancy.cddCases, {
+    landlordId: tenancy.landlordId,
+    tenantId: tenancy.tenantId,
+  })
 
   // Signed URLs are minted per render, so a link shared today still resolves next month
   // without the storage objects ever being public.

@@ -5,6 +5,7 @@ import { Prisma, type CeaDocumentStatus, type CeaRentalChecklist, type Stakehold
 import { actsAsAgent } from '@/lib/auth'
 import { encryptIdNumber, maskIdNumber } from '@/lib/cdd/crypto'
 import { CddInputError, CddStateError } from '@/lib/cdd/errors'
+import { normalizeIdNumber } from '@/lib/cdd/id-number'
 import { dueDiligenceApplies } from '@/lib/country'
 import { db } from '@/lib/db'
 import { propertyLabel } from '@/lib/format'
@@ -143,6 +144,23 @@ export type StoredPartyAcknowledgementSignature = {
   ipAddress: string | null
 }
 
+export type SerializedResDeclarationSignature = Omit<StoredResDeclarationSignature, 'ipAddress'>
+
+export type SerializedPartyAcknowledgementSignature = Omit<StoredPartyAcknowledgementSignature, 'ipAddress'>
+
+export type ChecklistFrozenSnapshot = {
+  propertyAddress: string
+  isHdb: boolean
+  rentalStartDate: string
+  rentalEndDate: string
+  landlordId: string
+  landlordName: string
+  landlordEmail: string | null
+  tenantId: string
+  tenantName: string
+  tenantEmail: string | null
+}
+
 export type SerializedRentalChecklist = {
   id: string
   tenancyId: string
@@ -155,16 +173,121 @@ export type SerializedRentalChecklist = {
   checks: ChecklistChecks
   occupiers: SerializedChecklistOccupier[]
   evidenceFiles: SerializedChecklistEvidence[]
-  landlordResSignature: StoredResDeclarationSignature | null
-  tenantResSignature: StoredResDeclarationSignature | null
-  landlordAcknowledgement: StoredPartyAcknowledgementSignature | null
-  tenantAcknowledgement: StoredPartyAcknowledgementSignature | null
+  landlordResSignature: SerializedResDeclarationSignature | null
+  tenantResSignature: SerializedResDeclarationSignature | null
+  landlordAcknowledgement: SerializedPartyAcknowledgementSignature | null
+  tenantAcknowledgement: SerializedPartyAcknowledgementSignature | null
   signingRound: number
   contentHash: string | null
   hasPdf: boolean
+  canRecall: boolean
   completedAt: string | null
   createdAt: string
   updatedAt: string
+}
+
+const FOREIGN_ONLY_PASS_TYPES = new Set<OccupierPassType>([
+  'EMPLOYMENT_PASS',
+  'S_PASS',
+  'WORK_PERMIT',
+  'DEPENDANT_PASS',
+  'STUDENT_PASS',
+  'LTVP',
+  'IMMIGRATION_EXEMPTION',
+])
+
+export function buildChecklistFrozenSnapshot(tenancy: {
+  startDate: Date
+  endDate: Date
+  landlordId: string
+  tenantId: string
+  property: Parameters<typeof propertyLabel>[0] & { type: string }
+  landlord: { name: string; email?: string | null }
+  tenant: { name: string; email?: string | null }
+}): ChecklistFrozenSnapshot {
+  return {
+    propertyAddress: propertyLabel(tenancy.property),
+    isHdb: tenancy.property.type === 'HDB',
+    rentalStartDate: formatUtcIsoDate(tenancy.startDate),
+    rentalEndDate: formatUtcIsoDate(tenancy.endDate),
+    landlordId: tenancy.landlordId,
+    landlordName: tenancy.landlord.name,
+    landlordEmail: tenancy.landlord.email ?? null,
+    tenantId: tenancy.tenantId,
+    tenantName: tenancy.tenant.name,
+    tenantEmail: tenancy.tenant.email ?? null,
+  }
+}
+
+export function parseChecklistFrozenSnapshot(raw: unknown): ChecklistFrozenSnapshot | null {
+  if (!raw || typeof raw !== 'object') return null
+  const snap = raw as Partial<ChecklistFrozenSnapshot>
+  if (
+    typeof snap.propertyAddress !== 'string' ||
+    typeof snap.isHdb !== 'boolean' ||
+    typeof snap.rentalStartDate !== 'string' ||
+    typeof snap.rentalEndDate !== 'string' ||
+    typeof snap.landlordId !== 'string' ||
+    typeof snap.landlordName !== 'string' ||
+    typeof snap.tenantId !== 'string' ||
+    typeof snap.tenantName !== 'string'
+  ) {
+    return null
+  }
+  return {
+    propertyAddress: snap.propertyAddress,
+    isHdb: snap.isHdb,
+    rentalStartDate: snap.rentalStartDate,
+    rentalEndDate: snap.rentalEndDate,
+    landlordId: snap.landlordId,
+    landlordName: snap.landlordName,
+    landlordEmail: typeof snap.landlordEmail === 'string' ? snap.landlordEmail : null,
+    tenantId: snap.tenantId,
+    tenantName: snap.tenantName,
+    tenantEmail: typeof snap.tenantEmail === 'string' ? snap.tenantEmail : null,
+  }
+}
+
+/// Resolves checklist property, dates, and authorized landlord/tenant from the frozen snapshot
+/// when present, falling back to live tenancy fields only for legacy rows with `frozenSnapshot === null`.
+export function resolveChecklistParties(
+  frozenSnapshotRaw: unknown,
+  tenancy: {
+    startDate: Date
+    endDate: Date
+    landlordId: string
+    tenantId: string
+    property: Parameters<typeof propertyLabel>[0] & { type: string }
+    landlord: { name: string; email?: string | null }
+    tenant: { name: string; email?: string | null }
+  },
+): ChecklistFrozenSnapshot {
+  return parseChecklistFrozenSnapshot(frozenSnapshotRaw) ?? buildChecklistFrozenSnapshot(tenancy)
+}
+
+function validateOccupierConsistency(
+  occupiers: ReadonlyArray<
+    Pick<
+      StoredChecklistOccupier,
+      'fullName' | 'residency' | 'idOrPassType' | 'isDigitalLtp' | 'verificationPortal'
+    >
+  >,
+) {
+  for (const occ of occupiers) {
+    if (
+      (occ.residency === 'SC' || occ.residency === 'SPR') &&
+      FOREIGN_ONLY_PASS_TYPES.has(occ.idOrPassType)
+    ) {
+      throw new CddInputError(
+        `${occ.fullName}: Singapore Citizen or SPR occupiers must use NRIC or Other ID, not a foreign pass`,
+      )
+    }
+    if (occ.isDigitalLtp && occ.verificationPortal && occ.verificationPortal !== 'FILESG_DIGITAL_LTP') {
+      throw new CddInputError(
+        `${occ.fullName}: Digital LTP must be verified via FileSG (Digital LTP), not ${occ.verificationPortal === 'ICA_PHYSICAL_LTP' ? 'ICA Physical LTP' : 'another portal'}`,
+      )
+    }
+  }
 }
 
 export function defaultChecklistChecks(): ChecklistChecks {
@@ -381,6 +504,52 @@ export function serializeRentalChecklist(
     ...(signedUrls?.has(e.storagePath) ? { downloadUrl: signedUrls.get(e.storagePath) } : {}),
   }))
 
+  const rawLandlordRes = (row.landlordResSignature ?? null) as StoredResDeclarationSignature | null
+  const rawTenantRes = (row.tenantResSignature ?? null) as StoredResDeclarationSignature | null
+  const rawLandlordAck = (row.landlordAcknowledgement ?? null) as StoredPartyAcknowledgementSignature | null
+  const rawTenantAck = (row.tenantAcknowledgement ?? null) as StoredPartyAcknowledgementSignature | null
+
+  const stripResIp = (
+    sig: StoredResDeclarationSignature | null,
+  ): SerializedResDeclarationSignature | null =>
+    sig
+      ? {
+          imageData: sig.imageData,
+          name: sig.name,
+          registrationNo: sig.registrationNo,
+          estateAgent: sig.estateAgent,
+          signedAt: sig.signedAt,
+          signedById: sig.signedById,
+        }
+      : null
+
+  const stripAckIp = (
+    sig: StoredPartyAcknowledgementSignature | null,
+  ): SerializedPartyAcknowledgementSignature | null =>
+    sig
+      ? {
+          imageData: sig.imageData,
+          name: sig.name,
+          signedAt: sig.signedAt,
+          signedById: sig.signedById,
+          signingMethod: sig.signingMethod,
+        }
+      : null
+
+  let validForSigning = true
+  try {
+    validateChecklistForSigning({
+      hasScSpr: row.hasScSpr,
+      hasForeigner: row.hasForeigner,
+      checks,
+      occupiers,
+    })
+  } catch {
+    validForSigning = false
+  }
+  const canRecall =
+    row.status === 'AWAITING_SIGNATURE' && ((!rawLandlordAck && !rawTenantAck) || !validForSigning)
+
   return {
     id: row.id,
     tenancyId: row.tenancyId,
@@ -393,13 +562,14 @@ export function serializeRentalChecklist(
     checks,
     occupiers,
     evidenceFiles,
-    landlordResSignature: (row.landlordResSignature ?? null) as StoredResDeclarationSignature | null,
-    tenantResSignature: (row.tenantResSignature ?? null) as StoredResDeclarationSignature | null,
-    landlordAcknowledgement: (row.landlordAcknowledgement ?? null) as StoredPartyAcknowledgementSignature | null,
-    tenantAcknowledgement: (row.tenantAcknowledgement ?? null) as StoredPartyAcknowledgementSignature | null,
+    landlordResSignature: stripResIp(rawLandlordRes),
+    tenantResSignature: stripResIp(rawTenantRes),
+    landlordAcknowledgement: stripAckIp(rawLandlordAck),
+    tenantAcknowledgement: stripAckIp(rawTenantAck),
     signingRound: row.signingRound,
     contentHash: row.contentHash,
     hasPdf: Boolean(row.pdfPath),
+    canRecall,
     completedAt: row.completedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -410,21 +580,47 @@ export function validateChecklistForSigning(checklist: {
   hasScSpr: boolean
   hasForeigner: boolean
   checks: ChecklistChecks
+  occupiers: ReadonlyArray<
+    Pick<
+      StoredChecklistOccupier,
+      'fullName' | 'residency' | 'idOrPassType' | 'isDigitalLtp' | 'verificationPortal'
+    >
+  >
 }) {
   if (!checklist.hasScSpr && !checklist.hasForeigner) {
     throw new CddInputError('Select whether the lease involves Singapore Citizen/SPR or foreigner tenants/occupiers before signing.')
   }
+  if (checklist.occupiers.length === 0) {
+    throw new CddInputError('Add at least one tenant or occupier to the roster before signing')
+  }
+  validateOccupierConsistency(checklist.occupiers)
+
+  const hasScSprOccupier = checklist.occupiers.some(
+    (occ) => occ.residency === 'SC' || occ.residency === 'SPR',
+  )
+  const hasForeignerOccupier = checklist.occupiers.some((occ) => occ.residency === 'FOREIGNER')
+  if (hasScSprOccupier && !checklist.hasScSpr) {
+    throw new CddInputError(
+      'Enable the SC/SPR checks section because the occupier roster includes a Singapore Citizen or SPR tenant/occupier',
+    )
+  }
+  if (hasForeignerOccupier && !checklist.hasForeigner) {
+    throw new CddInputError(
+      'Enable the foreigner checks section because the occupier roster includes a foreign tenant/occupier',
+    )
+  }
+
   if (checklist.hasScSpr) {
     for (const key of ['sc1', 'sc2', 'sc3'] as const) {
-      if (checklist.checks[key].checked === 'NA') {
-        throw new CddInputError('Complete all three SC/SPR due diligence checks (Yes or No) before signing.')
+      if (checklist.checks[key].checked !== 'YES') {
+        throw new CddInputError('All applicable SC/SPR checks must be marked Yes before signing the declaration')
       }
     }
   }
   if (checklist.hasForeigner) {
     for (const key of ['fg1', 'fg2', 'fg3'] as const) {
-      if (checklist.checks[key].checked === 'NA') {
-        throw new CddInputError('Complete all three foreigner due diligence checks (Yes or No) before signing.')
+      if (checklist.checks[key].checked !== 'YES') {
+        throw new CddInputError('All applicable foreigner checks must be marked Yes before signing the declaration')
       }
     }
   }
@@ -450,6 +646,7 @@ function checklistFingerprintPayload(row: CeaRentalChecklist) {
     checks: row.checks,
     occupiers: row.occupiers,
     evidenceFiles: row.evidenceFiles,
+    frozenSnapshot: row.frozenSnapshot,
     landlordResSignature: row.landlordResSignature,
     tenantResSignature: row.tenantResSignature,
     landlordAcknowledgement: row.landlordAcknowledgement,
@@ -591,22 +788,45 @@ export async function saveRentalChecklist(tenancyId: string, actorId: string, ra
   }
   const input = parsed.data
 
-  for (const occupier of input.occupiers) {
-    if (occupier.passExpiryDate) {
+  const normalizedOccupierInputs = input.occupiers.map((occupier) => {
+    const isForeigner = occupier.residency === 'FOREIGNER'
+    const passExpiryDate = isForeigner ? (occupier.passExpiryDate ?? null) : null
+    const passportExpiryDate = isForeigner ? (occupier.passportExpiryDate ?? null) : null
+    const isDigitalLtp = isForeigner ? occupier.isDigitalLtp : false
+
+    if (passExpiryDate) {
       try {
-        parseUtcCalendarDate(occupier.passExpiryDate)
+        parseUtcCalendarDate(passExpiryDate)
       } catch {
         throw new CddInputError(`Invalid pass expiry date for ${occupier.fullName}`)
       }
     }
-    if (occupier.passportExpiryDate) {
+    if (passportExpiryDate) {
       try {
-        parseUtcCalendarDate(occupier.passportExpiryDate)
+        parseUtcCalendarDate(passportExpiryDate)
       } catch {
         throw new CddInputError(`Invalid passport expiry date for ${occupier.fullName}`)
       }
     }
-  }
+    if (occupier.idNumber?.trim()) {
+      const normalizedId = normalizeIdNumber(occupier.idNumber)
+      if (normalizedId.length < 4) {
+        throw new CddInputError(
+          `ID or pass number for ${occupier.fullName} must contain at least 4 letters or digits`,
+        )
+      }
+    }
+
+    return {
+      ...occupier,
+      isDigitalLtp,
+      passExpiryDate,
+      passportExpiryDate,
+      verificationPortal: occupier.verificationPortal ?? null,
+    }
+  })
+
+  validateOccupierConsistency(normalizedOccupierInputs)
 
   const saved = await db.$transaction(async (tx) => {
     const tenancy = await lockTenancyForChecklist(tx, tenancyId, actorId)
@@ -617,11 +837,15 @@ export async function saveRentalChecklist(tenancyId: string, actorId: string, ra
       ((current.occupiers ?? []) as unknown as StoredChecklistOccupier[]).map((o) => [o.id, o]),
     )
 
-    const storedOccupiers: StoredChecklistOccupier[] = input.occupiers.map((occ) => {
+    const storedOccupiers: StoredChecklistOccupier[] = normalizedOccupierInputs.map((occ) => {
       const id = occ.id?.trim() || randomUUID()
       const prev = existingOccupiers.get(id)
-      let idNumberEncrypted: string | null = prev?.idNumberEncrypted ?? null
-      let idNumberLast4: string | null = prev?.idNumberLast4 ?? null
+      const sameOccupierIdentity =
+        Boolean(prev) &&
+        prev!.fullName.trim().toLowerCase() === occ.fullName.trim().toLowerCase() &&
+        prev!.idOrPassType === occ.idOrPassType
+      let idNumberEncrypted: string | null = sameOccupierIdentity ? (prev?.idNumberEncrypted ?? null) : null
+      let idNumberLast4: string | null = sameOccupierIdentity ? (prev?.idNumberLast4 ?? null) : null
 
       if (occ.idNumber?.trim()) {
         const sealed = encryptIdNumber(occ.idNumber.trim())
@@ -638,11 +862,11 @@ export async function saveRentalChecklist(tenancyId: string, actorId: string, ra
         idNumberEncrypted,
         idNumberLast4,
         isDigitalLtp: occ.isDigitalLtp,
-        passExpiryDate: occ.passExpiryDate ?? null,
-        passportExpiryDate: occ.passportExpiryDate ?? null,
+        passExpiryDate: occ.passExpiryDate,
+        passportExpiryDate: occ.passportExpiryDate,
         faceToFaceVerified: occ.faceToFaceVerified,
         verifiedAt: occ.verifiedAt?.trim() || null,
-        verificationPortal: occ.verificationPortal ?? null,
+        verificationPortal: occ.verificationPortal,
         verificationRef: occ.verificationRef?.trim() || null,
         remarks: occ.remarks?.trim() || null,
       }
@@ -918,7 +1142,21 @@ export async function recallRentalChecklist(tenancyId: string, actorId: string) 
     if (current.status !== 'AWAITING_SIGNATURE') {
       throw new CddStateError('Only a checklist awaiting signature can be recalled to draft')
     }
-    if (current.landlordAcknowledgement !== null || current.tenantAcknowledgement !== null) {
+    const checks = (current.checks as unknown as ChecklistChecks) ?? defaultChecklistChecks()
+    const occupiers = ((current.occupiers ?? []) as unknown as StoredChecklistOccupier[])
+    let failsSigningValidation = false
+    try {
+      validateChecklistForSigning({
+        hasScSpr: current.hasScSpr,
+        hasForeigner: current.hasForeigner,
+        checks,
+        occupiers,
+      })
+    } catch {
+      failsSigningValidation = true
+    }
+    const hasPartyAck = current.landlordAcknowledgement !== null || current.tenantAcknowledgement !== null
+    if (hasPartyAck && !failsSigningValidation) {
       throw new CddStateError('A party has already acknowledged this checklist and it cannot be recalled')
     }
 
@@ -928,6 +1166,13 @@ export async function recallRentalChecklist(tenancyId: string, actorId: string) 
         status: 'DRAFT',
         landlordResSignature: Prisma.DbNull,
         tenantResSignature: Prisma.DbNull,
+        ...(hasPartyAck
+          ? {
+              landlordAcknowledgement: Prisma.DbNull,
+              tenantAcknowledgement: Prisma.DbNull,
+            }
+          : {}),
+        frozenSnapshot: Prisma.DbNull,
         pdfPath: null,
         signingRound: { increment: 1 },
       },
@@ -992,11 +1237,16 @@ export async function signRentalChecklist(
     }
 
     const checks = (current.checks as unknown as ChecklistChecks) ?? defaultChecklistChecks()
+    const occupiers = ((current.occupiers ?? []) as unknown as StoredChecklistOccupier[])
     validateChecklistForSigning({
       hasScSpr: current.hasScSpr,
       hasForeigner: current.hasForeigner,
       checks,
+      occupiers,
     })
+
+    const frozenSnapshot =
+      parseChecklistFrozenSnapshot(current.frozenSnapshot) ?? buildChecklistFrozenSnapshot(tenancy)
 
     if (input.role === 'SEND') {
       if (current.status === 'COMPLETED') {
@@ -1035,7 +1285,11 @@ export async function signRentalChecklist(
 
       const next = await tx.ceaRentalChecklist.update({
         where: { id: current.id },
-        data: { status: 'AWAITING_SIGNATURE', pdfPath: null },
+        data: {
+          status: 'AWAITING_SIGNATURE',
+          frozenSnapshot: frozenSnapshot as unknown as Prisma.InputJsonValue,
+          pdfPath: null,
+        },
       })
       const actor = await tx.stakeholder.findUnique({ where: { id: actorId }, select: { name: true } })
       await tx.propertyEvent.create({
@@ -1055,9 +1309,9 @@ export async function signRentalChecklist(
         checklist: next,
         sentMode: true as const,
         recipients: input.recipients ?? (['LANDLORD', 'MAIN_TENANT'] as const),
-        landlord: tenancy.landlord,
-        tenant: tenancy.tenant,
-        propertyAddress: propertyLabel(tenancy.property),
+        landlord: { name: frozenSnapshot.landlordName, email: frozenSnapshot.landlordEmail },
+        tenant: { name: frozenSnapshot.tenantName, email: frozenSnapshot.tenantEmail },
+        propertyAddress: frozenSnapshot.propertyAddress,
         agentName: tenancy.agent?.name ?? 'Your property agent',
       }
     }
@@ -1068,39 +1322,65 @@ export async function signRentalChecklist(
     let landlordAcknowledgement = current.landlordAcknowledgement
     let tenantAcknowledgement = current.tenantAcknowledgement
 
-    if (input.role === 'LANDLORD_RES') {
-      if (landlordResSignature) {
+    if (input.role === 'LANDLORD_RES' || input.role === 'TENANT_RES') {
+      if (input.role === 'LANDLORD_RES' && landlordResSignature) {
         throw new CddStateError('Landlord RES declaration has already been signed')
       }
-      landlordResSignature = {
-        imageData: input.imageData,
-        name: input.name,
-        registrationNo: input.registrationNo,
-        estateAgent: input.estateAgent,
-        signedAt: nowIso,
-        signedById: actorId,
-        ipAddress: cleanIp,
-      } satisfies StoredResDeclarationSignature as unknown as Prisma.JsonValue
-    } else if (input.role === 'TENANT_RES') {
-      if (tenantResSignature) {
+      if (input.role === 'TENANT_RES' && tenantResSignature) {
         throw new CddStateError('Tenant RES declaration has already been signed')
       }
-      tenantResSignature = {
+
+      const actor = await tx.stakeholder.findUnique({
+        where: { id: actorId },
+        select: { id: true, name: true, branding: true },
+      })
+      const actorRegNo = actor?.branding?.ceaRegistration?.trim() || null
+      const inputRegNo = input.registrationNo.trim()
+      if (actorRegNo && actorRegNo.toUpperCase() !== inputRegNo.toUpperCase()) {
+        throw new CddInputError('CEA Registration No must match your profile registration number')
+      }
+      const leadAgentRegNo = tenancy.agent?.branding?.ceaRegistration?.trim() || null
+      if (
+        tenancy.agentId &&
+        tenancy.agentId !== actorId &&
+        leadAgentRegNo &&
+        leadAgentRegNo.toUpperCase() === inputRegNo.toUpperCase() &&
+        (!actorRegNo || actorRegNo.toUpperCase() !== leadAgentRegNo.toUpperCase())
+      ) {
+        throw new CddInputError('You cannot sign a RES declaration using another salesperson’s CEA registration number')
+      }
+
+      const actorBranding = reportBranding({
+        reportAgentFrozen: false,
+        reportAgent: null,
+        reportAgency: null,
+        tenancy: {
+          agent: actor ? { branding: actor.branding ?? null } : tenancy.agent,
+          agency: tenancy.agency,
+        },
+      })
+
+      const resSig: StoredResDeclarationSignature = {
         imageData: input.imageData,
-        name: input.name,
-        registrationNo: input.registrationNo,
-        estateAgent: input.estateAgent,
+        name: actor?.name?.trim() || input.name.trim(),
+        registrationNo: actorRegNo ?? inputRegNo,
+        estateAgent: actorBranding?.agencyName?.trim() || input.estateAgent.trim(),
         signedAt: nowIso,
         signedById: actorId,
         ipAddress: cleanIp,
-      } satisfies StoredResDeclarationSignature as unknown as Prisma.JsonValue
+      }
+      if (input.role === 'LANDLORD_RES') {
+        landlordResSignature = resSig as unknown as Prisma.JsonValue
+      } else {
+        tenantResSignature = resSig as unknown as Prisma.JsonValue
+      }
     } else if (input.role === 'LANDLORD') {
       if (landlordAcknowledgement) {
         throw new CddStateError('Landlord has already acknowledged this checklist')
       }
       landlordAcknowledgement = {
         imageData: input.imageData,
-        name: input.name?.trim() || tenancy.landlord.name,
+        name: frozenSnapshot.landlordName,
         signedAt: nowIso,
         signedById: actorId,
         signingMethod: 'IN_PERSON',
@@ -1112,7 +1392,7 @@ export async function signRentalChecklist(
       }
       tenantAcknowledgement = {
         imageData: input.imageData,
-        name: input.name?.trim() || tenancy.tenant.name,
+        name: frozenSnapshot.tenantName,
         signedAt: nowIso,
         signedById: actorId,
         signingMethod: 'IN_PERSON',
@@ -1122,6 +1402,7 @@ export async function signRentalChecklist(
 
     const candidate: CeaRentalChecklist = {
       ...current,
+      frozenSnapshot: frozenSnapshot as unknown as Prisma.JsonValue,
       landlordResSignature,
       tenantResSignature,
       landlordAcknowledgement,
@@ -1134,6 +1415,7 @@ export async function signRentalChecklist(
       where: { id: current.id },
       data: {
         status: completedNow ? 'COMPLETED' : 'AWAITING_SIGNATURE',
+        frozenSnapshot: frozenSnapshot as unknown as Prisma.InputJsonValue,
         landlordResSignature: landlordResSignature as Prisma.InputJsonValue,
         tenantResSignature: tenantResSignature as Prisma.InputJsonValue,
         landlordAcknowledgement: landlordAcknowledgement as Prisma.InputJsonValue,
@@ -1166,6 +1448,7 @@ export async function signRentalChecklist(
       { role: 'MAIN_TENANT', person: txResult.tenant, alreadySigned: Boolean(txResult.checklist.tenantAcknowledgement) },
     ]
 
+    const minuteBucket = Math.floor(Date.now() / 60_000)
     for (const target of targets) {
       if (!txResult.recipients.includes(target.role) || target.alreadySigned) continue
       const path = checklistSigningPath(txResult.checklist.id, txResult.checklist.signingRound, target.person.email)
@@ -1174,6 +1457,7 @@ export async function signRentalChecklist(
 
       if (target.person.email && process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL) {
         const resendClient = new Resend(process.env.RESEND_API_KEY)
+        const emailHash = createHash('sha256').update(target.person.email.toLowerCase()).digest('hex').slice(0, 12)
         const { error } = await resendClient.emails.send(
           {
             from: process.env.RESEND_FROM_EMAIL,
@@ -1189,7 +1473,7 @@ export async function signRentalChecklist(
               `Sign in using the six-digit code sent to ${target.person.email}.`,
             ].join('\n'),
           },
-          { idempotencyKey: `cea-checklist-send-${txResult.checklist.id}-r${txResult.checklist.signingRound}-${target.role}-${Date.now()}` },
+          { idempotencyKey: `cea-checklist-send-${txResult.checklist.id}-r${txResult.checklist.signingRound}-${emailHash}-m${minuteBucket}` },
         )
         if (!error) emailed = true
       }
@@ -1255,11 +1539,10 @@ export async function signRentalChecklistOwn(
         id: checklistId,
         tenancy: {
           property: { trashedAt: null },
-          OR: [{ landlordId: signer.id }, { tenantId: signer.id }],
         },
       },
       include: {
-        tenancy: { include: { landlord: true, tenant: true } },
+        tenancy: { include: { property: true, landlord: true, tenant: true } },
       },
     })
     if (
@@ -1267,6 +1550,13 @@ export async function signRentalChecklistOwn(
       current.agencyId !== meta.agencyId ||
       current.tenancy.agencyId !== (meta.tenancy?.agencyId ?? null)
     ) {
+      throw new Error(CHECKLIST_NOT_FOUND)
+    }
+
+    const parties = resolveChecklistParties(current.frozenSnapshot, current.tenancy)
+    const isLandlord = parties.landlordId === signer.id
+    const isTenant = parties.tenantId === signer.id
+    if (!isLandlord && !isTenant) {
       throw new Error(CHECKLIST_NOT_FOUND)
     }
 
@@ -1280,7 +1570,7 @@ export async function signRentalChecklistOwn(
       throw new CddStateError('This acknowledgement link is no longer current. Open the latest email.')
     }
 
-    const role = current.tenancy.landlordId === signer.id ? 'LANDLORD' : 'MAIN_TENANT'
+    const role = isLandlord ? 'LANDLORD' : 'MAIN_TENANT'
     if (role === 'LANDLORD' && current.landlordAcknowledgement) {
       throw new CddStateError('You have already acknowledged this checklist')
     }
@@ -1288,9 +1578,18 @@ export async function signRentalChecklistOwn(
       throw new CddStateError('You have already acknowledged this checklist')
     }
 
+    const checks = (current.checks as unknown as ChecklistChecks) ?? defaultChecklistChecks()
+    const occupiers = ((current.occupiers ?? []) as unknown as StoredChecklistOccupier[])
+    validateChecklistForSigning({
+      hasScSpr: current.hasScSpr,
+      hasForeigner: current.hasForeigner,
+      checks,
+      occupiers,
+    })
+
     const ack: StoredPartyAcknowledgementSignature = {
       imageData: parsed.data.imageData,
-      name: role === 'LANDLORD' ? current.tenancy.landlord.name : current.tenancy.tenant.name,
+      name: role === 'LANDLORD' ? parties.landlordName : parties.tenantName,
       signedAt: new Date().toISOString(),
       signedById: signer.id,
       signingMethod: 'REMOTE_OTP',
@@ -1304,6 +1603,7 @@ export async function signRentalChecklistOwn(
 
     const candidate: CeaRentalChecklist = {
       ...current,
+      frozenSnapshot: parties as unknown as Prisma.JsonValue,
       landlordAcknowledgement,
       tenantAcknowledgement,
     }
@@ -1314,6 +1614,7 @@ export async function signRentalChecklistOwn(
       where: { id: current.id },
       data: {
         status: completedNow ? 'COMPLETED' : 'AWAITING_SIGNATURE',
+        frozenSnapshot: parties as unknown as Prisma.InputJsonValue,
         landlordAcknowledgement: landlordAcknowledgement as Prisma.InputJsonValue,
         tenantAcknowledgement: tenantAcknowledgement as Prisma.InputJsonValue,
         pdfPath: null,

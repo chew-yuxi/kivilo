@@ -4,14 +4,14 @@ import { createHash } from 'node:crypto'
 import { Document, Font, Image, Page, renderToBuffer, StyleSheet, Text, View } from '@react-pdf/renderer'
 import { actsAsAgent } from '@/lib/auth'
 import { db } from '@/lib/db'
-import { propertyLabel } from '@/lib/format'
 import { createDownloadUrl, downloadCapture, uploadBytes } from '@/lib/storage'
 import {
+  resolveChecklistParties,
   serializeRentalChecklist,
   type CheckAnswer,
   type SerializedRentalChecklist,
 } from './rental-checklist'
-import { ANNEX_A_CHECKLIST, formatCeaDate, formatUtcIsoDate } from './statutory-text'
+import { ANNEX_A_CHECKLIST, formatCeaDate, formatSgtCeaDate } from './statutory-text'
 
 Font.registerHyphenationCallback((word) => [word])
 
@@ -284,6 +284,12 @@ function formatPassType(passType: string): string {
 
 export function CeaRentalChecklistDocument({ ctx }: { ctx: ChecklistPdfContext }) {
   const { checklist } = ctx
+  const statusBadge =
+    checklist.status === 'DRAFT'
+      ? ' [DRAFT]'
+      : checklist.status === 'VOIDED'
+        ? ' [VOID]'
+        : ''
   const hashDisplay = checklist.contentHash
     ? `SHA-256 ${checklist.contentHash.slice(0, 16)}`
     : `Draft ${checklist.id.slice(0, 10)}`
@@ -293,7 +299,10 @@ export function CeaRentalChecklistDocument({ ctx }: { ctx: ChecklistPdfContext }
       <Page size="A4" style={s.page}>
         <View fixed style={s.header}>
           <Text>CEA Practice Guidelines (PGD 24 March 2023) | Annex A</Text>
-          <Text>Ref: {checklist.id.slice(0, 10).replace(/_+$/, '').toUpperCase()}</Text>
+          <Text>
+            Ref: {checklist.id.slice(0, 10).replace(/_+$/, '').toUpperCase()}
+            {statusBadge}
+          </Text>
         </View>
 
         <View fixed style={s.footer}>
@@ -320,115 +329,8 @@ export function CeaRentalChecklistDocument({ ctx }: { ctx: ChecklistPdfContext }
           </View>
         </View>
 
-        {/* SC / SPR Checks Table */}
-        <Text style={s.sectionHeading}>{ANNEX_A_CHECKLIST.scSprHeading}</Text>
-        <View style={s.table}>
-          <View style={s.tableHeader}>
-            <Text style={s.colNum}>#</Text>
-            <Text style={s.colDesc}>Check Required</Text>
-            <Text style={s.colChecked}>Checked (Yes or No)</Text>
-            <Text style={s.colRemarks}>Remarks</Text>
-          </View>
-          {ANNEX_A_CHECKLIST.scSprChecks.map((item) => {
-            const state = checklist.checks[item.key]
-            return (
-              <View key={item.key} style={s.tableRow} wrap={false}>
-                <Text style={s.colNum}>{item.number}</Text>
-                <Text style={s.colDesc}>{item.text}</Text>
-                <Text style={s.colChecked}>
-                  {checklist.hasScSpr ? answerLabel(state.checked) : 'N/A'}
-                </Text>
-                <Text style={s.colRemarks}>{state.remarks || (checklist.hasScSpr ? '' : 'No SC/SPR tenant or occupier')}</Text>
-              </View>
-            )
-          })}
-        </View>
-
-        {/* Foreigner Checks Table */}
-        <Text style={s.sectionHeading}>{ANNEX_A_CHECKLIST.foreignerHeading}</Text>
-        <View style={s.table}>
-          <View style={s.tableHeader}>
-            <Text style={s.colNum}>#</Text>
-            <Text style={s.colDesc}>Check Required</Text>
-            <Text style={s.colChecked}>Checked (Yes or No)</Text>
-            <Text style={s.colRemarks}>Remarks</Text>
-          </View>
-          {ANNEX_A_CHECKLIST.foreignerChecks.map((item) => {
-            const state = checklist.checks[item.key]
-            return (
-              <View key={item.key} style={s.tableRow} wrap={false}>
-                <Text style={s.colNum}>{item.number}</Text>
-                <Text style={s.colDesc}>{item.text}</Text>
-                <Text style={s.colChecked}>
-                  {checklist.hasForeigner ? answerLabel(state.checked) : 'N/A'}
-                </Text>
-                <Text style={s.colRemarks}>{state.remarks || (checklist.hasForeigner ? '' : 'No foreign tenant or occupier')}</Text>
-              </View>
-            )
-          })}
-        </View>
-
-        {/* Verbatim Footnote 2 */}
-        <Text style={s.footnote}>2 {ANNEX_A_CHECKLIST.footnote2}</Text>
-
-        {/* Occupier Verification Summary Table */}
-        <Text style={s.sectionHeading} minPresenceAhead={50}>
-          Occupier Verification Summary ({checklist.occupiers.length})
-        </Text>
-        <View style={s.table}>
-          <View style={s.tableHeader}>
-            <Text style={{ width: 92, paddingRight: 5 }}>Full Name</Text>
-            <Text style={{ width: 64, paddingRight: 5 }}>Role</Text>
-            <Text style={{ width: 56, paddingRight: 5 }}>Status</Text>
-            <Text style={{ width: 78, paddingRight: 5 }}>ID / Pass</Text>
-            <Text style={{ width: 58, paddingRight: 5 }}>Masked ID</Text>
-            <Text style={{ width: 54, paddingRight: 5 }}>Pass Expiry</Text>
-            <Text style={{ flex: 1 }}>Portal & Verification</Text>
-          </View>
-          {checklist.occupiers.length === 0 ? (
-            <View style={s.tableRow}>
-              <Text style={s.small}>No individual tenant or occupier entries recorded yet.</Text>
-            </View>
-          ) : (
-            checklist.occupiers.map((occ) => (
-              <View key={occ.id} style={s.tableRow} wrap={false}>
-                <Text style={{ width: 92, paddingRight: 5, fontFamily: 'Helvetica-Bold' }}>{occ.fullName}</Text>
-                <Text style={{ width: 64, paddingRight: 5 }}>{occ.role.replace('_', ' ')}</Text>
-                <Text style={{ width: 56, paddingRight: 5 }}>{occ.residency}</Text>
-                <Text style={{ width: 78, paddingRight: 5 }}>
-                  {formatPassType(occ.idOrPassType)}
-                  {occ.isDigitalLtp ? ' (Digital)' : ''}
-                </Text>
-                <Text style={{ width: 58, paddingRight: 5 }}>{occ.idNumberMasked ?? 'On file'}</Text>
-                <Text style={{ width: 54, paddingRight: 5 }}>
-                  {occ.passExpiryDate ? formatCeaDate(occ.passExpiryDate) : 'N/A'}
-                </Text>
-                <Text style={{ flex: 1 }}>
-                  {formatPortal(occ.verificationPortal)}
-                  {occ.faceToFaceVerified ? ' | Face-to-face OK' : ''}
-                  {occ.verifiedAt ? ` | ${occ.verifiedAt.slice(0, 10)}` : ''}
-                </Text>
-              </View>
-            ))
-          )}
-        </View>
-
-        {checklist.evidenceFiles.length > 0 && (
-          <View style={{ marginBottom: 6 }} wrap={false}>
-            <Text style={[s.bold, { fontSize: 8 }]}>
-              Attached Verification Proofs Retained Privately ({checklist.evidenceFiles.length}):
-            </Text>
-            {checklist.evidenceFiles.map((file, idx) => (
-              <Text key={file.id} style={s.small}>
-                {idx + 1}. {file.fileName}
-                {file.label ? ` (${file.label})` : ''} | Uploaded {file.uploadedAt.slice(0, 10)}
-              </Text>
-            ))}
-          </View>
-        )}
-
-        {/* Important Notes 1-4 (Verbatim) */}
-        <View style={s.notesBox} wrap={false}>
+        {/* Important Notes 1-4 (Verbatim, positioned right after Property/Dates per official Annex A) */}
+        <View style={[s.notesBox, { marginTop: 0, marginBottom: 6 }]} wrap={false}>
           <Text style={[s.bold, { fontSize: 8.5, marginBottom: 2 }]}>
             {ANNEX_A_CHECKLIST.importantNotesHeading}
           </Text>
@@ -448,6 +350,71 @@ export function CeaRentalChecklistDocument({ ctx }: { ctx: ChecklistPdfContext }
             </View>
           ))}
         </View>
+
+        {/* SC / SPR Checks Table */}
+        <Text style={s.sectionHeading}>{ANNEX_A_CHECKLIST.scSprHeading}</Text>
+        <View style={s.table}>
+          <View style={s.tableHeader}>
+            <Text style={s.colNum}>#</Text>
+            <Text style={s.colDesc}>Check Required</Text>
+            <Text style={s.colChecked}>Checked (Yes or No)</Text>
+            <Text style={s.colRemarks}>Remarks</Text>
+          </View>
+          {ANNEX_A_CHECKLIST.scSprChecks.map((item) => {
+            const state = checklist.checks[item.key]
+            return (
+              <View key={item.key} style={s.tableRow} wrap={false}>
+                <Text style={s.colNum}>{item.number}</Text>
+                <Text style={s.colDesc}>{item.text}</Text>
+                <Text style={s.colChecked}>
+                  {checklist.hasScSpr ? answerLabel(state.checked) : 'N/A'}
+                </Text>
+                <Text style={s.colRemarks}>
+                  {checklist.hasScSpr ? state.remarks : 'No SC/SPR tenant or occupier'}
+                </Text>
+              </View>
+            )
+          })}
+        </View>
+
+        {/* Foreigner Checks Table */}
+        <Text style={s.sectionHeading}>{ANNEX_A_CHECKLIST.foreignerHeading}</Text>
+        <View style={s.table}>
+          <View style={s.tableHeader}>
+            <Text style={s.colNum}>#</Text>
+            <Text style={s.colDesc}>Check Required</Text>
+            <Text style={s.colChecked}>Checked (Yes or No)</Text>
+            <Text style={s.colRemarks}>Remarks</Text>
+          </View>
+          {ANNEX_A_CHECKLIST.foreignerChecks.map((item) => {
+            const state = checklist.checks[item.key]
+            return (
+              <View key={item.key} style={s.tableRow} wrap={false}>
+                <Text style={s.colNum}>{item.number}</Text>
+                {item.key === 'fg1' ? (
+                  <Text style={s.colDesc}>
+                    Check original immigration pass/work pass/student pass or other passes
+                    <Text style={{ fontSize: 6 }}>2</Text>
+                    {' and make copies.'}
+                  </Text>
+                ) : (
+                  <Text style={s.colDesc}>{item.text}</Text>
+                )}
+                <Text style={s.colChecked}>
+                  {checklist.hasForeigner ? answerLabel(state.checked) : 'N/A'}
+                </Text>
+                <Text style={s.colRemarks}>
+                  {checklist.hasForeigner ? state.remarks : 'No foreign tenant or occupier'}
+                </Text>
+              </View>
+            )
+          })}
+        </View>
+
+        {/* Verbatim Footnote 2 */}
+        <Text style={s.footnote}>
+          <Text style={{ fontSize: 6 }}>2</Text> {ANNEX_A_CHECKLIST.footnote2}
+        </Text>
 
         {/* DECLARATION (Verbatim) */}
         <View wrap={false}>
@@ -470,7 +437,7 @@ export function CeaRentalChecklistDocument({ ctx }: { ctx: ChecklistPdfContext }
                 Date:{' '}
                 <Text style={s.bold}>
                   {checklist.landlordResSignature
-                    ? formatCeaDate(checklist.landlordResSignature.signedAt.slice(0, 10))
+                    ? formatSgtCeaDate(checklist.landlordResSignature.signedAt)
                     : ''}
                 </Text>
               </Text>
@@ -491,7 +458,7 @@ export function CeaRentalChecklistDocument({ ctx }: { ctx: ChecklistPdfContext }
                 Date:{' '}
                 <Text style={s.bold}>
                   {checklist.tenantResSignature
-                    ? formatCeaDate(checklist.tenantResSignature.signedAt.slice(0, 10))
+                    ? formatSgtCeaDate(checklist.tenantResSignature.signedAt)
                     : ''}
                 </Text>
               </Text>
@@ -522,7 +489,7 @@ export function CeaRentalChecklistDocument({ ctx }: { ctx: ChecklistPdfContext }
                 Date:{' '}
                 <Text style={s.bold}>
                   {checklist.landlordAcknowledgement
-                    ? formatCeaDate(checklist.landlordAcknowledgement.signedAt.slice(0, 10))
+                    ? formatSgtCeaDate(checklist.landlordAcknowledgement.signedAt)
                     : ''}
                 </Text>
               </Text>
@@ -543,7 +510,7 @@ export function CeaRentalChecklistDocument({ ctx }: { ctx: ChecklistPdfContext }
                 Date:{' '}
                 <Text style={s.bold}>
                   {checklist.tenantAcknowledgement
-                    ? formatCeaDate(checklist.tenantAcknowledgement.signedAt.slice(0, 10))
+                    ? formatSgtCeaDate(checklist.tenantAcknowledgement.signedAt)
                     : ''}
                 </Text>
               </Text>
@@ -572,6 +539,62 @@ export function CeaRentalChecklistDocument({ ctx }: { ctx: ChecklistPdfContext }
             ))}
           </View>
         </View>
+
+        {/* Appendix: Occupier Verification Summary & Attached Proofs */}
+        <Text style={s.sectionHeading} break>
+          Appendix: Occupier Verification Summary & Attached Proofs ({checklist.occupiers.length})
+        </Text>
+        <View style={s.table}>
+          <View style={s.tableHeader}>
+            <Text style={{ width: 92, paddingRight: 5 }}>Full Name</Text>
+            <Text style={{ width: 64, paddingRight: 5 }}>Role</Text>
+            <Text style={{ width: 56, paddingRight: 5 }}>Status</Text>
+            <Text style={{ width: 78, paddingRight: 5 }}>ID / Pass</Text>
+            <Text style={{ width: 58, paddingRight: 5 }}>Masked ID</Text>
+            <Text style={{ width: 54, paddingRight: 5 }}>Pass Expiry</Text>
+            <Text style={{ flex: 1 }}>Portal & Verification</Text>
+          </View>
+          {checklist.occupiers.length === 0 ? (
+            <View style={s.tableRow}>
+              <Text style={s.small}>No individual tenant or occupier entries recorded yet.</Text>
+            </View>
+          ) : (
+            checklist.occupiers.map((occ) => (
+              <View key={occ.id} style={s.tableRow} wrap={false}>
+                <Text style={{ width: 92, paddingRight: 5, fontFamily: 'Helvetica-Bold' }}>{occ.fullName}</Text>
+                <Text style={{ width: 64, paddingRight: 5 }}>{occ.role.replace('_', ' ')}</Text>
+                <Text style={{ width: 56, paddingRight: 5 }}>{occ.residency}</Text>
+                <Text style={{ width: 78, paddingRight: 5 }}>
+                  {formatPassType(occ.idOrPassType)}
+                  {occ.isDigitalLtp ? ' (Digital)' : ''}
+                </Text>
+                <Text style={{ width: 58, paddingRight: 5 }}>{occ.idNumberMasked ?? 'Not recorded'}</Text>
+                <Text style={{ width: 54, paddingRight: 5 }}>
+                  {occ.passExpiryDate ? formatCeaDate(occ.passExpiryDate) : 'N/A'}
+                </Text>
+                <Text style={{ flex: 1 }}>
+                  {formatPortal(occ.verificationPortal)}
+                  {occ.faceToFaceVerified ? ' | Face-to-face OK' : ''}
+                  {occ.verifiedAt ? ` | ${formatSgtCeaDate(occ.verifiedAt)}` : ''}
+                </Text>
+              </View>
+            ))
+          )}
+        </View>
+
+        {checklist.evidenceFiles.length > 0 && (
+          <View style={{ marginBottom: 6 }} wrap={false}>
+            <Text style={[s.bold, { fontSize: 8 }]}>
+              Attached Verification Proofs Retained Privately ({checklist.evidenceFiles.length}):
+            </Text>
+            {checklist.evidenceFiles.map((file, idx) => (
+              <Text key={file.id} style={s.small}>
+                {idx + 1}. {file.fileName}
+                {file.label ? ` (${file.label})` : ''} | Uploaded {formatSgtCeaDate(file.uploadedAt)}
+              </Text>
+            ))}
+          </View>
+        )}
       </Page>
     </Document>
   )
@@ -613,13 +636,14 @@ export async function generateAndStoreChecklistPdf(
   }
 
   const serialized = serializeRentalChecklist(checklistRow)
+  const parties = resolveChecklistParties(checklistRow.frozenSnapshot, tenancy)
   const ctx: ChecklistPdfContext = {
-    propertyAddress: propertyLabel(tenancy.property),
-    isHdb: tenancy.property.type === 'HDB',
-    rentalStartDate: formatUtcIsoDate(tenancy.startDate),
-    rentalEndDate: formatUtcIsoDate(tenancy.endDate),
-    landlordName: tenancy.landlord.name,
-    mainTenantName: tenancy.tenant.name,
+    propertyAddress: parties.propertyAddress,
+    isHdb: parties.isHdb,
+    rentalStartDate: parties.rentalStartDate,
+    rentalEndDate: parties.rentalEndDate,
+    landlordName: parties.landlordName,
+    mainTenantName: parties.tenantName,
     checklist: serialized,
   }
 

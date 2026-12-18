@@ -42,27 +42,27 @@ export function screeningChecklistQuestions(partyRelation: CddPartyRelation): Sc
       {
         no: 2,
         description: 'Is the transaction high risk? (Refer to red flag indicators in Annex A)',
-        followUp: 'Conduct Enhanced UCP Due Diligence (Form U6) if high risk.',
+        followUp: 'Important Note: If the above screening result is positive, EAs and RESs must conduct Enhanced UCP Due Diligence (Form U6).',
       },
       {
         no: 3,
         description: `Is the UCP or BO from a High-Risk or Other Monitored Jurisdiction? (${FATF_LISTS_URL})`,
-        followUp: 'Conduct Enhanced UCP Due Diligence (Form U6) if positive.',
+        followUp: 'Important Note: If the above screening result is positive, EAs and RESs must conduct Enhanced UCP Due Diligence (Form U6).',
       },
       {
         no: 4,
         description: `Is the UCP or BO a designated individual or entity under the Terrorism (Suppression of Financing) Act 2002 (TSOFA)? (${TSOFA_URL})`,
-        followUp: `Important Note: If the above screening result is positive, EAs and RESs must not carry out any transaction with the UCP and terminate any transaction already entered into. They must consider submitting a Suspicious Transaction Report (STR) via SONAR (${SONAR_STR_URL}).`,
+        followUp: `Important Note: If the above screening result is positive, proceed to Q6 below. If no exemption order is obtained, EAs and RESs must not carry out any transaction with the UCP and must terminate any transaction already entered into, and consider submitting a Suspicious Transaction Report (STR) via SONAR (${SONAR_STR_URL}).`,
       },
       {
         no: 5,
         description: `Is the UCP or BO a designated individual or entity under United Nations sanctions lists or any regulations made under the United Nations Act 2001 (UN Act)? (${UN_SANCTIONS_URL})`,
-        followUp: 'Proceed to Q6 if positive.',
+        followUp: 'Important Note: If the above screening result is positive, proceed to Q6 below.',
       },
       {
         no: 6,
         description: 'Has the UCP or BO obtained an exemption order under the TSOFA or UN Act?',
-        followUp: `Important Note: If screening result for either Q4 or Q5 above is positive and no exemption order has been obtained under TSOFA or UN Act, EAs and RESs must not carry out any transaction with the client and must terminate any transaction already entered into. They must submit a Suspicious Transaction Report (STR) via SONAR (${SONAR_STR_URL}).`,
+        followUp: `Important Note: If screening result for either Q4 or Q5 above is positive and no exemption order has been obtained under TSOFA or UN Act, EAs and RESs must not carry out any transaction with the UCP and must terminate any transaction already entered into. They must submit a Suspicious Transaction Report (STR) via SONAR (${SONAR_STR_URL}).`,
       },
     ]
   }
@@ -75,22 +75,22 @@ export function screeningChecklistQuestions(partyRelation: CddPartyRelation): Sc
     {
       no: 2,
       description: 'Is the transaction high risk? (Refer to red flag indicators in Annex A)',
-      followUp: 'Conduct Enhanced Customer Due Diligence (Form C) if high risk.',
+      followUp: 'Important Note: If the screening result is positive, EAs and RESs must conduct Enhanced Customer Due Diligence (Form C).',
     },
     {
       no: 3,
       description: `Is the client or BO from a High-Risk or Other Monitored Jurisdiction? (${FATF_LISTS_URL})`,
-      followUp: 'Conduct Enhanced Customer Due Diligence (Form C) if positive.',
+      followUp: 'Important Note: If the screening result is positive, EAs and RESs must conduct Enhanced Customer Due Diligence (Form C).',
     },
     {
       no: 4,
       description: `Is the client or BO a designated individual or entity under the Terrorism (Suppression of Financing) Act 2002 (TSOFA)? (${TSOFA_URL})`,
-      followUp: 'Important Note: If the screening result is positive, proceed to Q6 below.',
+      followUp: `Important Note: If the screening result is positive, proceed to Q6 below. If no exemption order is obtained, EAs and RESs must not carry out any transaction with the client and must terminate any transaction already entered into, and consider submitting a Suspicious Transaction Report (STR) via SONAR (${SONAR_STR_URL}).`,
     },
     {
       no: 5,
       description: `Is the client or BO a designated individual or entity under United Nations sanctions lists or any regulations made under the United Nations Act 2001 (UN Act)? (${UN_SANCTIONS_URL})`,
-      followUp: 'Proceed to Q6 if positive.',
+      followUp: 'Important Note: If the screening result is positive, proceed to Q6 below.',
     },
     {
       no: 6,
@@ -140,8 +140,10 @@ export const RED_FLAG_INDICATORS: readonly RedFlagDefinition[] = [
   { code: 'rf_29', no: 29, text: 'Is there a transfer of property within an unusually short period?', ucpText: 'Is there a transfer of property within an unusually short period?', rentalRelevant: false },
 ] as const
 
+export const RED_FLAG_CODES = new Set<string>(RED_FLAG_INDICATORS.map((rf) => rf.code))
+
 export const RED_FLAG_IMPORTANT_NOTE =
-  'Important Note: EA/RES must determine whether to file an STR if the answer to any of the above is a "yes".'
+  'Important Note: EA/RES must determine whether to file an STR if the answer to any of the above is a \u201cyes\u201d.'
 
 export const ECDD_SOURCE_OF_FUNDS_OPTIONS = [
   'Personal Savings',
@@ -190,14 +192,53 @@ export const FORM_D_CHANGED_ITEMS = [
   'Others',
 ] as const
 
-export const ENTITY_TYPE_LABELS: Record<string, string> = {
+export const ENTITY_TYPES = [
+  'LIMITED_PARTNERSHIP',
+  'LIMITED_LIABILITY_PARTNERSHIP',
+  'LLP',
+  'PARTNERSHIP',
+  'COMPANY',
+  'PRIVATE_COMPANY',
+  'PUBLIC_COMPANY',
+  'COMPANY_PRIVATE_LIMITED',
+  'COMPANY_PUBLIC',
+  'CORPORATION',
+  'SOLE_PROPRIETORSHIP',
+  'TRUST',
+  'SOCIETY',
+  'OTHERS',
+] as const
+
+export type EntityType = (typeof ENTITY_TYPES)[number]
+
+export const ENTITY_TYPE_LABELS: Record<EntityType, string> = {
   LIMITED_PARTNERSHIP: 'Limited partnership',
   LIMITED_LIABILITY_PARTNERSHIP: 'Limited liability partnership',
+  LLP: 'Limited liability partnership',
+  PARTNERSHIP: 'Partnership',
   COMPANY: 'Company',
+  PRIVATE_COMPANY: 'Private company',
+  PUBLIC_COMPANY: 'Public company',
+  COMPANY_PRIVATE_LIMITED: 'Private company',
+  COMPANY_PUBLIC: 'Public company',
   CORPORATION: 'Corporation',
+  SOLE_PROPRIETORSHIP: 'Sole proprietorship',
   TRUST: 'Trust',
+  SOCIETY: 'Society',
   OTHERS: 'Others',
 }
+
+/// Clean deduplicated entity types for UI dropdowns.
+export const SELECTABLE_ENTITY_TYPES = [
+  'PRIVATE_COMPANY',
+  'PUBLIC_COMPANY',
+  'LLP',
+  'PARTNERSHIP',
+  'SOLE_PROPRIETORSHIP',
+  'TRUST',
+  'SOCIETY',
+  'OTHERS',
+] as const satisfies readonly EntityType[]
 
 export const ACTING_CAPACITY_LABELS: Record<string, string> = {
   SELF: 'Acting for himself/herself/itself',

@@ -4,10 +4,9 @@ import { KiviloMark } from '@/components/kivilo-mark'
 import { SignOut } from '@/components/sign-out'
 import { CeaChecklistSigner } from '@/components/cea-checklist-signer'
 import { currentStakeholder } from '@/lib/auth'
-import { serializeRentalChecklist } from '@/lib/cea/rental-checklist'
-import { ANNEX_A_CHECKLIST, formatCeaDate, formatUtcIsoDate } from '@/lib/cea/statutory-text'
+import { resolveChecklistParties, serializeRentalChecklist } from '@/lib/cea/rental-checklist'
+import { ANNEX_A_CHECKLIST, formatCeaDate } from '@/lib/cea/statutory-text'
 import { db } from '@/lib/db'
-import { propertyLabel } from '@/lib/format'
 import { requestLocale } from '@/lib/i18n/request'
 
 export const dynamic = 'force-dynamic'
@@ -44,21 +43,24 @@ export default async function SignCeaChecklistPage({
       status: { in: ['AWAITING_SIGNATURE', 'COMPLETED'] },
       tenancy: {
         property: { trashedAt: null },
-        OR: [{ landlordId: signer.id }, { tenantId: signer.id }],
       },
     },
     include: {
       tenancy: {
         include: {
           property: true,
-          landlord: { select: { id: true, name: true } },
-          tenant: { select: { id: true, name: true } },
+          landlord: { select: { id: true, name: true, email: true } },
+          tenant: { select: { id: true, name: true, email: true } },
         },
       },
     },
   })
 
-  if (!row) {
+  const parties = row ? resolveChecklistParties(row.frozenSnapshot, row.tenancy) : null
+  const isAuthorizedParty =
+    parties !== null && (parties.landlordId === signer.id || parties.tenantId === signer.id)
+
+  if (!row || !parties || !isAuthorizedParty) {
     return (
       <div lang={locale} className="mx-auto max-w-md px-6 py-24 text-center">
         <Brand />
@@ -89,13 +91,13 @@ export default async function SignCeaChecklistPage({
   }
 
   const checklist = serializeRentalChecklist(row)
-  const isLandlord = row.tenancy.landlordId === signer.id
+  const isLandlord = parties.landlordId === signer.id
   const roleLabel = isLandlord ? 'Landlord' : 'Main Tenant'
-  const partyName = isLandlord ? row.tenancy.landlord.name : row.tenancy.tenant.name
+  const partyName = isLandlord ? parties.landlordName : parties.tenantName
   const myAck = isLandlord ? checklist.landlordAcknowledgement : checklist.tenantAcknowledgement
   const awaitingMe = checklist.status === 'AWAITING_SIGNATURE' && !myAck
-  const isHdb = row.tenancy.property.type === 'HDB'
-  const address = propertyLabel(row.tenancy.property)
+  const isHdb = parties.isHdb
+  const address = parties.propertyAddress
 
   return (
     <div lang={locale} className="mx-auto max-w-3xl pb-16">
@@ -159,13 +161,13 @@ export default async function SignCeaChecklistPage({
           <div>
             <span className="text-gray-500">Rental start date:</span>{' '}
             <span className="font-semibold tabular-nums text-gray-950">
-              {formatCeaDate(formatUtcIsoDate(row.tenancy.startDate))}
+              {formatCeaDate(parties.rentalStartDate)}
             </span>
           </div>
           <div>
             <span className="text-gray-500">Rental end date:</span>{' '}
             <span className="font-semibold tabular-nums text-gray-950">
-              {formatCeaDate(formatUtcIsoDate(row.tenancy.endDate))}
+              {formatCeaDate(parties.rentalEndDate)}
             </span>
           </div>
         </div>
@@ -180,7 +182,9 @@ export default async function SignCeaChecklistPage({
                 <div key={item.key} className="flex items-start justify-between gap-4 p-3">
                   <div>
                     <span className="font-semibold">{item.number}.</span> {item.text}
-                    {state.remarks && <p className="mt-1 text-xs text-gray-600">Remarks: {state.remarks}</p>}
+                    {checklist.hasScSpr && state.remarks && (
+                      <p className="mt-1 text-xs text-gray-600">Remarks: {state.remarks}</p>
+                    )}
                   </div>
                   <span className="shrink-0 rounded bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-900">
                     {checklist.hasScSpr ? (state.checked === 'YES' ? 'Yes' : state.checked === 'NO' ? 'No' : 'N/A') : 'N/A'}
@@ -200,8 +204,18 @@ export default async function SignCeaChecklistPage({
               return (
                 <div key={item.key} className="flex items-start justify-between gap-4 p-3">
                   <div>
-                    <span className="font-semibold">{item.number}.</span> {item.text}
-                    {state.remarks && <p className="mt-1 text-xs text-gray-600">Remarks: {state.remarks}</p>}
+                    <span className="font-semibold">{item.number}.</span>{' '}
+                    {item.key === 'fg1' ? (
+                      <>
+                        Check original immigration pass/work pass/student pass or other passes
+                        <sup>2</sup> and make copies.
+                      </>
+                    ) : (
+                      item.text
+                    )}
+                    {checklist.hasForeigner && state.remarks && (
+                      <p className="mt-1 text-xs text-gray-600">Remarks: {state.remarks}</p>
+                    )}
                   </div>
                   <span className="shrink-0 rounded bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-900">
                     {checklist.hasForeigner ? (state.checked === 'YES' ? 'Yes' : state.checked === 'NO' ? 'No' : 'N/A') : 'N/A'}

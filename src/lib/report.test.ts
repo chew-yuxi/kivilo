@@ -20,7 +20,7 @@ vi.mock('@/lib/poster-urls', () => ({
   posterUrls: vi.fn(async () => new Map<string, string>()),
 }))
 
-import { signedReport } from '@/lib/report'
+import { signedReport, verifiedParties } from '@/lib/report'
 
 function makeInspectionRow(overrides: Record<string, unknown> = {}) {
   return {
@@ -115,5 +115,17 @@ describe('signedReport viewerRole & shareToken contract', () => {
     expect(report.isAgent).toBe(false)
     expect(report.shareToken).toBeNull()
     expect(report.shareUrl).toBeNull()
+  })
+
+  it('verifiedParties matches completed CDD cases by both clientRole and clientId when parties are supplied', () => {
+    const landlordAt = new Date('2026-12-01T08:00:00.000Z')
+    const strangerAt = new Date('2026-12-02T08:00:00.000Z')
+    const cases = [
+      { clientId: 'landlord_1', clientRole: 'LANDLORD' as const, completedAt: landlordAt },
+      { clientId: 'different_person', clientRole: 'TENANT' as const, completedAt: strangerAt },
+    ]
+    const matched = verifiedParties(cases, { landlordId: 'landlord_1', tenantId: 'tenant_1' })
+    expect(matched.landlord).toEqual(landlordAt)
+    expect(matched.tenant).toBeNull()
   })
 })

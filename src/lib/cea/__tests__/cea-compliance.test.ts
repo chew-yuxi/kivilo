@@ -185,12 +185,31 @@ function makeChecklist(overrides: Partial<CeaRentalChecklist> = {}): CeaRentalCh
       fg2: { checked: 'NA', remarks: '' },
       fg3: { checked: 'NA', remarks: '' },
     },
-    occupiers: [],
+    occupiers: [
+      {
+        id: 'occ_1',
+        fullName: 'Tenant Lee',
+        role: 'MAIN_TENANT',
+        residency: 'SC',
+        idOrPassType: 'NRIC',
+        idNumberEncrypted: null,
+        idNumberLast4: null,
+        isDigitalLtp: false,
+        passExpiryDate: null,
+        passportExpiryDate: null,
+        faceToFaceVerified: true,
+        verifiedAt: '2026-03-15T16:30:00.000Z',
+        verificationPortal: 'ICA_NRIC',
+        verificationRef: null,
+        remarks: null,
+      },
+    ],
     evidenceFiles: [],
     landlordResSignature: null,
     tenantResSignature: null,
     landlordAcknowledgement: null,
     tenantAcknowledgement: null,
+    frozenSnapshot: null,
     signingRound: 1,
     contentHash: null,
     pdfPath: null,
@@ -390,11 +409,12 @@ describe('Round 2 Pack 1 & 2 Hardening: PDF immutability, rendering, TOCTOU, cac
     const unsignedPages = await pdfPageTexts(unsignedBuf)
     const unsignedFull = unsignedPages.join('\n')
 
-    // Clean Ref header strips trailing underscore from id.slice(0, 10) ('agr_test__' -> 'AGR_TEST')
-    expect(unsignedFull).toContain('Ref: AGR_TEST')
+    // Clean Ref header strips trailing underscore and adds [DRAFT] badge on DRAFT status
+    expect(unsignedFull).toContain('Ref: AGR_TEST [DRAFT]')
     expect(unsignedFull).not.toContain('Ref: AGR_TEST__')
-    // Unsigned salesperson shows only client initials on deletions
-    expect(unsignedFull).toContain('[TWM]')
+    // Unsigned agreement NEVER fabricates initials before a party signs
+    expect(unsignedFull).not.toContain('[TWM]')
+    expect(unsignedFull).not.toContain('[LML]')
     expect(unsignedFull).not.toContain('[TWM / LML]')
     // GST checkbox no longer prints clipped text 'X'
     expect(unsignedFull).toContain('Yes')
@@ -433,8 +453,14 @@ describe('Round 2 Pack 1 & 2 Hardening: PDF immutability, rendering, TOCTOU, cac
     const signedPages = await pdfPageTexts(signedBuf)
     const signedFull = signedPages.join('\n')
 
-    // Both parties initials on deletions once salesperson has signed
+    // Both parties initials on deletions once both have signed, and No.(1) appears before [TWM / LML]
     expect(signedFull).toContain('[TWM / LML]')
+    expect(signedFull).toMatch(/No\.\(1\)\s+\[TWM \/ LML\]\s*:\s*R012345Z/)
+    expect(signedFull).toContain('(1) (12)')
+    expect(signedFull).not.toContain('[DRAFT]')
+    // Arbitration heading is never orphaned from clause (iii)
+    const arbitrationPage = signedPages.find((page) => page.includes('Arbitration'))
+    expect(arbitrationPage).toContain('(iii)')
 
     // All 14 Schedule 1 notes fit on the same page without Note (14) orphaned alone
     const schedule1Page = signedPages.find((page) => page.includes('SCHEDULE 1') && page.includes('EXPLANATORY NOTES'))
@@ -442,8 +468,29 @@ describe('Round 2 Pack 1 & 2 Hardening: PDF immutability, rendering, TOCTOU, cac
     expect(schedule1Page).toContain('(1)')
     expect(schedule1Page).toContain('(14)')
 
-    // Pack 2 checklist Ref header also trims trailing underscores
-    const chk = makeChecklist({ id: 'chk_12345_678' })
+    // Pack 2 checklist Ref header trims trailing underscores, shows Not recorded for null ID, SGT dates, and official section order
+    const chk = makeChecklist({
+      id: 'chk_12345_678',
+      hasScSpr: true,
+      hasForeigner: false,
+      checks: {
+        sc1: { checked: 'YES', remarks: '' },
+        sc2: { checked: 'YES', remarks: '' },
+        sc3: { checked: 'YES', remarks: '' },
+        fg1: { checked: 'NA', remarks: 'Stale remark that must not print' },
+        fg2: { checked: 'NA', remarks: '' },
+        fg3: { checked: 'NA', remarks: '' },
+      },
+      landlordResSignature: {
+        imageData: SAMPLE_PNG_SIG,
+        name: 'Agent Lim',
+        registrationNo: 'R012345Z',
+        estateAgent: 'Kivilo Realty',
+        signedAt: '2026-03-15T16:30:00.000Z',
+        signedById: 'agent_1',
+        ipAddress: null,
+      },
+    })
     const chkBuf = await renderChecklistPdfBuffer({
       propertyAddress: '#10-01, 10 Marina Blvd, Singapore 018983',
       isHdb: false,
@@ -454,8 +501,20 @@ describe('Round 2 Pack 1 & 2 Hardening: PDF immutability, rendering, TOCTOU, cac
       checklist: serializeRentalChecklist(chk),
     })
     const chkText = (await pdfPageTexts(chkBuf)).join('\n')
-    expect(chkText).toContain('Ref: CHK_12345')
+    expect(chkText).toContain('Ref: CHK_12345 [DRAFT]')
     expect(chkText).not.toContain('Ref: CHK_12345_')
+    expect(chkText).toContain('Not recorded')
+    expect(chkText).not.toContain('On file')
+    expect(chkText).not.toContain('Stale remark that must not print')
+    // 2026-03-15T16:30:00Z must render as 16/03/2026 in Asia/Singapore
+    expect(chkText).toContain('16/03/2026')
+    // Official Annex A order: Important Notes before SC/SPR checks, Appendix after Verification Portals
+    expect(chkText.indexOf('Important Notes:')).toBeLessThan(
+      chkText.indexOf('Where any tenant or occupier is a Singapore Citizen'),
+    )
+    expect(chkText.indexOf('Where to conduct the NRIC/pass/permit validity checks')).toBeLessThan(
+      chkText.indexOf('Appendix: Occupier Verification Summary & Attached Proofs'),
+    )
   })
 
   it('prevents Pack 2 evidence TOCTOU and RAM DoS by checking captureInfo size first, uploading verified bytes directly, and managing StoragePurge tombstones', async () => {
@@ -600,9 +659,22 @@ describe('Round 2 Pack 1 & 2 Hardening: PDF immutability, rendering, TOCTOU, cac
     expect(agr303.headers.get('Pragma')).toBe('no-cache')
     expect(agr303.headers.get('Vary')).toBe('Cookie')
 
+    const tenancyForChk = makeTenancy()
     const completedChk = makeChecklist({
       status: 'COMPLETED',
       pdfPath: 'cea/checklists/chk_12345_678/final.pdf',
+      frozenSnapshot: {
+        propertyAddress: '#10-01, 10 Marina Blvd, 018983',
+        isHdb: false,
+        rentalStartDate: '2026-04-01',
+        rentalEndDate: '2028-03-31',
+        landlordId: 'landlord_1',
+        landlordName: 'Landlord Tan',
+        landlordEmail: 'll@example.com',
+        tenantId: 'tenant_1',
+        tenantName: 'Tenant Lee',
+        tenantEmail: 'tn@example.com',
+      },
     })
     mockState.auth.currentStakeholder.mockResolvedValueOnce({
       id: 'landlord_1',
@@ -612,6 +684,16 @@ describe('Round 2 Pack 1 & 2 Hardening: PDF immutability, rendering, TOCTOU, cac
     mockState.db.ceaRentalChecklist.findFirst.mockResolvedValueOnce({
       id: completedChk.id,
       tenancyId: completedChk.tenancyId,
+      frozenSnapshot: completedChk.frozenSnapshot,
+      tenancy: {
+        startDate: tenancyForChk.startDate,
+        endDate: tenancyForChk.endDate,
+        landlordId: 'different_live_landlord',
+        tenantId: tenancyForChk.tenantId,
+        property: tenancyForChk.property,
+        landlord: { name: 'New Landlord', email: 'new@example.com' },
+        tenant: tenancyForChk.tenant,
+      },
     })
     mockState.db.tenancy.findFirst.mockResolvedValueOnce({
       ceaRentalChecklist: {
@@ -630,6 +712,32 @@ describe('Round 2 Pack 1 & 2 Hardening: PDF immutability, rendering, TOCTOU, cac
     expect(chk303.headers.get('Cache-Control')).toBe('private, no-store, max-age=0')
     expect(chk303.headers.get('Pragma')).toBe('no-cache')
     expect(chk303.headers.get('Vary')).toBe('Cookie')
+
+    // Live tenancy landlord who is NOT in frozenSnapshot gets 404
+    mockState.auth.currentStakeholder.mockResolvedValueOnce({
+      id: 'different_live_landlord',
+      name: 'New Landlord',
+      email: 'new@example.com',
+    })
+    mockState.db.ceaRentalChecklist.findFirst.mockResolvedValueOnce({
+      id: completedChk.id,
+      tenancyId: completedChk.tenancyId,
+      frozenSnapshot: completedChk.frozenSnapshot,
+      tenancy: {
+        startDate: tenancyForChk.startDate,
+        endDate: tenancyForChk.endDate,
+        landlordId: 'different_live_landlord',
+        tenantId: tenancyForChk.tenantId,
+        property: tenancyForChk.property,
+        landlord: { name: 'New Landlord', email: 'new@example.com' },
+        tenant: tenancyForChk.tenant,
+      },
+    })
+    const hijack404 = await getChecklistPdfRoute(
+      new Request('https://my.kivilo.app/sign/checklist/chk_12345_678/pdf'),
+      { params: Promise.resolve({ checklistId: 'chk_12345_678' }) },
+    )
+    expect(hijack404.status).toBe(404)
   })
 
   it('enforces 2-minute same-round cooldown and 8/24h daily limit on Pack 1 and Pack 2 sends, while allowing immediate resend on a new signingRound', async () => {
@@ -834,4 +942,156 @@ describe('Round 2 Pack 1 & 2 Hardening: PDF immutability, rendering, TOCTOU, cac
       }),
     ).rejects.toThrow('still belongs to a report')
   })
+
+  it('renders SGT signing dates, Form 8 Estate Agent note (4), interpreter colon, VOID badge, renewal ordinal cleanup, and frozenSnapshot PDF override', async () => {
+    const form8Prepared = validateAndPrepareAgreement({
+      formCode: 'FORM_8',
+      isRenewalAgreement: true,
+      renewalOrdinal: '1st renewal',
+      agreementDate: '2026-03-15',
+      commencementOnAgreementDate: true,
+      commencementDate: null,
+      expiryDate: '2026-06-15',
+      clients: [
+        {
+          slot: 1,
+          name: 'Tan Wei Ming',
+          idNumber: 'S8812345D',
+          address: '10 Marina Blvd',
+          email: 'weiming@example.com',
+          hasInterpreter: true,
+          interpreterName: 'Tan Bee Hoon',
+          interpreterIdNumber: 'S8522334G',
+        },
+      ],
+      estateAgent: {
+        name: 'Kivilo Realty Pte Ltd',
+        licenceNo: 'L3009999A',
+        address: '1 Raffles Place',
+      },
+      propertyDescription: '2-bedroom condo in District 1',
+      expectedRental: null,
+      commission: {
+        leasePeriod: '24 months',
+        mode: 'FIXED_AMOUNT',
+        fixedAmount: 'S$2,500',
+        rentEquivalent: null,
+        gstPayable: false,
+        gstTreatment: null,
+        leaseRecord: null,
+        renewalPayable: true,
+        renewalOrdinal: '1st renewal',
+        renewalMode: 'FIXED_AMOUNT',
+        renewalFixedAmount: '$1,250.50',
+        renewalRentEquivalent: null,
+        renewalLeasePeriod: '12 months',
+      },
+      disclosure: { hasConflict: false, conflictDetails: null },
+      coBroking: { allowed: true },
+      landlordWarranty: null,
+      additionalTerms: 'Line 1\nLine 2\nLine 3\nLine 4\nLine 5',
+      additionalTermsDate: '2026-03-15',
+      salesperson: {
+        capacity: 'SALESPERSON',
+        name: 'Lim Mei Ling',
+        idNumber: 'S9011223E',
+        address: '1 Raffles Place',
+        registrationNo: 'R012345Z',
+        telephone: '+65 9123 4567',
+      },
+    })
+
+    const form8Row: CeaAgencyAgreement = {
+      ...makeForm7Agreement(),
+      id: 'agr_form8_void',
+      formCode: 'FORM_8',
+      status: 'VOIDED',
+      isRenewalAgreement: true,
+      renewalOrdinal: form8Prepared.renewalOrdinal,
+      payload: form8Prepared.payload as unknown as CeaAgencyAgreement['payload'],
+      salespersonSignature: {
+        imageData: SAMPLE_PNG_SIG,
+        initialsImageData: null,
+        initialsText: 'LML',
+        signedAt: '2026-03-15T16:45:00.000Z',
+        signedById: 'agent_1',
+        signerName: 'Lim Mei Ling',
+        signingMethod: 'IN_PERSON',
+        ipAddress: '203.0.113.10',
+      },
+      clientSignatures: [
+        {
+          slot: 1,
+          imageData: SAMPLE_PNG_SIG,
+          initialsImageData: null,
+          initialsText: 'TWM',
+          signedAt: '2026-03-15T16:50:00.000Z',
+          signedById: 'client_1',
+          signerName: 'Tan Wei Ming',
+          signingMethod: 'REMOTE_OTP',
+          ipAddress: '203.0.113.11',
+          interpreterSignature: {
+            imageData: SAMPLE_PNG_SIG,
+            signedAt: '2026-03-15T16:51:00.000Z',
+            interpreterName: 'Tan Bee Hoon',
+          },
+        },
+      ],
+    }
+
+    const buf = await renderAgreementPdfBuffer(serializeAgencyAgreement(form8Row))
+    const text = (await pdfPageTexts(buf)).join('\n')
+    expect(text).toContain('[VOID]')
+    expect(text).toContain('Name of Estate Agent(4):')
+    expect(text).toContain('Signed by interpreter:')
+    expect(text).toContain('16/03/2026')
+    expect(text).toContain('S$2,500')
+    expect(text).toContain('S$1,250.50')
+    expect(text).not.toContain('S$S$')
+    expect(text).not.toMatch(/1st\s+renewal\s*\(2\)\s*renewal/i)
+    expect(text).toMatch(/On 1st\s*\(2\)\s*renewal of the lease/)
+    expect(text).toContain('Additional Terms attachment (to be printed in black ink on pink paper')
+
+    // Pack 2 generateAndStoreChecklistPdf prefers frozenSnapshot over mutated live tenancy fields
+    const frozenChk = makeChecklist({
+      status: 'AWAITING_SIGNATURE',
+      pdfPath: null,
+      frozenSnapshot: {
+        propertyAddress: 'FROZEN ADDRESS #01-01, 123456',
+        isHdb: true,
+        rentalStartDate: '2026-05-01',
+        rentalEndDate: '2028-04-30',
+        landlordId: 'landlord_1',
+        landlordName: 'Frozen Landlord Name',
+        landlordEmail: 'frozen-ll@example.com',
+        tenantId: 'tenant_1',
+        tenantName: 'Frozen Tenant Name',
+        tenantEmail: 'frozen-tn@example.com',
+      },
+    })
+    mockState.db.tenancy.findFirst.mockResolvedValueOnce({
+      ...makeTenancy({
+        property: {
+          id: 'prop_1',
+          country: 'SG',
+          type: 'PRIVATE_NON_LANDED',
+          line1: 'MUTATED LIVE ADDRESS',
+          unit: '#99-99',
+          postalCode: '999999',
+        },
+        landlord: { name: 'Mutated Landlord' },
+        tenant: { name: 'Mutated Tenant' },
+      }),
+      ceaRentalChecklist: frozenChk,
+    })
+
+    const generated = await generateAndStoreChecklistPdf('ten_1', 'agent_1')
+    const frozenText = (await pdfPageTexts(Buffer.from(generated.pdfBytes))).join('\n')
+    expect(frozenText).toContain('FROZEN ADDRESS #01-01, 123456')
+    expect(frozenText).toContain('Frozen Landlord Name')
+    expect(frozenText).toContain('Frozen Tenant Name')
+    expect(frozenText).toContain('01/05/2026')
+    expect(frozenText).not.toContain('MUTATED LIVE ADDRESS')
+    expect(frozenText).not.toContain('Mutated Landlord')
+  }, 20_000)
 })

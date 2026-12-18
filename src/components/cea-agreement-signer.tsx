@@ -109,7 +109,7 @@ export function CeaAgreementSigner({
               : null
         }
         onSign={async (imageData) => {
-          await signOwnCeaAgreementAction({
+          const res = await signOwnCeaAgreementAction({
             agreementId,
             slot,
             signingRound,
@@ -117,6 +117,9 @@ export function CeaAgreementSigner({
             initialsText: initialsText.trim() || defaultInitials,
             interpreterImageData: interpreterSig,
           })
+          if (!res.ok) {
+            throw new Error(res.error)
+          }
         }}
         locale={locale}
       />

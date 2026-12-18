@@ -128,6 +128,8 @@ export async function tenancyCeaPack(tenancyId: string, actorId: string) {
   const activeAgreements = agreements.filter((a) => a.status !== 'VOIDED')
   const agreementsCompleted = activeAgreements.filter((a) => a.status === 'COMPLETED').length
   const cddCompleted = cddCases.filter((c) => c.status === 'COMPLETE').length
+  const hasPendingOrEscalatedCdd = cddCases.some((c) => c.status !== 'COMPLETE')
+  const pack3Ready = isHdb ? !hasPendingOrEscalatedCdd : (cddCompleted > 0 && !hasPendingOrEscalatedCdd)
 
   return {
     tenancyId: tenancy.id,
@@ -180,7 +182,7 @@ export async function tenancyCeaPack(tenancyId: string, actorId: string) {
         applicable &&
         agreementsCompleted > 0 &&
         checklist?.status === 'COMPLETED' &&
-        (isHdb || cddCompleted > 0),
+        pack3Ready,
     },
   }
 }

@@ -18,10 +18,15 @@ const { mockState, mockTx } = vi.hoisted(() => {
     cddRiskAssessmentFindUnique: vi.fn(),
     cddRiskAssessmentDeleteMany: vi.fn(),
     cddRiskAssessmentUpsert: vi.fn(),
+    cddRiskAssessmentUpdate: vi.fn(),
     screeningRunFindFirst: vi.fn(),
+    cddEventFindFirst: vi.fn(),
     cddEventCreate: vi.fn(),
     stakeholderFindUnique: vi.fn(),
+    stakeholderFindUniqueOrThrow: vi.fn(),
     stakeholderFindMany: vi.fn(),
+    tenancyFindUnique: vi.fn(),
+    agencyFindUnique: vi.fn(),
     agencyMembershipFindFirst: vi.fn(),
     queryRaw: vi.fn(),
   }
@@ -48,16 +53,25 @@ const { mockState, mockTx } = vi.hoisted(() => {
       findUnique: (...args: unknown[]) => mockState.cddRiskAssessmentFindUnique(...args),
       deleteMany: (...args: unknown[]) => mockState.cddRiskAssessmentDeleteMany(...args),
       upsert: (...args: unknown[]) => mockState.cddRiskAssessmentUpsert(...args),
+      update: (...args: unknown[]) => mockState.cddRiskAssessmentUpdate(...args),
     },
     screeningRun: {
       findFirst: (...args: unknown[]) => mockState.screeningRunFindFirst(...args),
     },
     cddEvent: {
+      findFirst: (...args: unknown[]) => mockState.cddEventFindFirst(...args),
       create: (...args: unknown[]) => mockState.cddEventCreate(...args),
     },
     stakeholder: {
       findUnique: (...args: unknown[]) => mockState.stakeholderFindUnique(...args),
+      findUniqueOrThrow: (...args: unknown[]) => mockState.stakeholderFindUniqueOrThrow(...args),
       findMany: (...args: unknown[]) => mockState.stakeholderFindMany(...args),
+    },
+    tenancy: {
+      findUnique: (...args: unknown[]) => mockState.tenancyFindUnique(...args),
+    },
+    agency: {
+      findUnique: (...args: unknown[]) => mockState.agencyFindUnique(...args),
     },
     agencyMembership: {
       findFirst: (...args: unknown[]) => mockState.agencyMembershipFindFirst(...args),
@@ -88,8 +102,13 @@ import {
   currentBeneficialOwners,
   submitOwnParticulars,
 } from '@/lib/cdd/cases'
-import { assessRisk, completeCase, completedRecord, requestCorrection } from '@/lib/cdd/review'
+import { assessRisk, completeCase, completedRecord, recordOngoingEaReview, requestCorrection } from '@/lib/cdd/review'
 import { CddRecordDocument, cddRecordModel } from '@/lib/cdd/record-pdf'
+import { riskAnswersInput } from '@/lib/cdd/risk'
+import { pepEntries } from '@/lib/screening/dilisense'
+import { parseUnConsolidated } from '@/lib/screening/un-list'
+import { cddRequestEmail } from '@/lib/email'
+import { extractTenancyAgreement, resetAgreementExtractRateLimitForTest } from '@/lib/agreement-ai-extract'
 import { addendumHash } from '@/lib/addenda'
 import type { Prisma } from '@/generated/prisma'
 
@@ -148,7 +167,7 @@ describe('CDD hardening: post-correction screening, BO archiving, approvals, and
     expect(entityBos).toHaveLength(1)
     expect(mockState.cddBeneficialOwnerFindMany).toHaveBeenCalledWith({
       where: { caseId: 'case-1', archivedAt: null },
-      orderBy: { createdAt: 'asc' },
+      orderBy: [{ ordinal: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
     })
   })
 
@@ -555,5 +574,171 @@ describe('CDD hardening: post-correction screening, BO archiving, approvals, and
     expect(pages.length).toBeGreaterThanOrEqual(2)
     expect(pages[0]).not.toContain('Form B: Risk determination and screening checklist')
     expect(pages[1]).toContain('Form B: Risk determination and screening checklist')
+  })
+
+  it('rejects unknown red flag keys and strips forged ongoingReview.eaReview', () => {
+    const clear = { pep: false, highRiskCountry: false, cash: false, actingForAnother: false, unusual: false }
+    expect(() =>
+      riskAnswersInput.parse({
+        answers: clear,
+        redFlags: { indicators: { rf_999: true } },
+      }),
+    ).toThrow('official CEA indicator codes')
+
+    const parsed = riskAnswersInput.parse({
+      answers: clear,
+      ongoingReview: {
+        informationStillCurrent: true,
+        eaReview: {
+          agreesWithRes: true,
+          riskRatingAction: 'MAINTAINED',
+          approverName: 'Forged Officer',
+        },
+      } as Record<string, unknown>,
+    })
+    expect('eaReview' in (parsed.ongoingReview ?? {})).toBe(false)
+  })
+
+  it('restricts recordOngoingEaReview to active agency owner/manager and binds server identity', async () => {
+    const submittedAt = new Date('2026-12-12T10:00:00.000Z')
+    mockState.cddCaseFindUnique.mockResolvedValue({ agencyId: 'ag-1', propertyId: null, tenancyId: null, tenancy: null })
+    mockState.cddCaseFindFirst.mockResolvedValue({
+      id: 'case-ea',
+      status: 'NEEDS_REVIEW',
+      agentId: 'agent-1',
+      agencyId: 'ag-1',
+      tenancyId: null,
+    })
+    mockState.cddParticularsFindUnique.mockResolvedValue({
+      caseId: 'case-ea',
+      kind: 'INDIVIDUAL',
+      legalName: 'Tan Wei Ming',
+      idType: 'NRIC',
+      idNumberEncrypted: 'enc',
+      idNumberLast4: '567D',
+      nationality: 'Singapore',
+      dateOfBirth: new Date('1985-04-12T00:00:00.000Z'),
+      address: '1 Orchard Road',
+      occupation: 'Engineer',
+      actingCapacity: 'SELF',
+      onBehalfOfDetails: null,
+      clientSignatureDataUrl: null,
+      pepDeclared: false,
+      pepDetails: null,
+      submittedAt,
+    })
+    mockState.cddRiskAssessmentFindUnique.mockResolvedValue({
+      caseId: 'case-ea',
+      ongoingReview: { informationStillCurrent: true },
+    })
+
+    mockState.agencyMembershipFindFirst.mockResolvedValueOnce(null)
+    await expect(
+      recordOngoingEaReview('case-ea', 'agent-1', { agreesWithRes: true, riskRatingAction: 'MAINTAINED' }),
+    ).rejects.toThrow('Only an agency owner or manager can record the Estate Agent ongoing review')
+
+    mockState.agencyMembershipFindFirst.mockResolvedValueOnce({ role: 'MANAGER' })
+    mockState.stakeholderFindUniqueOrThrow.mockResolvedValueOnce({ name: 'Manager Tan' })
+    const saved = await recordOngoingEaReview('case-ea', 'mgr-1', {
+      agreesWithRes: true,
+      riskRatingAction: 'MAINTAINED',
+      designation: 'Compliance Manager',
+    })
+    expect(saved).toMatchObject({
+      actorId: 'mgr-1',
+      approverName: 'Manager Tan',
+      designation: 'Compliance Manager',
+      agreesWithRes: true,
+      riskRatingAction: 'MAINTAINED',
+    })
+    expect(mockState.cddRiskAssessmentUpdate).toHaveBeenCalled()
+    expect(mockState.cddEventCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ kind: 'ONGOING_EA_REVIEWED', actorId: 'mgr-1' }),
+      }),
+    )
+  })
+
+  it('hardens Dilisense truncation/cache, parses UN NAME_ORIGINAL_SCRIPT, formats UCP email, and flags agreement country mismatch', async () => {
+    const prevKey = process.env.DILISENSE_API_KEY
+    const prevUrl = process.env.KIVILO_APP_URL
+    process.env.DILISENSE_API_KEY = 'test-key'
+    process.env.KIVILO_APP_URL = 'https://my.kivilo.app'
+    try {
+      // Dilisense: truncated zero-PEP response throws and is never cached.
+      const setSpy = vi.fn()
+      const truncatedFetcher = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          timestamp: '2026-12-01T00:00:00Z',
+          total_hits: 1500,
+          found_records: [],
+        }),
+      }) as unknown as typeof fetch
+      await expect(
+        pepEntries('Common Name', null, truncatedFetcher, {
+          cache: { get: async () => null, set: setSpy },
+        }),
+      ).rejects.toThrow('truncated')
+      expect(setSpy).not.toHaveBeenCalled()
+      const calledUrl = (truncatedFetcher as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as URL
+      expect(calledUrl.searchParams.get('includes')).toBe('dilisense_pep')
+      expect(calledUrl.searchParams.get('source_type')).toBeNull()
+
+      // UN list: NAME_ORIGINAL_SCRIPT is preserved.
+      const xml = `<CONSOLIDATED_LIST dateGenerated="2026-12-01T00:00:00Z">
+        <INDIVIDUALS>
+          <INDIVIDUAL>
+            <REFERENCE_NUMBER>QDi.999</REFERENCE_NUMBER>
+            <FIRST_NAME>AL-TEST</FIRST_NAME>
+            <NAME_ORIGINAL_SCRIPT>الاختبار الأول</NAME_ORIGINAL_SCRIPT>
+          </INDIVIDUAL>
+        </INDIVIDUALS>
+      </CONSOLIDATED_LIST>`
+      const parsedUn = parseUnConsolidated(xml)
+      expect(parsedUn.entries[0].names).toContainEqual({ name: 'الاختبار الأول', weak: false })
+
+      // UCP email never calls the salesperson "your property agent".
+      const ucpMail = cddRequestEmail({
+        title: 'Jane Agent needs your details for your rental',
+        body: 'Jane Agent is the salesperson facilitating this rental transaction.',
+        href: '/cdd/case-ucp',
+        partyRelation: 'UNREPRESENTED_COUNTERPARTY',
+      })
+      expect(ucpMail.html).toContain('salesperson facilitating this transaction')
+      expect(ucpMail.html).not.toContain('your property agent')
+      expect(ucpMail.html).not.toContain('Your agent')
+
+      // Agreement extract: MYR agreement in SG workspace returns countryMismatch and never relabels MYR -> SGD.
+      resetAgreementExtractRateLimitForTest('agent-mismatch-test')
+      const pdfBytes = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37])
+      const extractRes = await extractTenancyAgreement({
+        stakeholderId: 'agent-mismatch-test',
+        country: 'SG',
+        files: [{ bytes: pdfBytes, mimeType: 'application/pdf' }],
+        transport: async () =>
+          JSON.stringify({
+            extracted: {
+              country: null,
+              currency: 'MYR',
+              monthlyRent: 3500,
+              postalCode: '50480',
+            },
+            flags: [],
+          }),
+      })
+      expect(extractRes.extracted.currency).toBe('MYR')
+      expect(extractRes.extracted.country).toBe('MY')
+      expect(extractRes.countryMismatch).toEqual({
+        workspaceCountry: 'SG',
+        detectedCountry: 'MY',
+        detectedCurrency: 'MYR',
+      })
+    } finally {
+      if (prevKey === undefined) delete process.env.DILISENSE_API_KEY
+      else process.env.DILISENSE_API_KEY = prevKey
+      if (prevUrl === undefined) delete process.env.KIVILO_APP_URL
+      else process.env.KIVILO_APP_URL = prevUrl
+    }
   })
 })

@@ -84,7 +84,10 @@ class _RenewalScreenState extends State<RenewalScreen> {
   Future<Map<String, dynamic>> _load() async {
     final data = await _api.renewal(widget.tenancyId);
     if (!mounted) return data;
-    _agencyId ??= data['agencyId'] as String?;
+    final tenancyAgencyId = (data['agencyId'] as String?)?.trim();
+    if (tenancyAgencyId != null && tenancyAgencyId.isNotEmpty) {
+      _agencyId = tenancyAgencyId;
+    }
     _currency = currencyOf(data);
     final rawCountry = (data['country'] as String?)?.trim().toUpperCase();
     final country = (rawCountry == null || rawCountry.isEmpty) ? null : rawCountry;

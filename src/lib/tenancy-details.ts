@@ -87,6 +87,8 @@ export async function updateTenancyDetails(tenancyId: string, actorId: string, r
   await db.$transaction(async (tx) => {
     await lockAgencyTenancy(tenancyId, tx, { updateProperty: true })
     await tx.$queryRaw`SELECT "id" FROM "Inspection" WHERE "tenancyId" = ${tenancyId} ORDER BY "id" FOR UPDATE`
+    await tx.$queryRaw`SELECT "id" FROM "CeaAgencyAgreement" WHERE "tenancyId" = ${tenancyId} ORDER BY "id" FOR UPDATE`
+    await tx.$queryRaw`SELECT "id" FROM "CeaRentalChecklist" WHERE "tenancyId" = ${tenancyId} ORDER BY "id" FOR UPDATE`
     const current = await tx.tenancy.findFirst({
       where: { AND: [{ id: tenancyId }, actsAsAgent(actorId)] },
       select: {
@@ -97,6 +99,8 @@ export async function updateTenancyDetails(tenancyId: string, actorId: string, r
         tenant: { select: { id: true, name: true, email: true, authUserId: true } },
         collaborators: { select: { stakeholderId: true } },
         inspections: { select: { status: true } },
+        ceaAgencyAgreements: { select: { status: true } },
+        ceaRentalChecklist: { select: { status: true } },
       },
     })
     if (!current) throw new Error('Tenancy not found')
@@ -111,6 +115,28 @@ export async function updateTenancyDetails(tenancyId: string, actorId: string, r
       throw new Error('Tenancy details are fixed after a report is sent for signature')
     }
 
+    const ceaStatuses = [
+      ...current.ceaAgencyAgreements.map((agreement) => agreement.status),
+      ...(current.ceaRentalChecklist ? [current.ceaRentalChecklist.status] : []),
+    ]
+    const datesOrPartiesChanging =
+      current.startDate.getTime() !== startDate.getTime() ||
+      current.endDate.getTime() !== endDate.getTime() ||
+      (input.landlordName !== undefined && input.landlordName !== current.landlord.name) ||
+      input.landlordEmail !== current.landlord.email ||
+      (input.tenantName !== undefined && input.tenantName !== current.tenant.name) ||
+      input.tenantEmail !== current.tenant.email
+    if (datesOrPartiesChanging && ceaStatuses.includes('COMPLETED')) {
+      throw new Error(
+        'Tenancy dates and parties cannot be changed after a CEA agreement or checklist is completed. Start a renewal or new tenancy instead.',
+      )
+    }
+    if (datesOrPartiesChanging && ceaStatuses.includes('AWAITING_SIGNATURE')) {
+      throw new Error(
+        'Tenancy dates and parties cannot be changed while a CEA agreement or checklist is awaiting signature. Recall unsigned CEA forms to draft first.',
+      )
+    }
+
     const propertyChanges = fieldChanges(current.property, {
       line1: input.line1,
       unit: input.unit,
@@ -122,6 +148,26 @@ export async function updateTenancyDetails(tenancyId: string, actorId: string, r
       status: { in: ['AWAITING_SIGNATURE', 'COMPLETED'] },
     } })) {
       throw new Error('Property details are fixed after a report is sent for signature')
+    }
+    if (propertyChanges.length) {
+      const hasLockedCeaOnProperty =
+        (await tx.ceaAgencyAgreement.count({
+          where: {
+            propertyId: current.propertyId,
+            status: { in: ['AWAITING_SIGNATURE', 'COMPLETED'] },
+          },
+        })) > 0 ||
+        (await tx.ceaRentalChecklist.count({
+          where: {
+            propertyId: current.propertyId,
+            status: { in: ['AWAITING_SIGNATURE', 'COMPLETED'] },
+          },
+        })) > 0
+      if (hasLockedCeaOnProperty) {
+        throw new Error(
+          'Property details cannot be changed while a CEA agreement or checklist is awaiting signature or completed. Recall unsigned CEA forms to draft first.',
+        )
+      }
     }
 
     const landlordId = await partyForDetails(

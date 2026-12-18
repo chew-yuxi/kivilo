@@ -3,7 +3,11 @@
 import { useState, useSyncExternalStore, useTransition } from 'react'
 import type { CddActingCapacity, CddPartyRelation } from '@/generated/prisma'
 import { sendOwnParticulars } from '@/lib/cdd-actions'
-import { acknowledgementFor, ENTITY_TYPE_LABELS } from '@/lib/cdd/cea-forms'
+import {
+  acknowledgementFor,
+  ENTITY_TYPE_LABELS,
+  SELECTABLE_ENTITY_TYPES,
+} from '@/lib/cdd/cea-forms'
 import { idNumberProblem, normalizeIdNumber } from '@/lib/cdd/id-number'
 import {
   entityParticularsProblem,
@@ -50,7 +54,10 @@ const ACTING_OPTIONS: Array<{ value: CddActingCapacity; label: string }> = [
   { value: 'ON_BEHALF_OF_ENTITY', label: 'Acting on behalf of a company or legal arrangement' },
 ]
 
-const ENTITY_TYPES = Object.entries(ENTITY_TYPE_LABELS) as Array<[EntityType, string]>
+const ENTITY_TYPES: Array<[EntityType, string]> = SELECTABLE_ENTITY_TYPES.map((type) => [
+  type,
+  ENTITY_TYPE_LABELS[type],
+])
 
 type Values = {
   legalName: string
@@ -137,7 +144,7 @@ export function CddParticularsForm({
     occupation: '',
     address: '',
     actingCapacity: 'SELF',
-    onBehalfOfAuthorised: true,
+    onBehalfOfAuthorised: false,
     onBehalfOfName: '',
     onBehalfOfNotes: '',
     idType: 'NRIC',
@@ -145,11 +152,11 @@ export function CddParticularsForm({
     pepDetails: '',
   })
   const [entityValues, setEntityValues] = useState<EntityValues>({
-    representativeAuthorised: true,
+    representativeAuthorised: false,
     representativeName: '',
     entityName: '',
     registrationNumber: '',
-    entityType: 'COMPANY',
+    entityType: 'PRIVATE_COMPANY',
     entityTypeOther: '',
     incorporationDate: '',
     countryOfIncorporation: 'Singapore',
@@ -178,12 +185,34 @@ export function CddParticularsForm({
   const acknowledgement = acknowledgementFor(partyRelation)
   const isUcp = partyRelation === 'UNREPRESENTED_COUNTERPARTY'
 
+  const invalidateDeclaration = () => {
+    setConfirmed(false)
+    setSignatureDataUrl(null)
+    setShowSignaturePad(false)
+  }
+
   const set = (key: keyof Values) => (event: { target: { value: string } }) => {
-    if (problem?.field === key) setProblem(null)
-    setValues((current) => ({ ...current, [key]: event.target.value }))
+    if (problem?.field === key || (key.startsWith('onBehalfOf') && problem?.field === 'actingCapacity')) {
+      setProblem(null)
+    }
+    invalidateDeclaration()
+    const nextValue = event.target.value
+    setValues((current) => {
+      if (key === 'actingCapacity') {
+        const nextCapacity = nextValue as CddActingCapacity
+        return {
+          ...current,
+          actingCapacity: nextCapacity,
+          onBehalfOfAuthorised: false,
+          ...(nextCapacity === 'SELF' ? { onBehalfOfName: '', onBehalfOfNotes: '' } : {}),
+        }
+      }
+      return { ...current, [key]: nextValue }
+    })
   }
   const setEntity = (key: keyof EntityValues) => (event: { target: { value: string } }) => {
     if (problem?.field === 'entityDetails') setProblem(null)
+    invalidateDeclaration()
     setEntityValues((current) => ({ ...current, [key]: event.target.value }))
   }
   const invalid = (field: ParticularsField) => problem?.field === field
@@ -260,6 +289,26 @@ export function CddParticularsForm({
         setProblem(found)
         return setStep(STEP_OF[found.field])
       }
+      if (values.actingCapacity !== 'SELF') {
+        if (!values.onBehalfOfAuthorised) {
+          const msg =
+            values.actingCapacity === 'ON_BEHALF_OF_INDIVIDUAL'
+              ? 'Confirm you are authorised to act on behalf of this individual'
+              : 'Confirm you are authorised to act on behalf of this company or legal arrangement'
+          setProblem({ field: 'actingCapacity', message: msg })
+          setError(msg)
+          return setStep(0)
+        }
+        if (values.onBehalfOfName.trim().length < 2) {
+          const msg =
+            values.actingCapacity === 'ON_BEHALF_OF_INDIVIDUAL'
+              ? 'Enter the full name of the individual you are acting on behalf of'
+              : 'Enter the full name of the entity you are acting on behalf of'
+          setProblem({ field: 'actingCapacity', message: msg })
+          setError(msg)
+          return setStep(0)
+        }
+      }
       if (step === 1 && pep === null) return setError('Answer the question about public positions')
       if (step < 2) return setStep(step + 1)
 
@@ -297,6 +346,40 @@ export function CddParticularsForm({
     }
 
     // Company / Entity flow (Form A2 / U2).
+    if (!entityValues.representativeAuthorised) {
+      const msg = 'Confirm you are authorised to act on behalf of this entity or legal arrangement'
+      setProblem({ field: 'entityDetails', message: msg })
+      setError(msg)
+      return setStep(0)
+    }
+    if (entityValues.representativeName.trim().length < 2) {
+      const msg = 'Enter the full name of the authorised representative'
+      setProblem({ field: 'entityDetails', message: msg })
+      setError(msg)
+      return setStep(0)
+    }
+    if (step >= 1) {
+      for (let i = 0; i < beneficialOwners.length; i++) {
+        const rawPct = beneficialOwners[i].ownershipPercent.trim()
+        if (!rawPct) continue
+        const pct = Number(rawPct)
+        if (!Number.isFinite(pct) || pct < 0.01 || pct > 100) {
+          const msg = `Beneficial owner ${i + 1}: ownership percentage must be between 0.01 and 100`
+          setProblem({ field: 'beneficialOwners', message: msg })
+          setError(msg)
+          return setStep(1)
+        }
+        if (
+          !/^\d+(?:\.\d{1,2})?$/.test(rawPct) ||
+          Math.abs(Math.round(pct * 100) - pct * 100) >= 1e-9
+        ) {
+          const msg = `Beneficial owner ${i + 1}: ownership percentage can have at most 2 decimal places`
+          setProblem({ field: 'beneficialOwners', message: msg })
+          setError(msg)
+          return setStep(1)
+        }
+      }
+    }
     const entityPayload = buildEntityPayload()
     const found = entityParticularsProblem(entityPayload)
     if (found && STEP_OF[found.field] <= step) {
@@ -342,6 +425,9 @@ export function CddParticularsForm({
               role="tab"
               aria-selected={mode === tab}
               onClick={() => {
+                if (mode !== tab) {
+                  invalidateDeclaration()
+                }
                 setMode(tab)
                 setError(null)
                 setProblem(null)
@@ -409,20 +495,26 @@ export function CddParticularsForm({
                 <label className="flex items-center gap-2.5 text-sm text-gray-700">
                   <input
                     type="checkbox"
+                    required
                     checked={values.onBehalfOfAuthorised}
-                    onChange={(event) => setValues((cur) => ({ ...cur, onBehalfOfAuthorised: event.target.checked }))}
+                    onChange={(event) => {
+                      if (problem?.field === 'actingCapacity') setProblem(null)
+                      invalidateDeclaration()
+                      setValues((cur) => ({ ...cur, onBehalfOfAuthorised: event.target.checked }))
+                    }}
                     className="size-4 accent-brand-500"
                   />
                   Authorised to act on their behalf (Letter of Authorisation)
                 </label>
                 <label className={label}>
                   {values.actingCapacity === 'ON_BEHALF_OF_INDIVIDUAL' ? 'Full name of individual' : 'Full name of entity'}
-                  <input value={values.onBehalfOfName} onChange={set('onBehalfOfName')} maxLength={200} className={input} />
+                  <input value={values.onBehalfOfName} onChange={set('onBehalfOfName')} required maxLength={200} className={input} />
                 </label>
                 <label className={label}>
                   Relationship or notes (optional)
                   <input value={values.onBehalfOfNotes} onChange={set('onBehalfOfNotes')} maxLength={500} className={input} />
                 </label>
+                {fieldError('actingCapacity')}
               </div>
             )}
           </>
@@ -441,6 +533,7 @@ export function CddParticularsForm({
                     aria-pressed={values.idType === type.value}
                     onClick={() => {
                       if (problem?.field === 'idNumber') setProblem(null)
+                      invalidateDeclaration()
                       setValues((current) => ({ ...current, idType: type.value }))
                     }}
                     className={`min-h-10 rounded-lg text-sm font-semibold ${values.idType === type.value ? 'border border-brand-700 bg-brand-50 text-brand-700' : 'text-gray-600'}`}
@@ -482,7 +575,10 @@ export function CddParticularsForm({
                     key={String(answer)}
                     type="button"
                     aria-pressed={pep === answer}
-                    onClick={() => setPep(answer)}
+                    onClick={() => {
+                      invalidateDeclaration()
+                      setPep(answer)
+                    }}
                     className={`min-h-12 rounded-xl border text-sm font-semibold ${pep === answer ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-gray-300 text-gray-700'}`}
                   >
                     {answer ? 'Yes' : 'No'}
@@ -506,8 +602,13 @@ export function CddParticularsForm({
             <label className="flex items-start gap-2.5 rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
               <input
                 type="checkbox"
+                required
                 checked={entityValues.representativeAuthorised}
-                onChange={(event) => setEntityValues((cur) => ({ ...cur, representativeAuthorised: event.target.checked }))}
+                onChange={(event) => {
+                  if (problem?.field === 'entityDetails') setProblem(null)
+                  invalidateDeclaration()
+                  setEntityValues((cur) => ({ ...cur, representativeAuthorised: event.target.checked }))
+                }}
                 className="mt-0.5 size-4 accent-brand-500"
               />
               I am authorised to act on behalf of this entity or legal arrangement
@@ -517,6 +618,7 @@ export function CddParticularsForm({
               <input
                 value={entityValues.representativeName}
                 onChange={setEntity('representativeName')}
+                required
                 maxLength={200}
                 placeholder="Person completing this form on behalf of the entity"
                 className={input}
@@ -598,7 +700,10 @@ export function CddParticularsForm({
                 <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Senior management personnel</p>
                 <button
                   type="button"
-                  onClick={() => setSeniorManagement((cur) => [...cur, { designation: 'Director', fullName: '', idType: 'NRIC', idNumber: '', nationality: 'Singapore' }])}
+                  onClick={() => {
+                    invalidateDeclaration()
+                    setSeniorManagement((cur) => [...cur, { designation: 'Director', fullName: '', idType: 'NRIC', idNumber: '', nationality: 'Singapore' }])
+                  }}
                   className="text-xs font-semibold text-brand-700"
                 >
                   + Add person
@@ -611,7 +716,10 @@ export function CddParticularsForm({
                     {seniorManagement.length > 1 && (
                       <button
                         type="button"
-                        onClick={() => setSeniorManagement((cur) => cur.filter((_, i) => i !== idx))}
+                        onClick={() => {
+                          invalidateDeclaration()
+                          setSeniorManagement((cur) => cur.filter((_, i) => i !== idx))
+                        }}
                         className="text-xs text-red-600"
                       >
                         Remove
@@ -620,13 +728,19 @@ export function CddParticularsForm({
                   </div>
                   <input
                     value={sm.designation}
-                    onChange={(event) => setSeniorManagement((cur) => cur.map((item, i) => (i === idx ? { ...item, designation: event.target.value } : item)))}
+                    onChange={(event) => {
+                      invalidateDeclaration()
+                      setSeniorManagement((cur) => cur.map((item, i) => (i === idx ? { ...item, designation: event.target.value } : item)))
+                    }}
                     placeholder="Designation (e.g. Managing Director)"
                     className={input}
                   />
                   <input
                     value={sm.fullName}
-                    onChange={(event) => setSeniorManagement((cur) => cur.map((item, i) => (i === idx ? { ...item, fullName: event.target.value } : item)))}
+                    onChange={(event) => {
+                      invalidateDeclaration()
+                      setSeniorManagement((cur) => cur.map((item, i) => (i === idx ? { ...item, fullName: event.target.value } : item)))
+                    }}
                     placeholder="Full name as per NRIC/passport"
                     className={input}
                   />
@@ -634,7 +748,10 @@ export function CddParticularsForm({
                     <select
                       aria-label={`Senior management person ${idx + 1} ID type`}
                       value={sm.idType}
-                      onChange={(event) => setSeniorManagement((cur) => cur.map((item, i) => (i === idx ? { ...item, idType: event.target.value as IdType } : item)))}
+                      onChange={(event) => {
+                        invalidateDeclaration()
+                        setSeniorManagement((cur) => cur.map((item, i) => (i === idx ? { ...item, idType: event.target.value as IdType } : item)))
+                      }}
                       className={input}
                     >
                       {ID_TYPES.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
@@ -642,7 +759,10 @@ export function CddParticularsForm({
                     <input
                       aria-label={`Senior management person ${idx + 1} ID number`}
                       value={sm.idNumber}
-                      onChange={(event) => setSeniorManagement((cur) => cur.map((item, i) => (i === idx ? { ...item, idNumber: event.target.value } : item)))}
+                      onChange={(event) => {
+                        invalidateDeclaration()
+                        setSeniorManagement((cur) => cur.map((item, i) => (i === idx ? { ...item, idNumber: event.target.value } : item)))
+                      }}
                       placeholder="ID / Passport No. (optional)"
                       maxLength={40}
                       className={`${input} font-mono uppercase`}
@@ -650,7 +770,10 @@ export function CddParticularsForm({
                   </div>
                   <select
                     value={sm.nationality}
-                    onChange={(event) => setSeniorManagement((cur) => cur.map((item, i) => (i === idx ? { ...item, nationality: event.target.value } : item)))}
+                    onChange={(event) => {
+                      invalidateDeclaration()
+                      setSeniorManagement((cur) => cur.map((item, i) => (i === idx ? { ...item, nationality: event.target.value } : item)))
+                    }}
                     className={input}
                   >
                     {COUNTRIES.map((country) => <option key={`sm-${idx}-${country}`} value={country}>{country}</option>)}
@@ -661,7 +784,10 @@ export function CddParticularsForm({
                 <input
                   type="checkbox"
                   checked={entityValues.seniorManagementAreBeneficialOwners}
-                  onChange={(event) => setEntityValues((cur) => ({ ...cur, seniorManagementAreBeneficialOwners: event.target.checked }))}
+                  onChange={(event) => {
+                    invalidateDeclaration()
+                    setEntityValues((cur) => ({ ...cur, seniorManagementAreBeneficialOwners: event.target.checked }))
+                  }}
                   className="size-4 accent-brand-500"
                 />
                 Senior management personnel are the beneficial owners
@@ -676,7 +802,10 @@ export function CddParticularsForm({
               <h2 className="text-lg font-semibold text-gray-900">Beneficial owners</h2>
               <button
                 type="button"
-                onClick={() => setBeneficialOwners((cur) => [...cur, emptyOwner()])}
+                onClick={() => {
+                  invalidateDeclaration()
+                  setBeneficialOwners((cur) => [...cur, emptyOwner()])
+                }}
                 className="text-sm font-semibold text-brand-700"
               >
                 + Add owner
@@ -692,7 +821,10 @@ export function CddParticularsForm({
                   {beneficialOwners.length > 1 && (
                     <button
                       type="button"
-                      onClick={() => setBeneficialOwners((cur) => cur.filter((_, i) => i !== idx))}
+                      onClick={() => {
+                        invalidateDeclaration()
+                        setBeneficialOwners((cur) => cur.filter((_, i) => i !== idx))
+                      }}
                       className="text-xs font-medium text-red-600"
                     >
                       Remove
@@ -703,7 +835,10 @@ export function CddParticularsForm({
                   Full name (as per NRIC/passport)
                   <input
                     value={bo.legalName}
-                    onChange={(event) => setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, legalName: event.target.value } : item)))}
+                    onChange={(event) => {
+                      invalidateDeclaration()
+                      setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, legalName: event.target.value } : item)))
+                    }}
                     required
                     className={input}
                   />
@@ -713,7 +848,10 @@ export function CddParticularsForm({
                     ID type
                     <select
                       value={bo.idType}
-                      onChange={(event) => setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, idType: event.target.value as IdType } : item)))}
+                      onChange={(event) => {
+                        invalidateDeclaration()
+                        setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, idType: event.target.value as IdType } : item)))
+                      }}
                       className={input}
                     >
                       {ID_TYPES.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
@@ -723,7 +861,10 @@ export function CddParticularsForm({
                     ID number
                     <input
                       value={bo.idNumber}
-                      onChange={(event) => setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, idNumber: event.target.value } : item)))}
+                      onChange={(event) => {
+                        invalidateDeclaration()
+                        setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, idNumber: event.target.value } : item)))
+                      }}
                       required
                       className={`${input} font-mono uppercase`}
                     />
@@ -734,7 +875,10 @@ export function CddParticularsForm({
                     Date of birth
                     <input
                       value={bo.dateOfBirth}
-                      onChange={(event) => setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, dateOfBirth: event.target.value } : item)))}
+                      onChange={(event) => {
+                        invalidateDeclaration()
+                        setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, dateOfBirth: event.target.value } : item)))
+                      }}
                       type="date"
                       required
                       className={input}
@@ -744,9 +888,14 @@ export function CddParticularsForm({
                     Ownership % (optional)
                     <input
                       value={bo.ownershipPercent}
-                      onChange={(event) => setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, ownershipPercent: event.target.value } : item)))}
+                      onChange={(event) => {
+                        if (problem?.field === 'beneficialOwners') setProblem(null)
+                        invalidateDeclaration()
+                        setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, ownershipPercent: event.target.value } : item)))
+                      }}
                       type="number"
-                      min="1"
+                      inputMode="decimal"
+                      min="0.01"
                       max="100"
                       step="0.01"
                       placeholder="e.g. 50"
@@ -758,7 +907,10 @@ export function CddParticularsForm({
                   Nationality
                   <select
                     value={bo.nationality}
-                    onChange={(event) => setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, nationality: event.target.value } : item)))}
+                    onChange={(event) => {
+                      invalidateDeclaration()
+                      setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, nationality: event.target.value } : item)))
+                    }}
                     className={input}
                   >
                     <optgroup label="Common">
@@ -773,7 +925,10 @@ export function CddParticularsForm({
                   Occupation (optional)
                   <input
                     value={bo.occupation}
-                    onChange={(event) => setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, occupation: event.target.value } : item)))}
+                    onChange={(event) => {
+                      invalidateDeclaration()
+                      setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, occupation: event.target.value } : item)))
+                    }}
                     className={input}
                   />
                 </label>
@@ -781,7 +936,10 @@ export function CddParticularsForm({
                   Residential address (optional)
                   <textarea
                     value={bo.address}
-                    onChange={(event) => setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, address: event.target.value } : item)))}
+                    onChange={(event) => {
+                      invalidateDeclaration()
+                      setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, address: event.target.value } : item)))
+                    }}
                     rows={2}
                     maxLength={500}
                     placeholder="Blk 231 Bishan Street 23, #10-120, Singapore 570231"
@@ -792,7 +950,10 @@ export function CddParticularsForm({
                   <input
                     type="checkbox"
                     checked={bo.pepDeclared}
-                    onChange={(event) => setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, pepDeclared: event.target.checked } : item)))}
+                    onChange={(event) => {
+                      invalidateDeclaration()
+                      setBeneficialOwners((cur) => cur.map((item, i) => (i === idx ? { ...item, pepDeclared: event.target.checked } : item)))
+                    }}
                     className="size-4 accent-brand-500"
                   />
                   This beneficial owner is a politically exposed person (PEP)
@@ -817,19 +978,50 @@ export function CddParticularsForm({
                   value={ACTING_OPTIONS.find((o) => o.value === values.actingCapacity)?.label ?? values.actingCapacity}
                   onEdit={() => setStep(0)}
                 />
+                {values.actingCapacity !== 'SELF' && (
+                  <>
+                    <Review
+                      label={values.actingCapacity === 'ON_BEHALF_OF_INDIVIDUAL' ? 'Principal name' : 'Principal entity'}
+                      value={values.onBehalfOfName.trim()}
+                      onEdit={() => setStep(0)}
+                    />
+                    <Review
+                      label="Authorisation"
+                      value={values.onBehalfOfAuthorised ? 'Authorised (Letter of Authorisation)' : 'Not confirmed'}
+                      onEdit={() => setStep(0)}
+                    />
+                    {values.onBehalfOfNotes.trim() && (
+                      <Review label="Relationship" value={values.onBehalfOfNotes.trim()} onEdit={() => setStep(0)} />
+                    )}
+                  </>
+                )}
                 <Review label={values.idType === 'PASSPORT' ? 'Passport' : values.idType} value={normalizeIdNumber(values.idNumber)} onEdit={() => setStep(1)} />
                 <Review label="Public position" value={pep ? values.pepDetails || 'Yes' : 'None'} onEdit={() => setStep(1)} />
               </dl>
             ) : (
               <dl className="divide-y divide-gray-100 rounded-xl bg-gray-50 px-4 text-sm">
+                <Review
+                  label="Representative"
+                  value={`${entityValues.representativeName.trim()} (${entityValues.representativeAuthorised ? 'Authorised' : 'Not confirmed'})`}
+                  onEdit={() => setStep(0)}
+                />
                 <Review label="Entity" value={entityValues.entityName} onEdit={() => setStep(0)} />
-                {entityValues.representativeName.trim() && (
-                  <Review label="Representative" value={entityValues.representativeName.trim()} onEdit={() => setStep(0)} />
-                )}
+                <Review
+                  label="Entity type"
+                  value={
+                    entityValues.entityType === 'OTHERS' && entityValues.entityTypeOther.trim()
+                      ? entityValues.entityTypeOther.trim()
+                      : ENTITY_TYPE_LABELS[entityValues.entityType]
+                  }
+                  onEdit={() => setStep(0)}
+                />
                 <Review label="UEN / Reg No." value={normalizeIdNumber(entityValues.registrationNumber)} onEdit={() => setStep(0)} />
                 <Review label="Incorporated" value={`${formatDate(entityValues.incorporationDate)}, ${entityValues.countryOfIncorporation}`} onEdit={() => setStep(0)} />
                 <Review label="Activity" value={entityValues.businessActivity} onEdit={() => setStep(0)} />
-                <Review label="Address" value={entityValues.registeredAddress} onEdit={() => setStep(0)} />
+                <Review label="Registered address" value={entityValues.registeredAddress} onEdit={() => setStep(0)} />
+                {entityValues.principalBusinessAddress.trim() && (
+                  <Review label="Business address" value={entityValues.principalBusinessAddress.trim()} onEdit={() => setStep(0)} />
+                )}
                 {(entityValues.telephone.trim() || entityValues.email.trim()) && (
                   <Review
                     label="Contact"
@@ -838,10 +1030,44 @@ export function CddParticularsForm({
                   />
                 )}
                 <Review
-                  label="Beneficial owners"
-                  value={beneficialOwners.map((bo) => `${bo.legalName} (${bo.idType})`).join(', ')}
-                  onEdit={() => setStep(1)}
+                  label="Senior management"
+                  value={(() => {
+                    const filled = seniorManagement.filter((sm) => sm.fullName.trim() || sm.designation.trim())
+                    const lines = filled.map((sm) =>
+                      [
+                        `${sm.fullName.trim()}${sm.designation.trim() ? ` (${sm.designation.trim()})` : ''}`,
+                        sm.idNumber.trim() ? `${sm.idType} ${normalizeIdNumber(sm.idNumber)}` : null,
+                        sm.nationality,
+                      ]
+                        .filter(Boolean)
+                        .join(', '),
+                    )
+                    if (entityValues.seniorManagementAreBeneficialOwners) {
+                      lines.push('Senior management personnel are the beneficial owners')
+                    }
+                    return lines.length > 0 ? lines.join('; ') : 'None listed'
+                  })()}
+                  onEdit={() => setStep(0)}
                 />
+                {beneficialOwners.map((bo, idx) => (
+                  <Review
+                    key={`review-bo-${idx}`}
+                    label={`Beneficial owner ${idx + 1}`}
+                    value={[
+                      bo.legalName.trim(),
+                      `${bo.idType} ${normalizeIdNumber(bo.idNumber)}`,
+                      `DOB ${formatDate(bo.dateOfBirth)}`,
+                      bo.nationality,
+                      bo.ownershipPercent.trim() ? `${bo.ownershipPercent.trim()}% ownership` : null,
+                      bo.occupation.trim() ? `Occupation: ${bo.occupation.trim()}` : null,
+                      bo.address.trim() ? `Address: ${bo.address.trim()}` : null,
+                      bo.pepDeclared ? 'PEP: Yes' : 'PEP: No',
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                    onEdit={() => setStep(1)}
+                  />
+                ))}
               </dl>
             )}
 

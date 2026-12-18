@@ -47,33 +47,61 @@ describe('Pack 2: CEA Annex A Rental Checklist validation & security', () => {
     expect(evidenceMagicMatches(htmlSpoof, 'image/webp')).toBe(false)
   })
 
-  it('requires all applicable Annex A checks to be answered before signing', () => {
+  it('requires all applicable Annex A checks to be Yes and occupiers to match before signing', () => {
     const checks = defaultChecklistChecks()
+    const scOccupier = {
+      fullName: 'Tan Jun Jie',
+      residency: 'SC' as const,
+      idOrPassType: 'NRIC' as const,
+      isDigitalLtp: false,
+      verificationPortal: 'ICA_NRIC' as const,
+    }
+    const fgOccupier = {
+      fullName: 'Maria Santos',
+      residency: 'FOREIGNER' as const,
+      idOrPassType: 'EMPLOYMENT_PASS' as const,
+      isDigitalLtp: false,
+      verificationPortal: 'MOM_SGWORKPASS' as const,
+    }
 
     expect(() =>
-      validateChecklistForSigning({ hasScSpr: false, hasForeigner: false, checks }),
+      validateChecklistForSigning({ hasScSpr: false, hasForeigner: false, checks, occupiers: [scOccupier] }),
     ).toThrow(/Select whether/)
 
     expect(() =>
-      validateChecklistForSigning({ hasScSpr: true, hasForeigner: false, checks }),
+      validateChecklistForSigning({ hasScSpr: true, hasForeigner: false, checks, occupiers: [] }),
+    ).toThrow(/Add at least one tenant or occupier/)
+
+    expect(() =>
+      validateChecklistForSigning({ hasScSpr: true, hasForeigner: false, checks, occupiers: [scOccupier] }),
     ).toThrow(/SC\/SPR/)
 
     checks.sc1.checked = 'YES'
     checks.sc2.checked = 'YES'
     checks.sc3.checked = 'YES'
     expect(() =>
-      validateChecklistForSigning({ hasScSpr: true, hasForeigner: false, checks }),
+      validateChecklistForSigning({ hasScSpr: true, hasForeigner: false, checks, occupiers: [scOccupier] }),
     ).not.toThrow()
 
     expect(() =>
-      validateChecklistForSigning({ hasScSpr: true, hasForeigner: true, checks }),
+      validateChecklistForSigning({
+        hasScSpr: true,
+        hasForeigner: true,
+        checks,
+        occupiers: [scOccupier, fgOccupier],
+      }),
     ).toThrow(/foreigner/)
 
     checks.fg1.checked = 'YES'
     checks.fg2.checked = 'YES'
     checks.fg3.checked = 'YES'
     expect(() =>
-      validateChecklistForSigning({ hasScSpr: true, hasForeigner: true, checks }),
+      validateChecklistForSigning({
+        hasScSpr: true,
+        hasForeigner: true,
+        checks,
+        occupiers: [scOccupier, fgOccupier],
+      }),
     ).not.toThrow()
   })
 
@@ -213,6 +241,7 @@ describe('Pack 2: CEA Annex A Rental Checklist validation & security', () => {
         signingMethod: 'IN_PERSON',
         ipAddress: null,
       },
+      frozenSnapshot: null,
       signingRound: 1,
       contentHash: '11223344556677889900aabbccddeeff11223344556677889900aabbccddeeff',
       pdfPath: null,

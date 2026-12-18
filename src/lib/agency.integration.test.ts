@@ -422,4 +422,79 @@ describe('persistent agency membership and assignment', () => {
       landlordName: 'Landlord', landlordEmail: null, tenantName: 'Tenant', tenantEmail: null,
       startDate: '2026-01-01', endDate: '2099-01-01', monthlyRent: '3000', deposit: '6000' })).rejects.toThrow('Team not found')
   })
+
+  it('invalidates personal CDD approvals and Form D EA reviews when moving a tenancy into an agency', async () => {
+    const { owner, agency } = await team()
+    const { actor: agent } = await member(agency.id, 'AGENT')
+    const landlord = await person('Landlord Move CDD')
+    const tenant = await person('Tenant Move CDD')
+    const property = await db.property.create({
+      data: { line1: '99 Move CDD Ave', postalCode: '555555', type: 'PRIVATE_NON_LANDED', createdById: agent.id },
+    })
+    properties.push(property.id)
+    const tenancy = await db.tenancy.create({
+      data: {
+        propertyId: property.id,
+        landlordId: landlord.id,
+        tenantId: tenant.id,
+        agentId: agent.id,
+        agencyId: null,
+        startDate: new Date('2026-01-01'),
+        endDate: new Date('2026-12-31'),
+        monthlyRent: 3000,
+        deposit: 6000,
+      },
+    })
+    const cddCase = await db.cddCase.create({
+      data: {
+        agentId: agent.id,
+        clientId: landlord.id,
+        clientRole: 'LANDLORD',
+        tenancyId: tenancy.id,
+        propertyId: property.id,
+        agencyId: null,
+        status: 'NEEDS_REVIEW',
+        riskLevel: 'HIGHER',
+      },
+    })
+    await db.cddRiskAssessment.create({
+      data: {
+        caseId: cddCase.id,
+        checklistVersion: 'cea-2025-06-30',
+        answers: { pep: false, highRiskCountry: false, cash: true, actingForAnother: false, unusual: false },
+        enhancedDetails: {
+          transactionPurpose: 'INVESTMENT',
+          approval: { approved: true, approverId: agent.id, approverName: agent.name, soleProprietor: true },
+        },
+        ongoingReview: {
+          natureOfRelationship: 'Renewal',
+          eaReview: { agreesWithRes: true, riskRatingAction: 'MAINTAINED', actorId: agent.id, assessmentRevision: 1 },
+        },
+        level: 'HIGHER',
+        assessmentRevision: 1,
+        assessedById: agent.id,
+        approvedById: agent.id,
+        approvedAt: new Date(),
+      },
+    })
+
+    as(agent)
+    await assignTenancy(tenancy.id, { agencyId: agency.id, leadAgentId: agent.id, memberIds: [owner.id] })
+
+    const updatedCase = await db.cddCase.findUniqueOrThrow({
+      where: { id: cddCase.id },
+      include: { riskAssessment: true, events: { where: { kind: 'RISK_APPROVAL_RESET' } } },
+    })
+    expect(updatedCase.agencyId).toBe(agency.id)
+    expect(updatedCase.riskAssessment?.approvedById).toBeNull()
+    expect(updatedCase.riskAssessment?.approvedAt).toBeNull()
+    expect(updatedCase.riskAssessment?.assessmentRevision).toBe(2)
+    expect((updatedCase.riskAssessment?.enhancedDetails as Record<string, unknown>)?.approval).toBeUndefined()
+    expect((updatedCase.riskAssessment?.ongoingReview as Record<string, unknown>)?.eaReview).toBeUndefined()
+    expect(updatedCase.events).toHaveLength(1)
+
+    await db.cddEvent.deleteMany({ where: { caseId: cddCase.id } })
+    await db.cddRiskAssessment.deleteMany({ where: { caseId: cddCase.id } })
+    await db.cddCase.delete({ where: { id: cddCase.id } })
+  })
 })

@@ -913,7 +913,9 @@ exports.Prisma.CddCaseScalarFieldEnum = {
   status: 'status',
   riskLevel: 'riskLevel',
   version: 'version',
+  submissionSeq: 'submissionSeq',
   contentHash: 'contentHash',
+  pdfPath: 'pdfPath',
   completedAt: 'completedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -954,6 +956,10 @@ exports.Prisma.CddBeneficialOwnerScalarFieldEnum = {
   dateOfBirth: 'dateOfBirth',
   ownershipPercent: 'ownershipPercent',
   pepDeclared: 'pepDeclared',
+  ordinal: 'ordinal',
+  address: 'address',
+  occupation: 'occupation',
+  submissionSeq: 'submissionSeq',
   archivedAt: 'archivedAt',
   createdAt: 'createdAt'
 };
@@ -992,6 +998,8 @@ exports.Prisma.CddRiskAssessmentScalarFieldEnum = {
   ongoingReview: 'ongoingReview',
   resSignatureDataUrl: 'resSignatureDataUrl',
   level: 'level',
+  assessmentRevision: 'assessmentRevision',
+  declaringResSnapshot: 'declaringResSnapshot',
   assessedById: 'assessedById',
   assessedAt: 'assessedAt',
   approvedById: 'approvedById',
@@ -1068,6 +1076,7 @@ exports.Prisma.CeaRentalChecklistScalarFieldEnum = {
   tenantResSignature: 'tenantResSignature',
   landlordAcknowledgement: 'landlordAcknowledgement',
   tenantAcknowledgement: 'tenantAcknowledgement',
+  frozenSnapshot: 'frozenSnapshot',
   signingRound: 'signingRound',
   contentHash: 'contentHash',
   pdfPath: 'pdfPath',
