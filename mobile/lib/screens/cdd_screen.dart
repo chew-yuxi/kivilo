@@ -32,6 +32,12 @@ const _statusLabels = {
 
 String _role(String role) => role == 'LANDLORD' ? 'Landlord' : 'Tenant';
 
+String _cddIdTypeLabel(String idType) => switch (idType) {
+  'PASSPORT' => 'Passport',
+  'COMPANY_REGISTRATION' => 'UEN / Reg. No.',
+  _ => idType,
+};
+
 String _clientInitial(String name) {
   final trimmed = name.trim();
   return trimmed.isEmpty ? '?' : trimmed.characters.first.toUpperCase();
@@ -335,6 +341,7 @@ class _StartDealDrawerState extends State<_StartDealDrawer> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   String _role = 'LANDLORD';
+  String _partyRelation = 'CLIENT';
   bool _saving = false;
   String? _error;
 
@@ -356,6 +363,7 @@ class _StartDealDrawerState extends State<_StartDealDrawer> {
         clientName: _name.text.trim(),
         clientEmail: email.isEmpty ? null : email,
         clientRole: _role,
+        partyRelation: _partyRelation,
       );
       if (mounted) Navigator.of(context).pop(id);
     } catch (error) {
@@ -380,6 +388,18 @@ class _StartDealDrawerState extends State<_StartDealDrawer> {
             KiviloSegmentOption(value: 'TENANT', label: 'Tenant'),
           ],
           onChanged: (value) => setState(() => _role = value!),
+        ),
+        const SizedBox(height: 12),
+        KiviloSegmentedControl<String>(
+          value: _partyRelation,
+          options: const [
+            KiviloSegmentOption(value: 'CLIENT', label: 'Client'),
+            KiviloSegmentOption(
+              value: 'UNREPRESENTED_COUNTERPARTY',
+              label: 'Unrepresented',
+            ),
+          ],
+          onChanged: (value) => setState(() => _partyRelation = value!),
         ),
         const SizedBox(height: 16),
         TextField(
@@ -557,7 +577,11 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
 
   Future<void> _checkId(CddCase item) async {
     final p = item.particulars!;
-    final document = p.idType == 'PASSPORT' ? 'passport' : p.idType;
+    final document = switch (p.idType) {
+      'PASSPORT' => 'passport',
+      'COMPANY_REGISTRATION' => 'company registration (UEN)',
+      _ => p.idType,
+    };
     final answer = await showKiviloDrawer<bool>(
       context: context,
       builder: (context) => KiviloDrawer(
@@ -573,7 +597,7 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
             const SizedBox(height: 16),
             _Facts(rows: [
               ('Name', p.legalName),
-              (p.idType == 'PASSPORT' ? 'Passport' : p.idType, 'ends ${p.idNumber.replaceAll('*', '')}'),
+              (_cddIdTypeLabel(p.idType), 'ends ${p.idNumber.replaceAll('*', '')}'),
               if (p.dateOfBirth case final born?) ('Date of birth', _date(DateTime.parse(born))),
               ('Nationality', p.nationality),
             ]),
@@ -602,6 +626,23 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
       MaterialPageRoute(builder: (_) => CddRiskScreen(item: item, api: _api)),
     );
     if (saved == true && mounted) await _refresh();
+  }
+
+  Future<void> _approveHigherRisk(CddCase item) async {
+    final approval =
+        await showKiviloDrawer<({String? designation, String? reason})>(
+          context: context,
+          builder: (_) => const _ApproveHighRiskDrawer(),
+        );
+    if (approval == null || !mounted) return;
+    await _run(
+      () => _api.approveCddCase(
+        item.id,
+        approved: true,
+        designation: approval.designation,
+        reason: approval.reason,
+      ),
+    );
   }
 
   Future<void> _complete(CddCase item) async {
@@ -800,7 +841,9 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
                     : _StepState.pending,
                 status: assessed
                     ? item.riskLevel == 'HIGHER'
-                          ? 'Higher risk, source of funds recorded'
+                          ? (item.approvedAt != null
+                                ? 'Higher risk, approved${item.approvedBy != null ? ' by ${item.approvedBy}' : ''}'
+                                : 'Higher risk, source of funds recorded')
                           : 'Standard risk'
                     : escalated
                     ? 'Stopped by the confirmed match'
@@ -813,6 +856,17 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
                       onPressed: _busy ? null : () => _assess(item),
                       child: const Text('Assess risk'),
                     ),
+                  if (assessed &&
+                      item.riskLevel == 'HIGHER' &&
+                      item.approvedAt == null &&
+                      !complete) ...[
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : () => _approveHigherRisk(item),
+                      icon: const Icon(Icons.verified_outlined, size: 18),
+                      label: const Text('Approve higher-risk case'),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
                   if (assessed && !complete)
                     TextButton(
                       style: kiviloTertiaryStyle(context),
@@ -877,10 +931,19 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
 
 List<(String, String)> _particularsRows(CddParticulars p) => [
   ('Name', p.legalName),
-  (p.idType == 'PASSPORT' ? 'Passport' : p.idType, p.idNumber),
+  (_cddIdTypeLabel(p.idType), p.idNumber),
   ('Nationality', p.nationality),
   if (p.dateOfBirth case final born?) ('Date of birth', _date(DateTime.parse(born))),
   ('Address', p.address),
+  if (p.occupation != null && p.occupation!.trim().isNotEmpty)
+    ('Occupation', p.occupation!.trim()),
+  if (p.actingCapacity != 'SELF')
+    (
+      'Acting on behalf of',
+      p.actingCapacity == 'ON_BEHALF_OF_ENTITY'
+          ? 'Company or entity'
+          : 'Another individual',
+    ),
   ('Public position', p.pepDeclared ? p.pepDetails ?? 'Declared' : 'None declared'),
 ];
 
@@ -1158,6 +1221,71 @@ class _MismatchDrawerState extends State<_MismatchDrawer> {
   );
 }
 
+class _ApproveHighRiskDrawer extends StatefulWidget {
+  const _ApproveHighRiskDrawer();
+
+  @override
+  State<_ApproveHighRiskDrawer> createState() => _ApproveHighRiskDrawerState();
+}
+
+class _ApproveHighRiskDrawerState extends State<_ApproveHighRiskDrawer> {
+  final _designation = TextEditingController(text: 'Key Executive Officer');
+  final _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _designation.dispose();
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => KiviloDrawer(
+    title: const Text('Approve higher-risk case'),
+    content: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Record designated officer or agency manager prior approval under CEA Form C / Form U6 Section D.',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 14),
+        TextField(
+          controller: _designation,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(labelText: 'Approver designation'),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _reason,
+          minLines: 2,
+          maxLines: 4,
+          decoration: const InputDecoration(
+            labelText: 'Approval remarks (optional)',
+            hintText: 'For example: source of funds verified',
+            alignLabelWithHint: true,
+          ),
+        ),
+      ],
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.of(context).pop((
+          designation: _designation.text.trim().isEmpty
+              ? null
+              : _designation.text.trim(),
+          reason: _reason.text.trim().isEmpty ? null : _reason.text.trim(),
+        )),
+        child: const Text('Approve'),
+      ),
+    ],
+  );
+}
+
 class _Compared extends StatelessWidget {
   const _Compared({required this.label, required this.name, required this.facts, this.listed = false});
 
@@ -1214,9 +1342,11 @@ class _CddParticularsScreenState extends State<CddParticularsScreen> {
   String? _country;
   ParticularsProblem? _problem;
   final _address = TextEditingController();
+  final _occupation = TextEditingController();
   final _pepDetails = TextEditingController();
   final _born = TextEditingController();
   String _idType = 'NRIC';
+  String _actingCapacity = 'SELF';
   DateTime? _dateOfBirth;
   bool _pep = false;
   bool _sighted = false;
@@ -1227,7 +1357,15 @@ class _CddParticularsScreenState extends State<CddParticularsScreen> {
 
   @override
   void dispose() {
-    for (final controller in [_name, _idNumber, _nationality, _address, _pepDetails, _born]) {
+    for (final controller in [
+      _name,
+      _idNumber,
+      _nationality,
+      _address,
+      _occupation,
+      _pepDetails,
+      _born,
+    ]) {
       controller.dispose();
     }
     super.dispose();
@@ -1290,6 +1428,7 @@ class _CddParticularsScreenState extends State<CddParticularsScreen> {
       _error = null;
     });
     try {
+      final occupation = _occupation.text.trim();
       await _api.submitParticularsInPerson(widget.caseId, {
         'legalName': _name.text.trim(),
         'idType': _idType,
@@ -1297,6 +1436,8 @@ class _CddParticularsScreenState extends State<CddParticularsScreen> {
         'nationality': _country,
         'dateOfBirth': '${born.year.toString().padLeft(4, '0')}-${born.month.toString().padLeft(2, '0')}-${born.day.toString().padLeft(2, '0')}',
         'address': _address.text.trim(),
+        if (occupation.isNotEmpty) 'occupation': occupation,
+        if (_actingCapacity != 'SELF') 'actingCapacity': _actingCapacity,
         'pepDeclared': _pep,
         'pepDetails': _pep ? _pepDetails.text.trim() : null,
       });
@@ -1315,9 +1456,11 @@ class _CddParticularsScreenState extends State<CddParticularsScreen> {
       appBar: AppBar(title: const Text('Fill in together')),
       body: KiviloContent(
         maxWidth: 720,
-        child: ListView(
+        child: SingleChildScrollView(
           padding: kiviloScreenPadding,
-          children: [
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Text(
               'Copy the details from the client’s original ID while they are with you.',
               style: text.bodyMedium,
@@ -1398,6 +1541,32 @@ class _CddParticularsScreenState extends State<CddParticularsScreen> {
                 alignLabelWithHint: true,
               ),
             ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _occupation,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Occupation (optional)',
+                hintText: 'For example: Software Engineer',
+              ),
+            ),
+            const SizedBox(height: 12),
+            KiviloSelectField<String>(
+              label: 'Acting on behalf of',
+              value: _actingCapacity,
+              options: const [
+                KiviloSelectOption(value: 'SELF', label: 'Self'),
+                KiviloSelectOption(
+                  value: 'ON_BEHALF_OF_INDIVIDUAL',
+                  label: 'Another individual',
+                ),
+                KiviloSelectOption(
+                  value: 'ON_BEHALF_OF_ENTITY',
+                  label: 'Company or entity',
+                ),
+              ],
+              onChanged: (value) => setState(() => _actingCapacity = value),
+            ),
             const SizedBox(height: 20),
             Text(
               'Does the client, or a close family member or associate, hold or have held a '
@@ -1469,6 +1638,7 @@ class _CddParticularsScreenState extends State<CddParticularsScreen> {
               child: Text(_saving ? 'Saving…' : 'Save particulars'),
             ),
           ],
+          ),
         ),
       ),
     );
@@ -1708,9 +1878,11 @@ class _CddRiskScreenState extends State<CddRiskScreen> {
       appBar: AppBar(title: const Text('Risk assessment')),
       body: KiviloContent(
         maxWidth: 720,
-        child: ListView(
+        child: SingleChildScrollView(
           padding: kiviloScreenPadding,
-          children: [
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Text(
               'Answer for ${widget.item.clientName} and this deal. A yes to any question makes the '
               'client higher risk, and CEA then expects you to record where their funds come from.',
@@ -1791,6 +1963,7 @@ class _CddRiskScreenState extends State<CddRiskScreen> {
               child: Text(_saving ? 'Saving…' : 'Save assessment'),
             ),
           ],
+          ),
         ),
       ),
     );
@@ -1902,7 +2075,7 @@ class _CddCompletedScreenState extends State<CddCompletedScreen> {
             const SizedBox(height: 24),
             _Facts(rows: [
               ('Client', '${item.clientName}, ${_role(item.clientRole).toLowerCase()}'),
-              if (p != null) (p.idType == 'PASSPORT' ? 'Passport' : p.idType, '${p.idNumber}, original seen'),
+              if (p != null) (_cddIdTypeLabel(p.idType), '${p.idNumber}, original seen'),
               ('Screening', ruledOut == 0 ? 'No match' : '$ruledOut ruled out'),
               if (run != null) ('Lists', run.lists.join(', ')),
               ('Risk', item.riskLevel == 'HIGHER' ? 'Higher, source of funds recorded' : 'Standard'),

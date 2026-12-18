@@ -25,6 +25,8 @@ class NewTenancyScreen extends StatefulWidget {
     required this.propertyId,
     required this.address,
     required this.currency,
+    this.country,
+    this.isRenewal = false,
     this.defaultLandlordName,
     this.defaultLandlordEmail,
     this.billing,
@@ -37,6 +39,8 @@ class NewTenancyScreen extends StatefulWidget {
   final String propertyId;
   final String address;
   final String currency;
+  final String? country;
+  final bool isRenewal;
   final String? defaultLandlordName;
   final String? defaultLandlordEmail;
   final StoreBilling? billing;
@@ -253,6 +257,7 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
         if (_minorRepairCap.text.trim().isNotEmpty)
           'minorRepairCap': _minorRepairCap.text.trim(),
         'preservesBlankAmounts': true,
+        if (widget.isRenewal) 'isRenewal': true,
       });
       final files = widget.initialAgreementFiles;
       final tenancyId = created['id'] as String?;
@@ -287,7 +292,9 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
           }
         }
       }
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) {
+        Navigator.of(context).pop(widget.isRenewal ? tenancyId : true);
+      }
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -304,10 +311,16 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final palette = context.kivilo;
+    final isSingapore =
+        widget.country == 'SG' || widget.currency.toUpperCase() == 'SGD';
     return PopScope<void>(
       canPop: !_saving,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Add ongoing tenancy')),
+        appBar: AppBar(
+          title: Text(
+            widget.isRenewal ? 'Renewal tenancy' : 'Add ongoing tenancy',
+          ),
+        ),
         body: KiviloContent(
           maxWidth: 720,
           child: Form(
@@ -318,7 +331,11 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
                 Text(widget.address, style: text.titleLarge),
                 const SizedBox(height: 6),
                 Text(
-                  'Track repairs, documents, and renewals without needing a check-in report first.',
+                  widget.isRenewal
+                      ? (isSingapore
+                            ? 'Save the renewed lease terms and continue straight into CEA forms and compliance.'
+                            : 'Save the renewed lease terms to track this tenancy.')
+                      : 'Track repairs, documents, and renewals without needing a check-in report first.',
                   style: text.bodySmall?.copyWith(color: palette.inkSecondary),
                 ),
                 if (widget.initialAgreement case final agreement?
@@ -517,7 +534,15 @@ class _NewTenancyScreenState extends State<NewTenancyScreen> {
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: _saving ? null : _save,
-                  child: Text(_saving ? t.saving : 'Add ongoing tenancy'),
+                  child: Text(
+                    _saving
+                        ? t.saving
+                        : widget.isRenewal
+                        ? (isSingapore
+                              ? 'Save renewal & open CEA forms'
+                              : 'Add renewal tenancy')
+                        : 'Add ongoing tenancy',
+                  ),
                 ),
                 const SizedBox(height: 12),
                 SizedBox(

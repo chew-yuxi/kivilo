@@ -104,7 +104,15 @@ class _Api extends Api {
   Future<CddCase> cddCase(String id) async => CddCase.fromJson(json);
 
   @override
-  Future<String> startDeal({required String clientName, String? clientEmail, required String clientRole}) async {
+  Future<String> startDeal({
+    required String clientName,
+    String? clientEmail,
+    required String clientRole,
+    String? partyRelation,
+    String? tenancyId,
+    String? agencyId,
+    String? renewedFromCaseId,
+  }) async {
     started.add({'name': clientName, 'email': clientEmail, 'role': clientRole});
     return 'case-1';
   }
