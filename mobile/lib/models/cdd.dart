@@ -14,6 +14,10 @@ class CddCaseSummary {
     this.idSighted = false,
     this.riskAssessed = false,
     this.needsCorrection = false,
+    this.partyRelation = 'CLIENT',
+    this.approvedAt,
+    this.renewedFromCaseId,
+    this.isHdbExemptHint = false,
   });
 
   final String id;
@@ -29,6 +33,10 @@ class CddCaseSummary {
 
   /// The stored particulars fail a rule and must be sent again.
   final bool needsCorrection;
+  final String partyRelation;
+  final DateTime? approvedAt;
+  final String? renewedFromCaseId;
+  final bool isHdbExemptHint;
 
   /// The five review steps done, the same rule the case screen draws.
   int get stepsDone => needsCorrection
@@ -53,6 +61,10 @@ class CddCaseSummary {
     idSighted: json['idSighted'] as bool? ?? false,
     riskAssessed: json['riskAssessed'] as bool? ?? false,
     needsCorrection: json['needsCorrection'] as bool? ?? false,
+    partyRelation: json['partyRelation'] as String? ?? 'CLIENT',
+    approvedAt: DateTime.tryParse(json['approvedAt'] as String? ?? ''),
+    renewedFromCaseId: json['renewedFromCaseId'] as String?,
+    isHdbExemptHint: json['isHdbExemptHint'] as bool? ?? false,
   );
 }
 
@@ -70,6 +82,8 @@ class CddParticulars {
     required this.idSighted,
     this.submittedAt,
     this.idSightedAt,
+    this.occupation,
+    this.actingCapacity = 'SELF',
   });
 
   final String legalName;
@@ -86,6 +100,8 @@ class CddParticulars {
   final bool idSighted;
   final DateTime? submittedAt;
   final DateTime? idSightedAt;
+  final String? occupation;
+  final String actingCapacity;
 
   factory CddParticulars.fromJson(Map<String, dynamic> json) => CddParticulars(
     legalName: json['legalName'] as String,
@@ -100,6 +116,8 @@ class CddParticulars {
     idSighted: json['idSighted'] as bool? ?? false,
     submittedAt: DateTime.tryParse(json['submittedAt'] as String? ?? ''),
     idSightedAt: DateTime.tryParse(json['idSightedAt'] as String? ?? ''),
+    occupation: json['occupation'] as String?,
+    actingCapacity: json['actingCapacity'] as String? ?? 'SELF',
   );
 }
 
@@ -199,6 +217,11 @@ class CddCase {
     this.contentHash,
     this.requestedAt,
     this.particularsProblem,
+    this.partyRelation = 'CLIENT',
+    this.approvedAt,
+    this.approvedBy,
+    this.renewedFromCaseId,
+    this.isHdbExemptHint = false,
   });
 
   /// What is wrong with the stored particulars under today's rules, if anything.
@@ -229,6 +252,11 @@ class CddCase {
 
   /// Newest first.
   final List<CddScreeningRun> runs;
+  final String partyRelation;
+  final DateTime? approvedAt;
+  final String? approvedBy;
+  final String? renewedFromCaseId;
+  final bool isHdbExemptHint;
 
   List<CddMatch> get openMatches =>
       runs.isEmpty ? const [] : runs.first.matches.where((match) => match.decision == null).toList();
@@ -253,6 +281,13 @@ class CddCase {
         {'field': final String field, 'message': final String message} => (field: field, message: message),
         _ => null,
       },
+      partyRelation: json['partyRelation'] as String? ?? 'CLIENT',
+      approvedAt: DateTime.tryParse(
+        (risk?['approvedAt'] ?? json['approvedAt']) as String? ?? '',
+      ),
+      approvedBy: risk?['approvedBy'] as String?,
+      renewedFromCaseId: json['renewedFromCaseId'] as String?,
+      isHdbExemptHint: json['isHdbExemptHint'] as bool? ?? false,
       id: json['id'] as String,
       status: json['status'] as String,
       clientRole: json['clientRole'] as String,

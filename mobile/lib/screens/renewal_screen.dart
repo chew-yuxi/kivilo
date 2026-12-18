@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../l10n/l10n.dart';
 import '../services/api.dart';
@@ -12,6 +13,7 @@ import '../ui/kivilo_components.dart';
 import '../ui/kivilo_format.dart';
 import '../ui/kivilo_theme.dart';
 import 'billing_screen.dart';
+import 'cea_compliance_screen.dart';
 
 class RenewalScreen extends StatefulWidget {
   const RenewalScreen({
@@ -46,6 +48,9 @@ class _RenewalScreenState extends State<RenewalScreen> {
   /// unless the agent unticks them or removes one.
   final _rooms = <String>[];
   bool _useRooms = true;
+  String _mode = 'CHECK_IN';
+  String _currency = 'SGD';
+  bool _isSingapore = true;
   String? _error;
   bool _planLimitError = false;
   late String? _agencyId = widget.agencyId;
@@ -78,6 +83,10 @@ class _RenewalScreenState extends State<RenewalScreen> {
     final data = await _api.renewal(widget.tenancyId);
     if (!mounted) return data;
     _agencyId ??= data['agencyId'] as String?;
+    _currency = currencyOf(data);
+    final country = (data['country'] as String?)?.toUpperCase();
+    _isSingapore =
+        country == 'SG' || (country == null && _currency.toUpperCase() == 'SGD');
     final previousEnd = DateTime.parse(data['endDate'] as String);
     _earliestStart = DateTime(
       previousEnd.year,
@@ -141,7 +150,9 @@ class _RenewalScreenState extends State<RenewalScreen> {
       _planLimitError = false;
     });
     try {
+      final isOngoing = _mode == 'ONGOING';
       final id = await _api.createRenewal(widget.tenancyId, {
+        if (isOngoing) 'mode': 'ONGOING',
         'startDate': _iso(_start!),
         'endDate': _iso(_end!),
         'preservesBlankAmounts': true,
@@ -149,9 +160,22 @@ class _RenewalScreenState extends State<RenewalScreen> {
         'deposit': _deposit.text.trim(),
         'minorRepairCap': _minorRepairCap.text.trim(),
         'keepCollaborators': _keepCollaborators,
-        if (_useRooms) 'rooms': _rooms,
+        if (!isOngoing && _useRooms) 'rooms': _rooms,
       });
-      if (mounted) Navigator.pop(context, id);
+      if (!mounted) return;
+      if (isOngoing) {
+        if (_isSingapore) {
+          await Navigator.of(context).pushReplacement<void, String?>(
+            MaterialPageRoute(
+              builder: (_) => CeaComplianceScreen(tenancyId: id, api: _api),
+            ),
+          );
+          return;
+        }
+        if (mounted) Navigator.pop(context);
+        return;
+      }
+      Navigator.pop(context, id);
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -209,22 +233,34 @@ class _RenewalScreenState extends State<RenewalScreen> {
             if (!snapshot.hasData) {
               return const Center(child: CircularProgressIndicator());
             }
+            final data = snapshot.data!;
             final collaborators =
-                (snapshot.data!['collaborators'] as List<dynamic>? ?? const [])
+                (data['collaborators'] as List<dynamic>? ?? const [])
                     .cast<Map<String, dynamic>>();
-            final currency = currencyOf(snapshot.data!);
+            final currency = currencyOf(data);
+            final country = (data['country'] as String?)?.toUpperCase();
+            final isSingapore =
+                country == 'SG' ||
+                (country == null && currency.toUpperCase() == 'SGD');
             return Form(
               key: _form,
               child: ListView(
                 padding: kiviloScreenPadding,
                 children: [
                   Text(
-                    snapshot.data!['property'] as String,
+                    data['property'] as String,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
-                  const SizedBox(height: 8),
-                  Text(t.sameParties('${snapshot.data!['tenant']}')),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 6),
+                  Text(t.sameParties('${data['tenant']}')),
+                  const SizedBox(height: 12),
+                  _RenewalModeSelector(
+                    mode: _mode,
+                    isSingapore: isSingapore,
+                    enabled: !_busy,
+                    onChanged: (next) => setState(() => _mode = next),
+                  ),
+                  const SizedBox(height: 12),
                   TenancyLengthPicker(
                     years: _termYears,
                     onChanged: _busy ? null : (years) => setState(() {
@@ -232,23 +268,35 @@ class _RenewalScreenState extends State<RenewalScreen> {
                       if (years > 0) _end = tenancyEndDate(_start!, years);
                     }),
                   ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.calendar_today_outlined),
-                    onPressed: _busy ? null : () => _date(true),
-                    label: Text(t.startsOn(_iso(_start!))),
+                  const SizedBox(height: 10),
+                  KiviloButtonRow(
+                    spacing: 10,
+                    children: [
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.calendar_today_outlined, size: 16),
+                        onPressed: _busy ? null : () => _date(true),
+                        label: Text(
+                          t.startsOn(_iso(_start!)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.calendar_today_outlined, size: 16),
+                        onPressed: _busy ? null : () => _date(false),
+                        label: Text(
+                          t.endsOn(_iso(_end!)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.calendar_today_outlined),
-                    onPressed: _busy ? null : () => _date(false),
-                    label: Text(t.endsOn(_iso(_end!))),
-                  ),
-                  const SizedBox(height: 16),
                   _amount(_rent, t.newMonthlyRent(currency), currency),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   _amount(_deposit, t.newDeposit(currency), currency),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   TextFormField(
                     controller: _minorRepairCap,
                     enabled: !_busy,
@@ -267,39 +315,63 @@ class _RenewalScreenState extends State<RenewalScreen> {
                           : t.minorRepairCapInvalid;
                     },
                   ),
-                  const SizedBox(height: 20),
-                  Text(t.renewalConfirm),
-                  if (_rooms.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      value: _useRooms,
-                      onChanged: _busy
-                          ? null
-                          : (value) => setState(() => _useRooms = value!),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      title: Text(t.startWithTheRoomsFromTheLast),
-                      subtitle: Text(t.namesOnlyTheNewCheckInRecords),
-                    ),
-                    if (_useRooms)
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final (index, name) in _rooms.indexed)
-                            InputChip(
-                              label: Text(name),
-                              deleteIcon: const Icon(Icons.close, size: 18),
-                              onDeleted: _busy
-                                  ? null
-                                  : () =>
-                                        setState(() => _rooms.removeAt(index)),
-                            ),
-                        ],
-                      ),
-                  ],
+                  const SizedBox(height: 14),
+                  Text(
+                    _mode == 'ONGOING'
+                        ? (isSingapore
+                              ? 'Keeps your existing condition report and creates the renewed tenancy ready for CEA forms.'
+                              : 'Keeps your existing condition report and tracks the renewed lease.')
+                        : t.renewalConfirm,
+                  ),
+                  AnimatedSize(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 200),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: _mode == 'CHECK_IN' && _rooms.isNotEmpty
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const SizedBox(height: 16),
+                              CheckboxListTile(
+                                contentPadding: EdgeInsets.zero,
+                                value: _useRooms,
+                                onChanged: _busy
+                                    ? null
+                                    : (value) =>
+                                          setState(() => _useRooms = value!),
+                                controlAffinity:
+                                    ListTileControlAffinity.leading,
+                                title: Text(t.startWithTheRoomsFromTheLast),
+                                subtitle: Text(t.namesOnlyTheNewCheckInRecords),
+                              ),
+                              if (_useRooms)
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    for (final (index, name) in _rooms.indexed)
+                                      InputChip(
+                                        label: Text(name),
+                                        deleteIcon: const Icon(
+                                          Icons.close,
+                                          size: 18,
+                                        ),
+                                        onDeleted: _busy
+                                            ? null
+                                            : () => setState(
+                                                () => _rooms.removeAt(index),
+                                              ),
+                                      ),
+                                  ],
+                                ),
+                            ],
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                   if (collaborators.isNotEmpty) ...[
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       value: _keepCollaborators,
@@ -340,10 +412,18 @@ class _RenewalScreenState extends State<RenewalScreen> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
                   FilledButton(
                     onPressed: _busy ? null : _create,
-                    child: Text(_busy ? t.creating : t.createRenewal),
+                    child: Text(
+                      _busy
+                          ? t.creating
+                          : _mode == 'ONGOING'
+                          ? (isSingapore
+                                ? 'Renew lease & open CEA forms'
+                                : 'Renew lease')
+                          : t.createRenewal,
+                    ),
                   ),
                 ],
               ),
@@ -353,4 +433,59 @@ class _RenewalScreenState extends State<RenewalScreen> {
       ),
     ),
   );
+}
+
+class _RenewalModeSelector extends StatelessWidget {
+  const _RenewalModeSelector({
+    required this.mode,
+    required this.isSingapore,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final String mode;
+  final bool isSingapore;
+  final bool enabled;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final kivilo = context.kivilo;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        KiviloSegmentedControl<String>(
+          value: mode,
+          options: [
+            KiviloSegmentOption(
+              value: 'ONGOING',
+              label: isSingapore ? 'Lease & CEA forms' : 'Renew lease only',
+            ),
+            const KiviloSegmentOption(
+              value: 'CHECK_IN',
+              label: 'New check-in',
+            ),
+          ],
+          onChanged: enabled
+              ? (value) {
+                  if (value != null) {
+                    HapticFeedback.selectionClick();
+                    onChanged(value);
+                  }
+                }
+              : null,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          mode == 'ONGOING'
+              ? (isSingapore
+                    ? 'Keeps existing condition report and opens CEA forms.'
+                    : 'Keeps existing condition report and tracks the renewed lease.')
+              : 'Starts a fresh room-by-room check-in for the new term.',
+          style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+        ),
+      ],
+    );
+  }
 }
