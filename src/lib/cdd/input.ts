@@ -10,6 +10,7 @@ const onBehalfOfDetailsSchema = z.object({
   authorised: z.boolean().optional(),
   name: z.string().max(200).nullable().optional(),
   idType: z.enum(['NRIC', 'FIN', 'PASSPORT', 'COMPANY_REGISTRATION']).nullable().optional(),
+  idNumber: z.string().max(40).nullable().optional(),
   idNumberLast4: z.string().max(10).nullable().optional(),
   nationality: z.string().max(100).nullable().optional(),
   dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),

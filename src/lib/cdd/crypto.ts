@@ -42,7 +42,7 @@ export function decryptIdNumber(encrypted: string) {
   return Buffer.concat([decipher.update(Buffer.from(sealed, 'base64url')), decipher.final()]).toString('utf8')
 }
 
-/// The only form an identity number is ever shown in.
+/// Masked display form used in API responses, UI views, and logs.
 export function maskIdNumber(last4: string) {
   return `*****${last4}`
 }

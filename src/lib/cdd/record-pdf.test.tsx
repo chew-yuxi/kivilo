@@ -31,7 +31,7 @@ const baseModel = (overrides: Partial<CddRecordModel> = {}): CddRecordModel => (
   client: {
     kind: 'INDIVIDUAL',
     legalName: 'Tan Wei Ming',
-    id: 'NRIC *****567D',
+    id: 'NRIC S1234567D',
     nationality: 'Singapore',
     dateOfBirth: '12 April 1985',
     address: '1 Orchard Road, Singapore 238824',
@@ -160,6 +160,7 @@ describe('CddRecordDocument (CEA PMLPFTF 30 June 2025 Compliance Pack)', () => {
       'Annex F (CDD): Form A1 + Form B + Form C + Form D',
       CEA_PMLPFTF_REGULATIONS,
       'Form A1: Customer particulars (Individual)',
+      'NRIC S1234567D',
       'Software Engineer',
       '1. I acknowledge that all the information I have provided in this form is true, accurate and complete to the best of my knowledge.',
       'customer due diligence (CDD) measures under the',
@@ -196,7 +197,7 @@ describe('CddRecordDocument (CEA PMLPFTF 30 June 2025 Compliance Pack)', () => {
         ...baseModel().client,
         kind: 'ENTITY',
         legalName: 'Apex Holdings Pte Ltd',
-        id: 'UEN/Reg No. *****345K',
+        id: 'UEN/Reg No. 202012345K',
         entityDetails: {
           entityName: 'Apex Holdings Pte Ltd',
           registrationNumberMasked: '*****345K',
@@ -209,7 +210,14 @@ describe('CddRecordDocument (CEA PMLPFTF 30 June 2025 Compliance Pack)', () => {
           representativeName: 'Lim Boon Huat (Authorised Rep)',
           seniorManagementAreBeneficialOwners: false,
           seniorManagement: [
-            { designation: 'Director', fullName: 'Lim Boon Huat', nationality: 'Singapore' },
+            {
+              designation: 'Director',
+              fullName: 'Lim Boon Huat',
+              idType: 'NRIC',
+              idNumberMasked: '*****223C',
+              idNumberDisplay: 'S8011223C',
+              nationality: 'Singapore',
+            },
           ],
         },
       },
@@ -217,7 +225,7 @@ describe('CddRecordDocument (CEA PMLPFTF 30 June 2025 Compliance Pack)', () => {
         {
           id: 'bo-1',
           legalName: 'Lim Mei Ling',
-          idLabel: 'NRIC *****678Z',
+          idLabel: 'NRIC S8234678Z',
           nationality: 'Singapore',
           dateOfBirth: '10 March 1982',
           ownershipPercent: '100%',
@@ -250,9 +258,11 @@ describe('CddRecordDocument (CEA PMLPFTF 30 June 2025 Compliance Pack)', () => {
       'Section 4: Unrepresented Counterparty’s Acknowledgement and Declaration',
       'Lim Boon Huat (Authorised Rep)',
       'Apex Holdings Pte Ltd',
+      'UEN/Reg No. 202012345K',
       'Lim Boon Huat',
+      'NRIC S8011223C',
       'Lim Mei Ling',
-      'NRIC *****678Z',
+      'NRIC S8234678Z',
       'unrepresented counterparty due diligence (UCPDD) measures under the',
       'Form U5: Risk determination and screening checklist',
       'Section 1: Check Against Lists on Terrorist Designation and Designated Individuals and Entities',
@@ -321,6 +331,7 @@ describe('CddRecordDocument (CEA PMLPFTF 30 June 2025 Compliance Pack)', () => {
           authorised: true,
           entityName: 'Parent Trust Ltd',
           registrationNumberMasked: '*****888Z',
+          registrationNumberDisplay: '201899888Z',
           nationality: 'Singapore',
           notes: 'Board resolution sighted.',
         },
@@ -416,6 +427,7 @@ describe('CddRecordDocument (CEA PMLPFTF 30 June 2025 Compliance Pack)', () => {
     expect(text).not.toContain('Acknowledged electronically via signed-in account')
     expect(text).toContain('I, Assessor Lim (RES Name), R099999Z (Registration No.)')
     expect(text).toContain('Parent Trust Ltd')
+    expect(text).toContain('201899888Z')
     expect(text).toContain('STR Considered')
     expect(text).toContain('STR Filed (SONAR)')
     expect(text).toContain('Reviewed supporting bank statements in full.')
@@ -423,6 +435,8 @@ describe('CddRecordDocument (CEA PMLPFTF 30 June 2025 Compliance Pack)', () => {
     expect(text).toContain('Screening not completed for this subject.')
     expect(text).toContain('Candidate Person 20')
     expect(text).toContain('Regulation 14, Estate Agents (PMLPFTF) Regulations 2021')
+    expect(text).toContain('printed in full for CEA compliance submission')
+    expect(text).not.toContain('never printed')
     expect(text).toContain('Unverified')
   })
 })

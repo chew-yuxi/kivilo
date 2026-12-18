@@ -29,6 +29,7 @@ export type OnBehalfOfDetails = {
   authorised?: boolean
   name?: string | null
   idType?: CddIdType | null
+  idNumber?: string | null
   idNumberLast4?: string | null
   nationality?: string | null
   dateOfBirth?: string | null

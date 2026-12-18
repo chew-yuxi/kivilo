@@ -15,7 +15,7 @@ import {
   RED_FLAG_INDICATORS,
   screeningChecklistQuestions,
 } from './cea-forms'
-import { maskIdNumber } from './crypto'
+import { decryptIdNumber, maskIdNumber } from './crypto'
 import { CddStateError } from './errors'
 import { signatureDataUrlProblem } from './particulars-rules'
 import { completedRecord } from './review'
@@ -29,8 +29,9 @@ import {
 /// The official CEA PMLPFTF 30 June 2025 compliance pack PDF for a completed due-diligence
 /// case: what an agent shows CEA or their agency's compliance officer. Everything it prints
 /// comes from the locked rows, and it recomputes the case's SHA-256 fingerprint from them,
-/// so the file proves whether the record it describes is unchanged. ID numbers are always
-/// masked and never printed in full.
+/// so the file proves whether the record it describes is unchanged. Full identity numbers
+/// are decrypted strictly on the server for this official CEA submission pack, while API
+/// responses and UI views remain masked.
 
 Font.registerHyphenationCallback((word) => [word])
 
@@ -90,7 +91,9 @@ type StoredEntityDetails = {
     designation: string
     fullName: string
     idType?: string | null
+    idNumberEncrypted?: string | null
     idNumberMasked?: string | null
+    idNumberDisplay?: string | null
     nationality: string
   }>
   beneficialOwnerExtras?: Array<{
@@ -104,11 +107,15 @@ type StoredOnBehalfOfDetails = {
   authorised?: boolean
   name?: string | null
   idType?: string | null
+  idNumberEncrypted?: string | null
   idNumberLast4?: string | null
+  idNumberDisplay?: string | null
   dateOfBirth?: string | null
   entityName?: string | null
+  registrationNumberEncrypted?: string | null
   registrationNumberLast4?: string | null
   registrationNumberMasked?: string | null
+  registrationNumberDisplay?: string | null
   nationality?: string | null
   address?: string | null
   occupation?: string | null
@@ -145,14 +152,24 @@ function safeSignatureDataUrl(url: string | null | undefined): string | null {
   return signatureDataUrlProblem(trimmed) === null ? trimmed : null
 }
 
-function formatIdLabel(idType: string, last4: string) {
+function formatIdLabel(idType: string, idNumber: string) {
   const prefix =
     idType === 'PASSPORT'
       ? 'Passport'
       : idType === 'COMPANY_REGISTRATION'
         ? 'UEN/Reg No.'
         : idType
-  return `${prefix} ${maskIdNumber(last4)}`
+  return `${prefix} ${idNumber}`
+}
+
+function resolveFullIdNumber(
+  encrypted: string | null | undefined,
+  last4: string | null | undefined,
+  maskedFallback?: string | null,
+): string | null {
+  if (encrypted) return decryptIdNumber(encrypted)
+  if (maskedFallback) return maskedFallback
+  return last4 ? maskIdNumber(last4) : null
 }
 
 function formatSources(listVersions: unknown) {
@@ -270,8 +287,34 @@ export async function cddRecordModel(caseId: string, agentId: string) {
     ? { ...rawEnhanced, approval: authoritativeApproval }
     : null
   const ongoingReview = (risk.ongoingReview as StoredOngoingReview | null) ?? null
-  const entityDetails = (p.entityDetails as StoredEntityDetails | null) ?? null
-  const onBehalfOf = (p.onBehalfOfDetails as StoredOnBehalfOfDetails | null) ?? null
+  const rawEntityDetails = (p.entityDetails as StoredEntityDetails | null) ?? null
+  const entityDetails: StoredEntityDetails | null = rawEntityDetails
+    ? {
+        ...rawEntityDetails,
+        seniorManagement: rawEntityDetails.seniorManagement?.map((sm) => {
+          const { idNumberEncrypted, ...restSm } = sm
+          return {
+            ...restSm,
+            idNumberDisplay: resolveFullIdNumber(idNumberEncrypted, null, sm.idNumberMasked),
+          }
+        }),
+      }
+    : null
+  const rawOnBehalfOf = (p.onBehalfOfDetails as StoredOnBehalfOfDetails | null) ?? null
+  const onBehalfOf: StoredOnBehalfOfDetails | null = rawOnBehalfOf
+    ? (() => {
+        const { idNumberEncrypted, registrationNumberEncrypted, ...restObo } = rawOnBehalfOf
+        return {
+          ...restObo,
+          idNumberDisplay: resolveFullIdNumber(idNumberEncrypted, rawOnBehalfOf.idNumberLast4),
+          registrationNumberDisplay: resolveFullIdNumber(
+            registrationNumberEncrypted,
+            rawOnBehalfOf.registrationNumberLast4,
+            rawOnBehalfOf.registrationNumberMasked,
+          ),
+        }
+      })()
+    : null
   const prop = found.tenancy?.property ?? found.property
   const livePropertyAddress = prop
     ? [[prop.unit, prop.line1].filter(Boolean).join(' '), `Singapore ${prop.postalCode}`].join(', ')
@@ -375,7 +418,7 @@ export async function cddRecordModel(caseId: string, agentId: string) {
     return {
       id: bo.id,
       legalName: bo.legalName,
-      idLabel: formatIdLabel(bo.idType, bo.idNumberLast4),
+      idLabel: formatIdLabel(bo.idType, decryptIdNumber(bo.idNumberEncrypted)),
       nationality: bo.nationality,
       dateOfBirth: bo.dateOfBirth ? day.format(bo.dateOfBirth) : 'Not given',
       ownershipPercent: bo.ownershipPercent !== null ? `${Number(bo.ownershipPercent)}%` : null,
@@ -454,7 +497,7 @@ export async function cddRecordModel(caseId: string, agentId: string) {
     client: {
       kind: p.kind,
       legalName: p.legalName,
-      id: formatIdLabel(p.idType, p.idNumberLast4),
+      id: formatIdLabel(p.idType, decryptIdNumber(p.idNumberEncrypted)),
       nationality: p.nationality,
       dateOfBirth: p.dateOfBirth ? day.format(p.dateOfBirth) : 'Not given',
       address: p.address,
@@ -548,11 +591,15 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 function OnBehalfOfRows({ details }: { details: StoredOnBehalfOfDetails }) {
-  const maskedReg =
+  const resolvedReg =
+    details.registrationNumberDisplay ||
     details.registrationNumberMasked ||
     (details.registrationNumberLast4 ? maskIdNumber(details.registrationNumberLast4) : null)
-  const maskedId = details.idNumberLast4
-    ? formatIdLabel(details.idType ?? 'ID', details.idNumberLast4)
+  const resolvedIdValue =
+    details.idNumberDisplay ||
+    (details.idNumberLast4 ? maskIdNumber(details.idNumberLast4) : null)
+  const resolvedId = resolvedIdValue
+    ? formatIdLabel(details.idType ?? 'ID', resolvedIdValue)
     : null
   return (
     <>
@@ -562,8 +609,8 @@ function OnBehalfOfRows({ details }: { details: StoredOnBehalfOfDetails }) {
       />
       {details.entityName && <Row label="Principal entity name" value={details.entityName} />}
       {details.name && <Row label="Principal full name" value={details.name} />}
-      {maskedReg && <Row label="Principal UEN / Reg. No." value={maskedReg} />}
-      {maskedId && <Row label="Principal identity document" value={maskedId} />}
+      {resolvedReg && <Row label="Principal UEN / Reg. No." value={resolvedReg} />}
+      {resolvedId && <Row label="Principal identity document" value={resolvedId} />}
       {details.nationality && <Row label="Principal nationality" value={details.nationality} />}
       {details.dateOfBirth && <Row label="Principal date of birth" value={details.dateOfBirth} />}
       {details.occupation && <Row label="Principal occupation" value={details.occupation} />}
@@ -684,7 +731,10 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
                   <View key={idx} style={s.card} wrap={false}>
                     <Text style={s.bold}>Person {idx + 1}: {sm.fullName} ({sm.designation})</Text>
                     <Text style={s.small}>
-                      Nationality: {sm.nationality}{sm.idNumberMasked ? `, ID: ${sm.idType ?? 'ID'} ${sm.idNumberMasked}` : ''}
+                      Nationality: {sm.nationality}
+                      {(sm.idNumberDisplay ?? sm.idNumberMasked)
+                        ? `, ID: ${sm.idType ?? 'ID'} ${sm.idNumberDisplay ?? sm.idNumberMasked}`
+                        : ''}
                     </Text>
                   </View>
                 ))
@@ -1139,7 +1189,8 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
           </Text>
           <Text style={[s.small, { marginTop: 8 }]}>
             Keep this record for at least five years after the completion of the estate agency work (Regulation 14,
-            Estate Agents (PMLPFTF) Regulations 2021). Full identity numbers are held encrypted and are never printed.
+            Estate Agents (PMLPFTF) Regulations 2021). Identity numbers are stored encrypted at rest and printed in
+            full for CEA compliance submission; store and transmit this record securely under the PDPA.
           </Text>
         </View>
 

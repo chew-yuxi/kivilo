@@ -621,19 +621,31 @@ function isEntityParticulars(input: Particulars): input is EntityParticularsSubm
 
 function sanitizeOnBehalfOfDetails(details: OnBehalfOfDetails | null | undefined): Prisma.InputJsonValue | undefined {
   if (!details) return undefined
-  const regSource = details.registrationNumber?.trim() || details.registrationNumberLast4?.trim() || null
-  const registrationNumberLast4 = regSource ? normalizeIdNumber(regSource).slice(-4) : null
+  const regRaw = details.registrationNumber?.trim() || null
+  const regNormalized = regRaw ? normalizeIdNumber(regRaw) : ''
+  const regSealed = regNormalized.length >= 4 ? encryptIdNumber(regRaw!) : null
+  const regSource = regRaw || details.registrationNumberLast4?.trim() || null
+  const registrationNumberLast4 = regSealed?.last4 ?? (regSource ? normalizeIdNumber(regSource).slice(-4) : null)
   const registrationNumberMasked = registrationNumberLast4 ? maskIdNumber(registrationNumberLast4) : null
+
+  const idRaw = details.idNumber?.trim() || null
+  const idNormalized = idRaw ? normalizeIdNumber(idRaw) : ''
+  const idSealed = idNormalized.length >= 4 ? encryptIdNumber(idRaw!) : null
+  const idNumberLast4 =
+    idSealed?.last4 ?? (details.idNumberLast4 ? normalizeIdNumber(details.idNumberLast4).slice(-4) : null)
+
   return {
     authorised: Boolean(details.authorised),
     name: details.name?.trim() || null,
     idType: details.idType ?? null,
-    idNumberLast4: details.idNumberLast4 ? normalizeIdNumber(details.idNumberLast4).slice(-4) : null,
+    ...(idSealed ? { idNumberEncrypted: idSealed.encrypted } : {}),
+    idNumberLast4,
     nationality: details.nationality?.trim() || null,
     dateOfBirth: details.dateOfBirth?.trim() || null,
     address: details.address?.trim() || null,
     occupation: details.occupation?.trim() || null,
     entityName: details.entityName?.trim() || null,
+    ...(regSealed ? { registrationNumberEncrypted: regSealed.encrypted } : {}),
     registrationNumberLast4,
     registrationNumberMasked,
     notes: details.notes?.trim() || null,
@@ -661,21 +673,50 @@ function sanitizeEntityDetails(
     representativeName: entity.representativeName?.trim() || null,
     seniorManagementAreBeneficialOwners: Boolean(entity.seniorManagementAreBeneficialOwners),
     seniorManagement: entity.seniorManagement.map((sm) => {
-      const last4 = sm.idNumber?.trim()
-        ? normalizeIdNumber(sm.idNumber).slice(-4)
-        : sm.idNumberLast4?.trim()
-          ? normalizeIdNumber(sm.idNumberLast4).slice(-4)
-          : null
+      const idRaw = sm.idNumber?.trim() || null
+      const idNormalized = idRaw ? normalizeIdNumber(idRaw) : ''
+      const idSealed = idNormalized.length >= 4 ? encryptIdNumber(idRaw!) : null
+      const last4 =
+        idSealed?.last4 ??
+        (idRaw
+          ? idNormalized.slice(-4)
+          : sm.idNumberLast4?.trim()
+            ? normalizeIdNumber(sm.idNumberLast4).slice(-4)
+            : null)
       return {
         designation: sm.designation.trim(),
         fullName: sm.fullName.trim(),
         idType: sm.idType ?? null,
+        ...(idSealed ? { idNumberEncrypted: idSealed.encrypted } : {}),
         idNumberMasked: last4 ? maskIdNumber(last4) : null,
         nationality: sm.nationality,
       }
     }),
     beneficialOwnerExtras: boExtras,
   }
+}
+
+/// Strips server-only encrypted ID ciphertexts before returning JSON in API responses.
+function publicOnBehalfOfDetails(raw: Prisma.JsonValue | null): Prisma.JsonValue | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw
+  const copy = { ...(raw as Record<string, unknown>) }
+  delete copy.idNumberEncrypted
+  delete copy.registrationNumberEncrypted
+  return copy as Prisma.JsonValue
+}
+
+function publicEntityDetails(raw: Prisma.JsonValue | null): Prisma.JsonValue | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw
+  const copy = { ...(raw as Record<string, unknown>) }
+  if (Array.isArray(copy.seniorManagement)) {
+    copy.seniorManagement = copy.seniorManagement.map((item) => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return item
+      const smCopy = { ...(item as Record<string, unknown>) }
+      delete smCopy.idNumberEncrypted
+      return smCopy
+    })
+  }
+  return copy as Prisma.JsonValue
 }
 
 type PreparedBeneficialOwner = {
@@ -1513,8 +1554,8 @@ export async function caseForAgent(caseId: string, agentId: string) {
       address: particulars.address,
       occupation: particulars.occupation,
       actingCapacity: particulars.actingCapacity,
-      onBehalfOfDetails: particulars.onBehalfOfDetails,
-      entityDetails: particulars.entityDetails,
+      onBehalfOfDetails: publicOnBehalfOfDetails(particulars.onBehalfOfDetails),
+      entityDetails: publicEntityDetails(particulars.entityDetails),
       hasClientSignature: Boolean(particulars.clientSignatureDataUrl),
       pepDeclared: particulars.pepDeclared,
       pepDetails: particulars.pepDetails,

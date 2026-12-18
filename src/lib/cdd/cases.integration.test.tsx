@@ -323,7 +323,7 @@ describe('reviewing a case', () => {
     expect((await caseForAgent(started.id, agent.id)).screeningRuns).toHaveLength(1)
   })
 
-  it('prints a completed case as a receipt that verifies its own fingerprint, with the ID masked', async () => {
+  it('prints a completed case as an official CEA submission receipt that verifies its own fingerprint with full ID while API stays masked', async () => {
     const agent = await person('Agent Receipt')
     const started = await startDeal(agent.id, { clientName: 'Walk-in Ten', clientRole: 'TENANT' })
     await expect(cddRecordModel(started.id, agent.id)).rejects.toThrow('Only a completed due diligence has a record to download')
@@ -332,15 +332,20 @@ describe('reviewing a case', () => {
     await assessRisk(started.id, agent.id, clear)
     const { contentHash } = await completeCase(started.id, agent.id)
 
+    // API view keeps the NRIC masked; official CEA compliance PDF prints the full NRIC.
+    const apiView = await caseForAgent(started.id, agent.id)
+    expect(apiView.particulars?.idNumber).toBe('*****567D')
+    expect(JSON.stringify(apiView)).not.toContain('S1234567D')
+
     const model = await cddRecordModel(started.id, agent.id)
     expect(model).toMatchObject({ contentHash, verified: true, clientRole: 'Tenant' })
     const text = (await pdfPageTexts(await renderToBuffer(<CddRecordDocument model={model} />))).join(' ')
     for (const expected of [
-      'Customer due diligence record', model.reference, 'Tan Wei Ming', 'NRIC *****567D', 'Original document seen by',
+      'Customer due diligence record', model.reference, 'Tan Wei Ming', 'NRIC S1234567D', 'Original document seen by',
       'UN Security Council Consolidated List', 'Politically exposed persons, Dilisense', 'No possible match on any source',
       'Standard risk', 'Completed and locked', contentHash, 'it matches, so nothing has changed since completion',
     ]) expect(text, expected).toContain(expected)
-    expect(text).not.toContain('S1234567D')
+    expect(text).not.toContain('*****567D')
 
     // A row changed after completion is caught by the receipt itself.
     await db.cddParticulars.update({ where: { caseId: started.id }, data: { address: '2 Orchard Road' } })
@@ -472,12 +477,19 @@ describe('reviewing a case', () => {
       },
     })
 
-    // Registration number on onBehalfOfDetails must never be stored in plaintext.
+    // Registration number on onBehalfOfDetails must never be stored in plaintext, is encrypted at rest, and is stripped from API JSON.
     const storedPart = await db.cddParticulars.findUniqueOrThrow({ where: { caseId: started.id } })
     const storedObo = storedPart.onBehalfOfDetails as Record<string, unknown>
     expect(storedObo.registrationNumber).toBeUndefined()
+    expect(typeof storedObo.registrationNumberEncrypted).toBe('string')
+    expect(String(storedObo.registrationNumberEncrypted)).not.toContain('201912345K')
     expect(storedObo.registrationNumberLast4).toBe('345K')
     expect(storedObo.registrationNumberMasked).toBe('*****345K')
+    const apiView = await caseForAgent(started.id, agent.id)
+    const apiObo = apiView.particulars?.onBehalfOfDetails as Record<string, unknown>
+    expect(apiObo.registrationNumberEncrypted).toBeUndefined()
+    expect(apiObo.registrationNumberMasked).toBe('*****345K')
+    expect(JSON.stringify(apiView)).not.toContain('201912345K')
 
     // Client-supplied enhancedDetails.approval must be stripped defensively even if cast past Zod.
     const forgedEnhanced = {
@@ -732,8 +744,16 @@ describe('reviewing a case', () => {
         entityType: 'COMPANY',
         representativeAuthorised: true,
         representativeName: 'Lim First',
-        seniorManagementAreBeneficialOwners: true,
-        seniorManagement: [],
+        seniorManagementAreBeneficialOwners: false,
+        seniorManagement: [
+          {
+            designation: 'Managing Director',
+            fullName: 'Lim First',
+            idType: 'NRIC',
+            idNumber: 'S8011223C',
+            nationality: 'Singapore',
+          },
+        ],
       },
       beneficialOwners: [
         {
@@ -761,6 +781,13 @@ describe('reviewing a case', () => {
       ],
     })
     const view = await caseForAgent(teamCase.id, agent.id)
+    // API JSON must remain strictly masked and strip server-only ciphertexts.
+    const viewJson = JSON.stringify(view)
+    expect(viewJson).not.toContain('202012345K')
+    expect(viewJson).not.toContain('S1234567D')
+    expect(viewJson).not.toContain('T0712345G')
+    expect(viewJson).not.toContain('S8011223C')
+    expect(viewJson).not.toContain('idNumberEncrypted')
     expect(view.beneficialOwners.map((bo) => [bo.ordinal, bo.legalName, bo.address, bo.occupation])).toEqual([
       [0, 'Lim First', '10 First Road, Singapore 111111', 'Director'],
       [1, 'Tan Second', '20 Second Road, Singapore 222222', 'Senior Advisor'],
@@ -793,6 +820,11 @@ describe('reviewing a case', () => {
     expect(model.ceaRegistration).toBe('R011111A')
     expect(model.risk.declaringRes.name).toBe(owner.name)
     expect(model.risk.declaringRes.ceaRegistration).toBe('R022222B')
+    // Official CEA compliance PDF model prints full UEN, BO NRICs, and Senior Management NRIC.
+    expect(model.client.id).toBe('UEN/Reg No. 202012345K')
+    expect(model.beneficialOwners.map((bo) => bo.idLabel)).toEqual(['NRIC S1234567D', 'NRIC T0712345G'])
+    expect(model.client.entityDetails?.seniorManagement?.[0]?.idNumberDisplay).toBe('S8011223C')
+    expect(model.client.entityDetails?.seniorManagement?.[0]?.idNumberEncrypted).toBeUndefined()
 
     await db.agentBranding.deleteMany({ where: { stakeholderId: { in: [agent.id, owner.id] } } })
   })
@@ -887,8 +919,16 @@ describe('reviewing a case', () => {
         entityType: 'PRIVATE_COMPANY',
         representativeAuthorised: true,
         representativeName: 'Tan Twin',
-        seniorManagementAreBeneficialOwners: true,
-        seniorManagement: [],
+        seniorManagementAreBeneficialOwners: false,
+        seniorManagement: [
+          {
+            designation: 'Managing Director',
+            fullName: 'Lim First',
+            idType: 'NRIC',
+            idNumber: 'S8011223C',
+            nationality: 'Singapore',
+          },
+        ],
       },
       beneficialOwners: [
         {
