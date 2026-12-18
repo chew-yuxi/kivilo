@@ -10,7 +10,11 @@ import {
   validateAndPrepareAgreement,
   type AgreementDraftInput,
 } from './agency-agreements'
-import { needsPinkOverflowSheet, renderAgreementPdfBuffer } from './agency-agreement-pdf'
+import {
+  decryptAgreementIdsForPdf,
+  needsPinkOverflowSheet,
+  renderAgreementPdfBuffer,
+} from './agency-agreement-pdf'
 import { sanitizeIpAddress, stripLeadingPer, stripTrailingRent } from './statutory-text'
 import type { CeaAgencyAgreement } from '@/generated/prisma'
 
@@ -539,7 +543,16 @@ describe('Pack 1: CEA Statutory PDF rendering & text verification', () => {
     }
 
     const serialized = serializeAgencyAgreement(row)
-    const buffer = await renderAgreementPdfBuffer(serialized)
+    // API serialization stays strictly masked
+    expect(serialized.payload.clients[0].idNumberMasked).toBe('*****345D')
+    expect(JSON.stringify(serialized)).not.toContain('S8812345D')
+    expect(JSON.stringify(serialized)).not.toContain('S9011223E')
+
+    // Official CEA Form PDF prints full NRIC/FIN/Passport/UEN per CEA regulations
+    const buffer = await renderAgreementPdfBuffer(
+      serialized,
+      decryptAgreementIdsForPdf(prepared.payload),
+    )
 
     // Verify valid %PDF- header bytes
     expect(buffer.subarray(0, 5).toString('ascii')).toBe('%PDF-')
@@ -560,8 +573,14 @@ describe('Pack 1: CEA Statutory PDF rendering & text verification', () => {
     expect(fullText).toContain('ADDITIONAL TERMS (ATTACHMENT TO PRESCRIBED FORM 7)')
     expect(fullText).toContain('Stamp duty shall be borne by the Tenant')
     expect(fullText).toContain('SHA-256 abcdef0123456789')
-    expect(fullText).toContain('*****345D')
-    expect(fullText).not.toContain('S8812345D')
+    expect(fullText).toContain('S8812345D')
+    expect(fullText).toContain('S9011223E')
+    expect(fullText).not.toContain('*****345D')
+
+    // Fallback without decryptedIds remains masked
+    const maskedFallbackText = (await pdfPageTexts(await renderAgreementPdfBuffer(serialized))).join('\n')
+    expect(maskedFallbackText).toContain('*****345D')
+    expect(maskedFallbackText).not.toContain('S8812345D')
   }, 20_000)
 
   it('renders a valid Form 4 PDF without Pink Sheet when Additional Terms fit in 5 lines', async () => {
@@ -740,6 +759,76 @@ describe('Pack 1: CEA Statutory PDF rendering & text verification', () => {
     expect(fullText).not.toContain('Not provided')
     expect(fullText).not.toContain('Not required / On file')
     expect(fullText).toContain('No.(1): R012345Z')
+  }, 20_000)
+
+  it('prints full client, interpreter, and salesperson NRICs on PDF when decryptedIds are provided while keeping API serialization masked', async () => {
+    const prepared = validateAndPrepareAgreement(
+      baseForm3Input({
+        clients: [
+          {
+            slot: 1,
+            name: 'Mdm Tan Ah Lian',
+            idNumber: 'S5512345B',
+            address: '10 Marina Blvd #10-01, Singapore 018983',
+            email: 'tan@example.com',
+            hasInterpreter: true,
+            interpreterName: 'Tan Wei Ming',
+            interpreterIdNumber: 'S8812345D',
+          },
+        ],
+        salesperson: {
+          capacity: 'SALESPERSON',
+          name: 'Lim Mei Ling',
+          idNumber: 'S9011223E',
+          address: '1 Raffles Place #12-01, Singapore 048616',
+          registrationNo: 'R012345Z',
+          telephone: '+65 9123 4567',
+        },
+      }),
+    )
+
+    const row: CeaAgencyAgreement = {
+      id: 'cea_pdf_interp',
+      tenancyId: 'ten_1',
+      propertyId: 'prop_1',
+      agentId: 'agent_1',
+      agencyId: null,
+      formCode: 'FORM_3',
+      status: 'COMPLETED',
+      isRenewalAgreement: false,
+      renewalOrdinal: null,
+      agreementDate: prepared.agreementDate,
+      commencementDate: null,
+      expiryDate: null,
+      payload: prepared.payload as unknown as CeaAgencyAgreement['payload'],
+      salespersonSignature: null,
+      clientSignatures: [],
+      signingRound: 1,
+      contentHash: '1234567890abcdef1234567890abcdef',
+      pdfPath: null,
+      sentAt: new Date('2026-03-15T00:00:00Z'),
+      completedAt: new Date('2026-03-15T01:00:00Z'),
+      createdAt: new Date('2026-03-15T00:00:00Z'),
+      updatedAt: new Date('2026-03-15T01:00:00Z'),
+    }
+
+    const serialized = serializeAgencyAgreement(row)
+    const json = JSON.stringify(serialized)
+    expect(json).not.toContain('S5512345B')
+    expect(json).not.toContain('S8812345D')
+    expect(json).not.toContain('S9011223E')
+
+    const buffer = await renderAgreementPdfBuffer(
+      serialized,
+      decryptAgreementIdsForPdf(prepared.payload),
+    )
+    const fullText = (await pdfPageTexts(buffer)).join('\n')
+    expect(fullText).toContain('S5512345B')
+    expect(fullText).toContain('S8812345D')
+    expect(fullText).toContain('S9011223E')
+    expect(fullText).not.toContain('*****345B')
+    expect(fullText).not.toContain('*****345D')
+    expect(fullText).not.toContain('*****223E')
   }, 20_000)
 
   it('rejects malformed comma grouping in cleanPositiveMoneyAmount while accepting valid amounts', async () => {

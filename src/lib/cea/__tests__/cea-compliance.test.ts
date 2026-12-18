@@ -348,6 +348,9 @@ describe('Round 2 Pack 1 & 2 Hardening: PDF immutability, rendering, TOCTOU, cac
 
     const draftResult = await generateAndStoreAgreementPdf(draftAgr.id, 'agent_1')
     expect(draftResult.storagePath).toMatch(/^cea\/agreements\/agr_test__9999\/[0-9a-f]{16}\.pdf$/)
+    const draftPdfText = (await pdfPageTexts(Buffer.from(draftResult.pdfBytes))).join('\n')
+    expect(draftPdfText).toContain('S8812345D')
+    expect(draftPdfText).toContain('S9011223E')
     expect(mockState.db.ceaAgencyAgreement.updateMany).not.toHaveBeenCalled()
     expect(mockState.db.storagePurge.upsert).toHaveBeenCalledWith(
       expect.objectContaining({

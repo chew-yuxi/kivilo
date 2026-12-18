@@ -7,7 +7,9 @@ import { db } from '@/lib/db'
 import { createDownloadUrl, downloadCapture, uploadBytes } from '@/lib/storage'
 import {
   ceaAgreementScope,
+  decryptAgreementIdNumber,
   serializeAgencyAgreement,
+  type CeaAgreementPayload,
   type SerializedCeaAgreement,
 } from './agency-agreements'
 import {
@@ -411,7 +413,39 @@ function PageChrome({
   )
 }
 
-export function CeaAgencyAgreementDocument({ agreement }: { agreement: SerializedCeaAgreement }) {
+export type DecryptedAgreementIds = {
+  clients: Partial<Record<1 | 2 | 3 | 4, string>>
+  interpreters: Partial<Record<1 | 2 | 3 | 4, string>>
+  salesperson: string | null
+}
+
+/// Server-only decryption for rendering statutory CEA Prescribed Estate Agency Agreement
+/// Forms 3, 4, 7, and 8 PDFs with full NRIC/FIN/Passport/UEN as required by CEA regulations
+/// and permitted by PDPC Advisory Guidelines for formal property transaction contracts.
+export function decryptAgreementIdsForPdf(payload: CeaAgreementPayload): DecryptedAgreementIds {
+  const clients: Partial<Record<1 | 2 | 3 | 4, string>> = {}
+  const interpreters: Partial<Record<1 | 2 | 3 | 4, string>> = {}
+  for (const client of payload.clients) {
+    if (client.idNumberEncrypted) {
+      clients[client.slot] = decryptAgreementIdNumber(client.idNumberEncrypted)
+    }
+    if (client.hasInterpreter && client.interpreterIdNumberEncrypted) {
+      interpreters[client.slot] = decryptAgreementIdNumber(client.interpreterIdNumberEncrypted)
+    }
+  }
+  const salesperson = payload.salesperson.idNumberEncrypted
+    ? decryptAgreementIdNumber(payload.salesperson.idNumberEncrypted)
+    : null
+  return { clients, interpreters, salesperson }
+}
+
+export function CeaAgencyAgreementDocument({
+  agreement,
+  decryptedIds,
+}: {
+  agreement: SerializedCeaAgreement
+  decryptedIds?: DecryptedAgreementIds
+}) {
   const form = CEA_FORMS[agreement.formCode]
   const p = agreement.payload
   const clientInitials = clientInitialsSummary(agreement)
@@ -500,7 +534,9 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
                 </Text>
                 <Text style={{ width: 175 }}>
                   NRIC No.{idNote}:{' '}
-                  <Text style={s.fieldValue}>{client ? client.idNumberMasked : '______________'}</Text>
+                  <Text style={s.fieldValue}>
+                    {client ? (decryptedIds?.clients[slot] ?? client.idNumberMasked) : '______________'}
+                  </Text>
                 </Text>
               </View>
               <Text>
@@ -948,7 +984,9 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
                     <Text>Signed by interpreter:</Text>
                     <Text>
                       Interpreter’s NRIC No.{idNote}:{' '}
-                      <Text style={s.fieldValue}>{client.interpreterIdNumberMasked ?? ''}</Text>
+                      <Text style={s.fieldValue}>
+                        {decryptedIds?.interpreters[slot] ?? client.interpreterIdNumberMasked ?? ''}
+                      </Text>
                     </Text>
                     <Text>
                       Date:{' '}
@@ -1009,7 +1047,9 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
           </Text>
           <Text>
             NRIC No.{idNote}:{' '}
-            <Text style={s.fieldValue}>{p.salesperson.idNumberMasked ?? '______________'}</Text>
+            <Text style={s.fieldValue}>
+              {decryptedIds?.salesperson ?? p.salesperson.idNumberMasked ?? '______________'}
+            </Text>
           </Text>
           <Text>
             Address: <Text style={s.fieldValue}>{p.salesperson.address}</Text>
@@ -1130,8 +1170,13 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
   )
 }
 
-export async function renderAgreementPdfBuffer(agreement: SerializedCeaAgreement): Promise<Buffer> {
-  return renderToBuffer(<CeaAgencyAgreementDocument agreement={agreement} />)
+export async function renderAgreementPdfBuffer(
+  agreement: SerializedCeaAgreement,
+  decryptedIds?: DecryptedAgreementIds,
+): Promise<Buffer> {
+  return renderToBuffer(
+    <CeaAgencyAgreementDocument agreement={agreement} decryptedIds={decryptedIds} />,
+  )
 }
 
 export async function generateAndStoreAgreementPdf(
@@ -1160,7 +1205,11 @@ export async function generateAndStoreAgreementPdf(
     return { storagePath: row.pdfPath, pdfBytes, filename, agreement: row }
   }
 
-  const pdfBuffer = await renderToBuffer(<CeaAgencyAgreementDocument agreement={serialized} />)
+  const rawPayload = row.payload as unknown as CeaAgreementPayload
+  const decryptedIds = decryptAgreementIdsForPdf(rawPayload)
+  const pdfBuffer = await renderToBuffer(
+    <CeaAgencyAgreementDocument agreement={serialized} decryptedIds={decryptedIds} />,
+  )
   const hash = createHash('sha256').update(pdfBuffer).digest('hex').slice(0, 16)
   const storagePath = `cea/agreements/${row.id}/${hash}.pdf`
   await uploadBytes(storagePath, pdfBuffer, 'application/pdf')

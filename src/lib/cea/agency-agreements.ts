@@ -26,7 +26,8 @@ import {
 /// Pack 1: CEA Prescribed Estate Agency Agreements (Forms 3, 4, 7, 8).
 /// All authorization happens in the data layer with uniform "Agreement not found"
 /// refusals so IDs cannot be enumerated. Every client, interpreter, and salesperson ID
-/// number is encrypted at rest with AES-256-GCM and only ever returned masked.
+/// number is encrypted at rest with AES-256-GCM, returned masked in API responses,
+/// and decrypted strictly on the server when rendering the official CEA Form PDF.
 
 const AGREEMENT_NOT_FOUND = 'Agreement not found'
 const TENANCY_NOT_FOUND = 'Tenancy not found'
