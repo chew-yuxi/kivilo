@@ -68,6 +68,52 @@ class CddCaseSummary {
   );
 }
 
+class CddBeneficialOwner {
+  const CddBeneficialOwner({
+    required this.id,
+    required this.legalName,
+    required this.idType,
+    required this.idNumber,
+    required this.nationality,
+    this.dateOfBirth,
+    this.ownershipPercent,
+    this.pepDeclared = false,
+  });
+
+  final String id;
+  final String legalName;
+  final String idType;
+
+  /// Always masked by the server: only the last four characters are ever sent.
+  final String idNumber;
+  final String nationality;
+  final String? dateOfBirth;
+  final double? ownershipPercent;
+  final bool pepDeclared;
+
+  factory CddBeneficialOwner.fromJson(Map<String, dynamic> json) =>
+      CddBeneficialOwner(
+        id: json['id'] as String,
+        legalName: json['legalName'] as String,
+        idType: json['idType'] as String,
+        idNumber: json['idNumber'] as String,
+        nationality: json['nationality'] as String,
+        dateOfBirth: json['dateOfBirth'] as String?,
+        ownershipPercent: (json['ownershipPercent'] as num?)?.toDouble(),
+        pepDeclared: json['pepDeclared'] as bool? ?? false,
+      );
+}
+
+/// The primary client or beneficial owner a screening run or match belongs to.
+typedef CddScreeningSubject = ({
+  String label,
+  String name,
+  String? dateOfBirth,
+  String? nationality,
+  String? idLabel,
+  bool isBeneficialOwner,
+});
+
 class CddParticulars {
   const CddParticulars({
     required this.legalName,
@@ -80,12 +126,16 @@ class CddParticulars {
     required this.pepDetails,
     required this.submittedInPerson,
     required this.idSighted,
+    this.kind = 'INDIVIDUAL',
+    this.entityDetails,
     this.submittedAt,
     this.idSightedAt,
     this.occupation,
     this.actingCapacity = 'SELF',
   });
 
+  final String kind;
+  final Map<String, dynamic>? entityDetails;
   final String legalName;
   final String idType;
 
@@ -103,7 +153,11 @@ class CddParticulars {
   final String? occupation;
   final String actingCapacity;
 
+  bool get isEntity => kind == 'ENTITY' || kind == 'COMPANY';
+
   factory CddParticulars.fromJson(Map<String, dynamic> json) => CddParticulars(
+    kind: json['kind'] as String? ?? 'INDIVIDUAL',
+    entityDetails: (json['entityDetails'] as Map?)?.cast<String, dynamic>(),
     legalName: json['legalName'] as String,
     idType: json['idType'] as String,
     idNumber: json['idNumber'] as String,
@@ -172,16 +226,26 @@ class CddMatch {
 }
 
 class CddScreeningRun {
-  const CddScreeningRun({required this.ranAt, required this.lists, required this.matches});
+  const CddScreeningRun({
+    required this.ranAt,
+    required this.lists,
+    required this.matches,
+    this.beneficialOwnerId,
+    this.subjectName,
+  });
 
   final DateTime ranAt;
 
   /// The source and publication date of every list checked, e.g. "UN 2026-10-28".
   final List<String> lists;
   final List<CddMatch> matches;
+  final String? beneficialOwnerId;
+  final String? subjectName;
 
   factory CddScreeningRun.fromJson(Map<String, dynamic> json) => CddScreeningRun(
     ranAt: DateTime.parse(json['ranAt'] as String),
+    beneficialOwnerId: json['beneficialOwnerId'] as String?,
+    subjectName: json['subjectName'] as String?,
     lists: [
       for (final version in json['listVersions'] as List? ?? const [])
         if ((version as Map)['source'] == 'PEP')
@@ -208,6 +272,9 @@ class CddCase {
     required this.clientEmail,
     required this.particulars,
     required this.runs,
+    this.beneficialOwners = const [],
+    this.canApproveHighRisk = false,
+    this.isSoleProprietor = false,
     this.reference = '',
     this.riskLevel,
     this.riskAssessedAt,
@@ -249,6 +316,9 @@ class CddCase {
   final String clientName;
   final String? clientEmail;
   final CddParticulars? particulars;
+  final List<CddBeneficialOwner> beneficialOwners;
+  final bool canApproveHighRisk;
+  final bool isSoleProprietor;
 
   /// Newest first.
   final List<CddScreeningRun> runs;
@@ -258,8 +328,109 @@ class CddCase {
   final String? renewedFromCaseId;
   final bool isHdbExemptHint;
 
-  List<CddMatch> get openMatches =>
-      runs.isEmpty ? const [] : runs.first.matches.where((match) => match.decision == null).toList();
+  /// Newest screening run per subject (`__PRIMARY__` or beneficial owner id),
+  /// preserving order. Mirrors backend `countOpenMatchesAcrossSubjects`.
+  List<CddScreeningRun> get latestRunsBySubject {
+    final seen = <String>{};
+    final latest = <CddScreeningRun>[];
+    for (final run in runs) {
+      final key = run.beneficialOwnerId ?? '__PRIMARY__';
+      if (seen.add(key)) {
+        latest.add(run);
+      }
+    }
+    return latest;
+  }
+
+  List<CddMatch> get openMatches => [
+    for (final run in latestRunsBySubject)
+      for (final match in run.matches)
+        if (match.decision == null) match,
+  ];
+
+  List<CddMatch> get ruledOut => [
+    for (final run in latestRunsBySubject)
+      for (final match in run.matches)
+        if (match.decision == 'NOT_A_MATCH') match,
+  ];
+
+  bool get hasConfirmedPep => latestRunsBySubject.any(
+    (run) => run.matches.any(
+      (match) => match.pep && match.decision == 'CONFIRMED_MATCH',
+    ),
+  );
+
+  List<String> get latestLists {
+    final seen = <String>{};
+    final result = <String>[];
+    for (final run in latestRunsBySubject) {
+      for (final list in run.lists) {
+        if (seen.add(list)) {
+          result.add(list);
+        }
+      }
+    }
+    return result;
+  }
+
+  CddScreeningSubject subjectForRun(CddScreeningRun run) {
+    final boId = run.beneficialOwnerId;
+    if (boId != null) {
+      for (final bo in beneficialOwners) {
+        if (bo.id == boId) {
+          return (
+            label: 'Beneficial owner',
+            name: bo.legalName,
+            dateOfBirth: bo.dateOfBirth,
+            nationality: bo.nationality,
+            idLabel: '${bo.idType} ${bo.idNumber}',
+            isBeneficialOwner: true,
+          );
+        }
+      }
+      return (
+        label: 'Beneficial owner',
+        name: run.subjectName ?? clientName,
+        dateOfBirth: null,
+        nationality: null,
+        idLabel: null,
+        isBeneficialOwner: true,
+      );
+    }
+    final p = particulars;
+    final isEntity = p?.isEntity ?? false;
+    return (
+      label: isEntity ? 'Entity' : 'Your client',
+      name: p?.legalName ?? run.subjectName ?? clientName,
+      dateOfBirth: p?.dateOfBirth,
+      nationality: p?.nationality,
+      idLabel: p == null ? null : '${p.idType} ${p.idNumber}',
+      isBeneficialOwner: false,
+    );
+  }
+
+  CddScreeningSubject subjectForMatch(CddMatch match) {
+    for (final run in latestRunsBySubject) {
+      if (run.matches.any((candidate) => candidate.id == match.id)) {
+        return subjectForRun(run);
+      }
+    }
+    for (final run in runs) {
+      if (run.matches.any((candidate) => candidate.id == match.id)) {
+        return subjectForRun(run);
+      }
+    }
+    final p = particulars;
+    final isEntity = p?.isEntity ?? false;
+    return (
+      label: isEntity ? 'Entity' : 'Your client',
+      name: p?.legalName ?? clientName,
+      dateOfBirth: p?.dateOfBirth,
+      nationality: p?.nationality,
+      idLabel: p == null ? null : '${p.idType} ${p.idNumber}',
+      isBeneficialOwner: false,
+    );
+  }
 
   factory CddCase.fromJson(Map<String, dynamic> json) {
     final client = (json['client'] as Map).cast<String, dynamic>();
@@ -288,12 +459,18 @@ class CddCase {
       approvedBy: risk?['approvedBy'] as String?,
       renewedFromCaseId: json['renewedFromCaseId'] as String?,
       isHdbExemptHint: json['isHdbExemptHint'] as bool? ?? false,
+      canApproveHighRisk: json['canApproveHighRisk'] as bool? ?? false,
+      isSoleProprietor: json['isSoleProprietor'] as bool? ?? false,
       id: json['id'] as String,
       status: json['status'] as String,
       clientRole: json['clientRole'] as String,
       clientName: particulars?['legalName'] as String? ?? client['name'] as String,
       clientEmail: client['email'] as String?,
       particulars: particulars == null ? null : CddParticulars.fromJson(particulars.cast<String, dynamic>()),
+      beneficialOwners: [
+        for (final bo in json['beneficialOwners'] as List? ?? const [])
+          CddBeneficialOwner.fromJson((bo as Map).cast<String, dynamic>()),
+      ],
       runs: [
         for (final run in json['screeningRuns'] as List? ?? const [])
           CddScreeningRun.fromJson((run as Map).cast<String, dynamic>()),

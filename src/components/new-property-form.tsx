@@ -61,6 +61,15 @@ type PropertyGoal =
   | 'active_tenancy'
   | 'property'
 
+function isTenancyPropertyGoal(goal: PropertyGoal): boolean {
+  return (
+    goal === 'check_in' ||
+    goal === 'check_out' ||
+    goal === 'renewal' ||
+    goal === 'active_tenancy'
+  )
+}
+
 type AgreementExtractFlag = {
   title: string
   detail: string
@@ -162,11 +171,11 @@ export function NewPropertyForm({
   const [taFlags, setTaFlags] = useState<AgreementExtractFlag[]>([])
   const [taDisclaimer, setTaDisclaimer] = useState<string | null>(null)
   const [taLeasePreview, setTaLeasePreview] = useState<ExtractedLeasePreview | null>(null)
+  const [taScanned, setTaScanned] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const isTenancyGoal =
-    goal === 'check_in' || goal === 'check_out' || goal === 'renewal' || goal === 'active_tenancy'
+  const isTenancyGoal = isTenancyPropertyGoal(goal)
 
   useEffect(() => {
     if (skipSearchRef.current) {
@@ -398,6 +407,7 @@ export function NewPropertyForm({
       setTaLeasePreview(hasLeasePreview ? leasePreview : null)
       setTaFlags(Array.isArray(payload.flags) ? payload.flags : [])
       setTaDisclaimer(asTrimmedText(payload.disclaimer))
+      setTaScanned(true)
       setTaNotice(
         filledFields.length > 0
           ? `Pre-filled ${filledFields.join(', ')} from your agreement. Review before saving.`
@@ -456,12 +466,13 @@ export function NewPropertyForm({
         setError(data.message || 'Check the address and postal code and try again.')
         return
       }
-      if (taLeasePreview || taFlags.length > 0 || goal === 'renewal') {
+      if (isTenancyGoal && (taLeasePreview || taFlags.length > 0 || taScanned || goal === 'renewal')) {
         saveAgreementHandoff(data.id, {
           extracted: taLeasePreview ?? EMPTY_LEASE_PREVIEW,
           flags: taFlags,
           disclaimer: taDisclaimer ?? '',
           isRenewal: goal === 'renewal',
+          ...(taScanned ? { hadScannedFile: true } : {}),
         })
       }
       const workspace = agencyId || 'personal'
@@ -527,6 +538,14 @@ export function NewPropertyForm({
               onClick={() => {
                 if (key !== goal) {
                   abortActiveExtraction()
+                  if (!isTenancyPropertyGoal(key)) {
+                    setTaLeasePreview(null)
+                    setTaFlags([])
+                    setTaDisclaimer(null)
+                    setTaNotice(null)
+                    setTaError(null)
+                    setTaScanned(false)
+                  }
                   setGoal(key)
                 }
               }}

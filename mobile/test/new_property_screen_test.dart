@@ -943,25 +943,25 @@ void main() {
   );
 
   testWidgets(
-    'Cross-country warning appears when extracted country differs and S(postal) normalizes to 6 digits',
+    'Singapore TA scan normalizes S(postal) to 6 digits in Postal code field',
     (tester) async {
       final pdfFile = XFile.fromData(
         Uint8List.fromList([0x25, 0x50, 0x44, 0x46, 0x2D]),
-        name: 'my-ta.pdf',
-        path: 'my-ta.pdf',
+        name: 'sg-ta.pdf',
+        path: 'sg-ta.pdf',
       );
-      final crossCountryExtract = AgreementExtractResult.fromJson({
+      final sgExtract = AgreementExtractResult.fromJson({
         'extracted': {
           'addressLine1': '8 Scotts Road',
           'postalCode': 'S(228238)',
-          'country': 'MY',
+          'country': 'SG',
           'startDate': '2027-01-01',
         },
         'flags': const [],
         'source': 'pdf',
         'disclaimer': 'Check before signing.',
       });
-      final api = _TestApi(extractResponse: crossCountryExtract);
+      final api = _TestApi(extractResponse: sgExtract);
 
       await _openNewProperty(
         tester,
@@ -974,12 +974,6 @@ void main() {
       await _tapText(tester, 'Next');
       await _tapText(tester, 'Upload PDF');
 
-      expect(
-        find.text(
-          'This agreement appears to be in Malaysia, while your workspace is set to Singapore. Check the address and currency before continuing.',
-        ),
-        findsOneWidget,
-      );
       expect(find.text('Lease start'), findsOneWidget);
 
       await _tapText(tester, 'Continue to review & edit');
@@ -987,6 +981,68 @@ void main() {
         tester.widget<TextField>(_field('Postal code')).controller!.text,
         '228238',
       );
+    },
+  );
+
+  testWidgets(
+    'Malaysia renewal TA scan on SG workspace switches country to MY and accepts 5-digit postcode 50480',
+    (tester) async {
+      final pdfFile = XFile.fromData(
+        Uint8List.fromList([0x25, 0x50, 0x44, 0x46, 0x2D]),
+        name: 'my-renewal-ta.pdf',
+        path: 'my-renewal-ta.pdf',
+      );
+      final myExtract = AgreementExtractResult.fromJson({
+        'extracted': {
+          'addressLine1': 'Arcoris Mont Kiara, Jalan Kiara',
+          'postalCode': '50480 Kuala Lumpur',
+          'country': 'MY',
+          'currency': 'MYR',
+          'propertyType': 'HDB',
+          'startDate': '2027-01-01',
+        },
+        'flags': const [],
+        'source': 'pdf',
+        'disclaimer': 'Check before signing.',
+      });
+      final api = _TestApi(extractResponse: myExtract);
+
+      NewPropertyResult? result;
+      await _openNewProperty(
+        tester,
+        api: api,
+        country: 'SG',
+        pickAgreementPdf: () async => pdfFile,
+        onResult: (r) => result = r,
+      );
+
+      await _tapText(tester, 'Renew a tenancy');
+      await _tapText(tester, 'Next');
+      await _tapText(tester, 'Upload PDF');
+
+      expect(
+        find.text(
+          'This agreement appears to be in Malaysia, while your workspace is set to Singapore. Check the address and currency before continuing.',
+        ),
+        findsOneWidget,
+      );
+
+      await _tapText(tester, 'Continue to review & edit');
+      expect(
+        tester.widget<TextField>(_field('Postcode')).controller!.text,
+        '50480',
+      );
+
+      await _tapText(tester, 'Next');
+      await _tapText(tester, 'Create & add renewal');
+
+      expect(result, isNotNull);
+      expect(result!.country, 'MY');
+      expect(result!.postalCode, '50480');
+      expect(result!.propertyType, 'PRIVATE_NON_LANDED');
+      expect(api.createdProperties.single['country'], 'MY');
+      expect(api.createdProperties.single['postalCode'], '50480');
+      expect(api.createdProperties.single['propertyType'], 'PRIVATE_NON_LANDED');
     },
   );
 

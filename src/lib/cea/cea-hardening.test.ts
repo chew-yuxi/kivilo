@@ -24,12 +24,15 @@ const mockState = vi.hoisted(() => {
     },
     storagePurge: {
       createMany: vi.fn().mockResolvedValue({ count: 1 }),
+      upsert: vi.fn().mockResolvedValue({ path: 'staging' }),
+      deleteMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
     stakeholder: {
       findUnique: vi.fn().mockResolvedValue({ name: 'Agent Lim' }),
     },
     propertyEvent: {
       create: vi.fn().mockResolvedValue({ id: 'evt_1' }),
+      findMany: vi.fn().mockResolvedValue([]),
     },
   }
   const db = {
@@ -46,6 +49,11 @@ const mockState = vi.hoisted(() => {
       findUniqueOrThrow: vi.fn(),
       findFirst: vi.fn(),
       updateMany: vi.fn(),
+    },
+    storagePurge: {
+      upsert: vi.fn().mockResolvedValue({ path: 'preview' }),
+      deleteMany: vi.fn().mockResolvedValue({ count: 1 }),
+      createMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
   }
   const storage = {
@@ -516,9 +524,9 @@ describe('Pack 2 hardening: checklist freeze, recall, signature immutability, ev
     expect(registered.evidenceFiles).toHaveLength(1)
     expect(registered.evidenceFiles[0].storagePath).toMatch(/^cea\/checklists\/chk_1\/evidence\/[0-9a-f-]+\.png$/)
     expect(registered.evidenceFiles[0].contentSha256).toBe(expectedSha)
-    expect(mockState.storage.copyCapture).toHaveBeenCalledWith(
-      'cea/checklists/chk_1/staging/client_proof_01.png',
+    expect(mockState.storage.uploadBytes).toHaveBeenCalledWith(
       registered.evidenceFiles[0].storagePath,
+      PNG_BYTES,
       'image/png',
     )
     expect(mockState.storage.removeCaptures).toHaveBeenCalledWith([

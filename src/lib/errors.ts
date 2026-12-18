@@ -22,12 +22,17 @@ export function normalize(text: string) {
     .replace(/\d+/g, ':n')
 }
 
-/// A signed storage URL carries its token as a JWT, and the app's errors quote URLs: an
-/// upload or a photo that failed to load names the link it failed on. The link expires,
-/// but it is still a credential, so it is cut before anything is stored or mailed.
+/// A signed storage URL carries its token as a JWT or SigV4 query parameter, and errors
+/// may quote auth headers, API keys, emails, or Singapore NRIC/FIN numbers. Strip these
+/// credentials and identifiers before anything is stored or mailed.
 export function redactSecrets(text: string) {
   return text
+    .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer :token')
     .replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, ':jwt')
+    .replace(/(X-Amz-(?:Signature|Credential|Security-Token))=[^&\s"']+/gi, '$1=:redacted')
+    .replace(/(x-api-key["']?\s*[:=]\s*["']?)[^\s"',}&]+/gi, '$1:redacted')
+    .replace(/\b(?:re|sk|pk)_(?:(?:live|test)_)?[A-Za-z0-9_-]{12,}\b/g, ':apikey')
+    .replace(/\b[STFGM]\d{7}[A-Z]\b/gi, ':nric')
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, ':email')
 }
 

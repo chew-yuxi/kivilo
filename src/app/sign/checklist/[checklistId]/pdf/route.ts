@@ -5,6 +5,8 @@ import { db } from '@/lib/db'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
+const NO_STORE_HEADERS = { 'Cache-Control': 'private, no-store, max-age=0' }
+
 /// Signed CEA Annex A Rental Due Diligence Checklist PDF for the tenancy's Landlord
 /// or Main Tenant. Signed-out visitors, unauthorized accounts, incomplete checklists,
 /// and missing IDs all receive an identical 404 so checklist IDs cannot be enumerated.
@@ -14,7 +16,7 @@ export async function GET(
 ) {
   const { checklistId } = await params
   const signer = await currentStakeholder()
-  if (!signer) return new Response('Not found', { status: 404 })
+  if (!signer) return new Response('Not found', { status: 404, headers: NO_STORE_HEADERS })
 
   const row = await db.ceaRentalChecklist.findFirst({
     where: {
@@ -28,8 +30,16 @@ export async function GET(
     select: { id: true, tenancyId: true },
   })
 
-  if (!row) return new Response('Not found', { status: 404 })
+  if (!row) return new Response('Not found', { status: 404, headers: NO_STORE_HEADERS })
 
   const { url } = await rentalChecklistPdfUrl(row.tenancyId, signer.id, { skipAuth: true })
-  return Response.redirect(url, 303)
+  return new Response(null, {
+    status: 303,
+    headers: {
+      Location: url,
+      'Cache-Control': 'private, no-store, max-age=0',
+      Pragma: 'no-cache',
+      Vary: 'Cookie',
+    },
+  })
 }

@@ -2,19 +2,65 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kivilo/models/cea.dart';
+import 'package:kivilo/models/renewal.dart';
+import 'package:kivilo/screens/cea_compliance_screen.dart';
+import 'package:kivilo/screens/renewal_reminders.dart';
 import 'package:kivilo/screens/renewal_screen.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/ui/kivilo_theme.dart';
 
 class _FakeApi extends Api {
-  _FakeApi({this.collaborators = true, this.minorRepairCap = ''})
-    : super(attachAuth: false);
+  _FakeApi({
+    this.collaborators = true,
+    this.minorRepairCap = '',
+    this.country,
+    this.currency = 'SGD',
+  }) : super(attachAuth: false);
 
   final bool collaborators;
   final String minorRepairCap;
+  final String? country;
+  final String currency;
   final requests = <Map<String, dynamic>>[];
   ApiFailure? failure;
   Completer<void>? saving;
+
+  @override
+  Future<List<RenewalReminder>> renewals() async => const [
+    RenewalReminder(
+      id: 'tenancy-1',
+      property: '12 Green Road',
+      tenant: 'Tenant',
+      endDate: '2026-11-01',
+    ),
+  ];
+
+  @override
+  Future<TenancyCeaPack> tenancyCeaPack(String tenancyId) async =>
+      TenancyCeaPack.fromJson({
+        'tenancyId': tenancyId,
+        'applicable': true,
+        'isHdb': false,
+        'defaults': {
+          'propertyAddress': '12 Green Road',
+          'rentalStartDate': '2026-11-02',
+          'rentalEndDate': '2028-11-01',
+          'monthlyRent': '3000',
+          'landlord': {'id': 'l-1', 'name': 'Landlord'},
+          'tenant': {'id': 't-1', 'name': 'Tenant'},
+          'estateAgent': {'name': 'PropCo', 'licenceNo': 'L123', 'address': '1 Rd'},
+          'salesperson': {'name': 'Agent', 'registrationNo': 'R123', 'telephone': '9123'},
+        },
+        'summary': {
+          'overallReady': false,
+          'checklistStatus': 'NOT_STARTED',
+          'checklistOccupierCount': 0,
+          'checklistEvidenceCount': 0,
+        },
+        'agreements': const [],
+        'cddCases': const [],
+      });
 
   @override
   Future<Map<String, dynamic>> renewal(String tenancyId) async => {
@@ -25,6 +71,8 @@ class _FakeApi extends Api {
     'monthlyRent': '3000',
     'deposit': '6000',
     'minorRepairCap': minorRepairCap,
+    'currency': currency,
+    if (country != null) 'country': country,
     if (collaborators)
       'collaborators': [
         {
@@ -182,6 +230,96 @@ void main() {
       await tester.pumpAndSettle();
       expect(api.requests.single['minorRepairCap'], '200');
       expect(find.byType(RenewalScreen), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'RenewalReminders hides card and calls onRenewed after Singapore ONGOING renewal opens CEA forms',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 1000);
+      addTearDown(tester.view.reset);
+
+      final api = _FakeApi(collaborators: false, country: 'SG', currency: 'SGD');
+      var renewedCalls = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: Scaffold(
+            body: RenewalReminders(
+              api: api,
+              onRenewed: () async {
+                renewedCalls++;
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Renewal due'), findsOneWidget);
+      await tester.tap(find.text('Start renewal'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Lease & CEA forms'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Renew lease & open CEA forms'));
+      await tester.tap(find.text('Renew lease & open CEA forms'));
+      await tester.pumpAndSettle();
+
+      expect(api.requests.single['mode'], 'ONGOING');
+      expect(find.byType(CeaComplianceScreen), findsOneWidget);
+      expect(renewedCalls, 1);
+
+      // Navigating back from CEA returns directly to the home list with the card gone.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(RenewalScreen), findsNothing);
+      expect(find.text('Renewal due'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'RenewalReminders hides card and calls onRenewed after Malaysia ONGOING renewal',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 1000);
+      addTearDown(tester.view.reset);
+
+      final api = _FakeApi(collaborators: false, country: 'MY', currency: 'MYR');
+      var renewedCalls = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: Scaffold(
+            body: RenewalReminders(
+              api: api,
+              onRenewed: () async {
+                renewedCalls++;
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Renewal due'), findsOneWidget);
+      await tester.tap(find.text('Start renewal'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Renew lease only'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Renew lease'));
+      await tester.tap(find.text('Renew lease'));
+      await tester.pumpAndSettle();
+
+      expect(api.requests.single['mode'], 'ONGOING');
+      expect(find.byType(RenewalScreen), findsNothing);
+      expect(find.byType(CeaComplianceScreen), findsNothing);
+      expect(find.text('Renewal due'), findsNothing);
+      expect(renewedCalls, 1);
     },
   );
 }

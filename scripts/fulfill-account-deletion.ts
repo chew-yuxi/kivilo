@@ -90,6 +90,139 @@ async function sweepRoom(roomId: string) {
   }
 }
 
+function solePartyTenancyFilter(stakeholderId: string) {
+  return {
+    agencyId: null,
+    landlordId: stakeholderId,
+    tenantId: stakeholderId,
+    OR: [{ agentId: null }, { agentId: stakeholderId }],
+    collaborators: { none: { stakeholderId: { not: stakeholderId } } },
+  }
+}
+
+function hasNoClientSignatures(raw: unknown): boolean {
+  return !Array.isArray(raw) || raw.length === 0
+}
+
+function extractChecklistStoragePaths(evidenceFiles: unknown, pdfPath: string | null): string[] {
+  const paths: string[] = []
+  if (Array.isArray(evidenceFiles)) {
+    for (const item of evidenceFiles) {
+      if (item && typeof item === 'object' && 'storagePath' in item) {
+        const storagePath = (item as { storagePath?: unknown }).storagePath
+        if (typeof storagePath === 'string' && storagePath.trim().length > 0) {
+          paths.push(storagePath.trim())
+        }
+      }
+    }
+  }
+  if (pdfPath && pdfPath.trim().length > 0) {
+    paths.push(pdfPath.trim())
+  }
+  return [...new Set(paths)]
+}
+
+async function retireSoleCeaDrafts(stakeholderId: string) {
+  const soleTenancy = solePartyTenancyFilter(stakeholderId)
+  const draftAgreements = await db.ceaAgencyAgreement.findMany({
+    where: {
+      agentId: stakeholderId,
+      agencyId: null,
+      status: 'DRAFT',
+      OR: [
+        { tenancy: soleTenancy },
+        {
+          tenancyId: null,
+          property: {
+            agencyId: null,
+            OR: [{ createdById: stakeholderId }, { createdById: null }],
+            tenancies: { every: soleTenancy },
+          },
+        },
+      ],
+    },
+    select: { id: true, tenancyId: true, propertyId: true },
+  })
+  for (const agreement of draftAgreements) {
+    await db.$transaction(async (tx) => {
+      if (agreement.tenancyId) {
+        await lockAgencyTenancy(agreement.tenancyId, tx)
+      } else {
+        await tx.$queryRaw`SELECT "id" FROM "Property" WHERE "id" = ${agreement.propertyId} FOR KEY SHARE`
+      }
+      const current = await tx.ceaAgencyAgreement.findFirst({
+        where: {
+          id: agreement.id,
+          agentId: stakeholderId,
+          agencyId: null,
+          status: 'DRAFT',
+          OR: [
+            { tenancy: soleTenancy },
+            {
+              tenancyId: null,
+              property: {
+                agencyId: null,
+                OR: [{ createdById: stakeholderId }, { createdById: null }],
+                tenancies: { every: soleTenancy },
+              },
+            },
+          ],
+        },
+        select: { id: true, clientSignatures: true, pdfPath: true },
+      })
+      if (!current || !hasNoClientSignatures(current.clientSignatures)) return
+      if (current.pdfPath) {
+        await tx.storagePurge.createMany({
+          data: [{ path: current.pdfPath, isPrefix: false, readyAt: new Date(Date.now() + uploadWindow) }],
+          skipDuplicates: true,
+        })
+      }
+      await tx.ceaAgencyAgreement.delete({ where: { id: current.id } })
+    })
+  }
+
+  const draftChecklists = await db.ceaRentalChecklist.findMany({
+    where: {
+      agentId: stakeholderId,
+      agencyId: null,
+      status: 'DRAFT',
+      tenancy: soleTenancy,
+    },
+    select: { id: true, tenancyId: true },
+  })
+  for (const checklist of draftChecklists) {
+    await db.$transaction(async (tx) => {
+      await lockAgencyTenancy(checklist.tenancyId, tx)
+      const current = await tx.ceaRentalChecklist.findFirst({
+        where: {
+          id: checklist.id,
+          agentId: stakeholderId,
+          agencyId: null,
+          status: 'DRAFT',
+          tenancy: soleTenancy,
+        },
+        select: {
+          id: true,
+          evidenceFiles: true,
+          pdfPath: true,
+          landlordAcknowledgement: true,
+          tenantAcknowledgement: true,
+        },
+      })
+      if (!current || current.landlordAcknowledgement !== null || current.tenantAcknowledgement !== null) return
+      const paths = extractChecklistStoragePaths(current.evidenceFiles, current.pdfPath)
+      if (paths.length > 0) {
+        const readyAt = new Date(Date.now() + uploadWindow)
+        await tx.storagePurge.createMany({
+          data: paths.map((path) => ({ path, isPrefix: false, readyAt })),
+          skipDuplicates: true,
+        })
+      }
+      await tx.ceaRentalChecklist.delete({ where: { id: current.id } })
+    })
+  }
+}
+
 export async function fulfillAccountDeletion(requestId: string | undefined, policyVersion: string | undefined) {
   if (!requestId || !policyVersion ||
       process.env.KIVILO_RETAIN_SIGNED_RECORDS !== '1' ||
@@ -168,6 +301,7 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
 
     await retireFindingDraftsForAccount(person.id)
     await retireSoleSupportingDocuments(person.id)
+    await retireSoleCeaDrafts(person.id)
 
     // An inspection can be this agent's work while also being a landlord's or
     // tenant's record. Keep that shared work under the explicit retention choice.
@@ -300,10 +434,53 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
       const confirmedClauseReferences = await tx.tenancy.count({
         where: { minorRepairClause: { path: ['confirmedBy', 'id'], equals: person.id } },
       })
+      // Statutory 5-year CEA and AML/CFT CDD records must preserve actor names
+      // and tenancy agent links so compliance packs remain verifiable.
+      const [
+        ceaAgreementRefs,
+        ceaChecklistRefs,
+        cddCaseRefs,
+        cddRiskRefs,
+        cddParticularsRefs,
+        screeningDecisionRefs,
+      ] = await Promise.all([
+        tx.ceaAgencyAgreement.count({
+          where: { agentId: person.id, status: { not: 'DRAFT' } },
+        }),
+        tx.ceaRentalChecklist.count({
+          where: { agentId: person.id, status: { not: 'DRAFT' } },
+        }),
+        tx.cddCase.count({
+          where: { OR: [{ agentId: person.id }, { clientId: person.id }] },
+        }),
+        tx.cddRiskAssessment.count({
+          where: { OR: [{ assessedById: person.id }, { approvedById: person.id }] },
+        }),
+        tx.cddParticulars.count({
+          where: { OR: [{ idSightedById: person.id }, { submittedById: person.id }] },
+        }),
+        tx.screeningCandidate.count({
+          where: { decidedById: person.id },
+        }),
+      ])
+      const ceaAndCddReferences =
+        ceaAgreementRefs +
+        ceaChecklistRefs +
+        cddCaseRefs +
+        cddRiskRefs +
+        cddParticularsRefs +
+        screeningDecisionRefs
 
-      // A tenancy with no inspections has no signed report to keep an agent link for.
+      // A tenancy with no inspections or statutory CEA/CDD records has no signed
+      // or regulated record to keep an agent link for.
       await tx.tenancy.updateMany({
-        where: { agentId: person.id, inspections: { none: {} } },
+        where: {
+          agentId: person.id,
+          inspections: { none: {} },
+          ceaAgencyAgreements: { none: {} },
+          ceaRentalChecklist: null,
+          cddCases: { none: {} },
+        },
         data: { agentId: null },
       })
 
@@ -372,7 +549,7 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
           phone: null,
           idNumber: null,
           referralCode: null,
-          name: signedReferences || sharedUnsigned || documentReferences || confirmedClauseReferences ? person.name : 'Deleted user',
+          name: signedReferences || sharedUnsigned || documentReferences || confirmedClauseReferences || ceaAndCddReferences ? person.name : 'Deleted user',
         },
       })
       await tx.accountDeletionRequest.update({

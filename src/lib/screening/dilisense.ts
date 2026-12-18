@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto'
-import type { Prisma } from '@/generated/prisma'
 import { db } from '@/lib/db'
 import type { ListEntry } from './un-list'
 
@@ -95,33 +94,36 @@ const prismaCacheAdapter: DilisenseCacheAdapter = {
     }
   },
   async set(record) {
-    await db.dilisenseCache.upsert({
-      where: { queryHash: record.queryHash },
-      create: {
-        queryHash: record.queryHash,
-        normalizedName: record.normalizedName,
-        dobIso: record.dobIso,
-        entries: record.entries as unknown as Prisma.InputJsonValue,
-        checksum: record.checksum,
-        fetchedAt: record.fetchedAt,
-        expiresAt: record.expiresAt,
-      },
-      update: {
-        normalizedName: record.normalizedName,
-        dobIso: record.dobIso,
-        entries: record.entries as unknown as Prisma.InputJsonValue,
-        checksum: record.checksum,
-        fetchedAt: record.fetchedAt,
-        expiresAt: record.expiresAt,
-      },
-    })
+    const entriesJson = JSON.stringify(record.entries)
+    await db.$executeRaw`
+      INSERT INTO "DilisenseCache" ("queryHash", "normalizedName", "dobIso", "entries", "checksum", "fetchedAt", "expiresAt")
+      VALUES (
+        ${record.queryHash},
+        ${record.normalizedName},
+        ${record.dobIso},
+        ${entriesJson}::jsonb,
+        ${record.checksum},
+        ${record.fetchedAt},
+        ${record.expiresAt}
+      )
+      ON CONFLICT ("queryHash") DO UPDATE SET
+        "normalizedName" = EXCLUDED."normalizedName",
+        "dobIso" = EXCLUDED."dobIso",
+        "entries" = EXCLUDED."entries",
+        "checksum" = EXCLUDED."checksum",
+        "fetchedAt" = EXCLUDED."fetchedAt",
+        "expiresAt" = EXCLUDED."expiresAt"
+    `
   },
 }
 
 function defaultCacheAdapter(): DilisenseCacheAdapter | null {
   if (!process.env.DATABASE_URL) return null
-  const candidate = db as unknown as { dilisenseCache?: { findUnique?: unknown; upsert?: unknown } } | null
-  if (typeof candidate?.dilisenseCache?.findUnique !== 'function' || typeof candidate?.dilisenseCache?.upsert !== 'function') {
+  const candidate = db as unknown as {
+    dilisenseCache?: { findUnique?: unknown }
+    $executeRaw?: unknown
+  } | null
+  if (typeof candidate?.dilisenseCache?.findUnique !== 'function' || typeof candidate?.$executeRaw !== 'function') {
     return null
   }
   return prismaCacheAdapter
@@ -204,15 +206,19 @@ export async function pepEntries(
   const checksum = createHash('sha256').update(JSON.stringify(records)).digest('hex')
 
   if (cache) {
-    await cache.set({
-      queryHash,
-      normalizedName,
-      dobIso,
-      entries,
-      checksum,
-      fetchedAt: new Date(timestamp),
-      expiresAt: new Date(now.getTime() + DILISENSE_CACHE_TTL_MS),
-    })
+    try {
+      await cache.set({
+        queryHash,
+        normalizedName,
+        dobIso,
+        entries,
+        checksum,
+        fetchedAt: new Date(timestamp),
+        expiresAt: new Date(now.getTime() + DILISENSE_CACHE_TTL_MS),
+      })
+    } catch (error) {
+      console.error('DilisenseCache write failed (non-fatal):', error)
+    }
   }
 
   return {

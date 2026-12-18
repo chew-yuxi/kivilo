@@ -100,9 +100,12 @@ export async function createRenewal(tenancyId: string, raw: RenewalInput): Promi
       throw new Error('Renewal dates must follow the current tenancy and end after they start')
     }
     if (endDate >= new Date()) {
-      const lead = source.agentId && source.agentId !== agent.id
-        ? await tx.stakeholder.findUniqueOrThrow({ where: { id: source.agentId } }) : agent
-      await assertCanAddProperty(lead, source.agencyId, tx, source.propertyId)
+      const quotaActor = source.agencyId
+        ? agent
+        : source.agentId && source.agentId !== agent.id
+          ? await tx.stakeholder.findUniqueOrThrow({ where: { id: source.agentId } })
+          : agent
+      await assertCanAddProperty(quotaActor, source.agencyId, tx, source.propertyId)
     }
 
     const monthlyRent = input.monthlyRent ?? ''

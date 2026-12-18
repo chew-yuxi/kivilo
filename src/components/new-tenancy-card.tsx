@@ -64,6 +64,7 @@ export function NewTenancyCard({
   const [minorRepairCap, setMinorRepairCap] = useState('')
   const [handoffFlags, setHandoffFlags] = useState<AgreementHandoffFlag[]>([])
   const [handoffDisclaimer, setHandoffDisclaimer] = useState('')
+  const [handoffHadScannedFile, setHandoffHadScannedFile] = useState(false)
   const [createdTenancyId, setCreatedTenancyId] = useState<string | null>(null)
   const [startingCheckOut, setStartingCheckOut] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -79,6 +80,7 @@ export function NewTenancyCard({
       if (!handoff) {
         setHandoffFlags([])
         setHandoffDisclaimer('')
+        setHandoffHadScannedFile(false)
         return
       }
       const { extracted, flags, disclaimer } = handoff
@@ -113,6 +115,7 @@ export function NewTenancyCard({
       }
       setHandoffFlags(flags)
       setHandoffDisclaimer(disclaimer)
+      setHandoffHadScannedFile(Boolean(handoff.hadScannedFile))
     }, 0)
     return () => {
       cancelled = true
@@ -196,6 +199,7 @@ export function NewTenancyCard({
       clearAgreementHandoff(propertyId)
       setHandoffFlags([])
       setHandoffDisclaimer('')
+      setHandoffHadScannedFile(false)
       if (isRenewal && country === 'SG' && payload.id) {
         router.push(`/properties/${propertyId}/cea?tenancyId=${encodeURIComponent(payload.id)}`)
         return
@@ -301,6 +305,15 @@ export function NewTenancyCard({
       </div>
 
       <form onSubmit={(event) => void handleSubmit(event)} className="mt-4 space-y-4 border-t border-black/[0.06] pt-4">
+        {handoffHadScannedFile && (
+          <div
+            role="status"
+            className="rounded-xl border border-black/[0.08] bg-white px-3.5 py-2.5 text-xs text-[#52525b]"
+          >
+            Your lease details are pre-filled. Upload the signed tenancy agreement PDF under
+            Supporting documents after saving.
+          </div>
+        )}
         {handoffFlags.length > 0 && (
           <div
             role="status"

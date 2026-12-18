@@ -84774,6 +84774,7 @@ export namespace Prisma {
     dateOfBirth: Date | null
     ownershipPercent: Decimal | null
     pepDeclared: boolean | null
+    archivedAt: Date | null
     createdAt: Date | null
   }
 
@@ -84788,6 +84789,7 @@ export namespace Prisma {
     dateOfBirth: Date | null
     ownershipPercent: Decimal | null
     pepDeclared: boolean | null
+    archivedAt: Date | null
     createdAt: Date | null
   }
 
@@ -84802,6 +84804,7 @@ export namespace Prisma {
     dateOfBirth: number
     ownershipPercent: number
     pepDeclared: number
+    archivedAt: number
     createdAt: number
     _all: number
   }
@@ -84826,6 +84829,7 @@ export namespace Prisma {
     dateOfBirth?: true
     ownershipPercent?: true
     pepDeclared?: true
+    archivedAt?: true
     createdAt?: true
   }
 
@@ -84840,6 +84844,7 @@ export namespace Prisma {
     dateOfBirth?: true
     ownershipPercent?: true
     pepDeclared?: true
+    archivedAt?: true
     createdAt?: true
   }
 
@@ -84854,6 +84859,7 @@ export namespace Prisma {
     dateOfBirth?: true
     ownershipPercent?: true
     pepDeclared?: true
+    archivedAt?: true
     createdAt?: true
     _all?: true
   }
@@ -84955,6 +84961,7 @@ export namespace Prisma {
     dateOfBirth: Date | null
     ownershipPercent: Decimal | null
     pepDeclared: boolean
+    archivedAt: Date | null
     createdAt: Date
     _count: CddBeneficialOwnerCountAggregateOutputType | null
     _avg: CddBeneficialOwnerAvgAggregateOutputType | null
@@ -84988,6 +84995,7 @@ export namespace Prisma {
     dateOfBirth?: boolean
     ownershipPercent?: boolean
     pepDeclared?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
     case?: boolean | CddCaseDefaultArgs<ExtArgs>
     screeningRuns?: boolean | CddBeneficialOwner$screeningRunsArgs<ExtArgs>
@@ -85005,6 +85013,7 @@ export namespace Prisma {
     dateOfBirth?: boolean
     ownershipPercent?: boolean
     pepDeclared?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
     case?: boolean | CddCaseDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["cddBeneficialOwner"]>
@@ -85020,6 +85029,7 @@ export namespace Prisma {
     dateOfBirth?: boolean
     ownershipPercent?: boolean
     pepDeclared?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
     case?: boolean | CddCaseDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["cddBeneficialOwner"]>
@@ -85035,10 +85045,11 @@ export namespace Prisma {
     dateOfBirth?: boolean
     ownershipPercent?: boolean
     pepDeclared?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
   }
 
-  export type CddBeneficialOwnerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "caseId" | "legalName" | "idType" | "idNumberEncrypted" | "idNumberLast4" | "nationality" | "dateOfBirth" | "ownershipPercent" | "pepDeclared" | "createdAt", ExtArgs["result"]["cddBeneficialOwner"]>
+  export type CddBeneficialOwnerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "caseId" | "legalName" | "idType" | "idNumberEncrypted" | "idNumberLast4" | "nationality" | "dateOfBirth" | "ownershipPercent" | "pepDeclared" | "archivedAt" | "createdAt", ExtArgs["result"]["cddBeneficialOwner"]>
   export type CddBeneficialOwnerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     case?: boolean | CddCaseDefaultArgs<ExtArgs>
     screeningRuns?: boolean | CddBeneficialOwner$screeningRunsArgs<ExtArgs>
@@ -85068,6 +85079,7 @@ export namespace Prisma {
       dateOfBirth: Date | null
       ownershipPercent: Prisma.Decimal | null
       pepDeclared: boolean
+      archivedAt: Date | null
       createdAt: Date
     }, ExtArgs["result"]["cddBeneficialOwner"]>
     composites: {}
@@ -85504,6 +85516,7 @@ export namespace Prisma {
     readonly dateOfBirth: FieldRef<"CddBeneficialOwner", 'DateTime'>
     readonly ownershipPercent: FieldRef<"CddBeneficialOwner", 'Decimal'>
     readonly pepDeclared: FieldRef<"CddBeneficialOwner", 'Boolean'>
+    readonly archivedAt: FieldRef<"CddBeneficialOwner", 'DateTime'>
     readonly createdAt: FieldRef<"CddBeneficialOwner", 'DateTime'>
   }
     
@@ -115025,6 +115038,7 @@ export namespace Prisma {
     dateOfBirth: 'dateOfBirth',
     ownershipPercent: 'ownershipPercent',
     pepDeclared: 'pepDeclared',
+    archivedAt: 'archivedAt',
     createdAt: 'createdAt'
   };
 
@@ -121995,6 +122009,7 @@ export namespace Prisma {
     dateOfBirth?: DateTimeNullableFilter<"CddBeneficialOwner"> | Date | string | null
     ownershipPercent?: DecimalNullableFilter<"CddBeneficialOwner"> | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFilter<"CddBeneficialOwner"> | boolean
+    archivedAt?: DateTimeNullableFilter<"CddBeneficialOwner"> | Date | string | null
     createdAt?: DateTimeFilter<"CddBeneficialOwner"> | Date | string
     case?: XOR<CddCaseScalarRelationFilter, CddCaseWhereInput>
     screeningRuns?: ScreeningRunListRelationFilter
@@ -122011,6 +122026,7 @@ export namespace Prisma {
     dateOfBirth?: SortOrderInput | SortOrder
     ownershipPercent?: SortOrderInput | SortOrder
     pepDeclared?: SortOrder
+    archivedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     case?: CddCaseOrderByWithRelationInput
     screeningRuns?: ScreeningRunOrderByRelationAggregateInput
@@ -122030,6 +122046,7 @@ export namespace Prisma {
     dateOfBirth?: DateTimeNullableFilter<"CddBeneficialOwner"> | Date | string | null
     ownershipPercent?: DecimalNullableFilter<"CddBeneficialOwner"> | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFilter<"CddBeneficialOwner"> | boolean
+    archivedAt?: DateTimeNullableFilter<"CddBeneficialOwner"> | Date | string | null
     createdAt?: DateTimeFilter<"CddBeneficialOwner"> | Date | string
     case?: XOR<CddCaseScalarRelationFilter, CddCaseWhereInput>
     screeningRuns?: ScreeningRunListRelationFilter
@@ -122046,6 +122063,7 @@ export namespace Prisma {
     dateOfBirth?: SortOrderInput | SortOrder
     ownershipPercent?: SortOrderInput | SortOrder
     pepDeclared?: SortOrder
+    archivedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: CddBeneficialOwnerCountOrderByAggregateInput
     _avg?: CddBeneficialOwnerAvgOrderByAggregateInput
@@ -122068,6 +122086,7 @@ export namespace Prisma {
     dateOfBirth?: DateTimeNullableWithAggregatesFilter<"CddBeneficialOwner"> | Date | string | null
     ownershipPercent?: DecimalNullableWithAggregatesFilter<"CddBeneficialOwner"> | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolWithAggregatesFilter<"CddBeneficialOwner"> | boolean
+    archivedAt?: DateTimeNullableWithAggregatesFilter<"CddBeneficialOwner"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"CddBeneficialOwner"> | Date | string
   }
 
@@ -130419,6 +130438,7 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     case: CddCaseCreateNestedOneWithoutBeneficialOwnersInput
     screeningRuns?: ScreeningRunCreateNestedManyWithoutBeneficialOwnerInput
@@ -130435,6 +130455,7 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     screeningRuns?: ScreeningRunUncheckedCreateNestedManyWithoutBeneficialOwnerInput
   }
@@ -130449,6 +130470,7 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     case?: CddCaseUpdateOneRequiredWithoutBeneficialOwnersNestedInput
     screeningRuns?: ScreeningRunUpdateManyWithoutBeneficialOwnerNestedInput
@@ -130465,6 +130487,7 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     screeningRuns?: ScreeningRunUncheckedUpdateManyWithoutBeneficialOwnerNestedInput
   }
@@ -130480,6 +130503,7 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    archivedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -130493,6 +130517,7 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -130507,6 +130532,7 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -137763,6 +137789,7 @@ export namespace Prisma {
     dateOfBirth?: SortOrder
     ownershipPercent?: SortOrder
     pepDeclared?: SortOrder
+    archivedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -137781,6 +137808,7 @@ export namespace Prisma {
     dateOfBirth?: SortOrder
     ownershipPercent?: SortOrder
     pepDeclared?: SortOrder
+    archivedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -137795,6 +137823,7 @@ export namespace Prisma {
     dateOfBirth?: SortOrder
     ownershipPercent?: SortOrder
     pepDeclared?: SortOrder
+    archivedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -178785,6 +178814,7 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     screeningRuns?: ScreeningRunCreateNestedManyWithoutBeneficialOwnerInput
   }
@@ -178799,6 +178829,7 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     screeningRuns?: ScreeningRunUncheckedCreateNestedManyWithoutBeneficialOwnerInput
   }
@@ -179482,6 +179513,7 @@ export namespace Prisma {
     dateOfBirth?: DateTimeNullableFilter<"CddBeneficialOwner"> | Date | string | null
     ownershipPercent?: DecimalNullableFilter<"CddBeneficialOwner"> | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFilter<"CddBeneficialOwner"> | boolean
+    archivedAt?: DateTimeNullableFilter<"CddBeneficialOwner"> | Date | string | null
     createdAt?: DateTimeFilter<"CddBeneficialOwner"> | Date | string
   }
 
@@ -179917,6 +179949,7 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     case: CddCaseCreateNestedOneWithoutBeneficialOwnersInput
   }
@@ -179932,6 +179965,7 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    archivedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -180056,6 +180090,7 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     case?: CddCaseUpdateOneRequiredWithoutBeneficialOwnersNestedInput
   }
@@ -180071,6 +180106,7 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -194196,6 +194232,7 @@ export namespace Prisma {
     dateOfBirth?: Date | string | null
     ownershipPercent?: Decimal | DecimalJsLike | number | string | null
     pepDeclared: boolean
+    archivedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -194227,6 +194264,7 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     screeningRuns?: ScreeningRunUpdateManyWithoutBeneficialOwnerNestedInput
   }
@@ -194241,6 +194279,7 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     screeningRuns?: ScreeningRunUncheckedUpdateManyWithoutBeneficialOwnerNestedInput
   }
@@ -194255,6 +194294,7 @@ export namespace Prisma {
     dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ownershipPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     pepDeclared?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

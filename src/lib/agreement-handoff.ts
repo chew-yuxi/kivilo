@@ -22,6 +22,7 @@ export type AgreementHandoffRecord = {
   flags: AgreementHandoffFlag[]
   disclaimer: string
   isRenewal?: boolean
+  hadScannedFile?: boolean
   savedAt: number
 }
 
@@ -30,6 +31,7 @@ export type AgreementHandoffInput = {
   flags: AgreementHandoffFlag[]
   disclaimer: string
   isRenewal?: boolean
+  hadScannedFile?: boolean
 }
 
 const STORAGE_KEY_PREFIX = 'kivilo:ta-handoff:'
@@ -102,6 +104,7 @@ export function saveAgreementHandoff(
     flags: payload.flags,
     disclaimer: payload.disclaimer,
     ...(payload.isRenewal ? { isRenewal: true } : {}),
+    ...(payload.hadScannedFile ? { hadScannedFile: true } : {}),
     savedAt: Date.now(),
   }
   try {
@@ -148,6 +151,7 @@ export function readAgreementHandoff(propertyId: string): AgreementHandoffRecord
       flags,
       disclaimer,
       ...(parsed.isRenewal === true ? { isRenewal: true } : {}),
+      ...(parsed.hadScannedFile === true ? { hadScannedFile: true } : {}),
       savedAt,
     }
   } catch {

@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
-import { Prisma } from '@/generated/prisma'
+import { Prisma, type StakeholderKind } from '@/generated/prisma'
 import { addendumHash } from '@/lib/addenda'
 import { db } from '@/lib/db'
+import { reportBranding } from '@/lib/report-agent'
 import { caseInScope, caseReference, currentBeneficialOwners, lockCddCaseInOrder, storedParticularsProblem } from './cases'
 import { CddInputError, CddStateError } from './errors'
 import { signatureDataUrlProblem } from './particulars-rules'
@@ -63,6 +64,10 @@ export async function requestCorrection(caseId: string, agentId: string, reason?
     await tx.cddRiskAssessment.deleteMany({ where: { caseId } })
     await tx.cddParticulars.delete({ where: { caseId } })
     await tx.cddBeneficialOwner.deleteMany({ where: { caseId, screeningRuns: { none: {} } } })
+    await tx.cddBeneficialOwner.updateMany({
+      where: { caseId, archivedAt: null },
+      data: { archivedAt: new Date() },
+    })
     await tx.cddCase.update({ where: { id: caseId }, data: { status: 'WAITING_FOR_CLIENT', riskLevel: null } })
     return { reason: why }
   })
@@ -71,9 +76,13 @@ export async function requestCorrection(caseId: string, agentId: string, reason?
 /// The screening is clear when the latest run for the primary subject and every active
 /// beneficial owner has every possible match decided. A confirmed sanctions match escalates
 /// the case instead, which `openCase` refuses.
-async function screeningClear(tx: Prisma.TransactionClient, caseId: string, submittedAt: Date) {
+async function screeningClear(
+  tx: Prisma.TransactionClient,
+  caseId: string,
+  particulars: { kind: StakeholderKind; submittedAt: Date },
+) {
   const primaryRun = await tx.screeningRun.findFirst({
-    where: { caseId, beneficialOwnerId: null },
+    where: { caseId, beneficialOwnerId: null, ranAt: { gte: particulars.submittedAt } },
     orderBy: { ranAt: 'desc' },
     include: { candidates: true },
   })
@@ -82,11 +91,11 @@ async function screeningClear(tx: Prisma.TransactionClient, caseId: string, subm
     throw new CddStateError('Decide every possible match first')
   }
 
-  const beneficialOwners = await currentBeneficialOwners(caseId, submittedAt, tx)
+  const beneficialOwners = await currentBeneficialOwners(caseId, particulars.kind, tx)
   const allRuns = [primaryRun]
   for (const bo of beneficialOwners) {
     const boRun = await tx.screeningRun.findFirst({
-      where: { caseId, beneficialOwnerId: bo.id },
+      where: { caseId, beneficialOwnerId: bo.id, ranAt: { gte: particulars.submittedAt } },
       orderBy: { ranAt: 'desc' },
       include: { candidates: true },
     })
@@ -153,7 +162,7 @@ export async function assessRisk(
   await db.$transaction(async (tx) => {
     const { particulars } = await openCase(tx, caseId, agentId)
     if (!particulars.idSightedAt) throw new CddStateError('Check the client’s ID first')
-    const runs = await screeningClear(tx, caseId, particulars.submittedAt)
+    const runs = await screeningClear(tx, caseId, particulars)
     const hasConfirmedPep = runs.some((run) =>
       run.candidates.some((candidate) => candidate.source === 'PEP' && candidate.decision === 'CONFIRMED_MATCH'),
     )
@@ -333,7 +342,7 @@ export async function completeCase(caseId: string, agentId: string) {
   return db.$transaction(async (tx) => {
     const { found, particulars } = await openCase(tx, caseId, agentId)
     if (!particulars.idSightedAt) throw new CddStateError('Check the client’s ID first')
-    const runs = await screeningClear(tx, caseId, particulars.submittedAt)
+    const runs = await screeningClear(tx, caseId, particulars)
     const risk = await tx.cddRiskAssessment.findUnique({ where: { caseId } })
     if (!risk) throw new CddStateError('Assess the client’s risk first')
     const riskAnswers = risk.answers as Record<string, unknown> | null
@@ -346,11 +355,38 @@ export async function completeCase(caseId: string, agentId: string) {
     if (risk.level === 'HIGHER' && (!risk.approvedById || !risk.approvedAt)) {
       throw new CddStateError('A higher-risk case requires prior approval from a designated officer before completion')
     }
+    const caseIdentity = await tx.cddCase.findUniqueOrThrow({
+      where: { id: caseId },
+      select: {
+        agent: { select: { name: true, branding: true } },
+        agency: { select: { name: true, updatedAt: true, branding: true } },
+      },
+    })
+    const branding = reportBranding({
+      reportAgentFrozen: true,
+      reportAgent: caseIdentity.agent,
+      reportAgency: caseIdentity.agency,
+      tenancy: { agent: null, agency: null },
+    })
     const completedAt = new Date()
     await tx.cddCase.update({ where: { id: caseId }, data: { status: 'COMPLETE', completedAt } })
     const contentHash = addendumHash(await completedRecord(tx, caseId, agentId))
     await tx.cddCase.update({ where: { id: caseId }, data: { contentHash } })
-    await tx.cddEvent.create({ data: { caseId, actorId: agentId, kind: 'COMPLETED', detail: { contentHash, version: found.version } } })
+    await tx.cddEvent.create({
+      data: {
+        caseId,
+        actorId: agentId,
+        kind: 'COMPLETED',
+        detail: {
+          contentHash,
+          version: found.version,
+          agentName: caseIdentity.agent.name,
+          ceaRegistration: branding?.ceaRegistration ?? null,
+          agencyName: branding?.agencyName ?? null,
+          agencyLicence: branding?.agencyLicence ?? null,
+        },
+      },
+    })
     return { contentHash, completedAt }
   })
 }
@@ -366,21 +402,20 @@ export async function completedRecord(tx: Prisma.TransactionClient, caseId: stri
     where: { id: caseId },
     include: {
       particulars: true,
-      beneficialOwners: { orderBy: { createdAt: 'asc' } },
+      beneficialOwners: { where: { archivedAt: null }, orderBy: { createdAt: 'asc' } },
       riskAssessment: true,
       screeningRuns: { orderBy: { ranAt: 'desc' }, include: { candidates: { orderBy: { reference: 'asc' } } } },
     },
   })
   const p = found.particulars!
-  const primaryRun = found.screeningRuns.find((run) => run.beneficialOwnerId === null) ?? found.screeningRuns[0]
+  const currentRuns = found.screeningRuns.filter((run) => run.ranAt >= p.submittedAt)
+  const primaryRun = currentRuns.find((run) => run.beneficialOwnerId === null)
+  if (!primaryRun) throw new CddStateError('The client has not been screened yet. Screen them first')
   const risk = found.riskAssessment!
-  const activeBos = (() => {
-    const fresh = found.beneficialOwners.filter((bo) => bo.createdAt.getTime() >= p.submittedAt.getTime() - 1000)
-    return fresh.length > 0 ? fresh : found.beneficialOwners
-  })()
+  const activeBos = p.kind === 'ENTITY' ? found.beneficialOwners : []
   const boRuns = activeBos.map((bo) => ({
     bo,
-    run: found.screeningRuns.find((run) => run.beneficialOwnerId === bo.id) ?? null,
+    run: currentRuns.find((run) => run.beneficialOwnerId === bo.id) ?? null,
   }))
 
   return {

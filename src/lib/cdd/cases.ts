@@ -9,6 +9,7 @@ import type {
   CddStatus,
   Prisma,
   ScreeningDecision,
+  StakeholderKind,
 } from '@/generated/prisma'
 import { actsAsAgent } from '@/lib/auth'
 import { lockAgencyTenancy, requireAgencyMembership } from '@/lib/agency'
@@ -615,18 +616,17 @@ export function storedParticularsProblem(p: CddParticulars) {
   }, p.submittedAt)
 }
 
-/// Current beneficial owners for the active submission (ignores historical BOs retained for FK audit).
+/// Current beneficial owners for the active submission (ignores archived historical BOs retained for FK audit).
 export async function currentBeneficialOwners(
   caseId: string,
-  submittedAt: Date,
+  particularsKind: StakeholderKind,
   client: Prisma.TransactionClient = db,
 ) {
-  const all = await client.cddBeneficialOwner.findMany({
-    where: { caseId },
+  if (particularsKind !== 'ENTITY') return []
+  return client.cddBeneficialOwner.findMany({
+    where: { caseId, archivedAt: null },
     orderBy: { createdAt: 'asc' },
   })
-  const fresh = all.filter((bo) => bo.createdAt.getTime() >= submittedAt.getTime() - 1000)
-  return fresh.length > 0 ? fresh : all
 }
 
 /// The client's own submission, signed in as themselves: refused for anyone else, and once
@@ -635,8 +635,19 @@ export async function submitOwnParticulars(caseId: string, clientId: string, inp
   const { particulars, beneficialOwners } = checkedParticulars(input)
   const submittedAt = new Date()
   await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT "id" FROM "CddCase" WHERE "id" = ${caseId} FOR UPDATE`
-    const found = await tx.cddCase.findFirst({ where: { id: caseId, clientId, status: 'WAITING_FOR_CLIENT', particulars: null } })
+    await lockCddCaseInOrder(tx, caseId)
+    const found = await tx.cddCase.findFirst({
+      where: {
+        id: caseId,
+        clientId,
+        status: 'WAITING_FOR_CLIENT',
+        particulars: null,
+        AND: [
+          { OR: [{ propertyId: null }, { property: { trashedAt: null } }] },
+          { OR: [{ tenancyId: null }, { tenancy: { property: { trashedAt: null } } }] },
+        ],
+      },
+    })
     if (!found) throw new Error(NOT_FOUND)
     await tx.cddParticulars.create({
       data: { ...particulars, caseId, submittedById: clientId, submittedInPerson: false, submittedAt },
@@ -716,7 +727,7 @@ async function screenAfterSubmission(caseId: string) {
 export async function screenCase(caseId: string, options: { skipCache?: boolean } = {}) {
   const particulars = await db.cddParticulars.findUniqueOrThrow({ where: { caseId } })
   const expectedSubmittedAt = particulars.submittedAt.getTime()
-  const beneficialOwners = await currentBeneficialOwners(caseId, particulars.submittedAt, db)
+  const beneficialOwners = await currentBeneficialOwners(caseId, particulars.kind, db)
   const { entries, versions } = await currentSanctionsLists()
 
   // Primary subject screening.
@@ -809,6 +820,7 @@ export async function screenCase(caseId: string, options: { skipCache?: boolean 
       })
     }
 
+    const ranAt = new Date(Math.max(Date.now(), expectedSubmittedAt))
     const run = await tx.screeningRun.create({
       data: {
         caseId,
@@ -817,6 +829,7 @@ export async function screenCase(caseId: string, options: { skipCache?: boolean 
         subjectBirthYear: primaryBirthYear,
         provider: primaryProvider,
         listVersions: primaryVersions,
+        ranAt,
       },
     })
     await createCandidates(run.id, primaryCandidates)
@@ -831,6 +844,7 @@ export async function screenCase(caseId: string, options: { skipCache?: boolean 
           subjectBirthYear: boRun.subjectBirthYear,
           provider: 'kivilo-lists+dilisense',
           listVersions: boRun.listVersions,
+          ranAt,
         },
       })
       await createCandidates(createdBoRun.id, boRun.candidates)
@@ -891,8 +905,27 @@ export async function decideCandidate(candidateId: string, agentId: string, deci
             : 'The client has not sent their particulars yet',
       )
     }
+    const currentParticulars = await tx.cddParticulars.findUnique({
+      where: { caseId },
+      select: { kind: true, submittedAt: true },
+    })
+    if (!currentParticulars) throw new CddStateError('The client has not sent their particulars yet')
+    if (candidate.run.beneficialOwnerId) {
+      if (currentParticulars.kind !== 'ENTITY') {
+        throw new CddStateError('A newer screening run has superseded this match')
+      }
+      const activeBo = await tx.cddBeneficialOwner.findFirst({
+        where: { id: candidate.run.beneficialOwnerId, caseId, archivedAt: null },
+        select: { id: true },
+      })
+      if (!activeBo) throw new CddStateError('A newer screening run has superseded this match')
+    }
     const latestForSubject = await tx.screeningRun.findFirst({
-      where: { caseId, beneficialOwnerId: candidate.run.beneficialOwnerId },
+      where: {
+        caseId,
+        beneficialOwnerId: candidate.run.beneficialOwnerId,
+        ranAt: { gte: currentParticulars.submittedAt },
+      },
       orderBy: { ranAt: 'desc' },
       select: { id: true },
     })
@@ -947,6 +980,7 @@ export async function casesForAgent(agentId: string) {
       updatedAt: true,
       client: { select: { name: true } },
       particulars: true,
+      beneficialOwners: { where: { archivedAt: null }, select: { id: true } },
       riskAssessment: { select: { level: true, approvedById: true, approvedAt: true } },
       property: { select: { type: true } },
       tenancy: { select: { id: true, property: { select: { line1: true, unit: true, type: true } } } },
@@ -954,32 +988,46 @@ export async function casesForAgent(agentId: string) {
         orderBy: { ranAt: 'desc' },
         select: {
           beneficialOwnerId: true,
+          ranAt: true,
           candidates: { where: { decision: null }, select: { id: true } },
         },
       },
     },
   })
   return cases
-    .map((found) => ({
-      id: found.id,
-      status: found.status,
-      clientRole: found.clientRole,
-      partyRelation: found.partyRelation,
-      renewedFromCaseId: found.renewedFromCaseId,
-      isHdbExemptHint: (found.tenancy?.property.type ?? found.property?.type) === 'HDB',
-      clientName: found.particulars?.legalName ?? found.client.name,
-      property: found.tenancy ? [found.tenancy.property.unit, found.tenancy.property.line1].filter(Boolean).join(', ') : null,
-      tenancyId: found.tenancy?.id ?? null,
-      openMatches: countOpenMatchesAcrossSubjects(found.screeningRuns),
-      screened: found.screeningRuns.length > 0,
-      particularsIn: found.particulars !== null,
-      needsCorrection: Boolean(found.particulars && found.status !== 'COMPLETE' && storedParticularsProblem(found.particulars)),
-      idSighted: Boolean(found.particulars?.idSightedAt),
-      riskAssessed: found.riskAssessment !== null,
-      approvedAt: found.riskAssessment?.approvedAt ?? null,
-      createdAt: found.createdAt,
-      updatedAt: found.updatedAt,
-    }))
+    .map((found) => {
+      const activeBos = found.particulars?.kind === 'ENTITY' ? found.beneficialOwners : []
+      const activeBoIds = new Set(activeBos.map((bo) => bo.id))
+      const currentRuns = found.particulars
+        ? found.screeningRuns.filter(
+            (run) =>
+              run.ranAt >= found.particulars!.submittedAt &&
+              (run.beneficialOwnerId === null || activeBoIds.has(run.beneficialOwnerId)),
+          )
+        : []
+      const primaryScreened = currentRuns.some((run) => run.beneficialOwnerId === null)
+      const allBosScreened = activeBos.every((bo) => currentRuns.some((run) => run.beneficialOwnerId === bo.id))
+      return {
+        id: found.id,
+        status: found.status,
+        clientRole: found.clientRole,
+        partyRelation: found.partyRelation,
+        renewedFromCaseId: found.renewedFromCaseId,
+        isHdbExemptHint: (found.tenancy?.property.type ?? found.property?.type) === 'HDB',
+        clientName: found.particulars?.legalName ?? found.client.name,
+        property: found.tenancy ? [found.tenancy.property.unit, found.tenancy.property.line1].filter(Boolean).join(', ') : null,
+        tenancyId: found.tenancy?.id ?? null,
+        openMatches: countOpenMatchesAcrossSubjects(currentRuns),
+        screened: Boolean(found.particulars) && primaryScreened && allBosScreened,
+        particularsIn: found.particulars !== null,
+        needsCorrection: Boolean(found.particulars && found.status !== 'COMPLETE' && storedParticularsProblem(found.particulars)),
+        idSighted: Boolean(found.particulars?.idSightedAt),
+        riskAssessed: found.riskAssessment !== null,
+        approvedAt: found.riskAssessment?.approvedAt ?? null,
+        createdAt: found.createdAt,
+        updatedAt: found.updatedAt,
+      }
+    })
     .sort((a, b) => ATTENTION[a.status] - ATTENTION[b.status])
 }
 
@@ -992,29 +1040,52 @@ export async function caseForAgent(caseId: string, agentId: string) {
     include: {
       client: { select: { id: true, name: true, email: true } },
       property: { select: { type: true } },
-      tenancy: { select: { property: { select: { type: true } } } },
+      tenancy: { select: { agencyId: true, agentId: true, property: { select: { type: true } } } },
       particulars: true,
-      beneficialOwners: { orderBy: { createdAt: 'asc' } },
+      beneficialOwners: { where: { archivedAt: null }, orderBy: { createdAt: 'asc' } },
       riskAssessment: true,
       events: { where: { kind: 'REQUEST_SENT' }, orderBy: { createdAt: 'desc' }, take: 1, select: { createdAt: true } },
       screeningRuns: { orderBy: { ranAt: 'desc' }, include: { candidates: { orderBy: { score: 'desc' } } } },
     },
   })
-  const approver = found.riskAssessment?.approvedById
-    ? await db.stakeholder.findUnique({
-        where: { id: found.riskAssessment.approvedById },
-        select: { id: true, name: true },
-      })
-    : null
-  const { particulars, beneficialOwners, riskAssessment, events, property, tenancy, ...rest } = found
-  const activeBos = particulars
-    ? (() => {
-        const fresh = beneficialOwners.filter((bo) => bo.createdAt.getTime() >= particulars.submittedAt.getTime() - 1000)
-        return fresh.length > 0 ? fresh : beneficialOwners
-      })()
+  const effectiveAgencyId = found.tenancy?.agencyId ?? found.agencyId ?? null
+  const [approver, managerMembership] = await Promise.all([
+    found.riskAssessment?.approvedById
+      ? db.stakeholder.findUnique({
+          where: { id: found.riskAssessment.approvedById },
+          select: { id: true, name: true },
+        })
+      : Promise.resolve(null),
+    effectiveAgencyId
+      ? db.agencyMembership.findFirst({
+          where: {
+            agencyId: effectiveAgencyId,
+            stakeholderId: agentId,
+            status: 'ACTIVE',
+            role: { in: ['OWNER', 'MANAGER'] },
+          },
+          select: { id: true },
+        })
+      : Promise.resolve(null),
+  ])
+  const isSoleProprietor = effectiveAgencyId === null
+  const leadAgentId = found.tenancy?.agentId ?? found.agentId
+  const canApproveHighRisk = isSoleProprietor ? leadAgentId === agentId : Boolean(managerMembership)
+  const { particulars, beneficialOwners, riskAssessment, events, property, tenancy, screeningRuns, ...rest } = found
+  const activeBos = particulars && particulars.kind === 'ENTITY' ? beneficialOwners : []
+  const activeBoIds = new Set(activeBos.map((bo) => bo.id))
+  const currentRuns = particulars
+    ? screeningRuns.filter(
+        (run) =>
+          run.ranAt >= particulars.submittedAt &&
+          (run.beneficialOwnerId === null || activeBoIds.has(run.beneficialOwnerId)),
+      )
     : []
   return {
     ...rest,
+    screeningRuns: currentRuns,
+    canApproveHighRisk,
+    isSoleProprietor,
     reference: caseReference(found.id),
     isHdbExemptHint: (tenancy?.property.type ?? property?.type) === 'HDB',
     /// When the form was last emailed to the client, so the agent knows it went.
@@ -1073,7 +1144,14 @@ export async function caseForAgent(caseId: string, agentId: string) {
 /// screening or decisions.
 export async function caseForClient(caseId: string, clientId: string) {
   const found = await db.cddCase.findFirst({
-    where: { id: caseId, clientId },
+    where: {
+      id: caseId,
+      clientId,
+      AND: [
+        { OR: [{ propertyId: null }, { property: { trashedAt: null } }] },
+        { OR: [{ tenancyId: null }, { tenancy: { property: { trashedAt: null } } }] },
+      ],
+    },
     select: {
       id: true,
       clientRole: true,
@@ -1115,7 +1193,14 @@ export async function caseForClient(caseId: string, clientId: string) {
 /// strictly scoped to their own case, with zero screening or status leakage.
 export async function casePartyRelationForClient(caseId: string, clientId: string): Promise<CddPartyRelation> {
   const found = await db.cddCase.findFirst({
-    where: { id: caseId, clientId },
+    where: {
+      id: caseId,
+      clientId,
+      AND: [
+        { OR: [{ propertyId: null }, { property: { trashedAt: null } }] },
+        { OR: [{ tenancyId: null }, { tenancy: { property: { trashedAt: null } } }] },
+      ],
+    },
     select: { partyRelation: true },
   })
   return found?.partyRelation ?? 'CLIENT'

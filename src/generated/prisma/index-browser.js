@@ -954,6 +954,7 @@ exports.Prisma.CddBeneficialOwnerScalarFieldEnum = {
   dateOfBirth: 'dateOfBirth',
   ownershipPercent: 'ownershipPercent',
   pepDeclared: 'pepDeclared',
+  archivedAt: 'archivedAt',
   createdAt: 'createdAt'
 };
 

@@ -22,6 +22,7 @@ const RULE = '#9CA3AF'
 const LIGHT_BG = '#F9FAFB'
 const HDB_BG = '#FDF2F8'
 const HDB_BORDER = '#BE185D'
+const PREVIEW_PURGE_DELAY_MS = 3 * 60 * 60 * 1000
 
 // No `lineHeight` on the page style: in @react-pdf 4.9 it stops page numbers drawing.
 const s = StyleSheet.create({
@@ -292,7 +293,7 @@ export function CeaRentalChecklistDocument({ ctx }: { ctx: ChecklistPdfContext }
       <Page size="A4" style={s.page}>
         <View fixed style={s.header}>
           <Text>CEA Practice Guidelines (PGD 24 March 2023) | Annex A</Text>
-          <Text>Ref: {checklist.id.slice(0, 10).toUpperCase()}</Text>
+          <Text>Ref: {checklist.id.slice(0, 10).replace(/_+$/, '').toUpperCase()}</Text>
         </View>
 
         <View fixed style={s.footer}>
@@ -376,12 +377,12 @@ export function CeaRentalChecklistDocument({ ctx }: { ctx: ChecklistPdfContext }
         </Text>
         <View style={s.table}>
           <View style={s.tableHeader}>
-            <Text style={{ width: 96 }}>Full Name</Text>
-            <Text style={{ width: 58 }}>Role</Text>
-            <Text style={{ width: 48 }}>Status</Text>
-            <Text style={{ width: 78 }}>ID / Pass</Text>
-            <Text style={{ width: 62 }}>Masked ID</Text>
-            <Text style={{ width: 56 }}>Pass Expiry</Text>
+            <Text style={{ width: 92, paddingRight: 5 }}>Full Name</Text>
+            <Text style={{ width: 64, paddingRight: 5 }}>Role</Text>
+            <Text style={{ width: 56, paddingRight: 5 }}>Status</Text>
+            <Text style={{ width: 78, paddingRight: 5 }}>ID / Pass</Text>
+            <Text style={{ width: 58, paddingRight: 5 }}>Masked ID</Text>
+            <Text style={{ width: 54, paddingRight: 5 }}>Pass Expiry</Text>
             <Text style={{ flex: 1 }}>Portal & Verification</Text>
           </View>
           {checklist.occupiers.length === 0 ? (
@@ -391,15 +392,15 @@ export function CeaRentalChecklistDocument({ ctx }: { ctx: ChecklistPdfContext }
           ) : (
             checklist.occupiers.map((occ) => (
               <View key={occ.id} style={s.tableRow} wrap={false}>
-                <Text style={{ width: 96, fontFamily: 'Helvetica-Bold' }}>{occ.fullName}</Text>
-                <Text style={{ width: 58 }}>{occ.role.replace('_', ' ')}</Text>
-                <Text style={{ width: 48 }}>{occ.residency}</Text>
-                <Text style={{ width: 78 }}>
+                <Text style={{ width: 92, paddingRight: 5, fontFamily: 'Helvetica-Bold' }}>{occ.fullName}</Text>
+                <Text style={{ width: 64, paddingRight: 5 }}>{occ.role.replace('_', ' ')}</Text>
+                <Text style={{ width: 56, paddingRight: 5 }}>{occ.residency}</Text>
+                <Text style={{ width: 78, paddingRight: 5 }}>
                   {formatPassType(occ.idOrPassType)}
                   {occ.isDigitalLtp ? ' (Digital)' : ''}
                 </Text>
-                <Text style={{ width: 62 }}>{occ.idNumberMasked ?? 'On file'}</Text>
-                <Text style={{ width: 56 }}>
+                <Text style={{ width: 58, paddingRight: 5 }}>{occ.idNumberMasked ?? 'On file'}</Text>
+                <Text style={{ width: 54, paddingRight: 5 }}>
                   {occ.passExpiryDate ? formatCeaDate(occ.passExpiryDate) : 'N/A'}
                 </Text>
                 <Text style={{ flex: 1 }}>
@@ -627,13 +628,33 @@ export async function generateAndStoreChecklistPdf(
   const storagePath = `cea/checklists/${checklistRow.id}/${hash}.pdf`
   await uploadBytes(storagePath, pdfBuffer, 'application/pdf')
 
+  if (checklistRow.status !== 'COMPLETED') {
+    const readyAt = new Date(Date.now() + PREVIEW_PURGE_DELAY_MS)
+    await db.storagePurge.upsert({
+      where: { path: storagePath },
+      create: { path: storagePath, isPrefix: false, readyAt },
+      update: { completedAt: null, readyAt },
+    })
+    return { storagePath, pdfBytes: pdfBuffer, filename }
+  }
+
   const updatedCount = await db.ceaRentalChecklist.updateMany({
-    where: { id: checklistRow.id, updatedAt: checklistRow.updatedAt },
+    where: { id: checklistRow.id, status: 'COMPLETED', pdfPath: null },
     data: { pdfPath: storagePath },
   })
   if (updatedCount.count === 0) {
     const fresh = await db.ceaRentalChecklist.findUnique({ where: { id: checklistRow.id } })
     if (fresh?.status === 'COMPLETED' && fresh.pdfPath) {
+      if (fresh.pdfPath !== storagePath) {
+        const readyAt = new Date(Date.now() + PREVIEW_PURGE_DELAY_MS)
+        await db.storagePurge
+          .upsert({
+            where: { path: storagePath },
+            create: { path: storagePath, isPrefix: false, readyAt },
+            update: { completedAt: null, readyAt },
+          })
+          .catch(() => undefined)
+      }
       const immutableBytes = await downloadCapture(fresh.pdfPath)
       return { storagePath: fresh.pdfPath, pdfBytes: immutableBytes, filename }
     }

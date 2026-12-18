@@ -91,23 +91,35 @@ class _RenewalRemindersState extends State<RenewalReminders> {
   }
 
   Future<void> _start(String id) async {
+    var renewedOngoing = false;
     final inspectionId = await Navigator.of(context).push<String>(
       kiviloModalRoute(
         (_) => RenewalScreen(
           tenancyId: id,
           api: _api,
           billing: AppleBilling.current ?? PlayBilling.current,
+          onOngoingRenewed: () {
+            renewedOngoing = true;
+            if (mounted) setState(() => _hidden.add(id));
+          },
         ),
       ),
     );
-    if (!mounted || inspectionId == null) return;
-    setState(() => _hidden.add(id));
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => InspectionScreen(id: inspectionId, api: _api),
-      ),
-    );
-    if (mounted) await widget.onRenewed?.call();
+    if (!mounted) return;
+    if (inspectionId != null) {
+      setState(() => _hidden.add(id));
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => InspectionScreen(id: inspectionId, api: _api),
+        ),
+      );
+      if (mounted) await widget.onRenewed?.call();
+      return;
+    }
+    if (renewedOngoing) {
+      setState(() => _hidden.add(id));
+      await widget.onRenewed?.call();
+    }
   }
 
   @override

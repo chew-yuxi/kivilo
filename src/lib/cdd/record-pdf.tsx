@@ -167,6 +167,15 @@ export async function cddRecordModel(caseId: string, agentId: string) {
     },
   })
   const completed = found.events.findLast((event) => event.kind === 'COMPLETED')!
+  const completedDetail =
+    completed.detail && typeof completed.detail === 'object' && !Array.isArray(completed.detail)
+      ? (completed.detail as {
+          agentName?: string | null
+          ceaRegistration?: string | null
+          agencyName?: string | null
+          agencyLicence?: string | null
+        })
+      : null
   const recomputed = addendumHash(await completedRecord(db, caseId, completed.actorId!))
   const actorIds = found.events
     .map((event) => event.actorId)
@@ -186,9 +195,11 @@ export async function cddRecordModel(caseId: string, agentId: string) {
     tenancy: { agent: null, agency: null },
   })
   const p = found.particulars!
-  const activeBos = await currentBeneficialOwners(caseId, p.submittedAt, db)
-  const primaryRun = found.screeningRuns.find((run) => run.beneficialOwnerId === null) ?? found.screeningRuns[0]
-  const primaryEarlierRuns = found.screeningRuns.filter((run) => run.beneficialOwnerId === null).length - 1
+  const activeBos = await currentBeneficialOwners(caseId, p.kind, db)
+  const currentRuns = found.screeningRuns.filter((run) => run.ranAt >= p.submittedAt)
+  const primaryRun = currentRuns.find((run) => run.beneficialOwnerId === null)
+  if (!primaryRun) throw new CddStateError('The client has not been screened yet. Screen them first')
+  const primaryEarlierRuns = currentRuns.filter((run) => run.beneficialOwnerId === null).length - 1
   const risk = found.riskAssessment!
   const answers = risk.answers as Record<string, boolean | string | null>
   const redFlags = (risk.redFlags as RedFlagsInput | null) ?? null
@@ -239,7 +250,7 @@ export async function cddRecordModel(caseId: string, agentId: string) {
     }))
 
   const boScreenings = activeBos.map((bo, index) => {
-    const boRun = found.screeningRuns.find((run) => run.beneficialOwnerId === bo.id) ?? null
+    const boRun = currentRuns.find((run) => run.beneficialOwnerId === bo.id) ?? null
     const extra = entityDetails?.beneficialOwnerExtras?.[index]
     return {
       id: bo.id,
@@ -259,7 +270,7 @@ export async function cddRecordModel(caseId: string, agentId: string) {
 
   const allLatestCandidates = [
     ...primaryRun.candidates,
-    ...activeBos.flatMap((bo) => found.screeningRuns.find((run) => run.beneficialOwnerId === bo.id)?.candidates ?? []),
+    ...activeBos.flatMap((bo) => currentRuns.find((run) => run.beneficialOwnerId === bo.id)?.candidates ?? []),
   ]
   const hasConfirmedTsofa = allLatestCandidates.some((c) => c.source === 'SG' && c.decision === 'CONFIRMED_MATCH')
   const hasConfirmedUn = allLatestCandidates.some((c) => c.source === 'UN' && c.decision === 'CONFIRMED_MATCH')
@@ -310,10 +321,13 @@ export async function cddRecordModel(caseId: string, agentId: string) {
     completedBy: name(completed.actorId),
     contentHash: found.contentHash!,
     verified: recomputed === found.contentHash,
-    agency: branding?.agencyName ?? null,
-    agencyLicence: branding?.agencyLicence ?? null,
-    agent: found.agent.name,
-    ceaRegistration: branding?.ceaRegistration ?? null,
+    agency: branding?.agencyName ?? completedDetail?.agencyName ?? null,
+    agencyLicence: branding?.agencyLicence ?? completedDetail?.agencyLicence ?? null,
+    agent:
+      (found.agent.name && found.agent.name !== 'Deleted user' ? found.agent.name : null) ??
+      completedDetail?.agentName ??
+      found.agent.name,
+    ceaRegistration: branding?.ceaRegistration ?? completedDetail?.ceaRegistration ?? null,
     clientRole: found.clientRole === 'LANDLORD' ? 'Landlord' : 'Tenant',
     property: propertyAddress,
     propertyType: propertyTypeLabel,
@@ -593,7 +607,7 @@ export function CddRecordDocument({ model }: { model: CddRecordModel }) {
           <Row label="Original document seen by" value={m.client.idSeen} />
         </View>
 
-        <View style={s.section}>
+        <View style={s.section} break>
           <Text style={s.heading} minPresenceAhead={48}>
             {nextSection()}. {isUcp ? 'Form U5: Risk determination and screening checklist' : 'Form B: Risk determination and screening checklist'}
           </Text>

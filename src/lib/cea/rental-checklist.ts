@@ -12,12 +12,12 @@ import { recordEvent } from '@/lib/property-history'
 import { reportBranding } from '@/lib/report-agent'
 import {
   captureInfo,
-  copyCapture,
   createDownloadUrl,
   createUploadUrl,
   downloadCapture,
   downloadCapturePrefix,
   removeCaptures,
+  uploadBytes,
 } from '@/lib/storage'
 import { assertValidSignatureImage, canonicalJsonHash } from './agency-agreements'
 import { formatUtcIsoDate, parseUtcCalendarDate, sanitizeIpAddress } from './statutory-text'
@@ -37,6 +37,8 @@ export const EVIDENCE_MAX_BYTES = 15 * 1024 * 1024
 export const EVIDENCE_MAX_FILES = 40
 export const EVIDENCE_UPLOAD_TTL_SEC = 300
 const STORAGE_PURGE_DELAY_MS = 3 * 60 * 60 * 1000
+const MAX_SENDS_PER_24H = 8
+const RESEND_COOLDOWN_MS = 2 * 60 * 1000
 
 export const EVIDENCE_EXTENSIONS = {
   'application/pdf': 'pdf',
@@ -316,14 +318,21 @@ export async function verifyStoredEvidenceFile(input: {
   storagePath: string
   mimeType: EvidenceMimeType
   byteSize: number
-}): Promise<{ contentSha256: string }> {
-  const cleanupRejected = () => removeCaptures([input.storagePath]).catch(() => undefined)
+}): Promise<{ contentSha256: string; bytes: Uint8Array }> {
+  const cleanupRejected = async () => {
+    try {
+      await removeCaptures([input.storagePath])
+      await db.storagePurge.deleteMany({ where: { path: input.storagePath } }).catch(() => undefined)
+    } catch {
+      // Leave the staging StoragePurge tombstone queued for delayed removal.
+    }
+  }
 
   const info = await captureInfo(input.storagePath)
   if (!info || info.size <= 0) {
     throw new CddStateError('The verification proof has not reached storage yet. Please retry the upload.')
   }
-  if (info.size !== input.byteSize || info.size > EVIDENCE_MAX_BYTES) {
+  if (info.size > EVIDENCE_MAX_BYTES || info.size !== input.byteSize) {
     await cleanupRejected()
     throw new CddInputError('The uploaded file size does not match. Please upload the file again.')
   }
@@ -333,7 +342,7 @@ export async function verifyStoredEvidenceFile(input: {
     throw new CddInputError('Upload a valid PDF, JPEG, PNG, or WebP file matching its file type.')
   }
   const bytes = await downloadCapture(input.storagePath)
-  if (bytes.byteLength !== input.byteSize || bytes.byteLength > EVIDENCE_MAX_BYTES) {
+  if (bytes.byteLength <= 0 || bytes.byteLength > EVIDENCE_MAX_BYTES || bytes.byteLength !== input.byteSize) {
     await cleanupRejected()
     throw new CddInputError('The uploaded file size does not match. Please upload the file again.')
   }
@@ -342,7 +351,7 @@ export async function verifyStoredEvidenceFile(input: {
     throw new CddInputError('Upload a valid PDF, JPEG, PNG, or WebP file matching its file type.')
   }
   const contentSha256 = createHash('sha256').update(bytes).digest('hex')
-  return { contentSha256 }
+  return { contentSha256, bytes }
 }
 
 export function serializeRentalChecklist(
@@ -646,6 +655,7 @@ export async function saveRentalChecklist(tenancyId: string, actorId: string, ra
         hasForeigner: input.hasForeigner,
         checks: input.checks as unknown as Prisma.InputJsonValue,
         occupiers: storedOccupiers as unknown as Prisma.InputJsonValue,
+        pdfPath: null,
       },
     })
 
@@ -685,9 +695,20 @@ export async function requestChecklistEvidenceUpload(tenancyId: string, actorId:
     }
 
     const ext = EVIDENCE_EXTENSIONS[input.mimeType]
+    const nextStoragePath = `cea/checklists/${checklist.id}/staging/${input.clientId}.${ext}`
+    await tx.storagePurge.createMany({
+      data: [
+        {
+          path: nextStoragePath,
+          isPrefix: false,
+          readyAt: new Date(Date.now() + STORAGE_PURGE_DELAY_MS),
+        },
+      ],
+      skipDuplicates: true,
+    })
     return {
       checklistId: checklist.id,
-      storagePath: `cea/checklists/${checklist.id}/staging/${input.clientId}.${ext}`,
+      storagePath: nextStoragePath,
     }
   })
 
@@ -731,15 +752,35 @@ export async function registerChecklistEvidence(tenancyId: string, actorId: stri
     throw new CddStateError(`A checklist can hold at most ${EVIDENCE_MAX_FILES} verification proof files`)
   }
 
-  // Verify size, magic bytes, and SHA-256 digest OUTSIDE the DB transaction, then copy
-  // into a server-owned immutable path that the presigned PUT URL can never overwrite.
-  const { contentSha256 } = await verifyStoredEvidenceFile({
+  // Verify size, magic bytes, and SHA-256 digest OUTSIDE the DB transaction, then upload
+  // the verified bytes directly into a server-owned immutable path so staging overwrites
+  // cannot tamper with the stored evidence (eliminates TOCTOU).
+  const { contentSha256, bytes } = await verifyStoredEvidenceFile({
     storagePath: input.storagePath,
     mimeType: input.mimeType,
     byteSize: input.byteSize,
   })
   const finalPath = `cea/checklists/${initialChecklist.id}/evidence/${randomUUID()}.${ext}`
-  await copyCapture(input.storagePath, finalPath, input.mimeType)
+  await uploadBytes(finalPath, bytes, input.mimeType)
+
+  const rollbackOrQueuePurge = async (path: string) => {
+    try {
+      await removeCaptures([path])
+    } catch {
+      await db.storagePurge
+        .createMany({
+          data: [
+            {
+              path,
+              isPrefix: false,
+              readyAt: new Date(Date.now() + STORAGE_PURGE_DELAY_MS),
+            },
+          ],
+          skipDuplicates: true,
+        })
+        .catch(() => undefined)
+    }
+  }
 
   let committedNewFile = false
   let updated: CeaRentalChecklist
@@ -799,14 +840,19 @@ export async function registerChecklistEvidence(tenancyId: string, actorId: stri
       return next
     })
   } catch (err) {
-    await removeCaptures([finalPath]).catch(() => undefined)
+    await rollbackOrQueuePurge(finalPath)
     throw err
   }
 
   if (!committedNewFile) {
-    await removeCaptures([finalPath]).catch(() => undefined)
+    await rollbackOrQueuePurge(finalPath)
   }
-  await removeCaptures([input.storagePath]).catch(() => undefined)
+  try {
+    await removeCaptures([input.storagePath])
+    await db.storagePurge.deleteMany({ where: { path: input.storagePath } }).catch(() => undefined)
+  } catch {
+    // Leave the staging StoragePurge tombstone queued for delayed removal.
+  }
 
   return serializeRentalChecklist(updated)
 }
@@ -956,17 +1002,54 @@ export async function signRentalChecklist(
       if (current.status === 'COMPLETED') {
         throw new CddStateError('This Annex A checklist has already been completed')
       }
+      const now = Date.now()
+      const twentyFourHoursAgo = new Date(now - 24 * 60 * 60 * 1000)
+      const sendSubjectKey = `cea-checklist:${current.id}`
+      const recentSends = await tx.propertyEvent.findMany({
+        where: {
+          propertyId: tenancy.propertyId,
+          subjectKey: sendSubjectKey,
+          kind: 'CEA_CHECKLIST_SENT',
+          createdAt: { gte: twentyFourHoursAgo },
+        },
+        orderBy: { createdAt: 'desc' },
+        select: { createdAt: true, detail: true },
+      })
+      if (recentSends.length >= MAX_SENDS_PER_24H) {
+        throw new CddStateError(
+          'You have reached the daily email send limit for this form. Share the signing link directly or try again later.',
+        )
+      }
+      const latestSend = recentSends[0]
+      if (latestSend) {
+        const latestRound = (latestSend.detail as { signingRound?: number } | null)?.signingRound
+        if (
+          latestRound === current.signingRound &&
+          now - latestSend.createdAt.getTime() < RESEND_COOLDOWN_MS
+        ) {
+          throw new CddStateError(
+            'Signing emails were just sent. Please wait 2 minutes before resending, or copy the signing link directly.',
+          )
+        }
+      }
+
       const next = await tx.ceaRentalChecklist.update({
         where: { id: current.id },
-        data: { status: 'AWAITING_SIGNATURE' },
+        data: { status: 'AWAITING_SIGNATURE', pdfPath: null },
       })
-      await recordEvent(tx, {
-        propertyId: tenancy.propertyId,
-        tenancyId: tenancy.id,
-        inspectionId: null,
-        actorId,
-        kind: 'CEA_CHECKLIST_SENT',
-        summary: 'sent CEA Annex A rental checklist for acknowledgement',
+      const actor = await tx.stakeholder.findUnique({ where: { id: actorId }, select: { name: true } })
+      await tx.propertyEvent.create({
+        data: {
+          propertyId: tenancy.propertyId,
+          tenancyId: tenancy.id,
+          inspectionId: null,
+          actorId,
+          actorName: actor?.name ?? 'Someone',
+          kind: 'CEA_CHECKLIST_SENT',
+          subjectKey: sendSubjectKey,
+          summary: 'sent CEA Annex A rental checklist for acknowledgement',
+          detail: { signingRound: current.signingRound },
+        },
       })
       return {
         checklist: next,
@@ -1055,6 +1138,7 @@ export async function signRentalChecklist(
         tenantResSignature: tenantResSignature as Prisma.InputJsonValue,
         landlordAcknowledgement: landlordAcknowledgement as Prisma.InputJsonValue,
         tenantAcknowledgement: tenantAcknowledgement as Prisma.InputJsonValue,
+        pdfPath: null,
         ...(completedNow ? { completedAt: new Date(), contentHash } : {}),
       },
     })
@@ -1232,6 +1316,7 @@ export async function signRentalChecklistOwn(
         status: completedNow ? 'COMPLETED' : 'AWAITING_SIGNATURE',
         landlordAcknowledgement: landlordAcknowledgement as Prisma.InputJsonValue,
         tenantAcknowledgement: tenantAcknowledgement as Prisma.InputJsonValue,
+        pdfPath: null,
         ...(completedNow ? { completedAt: new Date(), contentHash } : {}),
       },
     })

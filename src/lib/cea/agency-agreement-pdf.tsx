@@ -1,7 +1,7 @@
 // @react-pdf/renderer Image draws into the PDF and does not accept an HTML alt prop.
 /* eslint-disable jsx-a11y/alt-text */
 import { createHash } from 'node:crypto'
-import { Document, Font, Image, Page, renderToBuffer, StyleSheet, Text, View } from '@react-pdf/renderer'
+import { Document, Font, Image, Page, Path, renderToBuffer, StyleSheet, Svg, Text, View } from '@react-pdf/renderer'
 import type { CeaAgencyAgreement } from '@/generated/prisma'
 import { db } from '@/lib/db'
 import { createDownloadUrl, downloadCapture, uploadBytes } from '@/lib/storage'
@@ -21,6 +21,7 @@ const MUTED = '#4B5563'
 const RULE = '#9CA3AF'
 const LIGHT_RULE = '#D1D5DB'
 const PINK_SHEET_BG = '#FCE7F3'
+const PREVIEW_PURGE_DELAY_MS = 3 * 60 * 60 * 1000
 
 // No `lineHeight` on the page style: in @react-pdf 4.9 it stops page numbers drawing.
 const s = StyleSheet.create({
@@ -169,26 +170,26 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginTop: 3,
-    marginBottom: 2,
+    marginTop: 4,
+    marginBottom: 3,
+    lineHeight: 1,
   },
   checkboxItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    lineHeight: 1,
   },
   checkbox: {
-    width: 10,
-    height: 10,
+    width: 10.5,
+    height: 10.5,
     borderWidth: 0.85,
     borderColor: BLACK,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkboxTick: {
-    fontSize: 7.5,
-    fontFamily: 'Helvetica-Bold',
-    color: BLACK,
+  checkboxLabel: {
+    lineHeight: 1,
   },
   ruledBox: {
     marginTop: 4,
@@ -241,7 +242,15 @@ const s = StyleSheet.create({
     fontFamily: 'Helvetica-Bold',
     textAlign: 'center',
     color: BLACK,
-    marginBottom: 8,
+    marginBottom: 6,
+  },
+  scheduleNote: {
+    flexDirection: 'row',
+    marginTop: 2.5,
+  },
+  scheduleNoteBody: {
+    flex: 1,
+    lineHeight: 1.28,
   },
   bold: {
     fontFamily: 'Helvetica-Bold',
@@ -347,7 +356,9 @@ function PageChrome({
       >
         <Text style={isPinkSheet ? { color: BLACK } : undefined}>{headerLine}</Text>
         <Text style={isPinkSheet ? { color: BLACK } : undefined}>
-          {isPinkSheet ? 'Attachment: Pink Sheet (Additional Terms)' : `Ref: ${agreement.id.slice(0, 10).toUpperCase()}`}
+          {isPinkSheet
+            ? 'Attachment: Pink Sheet (Additional Terms)'
+            : `Ref: ${agreement.id.slice(0, 10).replace(/_+$/, '').toUpperCase()}`}
         </Text>
       </View>
       <View
@@ -387,6 +398,10 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
   const form = CEA_FORMS[agreement.formCode]
   const p = agreement.payload
   const clientInitials = clientInitialsSummary(agreement)
+  const agentInitials = agentInitialsSummary(agreement)
+  const deletionInitials = agreement.salespersonSignature
+    ? `${clientInitials} / ${agentInitials}`
+    : clientInitials
   const sigBySlot = new Map(agreement.clientSignatures.map((sig) => [sig.slot, sig]))
   const clientsBySlot = new Map(p.clients.map((client) => [client.slot, client]))
   const additionalLines = splitAdditionalTermsLines(p.additionalTerms)
@@ -412,7 +427,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
         {noteSuffix}
         {' '}
         <Text style={mode === 'RENT_EQUIVALENT' ? s.fieldValue : s.struck}>rent</Text>
-        <Text style={s.initialMark}>{` [${clientInitials}]`}</Text>
+        <Text style={s.initialMark}>{` [${deletionInitials}]`}</Text>
       </Text>
     )
   }
@@ -439,7 +454,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
                 {agreement.isRenewalAgreement ? agreement.renewalOrdinal : '____________'}(2){' '}
                 {form.renewalSubtitleSuffix}
               </Text>
-              <Text style={s.initialMark}>{` [${clientInitials}]`}</Text>
+              <Text style={s.initialMark}>{` [${deletionInitials}]`}</Text>
             </Text>
           )}
         </View>
@@ -525,7 +540,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
                       ? formatCeaDate(agreement.commencementDate)
                       : '___________'
                   }
-                  initials={clientInitials}
+                  initials={deletionInitials}
                   noteSuffix=""
                 />
                 {form.validityPeriodText.clauseAMiddle}
@@ -605,18 +620,26 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
             )}
 
             <View style={s.checkboxRow}>
-              <Text>{form.commissionText.gstQuestion}</Text>
+              <Text style={s.checkboxLabel}>{form.commissionText.gstQuestion}</Text>
               <View style={s.checkboxItem}>
                 <View style={s.checkbox}>
-                  <Text style={s.checkboxTick}>{p.commission.gstPayable ? 'X' : ''}</Text>
+                  {p.commission.gstPayable && (
+                    <Svg width={8} height={8} viewBox="0 0 10 10">
+                      <Path d="M1.5 5.2 L4.2 8 L8.5 2" stroke="#000000" strokeWidth={1.6} fill="none" />
+                    </Svg>
+                  )}
                 </View>
-                <Text style={p.commission.gstPayable ? s.fieldValue : undefined}>Yes</Text>
+                <Text style={p.commission.gstPayable ? [s.checkboxLabel, s.fieldValue] : s.checkboxLabel}>Yes</Text>
               </View>
               <View style={s.checkboxItem}>
                 <View style={s.checkbox}>
-                  <Text style={s.checkboxTick}>{!p.commission.gstPayable ? 'X' : ''}</Text>
+                  {!p.commission.gstPayable && (
+                    <Svg width={8} height={8} viewBox="0 0 10 10">
+                      <Path d="M1.5 5.2 L4.2 8 L8.5 2" stroke="#000000" strokeWidth={1.6} fill="none" />
+                    </Svg>
+                  )}
                 </View>
-                <Text style={!p.commission.gstPayable ? s.fieldValue : undefined}>No</Text>
+                <Text style={!p.commission.gstPayable ? [s.checkboxLabel, s.fieldValue] : s.checkboxLabel}>No</Text>
               </View>
             </View>
 
@@ -627,7 +650,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
                   selected={p.commission.gstTreatment === 'EXCLUSIVE' ? 'B' : 'A'}
                   optionA="inclusive"
                   optionB="exclusive"
-                  initials={clientInitials}
+                  initials={deletionInitials}
                 />
               ) : (
                 <Text>*inclusive / exclusive(1)</Text>
@@ -676,7 +699,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
               selected={p.commission.renewalPayable ? 'A' : 'B'}
               optionA="shall"
               optionB="shall not"
-              initials={clientInitials}
+              initials={deletionInitials}
             />
             {form.commissionText.renewalAfterChoice}{' '}
             {form.commissionText.renewalPayablePrefix}
@@ -713,7 +736,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
                 selected={p.disclosure.hasConflict ? 'A' : 'B'}
                 optionA="has"
                 optionB="does not have"
-                initials={clientInitials}
+                initials={deletionInitials}
                 noteSuffix={`(1)(${form.disclosureText.conflictNoteNumber})`}
               />
               {form.disclosureText.clauseAAfterChoice}
@@ -748,7 +771,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
               selected={p.coBroking.allowed ? 'A' : 'B'}
               optionA={form.coBrokingText.coBrokeChoiceA}
               optionB={form.coBrokingText.coBrokeChoiceB}
-              initials={clientInitials}
+              initials={deletionInitials}
             />
             {form.coBrokingText.coBrokeAfterChoice}
           </Text>
@@ -770,7 +793,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
                 selected={p.landlordWarranty === 'DULY_AUTHORISED' ? 'B' : 'A'}
                 optionA={form.warrantyText.choiceA}
                 optionB={form.warrantyText.choiceB}
-                initials={clientInitials}
+                initials={deletionInitials}
               />
               {form.warrantyText.afterChoice}
             </Text>
@@ -910,7 +933,15 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
                     <Text style={s.struck}>Signed by interpreter:_________</Text>
                     <Text style={s.struck}>Interpreter’s NRIC No.{idNote}:</Text>
                     <Text style={s.struck}>Date:</Text>
-                    {client && <Text style={s.initialMark}>{`[${sig?.initialsText ?? extractInitials(client.name)}]`}</Text>}
+                    {client && (
+                      <Text style={s.initialMark}>
+                        {`[${
+                          agreement.salespersonSignature
+                            ? `${sig?.initialsText ?? extractInitials(client.name)} / ${agentInitials}`
+                            : (sig?.initialsText ?? extractInitials(client.name))
+                        }]`}
+                      </Text>
+                    )}
                   </>
                 )}
               </View>
@@ -931,7 +962,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
               selected={p.salesperson.capacity === 'SALESPERSON' ? 'A' : 'B'}
               optionA="Salesperson for and on behalf of the Estate Agent"
               optionB="Estate Agent"
-              initials={clientInitials}
+              initials={deletionInitials}
               noteSuffix={form.signaturePage.salespersonNoteNumbers.map((n) => `(${n})`).join(' ')}
             />
           </Text>
@@ -941,7 +972,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
               selected={p.salesperson.capacity === 'SALESPERSON' ? 'A' : 'B'}
               optionA="Salesperson"
               optionB="Estate Agent"
-              initials={clientInitials}
+              initials={deletionInitials}
             />
             : <Text style={s.fieldValue}>{p.salesperson.name}</Text>
           </Text>
@@ -957,7 +988,7 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
               selected={p.salesperson.capacity === 'SALESPERSON' ? 'A' : 'B'}
               optionA="Salesperson Registration"
               optionB="Estate Agent Licence"
-              initials={clientInitials}
+              initials={deletionInitials}
               noteSuffix=""
             />
             {' No.(1): '}
@@ -988,9 +1019,9 @@ export function CeaAgencyAgreementDocument({ agreement }: { agreement: Serialize
         <Text style={s.scheduleSubHeading}>EXPLANATORY NOTES</Text>
 
         {form.schedule1Notes.map((note) => (
-          <View key={note.number} style={s.subClause} wrap={false}>
+          <View key={note.number} style={s.scheduleNote} wrap={false}>
             <Text style={s.subClauseMarker}>({note.number})</Text>
-            <Text style={s.subClauseBody}>{note.text}</Text>
+            <Text style={s.scheduleNoteBody}>{note.text}</Text>
           </View>
         ))}
       </Page>
@@ -1100,12 +1131,32 @@ export async function generateAndStoreAgreementPdf(
   const storagePath = `cea/agreements/${row.id}/${hash}.pdf`
   await uploadBytes(storagePath, pdfBuffer, 'application/pdf')
 
+  if (row.status !== 'COMPLETED') {
+    const readyAt = new Date(Date.now() + PREVIEW_PURGE_DELAY_MS)
+    await db.storagePurge.upsert({
+      where: { path: storagePath },
+      create: { path: storagePath, isPrefix: false, readyAt },
+      update: { completedAt: null, readyAt },
+    })
+    return { storagePath, pdfBytes: pdfBuffer, filename, agreement: row }
+  }
+
   const updatedCount = await db.ceaAgencyAgreement.updateMany({
-    where: { id: row.id, updatedAt: row.updatedAt },
+    where: { id: row.id, status: 'COMPLETED', pdfPath: null },
     data: { pdfPath: storagePath },
   })
   const fresh = await db.ceaAgencyAgreement.findUniqueOrThrow({ where: { id: row.id } })
   if (updatedCount.count === 0 && fresh.status === 'COMPLETED' && fresh.pdfPath) {
+    if (fresh.pdfPath !== storagePath) {
+      const readyAt = new Date(Date.now() + PREVIEW_PURGE_DELAY_MS)
+      await db.storagePurge
+        .upsert({
+          where: { path: storagePath },
+          create: { path: storagePath, isPrefix: false, readyAt },
+          update: { completedAt: null, readyAt },
+        })
+        .catch(() => undefined)
+    }
     const immutableBytes = await downloadCapture(fresh.pdfPath)
     return { storagePath: fresh.pdfPath, pdfBytes: immutableBytes, filename, agreement: fresh }
   }

@@ -22,6 +22,7 @@ export const GET = authed<{ tenancyId: string }>(async (agent, { tenancyId }) =>
     deposit: recordedAmount(tenancy.deposit, tenancy.depositEntered) ?? '',
     minorRepairCap: tenancy.minorRepairCap?.toString() ?? '',
     /// The property's, which the renewal keeps.
+    country: tenancy.property.country,
     currency: currency(tenancy.property.country),
     collaborators: access.collaborators.map(({ stakeholderId, name, email }) => ({ stakeholderId, name, email })),
     /// Offered for the next term's check-in; the agent chooses which to keep.

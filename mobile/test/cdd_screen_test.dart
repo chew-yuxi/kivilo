@@ -166,6 +166,25 @@ class _Api extends Api {
     json = _case(status: 'COMPLETE', submitted: true, decision: 'NOT_A_MATCH', idSighted: true, risk: 'STANDARD');
   }
 
+  final approvals = <({String id, String? designation, String? reason})>[];
+
+  @override
+  Future<Map<String, dynamic>> approveCddCase(
+    String id, {
+    bool approved = true,
+    String? designation,
+    bool alignsWithResRecommendation = true,
+    String? reason,
+  }) async {
+    approvals.add((id: id, designation: designation, reason: reason));
+    final risk = (json['riskAssessment'] as Map?)?.cast<String, dynamic>();
+    if (risk != null) {
+      risk['approvedAt'] = '2026-10-31T04:00:00.000Z';
+      risk['approvedBy'] = 'Agency Owner';
+    }
+    return {'approved': approved};
+  }
+
   @override
   Future<void> submitParticularsInPerson(String id, Map<String, dynamic> particulars) async {
     inPerson.add(particulars);
@@ -412,6 +431,334 @@ void main() {
     await _show(tester, CddListScreen(api: _Api(_case())));
     expect(find.textContaining('client checks left'), findsNothing, reason: 'Pro has no limit');
   });
+
+  testWidgets(
+    'corporate ENTITY case shows BO1 open match across latestRunsBySubject, compares against BO1, and displays entity particulars',
+    (tester) async {
+      final entityJson = <String, dynamic>{
+        'id': 'case-entity-1',
+        'reference': 'DD-CORP0001',
+        'status': 'NEEDS_REVIEW',
+        'clientRole': 'TENANT',
+        'riskQuestions': _questions,
+        'riskAssessment': null,
+        'completedAt': null,
+        'contentHash': null,
+        'canApproveHighRisk': false,
+        'isSoleProprietor': false,
+        'client': {'id': 'client-e1', 'name': 'Acme Pte Ltd', 'email': 'ops@acme.sg'},
+        'particulars': {
+          'kind': 'ENTITY',
+          'legalName': 'Acme Pte Ltd',
+          'idType': 'COMPANY_REGISTRATION',
+          'idNumber': '*****234X',
+          'nationality': 'Singapore',
+          'dateOfBirth': null,
+          'address': '10 Marina Blvd #39-01, Singapore 018983',
+          'occupation': 'Real estate investment',
+          'pepDeclared': false,
+          'pepDetails': null,
+          'submittedInPerson': false,
+          'submittedAt': '2026-10-30T06:14:00.000Z',
+          'idSighted': false,
+          'entityDetails': {
+            'entityName': 'Acme Pte Ltd',
+            'registrationNumberMasked': '*****234X',
+            'registeredAddress': '10 Marina Blvd #39-01, Singapore 018983',
+            'incorporationDate': '2018-05-15',
+            'countryOfIncorporation': 'Singapore',
+            'businessActivity': 'Real estate investment',
+            'entityType': 'COMPANY',
+            'representativeAuthorised': true,
+            'representativeName': 'Lim Jia Hui',
+            'seniorManagement': [
+              {
+                'designation': 'Director',
+                'fullName': 'Lim Jia Hui',
+                'idNumberMasked': '*****888K',
+                'nationality': 'Singapore',
+              },
+            ],
+          },
+        },
+        'beneficialOwners': [
+          {
+            'id': 'bo-1',
+            'legalName': 'Tan Wei Ming',
+            'idType': 'NRIC',
+            'idNumber': '*****111A',
+            'nationality': 'Singapore',
+            'dateOfBirth': '1982-07-14',
+            'ownershipPercent': 60,
+            'pepDeclared': false,
+          },
+          {
+            'id': 'bo-2',
+            'legalName': 'Lee Mei Ling',
+            'idType': 'PASSPORT',
+            'idNumber': '*****222B',
+            'nationality': 'Malaysia',
+            'dateOfBirth': '1986-03-20',
+            'ownershipPercent': 40,
+            'pepDeclared': false,
+          },
+        ],
+        // Newest run is BO2 (clear), followed by BO1 (has an open PEP match),
+        // followed by primary entity run (clear), plus an older superseded BO1 run.
+        'screeningRuns': [
+          {
+            'ranAt': '2026-10-30T06:16:00.000Z',
+            'beneficialOwnerId': 'bo-2',
+            'subjectName': 'Lee Mei Ling',
+            'listVersions': [
+              {'source': 'UN', 'publishedAt': '2026-10-28T00:00:00.000Z'},
+              {'source': 'PEP', 'publishedAt': null},
+            ],
+            'candidates': [],
+          },
+          {
+            'ranAt': '2026-10-30T06:15:30.000Z',
+            'beneficialOwnerId': 'bo-1',
+            'subjectName': 'Tan Wei Ming',
+            'listVersions': [
+              {'source': 'UN', 'publishedAt': '2026-10-28T00:00:00.000Z'},
+              {'source': 'PEP', 'publishedAt': null},
+            ],
+            'candidates': [
+              {
+                'id': 'match-bo1',
+                'source': 'PEP',
+                'reference': 'PEP-991',
+                'matchedName': 'TAN WEI MING',
+                'score': 0.96,
+                'details': {
+                  'names': ['TAN WEI MING'],
+                  'birthYears': [1982],
+                  'nationalities': ['Singapore'],
+                  'positions': ['Board Member'],
+                },
+                'decision': null,
+                'reason': null,
+              },
+            ],
+          },
+          {
+            'ranAt': '2026-10-30T06:15:00.000Z',
+            'beneficialOwnerId': null,
+            'subjectName': 'Acme Pte Ltd',
+            'listVersions': [
+              {'source': 'UN', 'publishedAt': '2026-10-28T00:00:00.000Z'},
+              {'source': 'SG', 'publishedAt': '2026-08-26'},
+            ],
+            'candidates': [],
+          },
+          {
+            'ranAt': '2026-10-29T06:15:00.000Z',
+            'beneficialOwnerId': 'bo-1',
+            'subjectName': 'Tan Wei Ming',
+            'listVersions': [
+              {'source': 'UN', 'publishedAt': '2026-10-28T00:00:00.000Z'},
+            ],
+            'candidates': [
+              {
+                'id': 'match-bo1-old',
+                'source': 'UN',
+                'reference': 'OLD.1',
+                'matchedName': 'OLD MATCH',
+                'score': 0.85,
+                'details': {'names': ['OLD MATCH'], 'birthYears': [1970], 'nationalities': ['SG']},
+                'decision': null,
+                'reason': null,
+              },
+            ],
+          },
+        ],
+      };
+
+      final parsed = CddCase.fromJson(entityJson);
+      expect(parsed.latestRunsBySubject.length, 3);
+      expect(parsed.openMatches.map((m) => m.id).toList(), ['match-bo1']);
+      final bo1Subject = parsed.subjectForMatch(parsed.openMatches.single);
+      expect(bo1Subject.name, 'Tan Wei Ming');
+      expect(bo1Subject.dateOfBirth, '1982-07-14');
+      expect(bo1Subject.nationality, 'Singapore');
+      expect(bo1Subject.isBeneficialOwner, isTrue);
+
+      final api = _Api(entityJson);
+      await _show(tester, CddCaseScreen(id: 'case-entity-1', api: api));
+
+      expect(find.text('1 possible match to decide'), findsOneWidget);
+      expect(find.text('Beneficial owner: Tan Wei Ming'), findsOneWidget);
+
+      await _tap(tester, find.widgetWithText(FilledButton, 'Decide'));
+      expect(find.text('Is this the beneficial owner?'), findsOneWidget);
+      expect(find.text('Tan Wei Ming'), findsWidgets);
+      expect(find.text('Born 14 Jul 1982'), findsOneWidget);
+      await _tap(tester, find.text('Cancel'));
+
+      await _tap(tester, find.text('I’ve seen the original ID'));
+      expect(find.text('ends 234X'), findsOneWidget);
+      expect(find.text('ends 111A'), findsOneWidget);
+      expect(find.text('ends 222B'), findsOneWidget);
+      await _tap(tester, find.text('Cancel'));
+
+      await tester.scrollUntilVisible(
+        find.text('Beneficial owners'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Entity name'), findsOneWidget);
+      expect(find.text('UEN / Reg. No.'), findsOneWidget);
+      expect(find.text('Company'), findsOneWidget);
+      expect(find.text('Lim Jia Hui (authorised)'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('60%'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('60%'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Senior management'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Director'), findsOneWidget);
+
+      // Confirming PEP on BO1 (not runs.first) locks CddRiskScreen PEP answer to Yes.
+      final runs = entityJson['screeningRuns'] as List;
+      ((runs[1] as Map)['candidates'] as List).first['decision'] = 'CONFIRMED_MATCH';
+      final confirmedCase = CddCase.fromJson(entityJson);
+      expect(confirmedCase.hasConfirmedPep, isTrue);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: CddRiskScreen(item: confirmedCase, api: api),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final pepAnswer = tester
+          .widgetList<KiviloSegmentedControl<bool>>(
+            find.byType(KiviloSegmentedControl<bool>),
+          )
+          .first;
+      expect(pepAnswer.value, isTrue);
+      expect(pepAnswer.onChanged, isNull);
+    },
+  );
+
+  testWidgets(
+    'HIGHER risk gates completion on approval, respects canApproveHighRisk and isSoleProprietor, and displays approval on completed screen',
+    (tester) async {
+      Map<String, dynamic> higherRiskCase({
+        required bool canApproveHighRisk,
+        required bool isSoleProprietor,
+        String? approvedAt,
+        String? approvedBy,
+        String status = 'NEEDS_REVIEW',
+      }) {
+        final json = _case(
+          status: status,
+          submitted: true,
+          decision: 'NOT_A_MATCH',
+          idSighted: true,
+          risk: 'HIGHER',
+        );
+        json['canApproveHighRisk'] = canApproveHighRisk;
+        json['isSoleProprietor'] = isSoleProprietor;
+        final risk = Map<String, dynamic>.from(json['riskAssessment'] as Map);
+        risk['approvedAt'] = approvedAt;
+        risk['approvedBy'] = approvedBy;
+        json['riskAssessment'] = risk;
+        return json;
+      }
+
+      // 1. Ordinary agent cannot approve: button hidden, calm notice shown, Complete hidden.
+      final blockedApi = _Api(
+        higherRiskCase(canApproveHighRisk: false, isSoleProprietor: false),
+      );
+      await _show(tester, CddCaseScreen(id: 'case-1', api: blockedApi));
+      expect(find.text('3 of 5 steps done'), findsOneWidget);
+      expect(
+        find.text('Higher risk: prior approval required before completing'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Ask your agency owner or manager to approve this higher-risk case before completing.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Approve higher-risk case'), findsNothing);
+      expect(find.text('Complete due diligence'), findsNothing);
+
+      // 2. Sole proprietor can approve: primary pink FilledButton pre-fills Sole Proprietor designation.
+      final soleApi = _Api(
+        higherRiskCase(canApproveHighRisk: true, isSoleProprietor: true),
+      );
+      await tester.pumpWidget(const SizedBox());
+      await _show(tester, CddCaseScreen(id: 'case-1', api: soleApi));
+      final approveBtn = find.widgetWithText(
+        FilledButton,
+        'Approve higher-risk case',
+      );
+      expect(approveBtn, findsOneWidget);
+      expect(find.text('Complete due diligence'), findsNothing);
+
+      await _tap(tester, approveBtn);
+      final designationField = find.widgetWithText(
+        TextField,
+        'Approver designation',
+      );
+      expect(
+        tester.widget<TextField>(designationField).controller!.text,
+        'Sole Proprietor / Designated Officer',
+      );
+      await _tap(tester, find.widgetWithText(FilledButton, 'Approve'));
+      expect(
+        soleApi.approvals.single.designation,
+        'Sole Proprietor / Designated Officer',
+      );
+      expect(find.text('Complete due diligence'), findsOneWidget);
+
+      // 3. Agency owner/manager (not sole proprietor) pre-fills Key Executive Officer.
+      final keoApi = _Api(
+        higherRiskCase(canApproveHighRisk: true, isSoleProprietor: false),
+      );
+      await tester.pumpWidget(const SizedBox());
+      await _show(tester, CddCaseScreen(id: 'case-1', api: keoApi));
+      await _tap(
+        tester,
+        find.widgetWithText(FilledButton, 'Approve higher-risk case'),
+      );
+      expect(
+        tester
+            .widget<TextField>(
+              find.widgetWithText(TextField, 'Approver designation'),
+            )
+            .controller!
+            .text,
+        'Key Executive Officer',
+      );
+      await _tap(tester, find.text('Cancel'));
+
+      // 4. Completed HIGHER risk screen displays Approved by and Approved on.
+      final completedJson = higherRiskCase(
+        canApproveHighRisk: true,
+        isSoleProprietor: false,
+        approvedAt: '2026-10-31T04:00:00.000Z',
+        approvedBy: 'Agency Owner',
+        status: 'COMPLETE',
+      );
+      await tester.pumpWidget(const SizedBox());
+      await _show(
+        tester,
+        CddCompletedScreen(item: CddCase.fromJson(completedJson), api: keoApi),
+      );
+      expect(find.text('Approved by'), findsOneWidget);
+      expect(find.text('Agency Owner'), findsOneWidget);
+      expect(find.text('Approved on'), findsOneWidget);
+    },
+  );
 }
 
 class _PdfFile extends ReportPdfFile {

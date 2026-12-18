@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import { actsAsAgent, managedTenancies, standalonePropertyScope } from '@/lib/auth'
 import { AgencyActionError } from '@/lib/agency-errors'
-import { lockAgency, lockAgencyTenancy, requireAgencyMembership } from '@/lib/agency'
+import { lockAgencyTenancy, requireAgencyMembership } from '@/lib/agency'
 import { currentState } from '@/lib/addenda'
 import { roomBaselines } from '@/lib/check-in-reference'
 import { propertyLabel } from '@/lib/format'
@@ -108,7 +108,7 @@ export async function createOngoingTenancy(propertyId: string, actorId: string, 
     if (!propMeta) throw new Error('Property not found')
     const expectedAgencyId = propMeta.tenancies[0]?.agencyId ?? propMeta.agencyId ?? null
     if (expectedAgencyId) {
-      await lockAgency(expectedAgencyId, tx)
+      await tx.$queryRaw`SELECT "id" FROM "Agency" WHERE "id" = ${expectedAgencyId} FOR SHARE`
       await requireAgencyMembership(expectedAgencyId, actorId, tx)
     }
 

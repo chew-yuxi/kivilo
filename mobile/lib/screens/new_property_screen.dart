@@ -123,6 +123,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
   ];
 
   late NewPropertyGoal _goal = widget.initialGoal;
+  late String _country = widget.country;
   late _PropertyStep _step = _steps.first;
 
   final _search = TextEditingController();
@@ -186,7 +187,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
       try {
         final results = await _api.searchAddresses(
           query,
-          country: widget.country,
+          country: _country,
         );
         if (mounted && _search.text.trim() == query) {
           setState(() => _matches = results);
@@ -211,7 +212,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
       _searching = false;
       _matches = const [];
       if (match.suggestedPropertyType != null) {
-        final allowed = widget.country == 'SG'
+        final allowed = _country == 'SG'
             ? const {'HDB', 'PRIVATE_NON_LANDED', 'LANDED', 'COMMERCIAL'}
             : const {'PRIVATE_NON_LANDED', 'LANDED', 'COMMERCIAL'};
         if (allowed.contains(match.suggestedPropertyType)) {
@@ -412,7 +413,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
     try {
       final result = await _api.extractTenancyAgreement(
         files: files,
-        country: widget.country,
+        country: _country,
         cancelToken: cancelToken,
       );
       if (!mounted || cancelToken.isCancelled) return;
@@ -445,6 +446,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
   }
 
   void _clearExtractedFields() {
+    _country = widget.country;
     _line1.clear();
     _unit.clear();
     _postal.clear();
@@ -474,9 +476,9 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
   String _normalizeExtractedPostal(String raw) {
     final trimmed = raw.trim();
     final digits = trimmed.replaceAll(RegExp(r'[^0-9]'), '');
-    final expectedLength = widget.country == 'MY' ? 5 : 6;
+    final expectedLength = _country == 'MY' ? 5 : 6;
     if (digits.length == expectedLength) return digits;
-    final match = RegExp('\\d{$expectedLength}').firstMatch(trimmed);
+    final match = RegExp('(?<!\\d)\\d{$expectedLength}(?!\\d)').firstMatch(trimmed);
     if (match != null) return match.group(0)!;
     return trimmed;
   }
@@ -490,6 +492,13 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
 
   void _applyExtractedAgreement(AgreementExtractResult result) {
     final data = result.extracted;
+    if (data.country == 'SG' || data.country == 'MY') {
+      _country = data.country!;
+      if (_country == 'MY' && _propertyType == 'HDB') {
+        _propertyType = 'PRIVATE_NON_LANDED';
+        _typeSuggested = false;
+      }
+    }
     if (data.addressLine1 != null && data.addressLine1!.trim().isNotEmpty) {
       _line1.text = _truncateField(data.addressLine1!, 160);
     }
@@ -500,7 +509,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
       _postal.text = _normalizeExtractedPostal(data.postalCode!);
     }
     if (data.propertyType != null) {
-      final allowed = widget.country == 'SG'
+      final allowed = _country == 'SG'
           ? const {'HDB', 'PRIVATE_NON_LANDED', 'LANDED', 'COMMERCIAL'}
           : const {'PRIVATE_NON_LANDED', 'LANDED', 'COMMERCIAL'};
       if (allowed.contains(data.propertyType)) {
@@ -532,7 +541,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
         unit: _unit.text.trim().isEmpty ? null : _unit.text.trim(),
         postalCode: postal,
         propertyType: _propertyType,
-        country: widget.country,
+        country: _country,
         agencyId: _agencyId,
         landlordName: landlordName.isEmpty ? null : landlordName,
         landlordEmail: landlordEmail.isEmpty ? null : landlordEmail,
@@ -549,7 +558,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
           propertyId: result['id'] as String,
           address: result['address'] as String? ?? line1,
           propertyType: _propertyType,
-          country: widget.country,
+          country: _country,
           postalCode: postal.isEmpty ? null : postal,
           bedrooms: int.tryParse(_bedrooms.text.trim()),
           bathrooms: int.tryParse(_bathrooms.text.trim()),
@@ -624,7 +633,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
 
   String? _postalError(String? value) {
     final postal = value?.trim() ?? '';
-    if (widget.country == 'MY') {
+    if (_country == 'MY') {
       return RegExp(r'^\d{5}$').hasMatch(postal)
           ? null
           : 'Enter the 5-digit postcode.';
@@ -890,7 +899,7 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
     final result = _extractResult;
     if (result != null) {
       final data = result.extracted;
-      final currency = data.currency ?? currencyFor(widget.country);
+      final currency = data.currency ?? currencyFor(_country);
       final symbol = currencySymbol(currency);
       final addressParts = [
         if (data.unit != null) data.unit!,
@@ -1157,10 +1166,10 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final kivilo = context.kivilo;
-    final isMalaysia = widget.country == 'MY';
+    final isMalaysia = _country == 'MY';
     final types = <(String, String)>[
       ('PRIVATE_NON_LANDED', 'Condo'),
-      if (widget.country == 'SG') ('HDB', 'HDB'),
+      if (_country == 'SG') ('HDB', 'HDB'),
       ('LANDED', 'Landed'),
       ('COMMERCIAL', 'Commercial'),
     ];

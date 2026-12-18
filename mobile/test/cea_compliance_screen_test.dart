@@ -1407,6 +1407,202 @@ void main() {
     expect(find.text('COMPANY_REGISTRATION'), findsNothing);
   });
 
+  testWidgets(
+    'CeaAgreementEditorScreen guards client ID reuse on role/name change, avoids 0 default rent, validates email, and sends salesperson ID',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(430, 932);
+      addTearDown(tester.view.reset);
+
+      // 1. Blank / 0 monthlyRent does NOT pre-fill '0' on Form 7.
+      final zeroRentDefaults = CeaPackDefaults.fromJson({
+        'propertyAddress': '10 Marina Blvd #39-01',
+        'rentalStartDate': '2026-07-01',
+        'rentalEndDate': '2028-06-30',
+        'monthlyRent': '0',
+        'landlord': {'id': 'l-1', 'name': 'Alice Tan', 'email': 'alice@example.com'},
+        'tenant': {'id': 't-1', 'name': 'Bob Lim', 'email': 'bob@example.com'},
+        'estateAgent': {
+          'name': 'PropCo Pte Ltd',
+          'licenceNo': 'L3009999A',
+          'address': '100 Orchard Rd',
+        },
+        'salesperson': {
+          'name': 'Agent Mei',
+          'registrationNo': 'R012345A',
+          'telephone': '+65 9123 4567',
+        },
+      });
+      final api = _FakeCeaApi();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloTheme(),
+          home: CeaAgreementEditorScreen(
+            tenancyId: 'tenancy-sg-1',
+            defaults: zeroRentDefaults,
+            api: api,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Form 7'));
+      await tester.pumpAndSettle();
+      final rentField = find.widgetWithText(
+        TextFormField,
+        'Expected rental (SGD figures)',
+      );
+      await tester.scrollUntilVisible(
+        rentField,
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.widget<TextFormField>(rentField).controller!.text, isEmpty);
+
+      // 2. Client ID reuse guard on existing draft + email validation + salesperson ID.
+      final existingDraft = CeaAgencyAgreement.fromJson({
+        'id': 'agr-guard-1',
+        'tenancyId': 'tenancy-sg-1',
+        'propertyId': 'prop-1',
+        'agentId': 'agent-1',
+        'formCode': 'FORM_3',
+        'formNumber': '3',
+        'exclusive': false,
+        'clientRole': 'LANDLORD',
+        'status': 'DRAFT',
+        'isRenewalAgreement': false,
+        'agreementDate': '2026-06-01',
+        'signingRound': 1,
+        'hasPdf': false,
+        'payload': {
+          'clients': [
+            {
+              'slot': 1,
+              'name': 'Alice Tan',
+              'idNumberLast4': '567D',
+              'idNumberMasked': '*****567D',
+              'address': '10 Marina Blvd #39-01',
+              'email': 'alice@example.com',
+              'hasInterpreter': false,
+            },
+          ],
+          'estateAgent': {
+            'name': 'PropCo Pte Ltd',
+            'licenceNo': 'L3009999A',
+            'address': '100 Orchard Rd',
+          },
+          'propertyDescription': '10 Marina Blvd #39-01',
+          'commencementOnAgreementDate': true,
+          'commission': {
+            'leasePeriod': '24 months',
+            'mode': 'RENT_EQUIVALENT',
+            'rentEquivalent': '1 month',
+            'gstPayable': true,
+            'gstTreatment': 'EXCLUSIVE',
+            'renewalPayable': false,
+          },
+          'disclosure': {'hasConflict': false},
+          'coBroking': {'allowed': true},
+          'landlordWarranty': 'OWNER',
+          'salesperson': {
+            'capacity': 'SALESPERSON',
+            'name': 'Agent Mei',
+            'address': '100 Orchard Rd',
+            'registrationNo': 'R012345A',
+            'telephone': '+65 9123 4567',
+          },
+        },
+        'clientSignatures': const [],
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('cea-guard'),
+          theme: buildKiviloTheme(),
+          home: CeaAgreementEditorScreen(
+            tenancyId: 'tenancy-sg-1',
+            defaults: zeroRentDefaults,
+            existing: existingDraft,
+            api: api,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Initially same role + same name => 'On file (*****567D)' is shown.
+      final idFieldFinder = find.widgetWithText(
+        TextFormField,
+        'NRIC, FIN, Passport or UEN',
+      );
+      await tester.scrollUntilVisible(
+        idFieldFinder,
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('On file (*****567D)'), findsOneWidget);
+
+      // Renaming client invalidates ID reuse immediately and requires a new ID.
+      final nameFieldFinder = find.widgetWithText(TextFormField, 'Full name');
+      await tester.enterText(nameFieldFinder, 'Charlie Ng');
+      await tester.pumpAndSettle();
+      expect(find.text('On file (*****567D)'), findsNothing);
+
+      // Invalid email is rejected on save.
+      final emailFieldFinder = find.widgetWithText(
+        TextFormField,
+        'Email (for remote signing and signed copy)',
+      );
+      await tester.enterText(emailFieldFinder, 'not-an-email');
+      await tester.tap(find.widgetWithText(FilledButton, 'Save draft'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter at least 4 characters'), findsOneWidget);
+      expect(find.text('Enter a valid email address'), findsOneWidget);
+      expect(api.updatedAgreements, isEmpty);
+
+      // Restoring name and switching role from Landlord (Form 3) to Tenant (Form 4)
+      // ALSO invalidates ID reuse.
+      await tester.enterText(nameFieldFinder, 'Alice Tan');
+      await tester.enterText(emailFieldFinder, 'alice@example.com');
+      await tester.pumpAndSettle();
+      expect(find.text('On file (*****567D)'), findsOneWidget);
+
+      await tester.drag(find.byType(ListView).first, const Offset(0, 800));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Form 4'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Form 4'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        idFieldFinder,
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('On file (*****567D)'), findsNothing);
+
+      // Entering client ID and optional salesperson ID submits cleanly.
+      await tester.enterText(idFieldFinder, 'S7654321Z');
+      final spIdFinder = find.widgetWithText(
+        TextFormField,
+        'Salesperson NRIC or FIN (optional)',
+      );
+      await tester.scrollUntilVisible(
+        spIdFinder,
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.enterText(spIdFinder, 'S9998887A');
+      await tester.tap(find.widgetWithText(FilledButton, 'Save draft'));
+      await tester.pumpAndSettle();
+
+      expect(api.updatedAgreements.length, 1);
+      final sent = api.updatedAgreements.single;
+      expect(
+        (sent['salesperson'] as Map<String, dynamic>)['idNumber'],
+        'S9998887A',
+      );
+    },
+  );
+
   for (final brightness in [Brightness.light, Brightness.dark]) {
     testWidgets('CeaComplianceScreen zero overflow at 320x640 1.5x ($brightness)', (
       tester,

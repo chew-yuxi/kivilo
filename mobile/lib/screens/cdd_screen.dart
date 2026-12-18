@@ -498,10 +498,11 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
     if (saved == true && mounted) await _refresh();
   }
 
-  Future<void> _decide(CddCase item, CddMatch match) async {
+  Future<void> _decide(CddCase item, CddScreeningRun run, CddMatch match) async {
+    final subject = item.subjectForRun(run);
     final decision = await showKiviloDrawer<({bool confirmed, String reason})>(
       context: context,
-      builder: (_) => _DecisionDrawer(match: match, client: item.particulars!),
+      builder: (_) => _DecisionDrawer(match: match, subject: subject),
     );
     if (decision == null) return;
     await _run(() => _api.decideMatch(match.id, confirmed: decision.confirmed, reason: decision.reason));
@@ -577,6 +578,7 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
 
   Future<void> _checkId(CddCase item) async {
     final p = item.particulars!;
+    final isEntityWithBos = p.isEntity && item.beneficialOwners.isNotEmpty;
     final document = switch (p.idType) {
       'PASSPORT' => 'passport',
       'COMPANY_REGISTRATION' => 'company registration (UEN)',
@@ -585,22 +587,46 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
     final answer = await showKiviloDrawer<bool>(
       context: context,
       builder: (context) => KiviloDrawer(
-        title: Text('Seen ${item.clientName}’s $document?'),
+        title: Text(
+          isEntityWithBos
+              ? 'Seen ${item.clientName}’s registration and IDs?'
+              : 'Seen ${item.clientName}’s $document?',
+        ),
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Confirm you have seen the original document, in person or on a video call, and that '
-              'it matches what the client sent. This is recorded under your name.',
+              isEntityWithBos
+                  ? 'Confirm you have seen the entity registration and the original ID of each '
+                      'beneficial owner, in person or on a video call, and that they match what '
+                      'was sent. This is recorded under your name.'
+                  : 'Confirm you have seen the original document, in person or on a video call, and that '
+                      'it matches what the client sent. This is recorded under your name.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
             _Facts(rows: [
-              ('Name', p.legalName),
+              (p.isEntity ? 'Entity name' : 'Name', p.legalName),
               (_cddIdTypeLabel(p.idType), 'ends ${p.idNumber.replaceAll('*', '')}'),
-              if (p.dateOfBirth case final born?) ('Date of birth', _date(DateTime.parse(born))),
-              ('Nationality', p.nationality),
+              if (p.dateOfBirth case final born?) ('Date of birth', _tryFormatDate(born)),
+              (p.isEntity ? 'Country' : 'Nationality', p.nationality),
             ]),
+            if (isEntityWithBos) ...[
+              for (final (index, bo) in item.beneficialOwners.indexed) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'Beneficial owner ${index + 1}',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                const SizedBox(height: 6),
+                _Facts(rows: [
+                  ('Name', bo.legalName),
+                  (_cddIdTypeLabel(bo.idType), 'ends ${bo.idNumber.replaceAll('*', '')}'),
+                  if (bo.dateOfBirth case final born?) ('Date of birth', _tryFormatDate(born)),
+                  ('Nationality', bo.nationality),
+                ]),
+              ],
+            ],
             const SizedBox(height: 8),
             TextButton(
               style: kiviloTertiaryStyle(context),
@@ -632,7 +658,9 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
     final approval =
         await showKiviloDrawer<({String? designation, String? reason})>(
           context: context,
-          builder: (_) => const _ApproveHighRiskDrawer(),
+          builder: (_) => _ApproveHighRiskDrawer(
+            isSoleProprietor: item.isSoleProprietor,
+          ),
         );
     if (approval == null || !mounted) return;
     await _run(
@@ -678,7 +706,8 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
   List<Widget> _sections(BuildContext context, CddCase item) {
     final text = Theme.of(context).textTheme;
     final p = item.particulars;
-    final run = item.runs.firstOrNull;
+    final latestRuns = item.latestRunsBySubject;
+    final hasScreening = latestRuns.isNotEmpty;
     final escalated = item.status == 'ESCALATED';
     final complete = item.status == 'COMPLETE';
 
@@ -687,11 +716,16 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
     final problem = item.particularsProblem;
     final received = p != null && problem == null;
     final idSeen = received && p.idSighted;
-    final screened = received && run != null && item.openMatches.isEmpty && !escalated;
+    final screened = received && hasScreening && item.openMatches.isEmpty && !escalated;
     final assessed = item.riskLevel != null;
-    final done = [received, idSeen, screened, assessed, complete].where((step) => step).length;
+    final approvalRequired = item.riskLevel == 'HIGHER' && item.approvedAt == null;
+    final done = [received, idSeen, screened, assessed && !approvalRequired, complete]
+        .where((step) => step)
+        .length;
 
-    final ruledOut = run?.matches.length ?? 0;
+    final ruledOut = item.ruledOut.length;
+    final latestLists = item.latestLists;
+    final seniorManagement = _seniorManagementRows(p);
     return [
       _Summary(item: item, done: done),
       AnimatedSize(
@@ -809,41 +843,48 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
                 status: escalated
                     ? 'Confirmed match'
                     : screened
-                    ? '${ruledOut == 0 ? 'No match' : '$ruledOut possible ${ruledOut == 1 ? 'match' : 'matches'} ruled out'}, ${run.lists.join(', ')}'
+                    ? '${ruledOut == 0 ? (item.hasConfirmedPep ? 'Confirmed PEP' : 'No match') : '$ruledOut possible ${ruledOut == 1 ? 'match' : 'matches'} ruled out'}, ${latestLists.join(', ')}'
                     : problem != null
                     ? 'Runs again on the corrected particulars'
                     : !received
                     ? 'Runs when the particulars arrive'
-                    : run == null
+                    : !hasScreening
                     ? 'Not screened yet. The lists could not be checked when the particulars arrived'
                     : '${item.openMatches.length} possible ${item.openMatches.length == 1 ? 'match' : 'matches'} to decide',
                 children: [
-                  if (received && run == null)
+                  if (received && !hasScreening)
                     FilledButton.icon(
                       onPressed: _busy ? null : () => _run(() => _api.rescreen(item.id)),
                       icon: const Icon(Icons.refresh, size: 20),
                       label: const Text('Screen now'),
                     ),
-                  if (run != null && (item.openMatches.isNotEmpty || escalated))
-                    for (final match in run.matches) ...[
-                      _MatchCard(match: match, onDecide: _busy || match.decision != null ? null : () => _decide(item, match)),
-                      const SizedBox(height: 8),
-                    ],
+                  if (hasScreening && (item.openMatches.isNotEmpty || escalated))
+                    for (final run in latestRuns)
+                      for (final match in run.matches) ...[
+                        _MatchCard(
+                          match: match,
+                          subjectLabel: _matchSubjectLabel(item, run),
+                          onDecide: _busy || match.decision != null
+                              ? null
+                              : () => _decide(item, run, match),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
                 ],
               ),
               _Step(
                 icon: Icons.verified_outlined,
                 title: 'Risk assessment',
-                state: assessed
+                state: assessed && !approvalRequired
                     ? _StepState.done
-                    : idSeen && screened
+                    : (idSeen && screened) || approvalRequired
                     ? _StepState.current
                     : _StepState.pending,
                 status: assessed
                     ? item.riskLevel == 'HIGHER'
                           ? (item.approvedAt != null
                                 ? 'Higher risk, approved${item.approvedBy != null ? ' by ${item.approvedBy}' : ''}'
-                                : 'Higher risk, source of funds recorded')
+                                : 'Higher risk: prior approval required before completing')
                           : 'Standard risk'
                     : escalated
                     ? 'Stopped by the confirmed match'
@@ -856,15 +897,19 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
                       onPressed: _busy ? null : () => _assess(item),
                       child: const Text('Assess risk'),
                     ),
-                  if (assessed &&
-                      item.riskLevel == 'HIGHER' &&
-                      item.approvedAt == null &&
-                      !complete) ...[
-                    OutlinedButton.icon(
-                      onPressed: _busy ? null : () => _approveHigherRisk(item),
-                      icon: const Icon(Icons.verified_outlined, size: 18),
-                      label: const Text('Approve higher-risk case'),
-                    ),
+                  if (approvalRequired && !complete) ...[
+                    if (item.canApproveHighRisk)
+                      FilledButton(
+                        onPressed: _busy ? null : () => _approveHigherRisk(item),
+                        child: const Text('Approve higher-risk case'),
+                      )
+                    else
+                      const KiviloNotice(
+                        tone: KiviloTone.warning,
+                        child: Text(
+                          'Ask your agency owner or manager to approve this higher-risk case before completing.',
+                        ),
+                      ),
                     const SizedBox(height: 6),
                   ],
                   if (assessed && !complete)
@@ -881,7 +926,7 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
                 last: true,
                 state: complete
                     ? _StepState.done
-                    : idSeen && screened && assessed
+                    : idSeen && screened && assessed && !approvalRequired
                     ? _StepState.current
                     : _StepState.pending,
                 status: complete
@@ -891,11 +936,13 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
                       ].join(', ')
                     : escalated
                     ? 'Stopped by the confirmed match'
+                    : approvalRequired
+                    ? 'After higher-risk approval is recorded'
                     : idSeen && screened && assessed
                     ? 'Lock the record. Nothing in it can change after this'
                     : 'When every step above is done',
                 children: [
-                  if (!complete && idSeen && screened && assessed)
+                  if (!complete && idSeen && screened && assessed && !approvalRequired)
                     FilledButton(
                       onPressed: _busy ? null : () => _complete(item),
                       child: const Text('Complete due diligence'),
@@ -915,9 +962,35 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
       ),
       if (p != null) ...[
         const SizedBox(height: kiviloSectionGap),
-        KiviloSectionHeading(title: 'Particulars', subtitle: idSeen ? null : 'Check these against the original ID'),
+        KiviloSectionHeading(
+          title: 'Particulars',
+          subtitle: idSeen
+              ? null
+              : (p.isEntity
+                    ? 'Check these against ACRA records and original IDs'
+                    : 'Check these against the original ID'),
+        ),
         const SizedBox(height: kiviloHeadingGap),
         _Facts(rows: _particularsRows(p)),
+        if (p.isEntity && item.beneficialOwners.isNotEmpty) ...[
+          const SizedBox(height: kiviloSectionGap),
+          KiviloSectionHeading(
+            title: 'Beneficial owners',
+            subtitle:
+                '${item.beneficialOwners.length} ${item.beneficialOwners.length == 1 ? 'person' : 'people'}',
+          ),
+          const SizedBox(height: kiviloHeadingGap),
+          for (final (index, bo) in item.beneficialOwners.indexed) ...[
+            if (index > 0) const SizedBox(height: 10),
+            _Facts(rows: _beneficialOwnerRows(bo)),
+          ],
+        ],
+        if (p.isEntity && seniorManagement.isNotEmpty) ...[
+          const SizedBox(height: kiviloSectionGap),
+          const KiviloSectionHeading(title: 'Senior management'),
+          const SizedBox(height: kiviloHeadingGap),
+          _Facts(rows: seniorManagement),
+        ],
       ],
       const SizedBox(height: 24),
       Text(
@@ -929,23 +1002,115 @@ class _CddCaseScreenState extends State<CddCaseScreen> {
   }
 }
 
-List<(String, String)> _particularsRows(CddParticulars p) => [
-  ('Name', p.legalName),
-  (_cddIdTypeLabel(p.idType), p.idNumber),
-  ('Nationality', p.nationality),
-  if (p.dateOfBirth case final born?) ('Date of birth', _date(DateTime.parse(born))),
-  ('Address', p.address),
-  if (p.occupation != null && p.occupation!.trim().isNotEmpty)
-    ('Occupation', p.occupation!.trim()),
-  if (p.actingCapacity != 'SELF')
-    (
-      'Acting on behalf of',
-      p.actingCapacity == 'ON_BEHALF_OF_ENTITY'
-          ? 'Company or entity'
-          : 'Another individual',
-    ),
-  ('Public position', p.pepDeclared ? p.pepDetails ?? 'Declared' : 'None declared'),
+String? _matchSubjectLabel(CddCase item, CddScreeningRun run) {
+  if (item.beneficialOwners.isEmpty && run.subjectName == null) return null;
+  final subject = item.subjectForRun(run);
+  if (subject.isBeneficialOwner) return 'Beneficial owner: ${subject.name}';
+  if (item.particulars?.isEntity == true) return 'Entity: ${subject.name}';
+  return 'Client: ${subject.name}';
+}
+
+String _tryFormatDate(String raw) {
+  final parsed = DateTime.tryParse(raw);
+  return parsed == null ? raw : _date(parsed);
+}
+
+String _formatPercent(double value) {
+  if (value == value.roundToDouble()) return '${value.round()}%';
+  return '${value.toStringAsFixed(1)}%';
+}
+
+String _entityTypeLabel(String? type, String? other) => switch (type) {
+  'LIMITED_PARTNERSHIP' => 'Limited partnership',
+  'LIMITED_LIABILITY_PARTNERSHIP' => 'Limited liability partnership',
+  'COMPANY' => 'Company',
+  'CORPORATION' => 'Corporation',
+  'TRUST' => 'Trust',
+  'OTHERS' => (other?.trim().isNotEmpty == true) ? other!.trim() : 'Other',
+  _ => type?.trim() ?? '',
+};
+
+List<(String, String)> _beneficialOwnerRows(CddBeneficialOwner bo) => [
+  ('Name', bo.legalName),
+  (_cddIdTypeLabel(bo.idType), bo.idNumber),
+  if (bo.dateOfBirth case final born?) ('Date of birth', _tryFormatDate(born)),
+  ('Nationality', bo.nationality),
+  if (bo.ownershipPercent case final pct?) ('Ownership', _formatPercent(pct)),
+  ('Public position', bo.pepDeclared ? 'PEP declared' : 'None declared'),
 ];
+
+List<(String, String)> _seniorManagementRows(CddParticulars? p) {
+  if (p == null || !p.isEntity) return const [];
+  final raw = p.entityDetails?['seniorManagement'];
+  if (raw is! List) return const [];
+  final rows = <(String, String)>[];
+  for (final entry in raw) {
+    if (entry is! Map) continue;
+    final map = entry.cast<String, dynamic>();
+    final designation = (map['designation'] as String?)?.trim() ?? '';
+    final fullName = (map['fullName'] as String?)?.trim() ?? '';
+    if (fullName.isEmpty) continue;
+    final nationality = (map['nationality'] as String?)?.trim() ?? '';
+    final idMasked = (map['idNumberMasked'] as String?)?.trim() ?? '';
+    final detail = [
+      fullName,
+      if (nationality.isNotEmpty) nationality,
+      if (idMasked.isNotEmpty) idMasked,
+    ].join(', ');
+    rows.add((designation.isNotEmpty ? designation : 'Manager', detail));
+  }
+  return rows;
+}
+
+List<(String, String)> _particularsRows(CddParticulars p) {
+  if (p.isEntity) {
+    final e = p.entityDetails;
+    final entityName = (e?['entityName'] as String?)?.trim();
+    final country = (e?['countryOfIncorporation'] as String?)?.trim();
+    final incDate = (e?['incorporationDate'] as String?)?.trim();
+    final entityType = _entityTypeLabel(
+      e?['entityType'] as String?,
+      e?['entityTypeOther'] as String?,
+    );
+    final regAddress = (e?['registeredAddress'] as String?)?.trim();
+    final bizAddress = (e?['principalBusinessAddress'] as String?)?.trim();
+    final activity = (e?['businessActivity'] as String?)?.trim() ?? p.occupation?.trim();
+    final repName = (e?['representativeName'] as String?)?.trim();
+    final repAuthorised = e?['representativeAuthorised'] as bool? ?? false;
+    final repSummary = repName != null && repName.isNotEmpty
+        ? (repAuthorised ? '$repName (authorised)' : repName)
+        : (repAuthorised ? 'Authorised' : null);
+    return [
+      ('Entity name', (entityName != null && entityName.isNotEmpty) ? entityName : p.legalName),
+      ('UEN / Reg. No.', p.idNumber),
+      ('Country of incorporation', (country != null && country.isNotEmpty) ? country : p.nationality),
+      if (incDate != null && incDate.isNotEmpty) ('Incorporation date', _tryFormatDate(incDate)),
+      if (entityType.isNotEmpty) ('Entity type', entityType),
+      ('Registered address', (regAddress != null && regAddress.isNotEmpty) ? regAddress : p.address),
+      if (bizAddress != null && bizAddress.isNotEmpty) ('Business address', bizAddress),
+      if (activity != null && activity.isNotEmpty) ('Business activity', activity),
+      if (repSummary != null) ('Authorised representative', repSummary),
+      ('Public position', p.pepDeclared ? p.pepDetails ?? 'Declared' : 'None declared'),
+    ];
+  }
+  return [
+    ('Name', p.legalName),
+    (_cddIdTypeLabel(p.idType), p.idNumber),
+    ('Nationality', p.nationality),
+    if (p.dateOfBirth case final born?) ('Date of birth', _tryFormatDate(born)),
+    ('Address', p.address),
+    if (p.occupation != null && p.occupation!.trim().isNotEmpty)
+      ('Occupation', p.occupation!.trim()),
+    if (p.actingCapacity != 'SELF')
+      (
+        'Acting on behalf of',
+        p.actingCapacity == 'ON_BEHALF_OF_ENTITY'
+            ? 'Company or entity'
+            : 'Another individual',
+      ),
+    ('Public position', p.pepDeclared ? p.pepDetails ?? 'Declared' : 'None declared'),
+  ];
+}
 
 String _dateTime(DateTime value) {
   final local = value.toLocal();
@@ -993,10 +1158,15 @@ class _Facts extends StatelessWidget {
 }
 
 class _MatchCard extends StatelessWidget {
-  const _MatchCard({required this.match, required this.onDecide});
+  const _MatchCard({
+    required this.match,
+    required this.onDecide,
+    this.subjectLabel,
+  });
 
   final CddMatch match;
   final VoidCallback? onDecide;
+  final String? subjectLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -1013,6 +1183,16 @@ class _MatchCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (subjectLabel case final label?) ...[
+              Text(
+                label,
+                style: text.labelMedium?.copyWith(
+                  color: context.kivilo.inkSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+            ],
             KiviloEyebrow(switch (match.decision) {
               'CONFIRMED_MATCH' => match.pep ? 'Confirmed PEP' : 'Confirmed match',
               'NOT_A_MATCH' => 'Not the same person',
@@ -1055,10 +1235,10 @@ String? _listedFacts(CddMatch match) {
 }
 
 class _DecisionDrawer extends StatefulWidget {
-  const _DecisionDrawer({required this.match, required this.client});
+  const _DecisionDrawer({required this.match, required this.subject});
 
   final CddMatch match;
-  final CddParticulars client;
+  final CddScreeningSubject subject;
 
   @override
   State<_DecisionDrawer> createState() => _DecisionDrawerState();
@@ -1079,13 +1259,17 @@ class _DecisionDrawerState extends State<_DecisionDrawer> {
     final text = Theme.of(context).textTheme;
     final ready = _confirmed != null && _reason.text.trim().isNotEmpty;
     final match = widget.match;
-    final client = widget.client;
-    final born = client.dateOfBirth == null ? null : _date(DateTime.parse(client.dateOfBirth!));
+    final subject = widget.subject;
+    final born = subject.dateOfBirth == null ? null : _tryFormatDate(subject.dateOfBirth!);
     final cards = [
       _Compared(
-        label: 'Your client',
-        name: client.legalName,
-        facts: [if (born != null) 'Born $born', client.nationality],
+        label: subject.label,
+        name: subject.name,
+        facts: [
+          if (born != null) 'Born $born',
+          if (subject.nationality != null && subject.nationality!.isNotEmpty)
+            subject.nationality!,
+        ],
       ),
       _Compared(
         label: switch (match.source) {
@@ -1102,16 +1286,20 @@ class _DecisionDrawerState extends State<_DecisionDrawer> {
         listed: true,
       ),
     ];
+    final title = subject.isBeneficialOwner
+        ? 'Is this the beneficial owner?'
+        : subject.label == 'Entity'
+        ? 'Is this the entity?'
+        : 'Is this your client?';
+    final intro = subject.isBeneficialOwner
+        ? 'Compare the beneficial owner with the listed person. Your decision and reason are recorded and cannot be changed.'
+        : 'Compare your client with the listed person. Your decision and reason are recorded and cannot be changed.';
     return KiviloDrawer(
-      title: const Text('Is this your client?'),
+      title: Text(title),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Compare your client with the listed person. Your decision and reason are recorded '
-            'and cannot be changed.',
-            style: text.bodyMedium,
-          ),
+          Text(intro, style: text.bodyMedium),
           const SizedBox(height: 16),
           // Side by side while both fit; stacked when large text would squeeze them.
           if (MediaQuery.textScalerOf(context).scale(16) > 20)
@@ -1222,14 +1410,20 @@ class _MismatchDrawerState extends State<_MismatchDrawer> {
 }
 
 class _ApproveHighRiskDrawer extends StatefulWidget {
-  const _ApproveHighRiskDrawer();
+  const _ApproveHighRiskDrawer({this.isSoleProprietor = false});
+
+  final bool isSoleProprietor;
 
   @override
   State<_ApproveHighRiskDrawer> createState() => _ApproveHighRiskDrawerState();
 }
 
 class _ApproveHighRiskDrawerState extends State<_ApproveHighRiskDrawer> {
-  final _designation = TextEditingController(text: 'Key Executive Officer');
+  late final _designation = TextEditingController(
+    text: widget.isSoleProprietor
+        ? 'Sole Proprietor / Designated Officer'
+        : 'Key Executive Officer',
+  );
   final _reason = TextEditingController();
 
   @override
@@ -1246,7 +1440,7 @@ class _ApproveHighRiskDrawerState extends State<_ApproveHighRiskDrawer> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Record designated officer or agency manager prior approval under CEA Form C / Form U6 Section D.',
+          'Record sole proprietor, designated officer, or agency manager prior approval under CEA Form C / Form U6 Section D.',
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: 14),
@@ -1830,8 +2024,7 @@ class CddRiskScreen extends StatefulWidget {
 class _CddRiskScreenState extends State<CddRiskScreen> {
   late final _api = widget.api ?? Api();
   /// A politically exposed person the agent confirmed in screening; the server refuses a no.
-  late final bool _confirmedPep =
-      widget.item.runs.firstOrNull?.matches.any((match) => match.pep && match.decision == 'CONFIRMED_MATCH') ?? false;
+  late final bool _confirmedPep = widget.item.hasConfirmedPep;
   late final Map<String, bool?> _answers = {
     for (final question in widget.item.riskQuestions)
       question.key: question.key == 'pep' && _confirmedPep
@@ -2027,8 +2220,8 @@ class _CddCompletedScreenState extends State<CddCompletedScreen> {
     final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
     final p = item.particulars;
-    final run = item.runs.firstOrNull;
-    final ruledOut = run?.matches.length ?? 0;
+    final ruledOut = item.ruledOut.length;
+    final latestLists = item.latestLists;
     final hash = item.contentHash;
     return Scaffold(
       appBar: AppBar(),
@@ -2076,9 +2269,14 @@ class _CddCompletedScreenState extends State<CddCompletedScreen> {
             _Facts(rows: [
               ('Client', '${item.clientName}, ${_role(item.clientRole).toLowerCase()}'),
               if (p != null) (_cddIdTypeLabel(p.idType), '${p.idNumber}, original seen'),
-              ('Screening', ruledOut == 0 ? 'No match' : '$ruledOut ruled out'),
-              if (run != null) ('Lists', run.lists.join(', ')),
+              ('Screening', ruledOut == 0 ? (item.hasConfirmedPep ? 'Confirmed PEP' : 'No match') : '$ruledOut ruled out'),
+              if (latestLists.isNotEmpty) ('Lists', latestLists.join(', ')),
               ('Risk', item.riskLevel == 'HIGHER' ? 'Higher, source of funds recorded' : 'Standard'),
+              if (item.riskLevel == 'HIGHER' && item.approvedAt != null) ...[
+                if (item.approvedBy != null && item.approvedBy!.trim().isNotEmpty)
+                  ('Approved by', item.approvedBy!.trim()),
+                ('Approved on', _dateTime(item.approvedAt!)),
+              ],
               if (item.completedAt case final at?) ('Completed', _dateTime(at)),
               ('Reference', item.reference),
               if (hash != null) ('Fingerprint', '${hash.substring(0, 8)}…${hash.substring(hash.length - 4)}'),

@@ -135,8 +135,13 @@ describe('createOngoingTenancy', () => {
     mockFindFirstAccountDeletion.mockResolvedValue(null)
     mockLockAgency.mockImplementation(async () => { mockCallOrder.push('lockAgency') })
     mockRequireAgencyMembership.mockImplementation(async () => { mockCallOrder.push('requireAgencyMembership') })
-    mockQueryRaw.mockImplementation(async () => {
-      mockCallOrder.push('propertyKeyShare')
+    mockQueryRaw.mockImplementation(async (strings: TemplateStringsArray, ...values: unknown[]) => {
+      const sql = strings.join('?')
+      if (sql.includes('"Agency"') && sql.includes('FOR SHARE')) {
+        mockCallOrder.push(`agencyShare:${String(values[0])}`)
+      } else if (sql.includes('"Property"')) {
+        mockCallOrder.push(`propertyLock:${String(values[0])}`)
+      }
       return []
     })
     mockFindUniqueActor.mockResolvedValue({ id: 'agent-1', name: 'Agent Lee', teamId: null })
@@ -225,8 +230,9 @@ describe('createOngoingTenancy', () => {
       endDate: '2027-12-31',
     })
 
-    expect(mockCallOrder.indexOf('lockAgency')).toBeLessThan(mockCallOrder.indexOf('propertyKeyShare'))
-    expect(mockLockAgency).toHaveBeenCalledWith('agency-1', mockTx)
+    expect(mockCallOrder.indexOf('agencyShare:agency-1')).toBeGreaterThanOrEqual(0)
+    expect(mockCallOrder.indexOf('agencyShare:agency-1')).toBeLessThan(mockCallOrder.indexOf('propertyLock:prop-1'))
+    expect(mockLockAgency).not.toHaveBeenCalled()
     expect(mockUpdateProperty).toHaveBeenCalledWith({
       where: { id: 'prop-1' },
       data: { landlordId: 'landlord-new' },

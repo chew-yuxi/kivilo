@@ -22,11 +22,13 @@ class RenewalScreen extends StatefulWidget {
     this.api,
     this.billing,
     this.agencyId,
+    this.onOngoingRenewed,
   });
   final String tenancyId;
   final Api? api;
   final StoreBilling? billing;
   final String? agencyId;
+  final VoidCallback? onOngoingRenewed;
 
   @override
   State<RenewalScreen> createState() => _RenewalScreenState();
@@ -84,7 +86,8 @@ class _RenewalScreenState extends State<RenewalScreen> {
     if (!mounted) return data;
     _agencyId ??= data['agencyId'] as String?;
     _currency = currencyOf(data);
-    final country = (data['country'] as String?)?.toUpperCase();
+    final rawCountry = (data['country'] as String?)?.trim().toUpperCase();
+    final country = (rawCountry == null || rawCountry.isEmpty) ? null : rawCountry;
     _isSingapore =
         country == 'SG' || (country == null && _currency.toUpperCase() == 'SGD');
     final previousEnd = DateTime.parse(data['endDate'] as String);
@@ -164,6 +167,7 @@ class _RenewalScreenState extends State<RenewalScreen> {
       });
       if (!mounted) return;
       if (isOngoing) {
+        widget.onOngoingRenewed?.call();
         if (_isSingapore) {
           await Navigator.of(context).pushReplacement<void, String?>(
             MaterialPageRoute(
@@ -238,7 +242,10 @@ class _RenewalScreenState extends State<RenewalScreen> {
                 (data['collaborators'] as List<dynamic>? ?? const [])
                     .cast<Map<String, dynamic>>();
             final currency = currencyOf(data);
-            final country = (data['country'] as String?)?.toUpperCase();
+            final rawCountry = (data['country'] as String?)?.trim().toUpperCase();
+            final country = (rawCountry == null || rawCountry.isEmpty)
+                ? null
+                : rawCountry;
             final isSingapore =
                 country == 'SG' ||
                 (country == null && currency.toUpperCase() == 'SGD');

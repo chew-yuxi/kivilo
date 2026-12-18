@@ -276,6 +276,10 @@ function amountToWords(raw: string): string {
   return `${parts.join(' ')} Only`
 }
 
+function formRoleForCode(formCode: CeaAgencyFormCode): 'LANDLORD' | 'TENANT' {
+  return formCode === 'FORM_3' || formCode === 'FORM_7' ? 'LANDLORD' : 'TENANT'
+}
+
 function formLabel(formCode: CeaAgencyFormCode): string {
   return FORM_OPTIONS.find((item) => item.code === formCode)?.title ?? formCode
 }
@@ -306,13 +310,35 @@ function cddStatusBadge(status: string): { label: string; className: string } {
       return { label: 'Escalated', className: 'bg-red-100 text-red-900' }
     case 'NEEDS_REVIEW':
       return { label: 'Needs your review', className: 'bg-amber-100 text-amber-900' }
-    case 'READY_FOR_REVIEW':
-      return { label: 'Ready for review', className: 'bg-amber-100 text-amber-900' }
-    case 'IN_REVIEW':
-      return { label: 'In review', className: 'bg-amber-100 text-amber-900' }
     default:
       return { label: 'Waiting for client', className: 'bg-slate-200 text-slate-800' }
   }
+}
+
+function resolveIsSoleProprietor(pack: TenancyCeaPack, propFlag?: boolean): boolean {
+  if (typeof propFlag === 'boolean') return propFlag
+  const raw = pack as Record<string, unknown>
+  if ('isSoleProprietor' in raw && typeof raw.isSoleProprietor === 'boolean') {
+    return raw.isSoleProprietor
+  }
+  if ('agencyId' in raw) {
+    return !raw.agencyId
+  }
+  if (
+    'tenancy' in raw &&
+    raw.tenancy &&
+    typeof raw.tenancy === 'object' &&
+    'agencyId' in (raw.tenancy as Record<string, unknown>)
+  ) {
+    return !(raw.tenancy as { agencyId?: unknown }).agencyId
+  }
+  if (pack.checklist) {
+    return !pack.checklist.agencyId
+  }
+  if (pack.agreements.length > 0) {
+    return !pack.agreements.some((a) => Boolean(a.agencyId))
+  }
+  return !pack.defaults.estateAgent.name.trim()
 }
 
 function getCddApprovedAt(item: TenancyCeaPack['cddCases'][number]): string | null {
@@ -493,10 +519,12 @@ export function CeaComplianceHub({
   initialPack,
   terms,
   canApproveHighRisk,
+  isSoleProprietor,
 }: {
   initialPack: TenancyCeaPack
   terms: TermOption[]
   canApproveHighRisk: boolean
+  isSoleProprietor?: boolean
 }) {
   const router = useRouter()
   const [pack, setPack] = useState<TenancyCeaPack>(initialPack)
@@ -508,6 +536,10 @@ export function CeaComplianceHub({
   // Pack 1 state
   const [agreementEditorOpen, setAgreementEditorOpen] = useState(false)
   const [editingAgreementId, setEditingAgreementId] = useState<string | null>(null)
+  const [editingOriginalRole, setEditingOriginalRole] = useState<'LANDLORD' | 'TENANT' | null>(null)
+  const [editingOriginalClientsBySlot, setEditingOriginalClientsBySlot] = useState<
+    Partial<Record<1 | 2 | 3 | 4, { name: string; interpreterName: string | null }>>
+  >({})
   const [agreementForm, setAgreementForm] = useState<AgreementFormState>(() =>
     buildInitialAgreementForm(initialPack, 'FORM_3'),
   )
@@ -535,6 +567,7 @@ export function CeaComplianceHub({
   const [occupierDraft, setOccupierDraft] = useState<DraftOccupier>(() =>
     emptyDraftOccupier('MAIN_TENANT', initialPack.defaults.tenant.name),
   )
+  const [occupierError, setOccupierError] = useState<string | null>(null)
   const [savingChecklist, setSavingChecklist] = useState(false)
   const [uploadingProof, setUploadingProof] = useState(false)
   const [proofLabel, setProofLabel] = useState('')
@@ -558,9 +591,17 @@ export function CeaComplianceHub({
   const [approvingCaseId, setApprovingCaseId] = useState<string | null>(null)
   const [approverApproved, setApproverApproved] = useState(true)
   const [approverAlignsWithRes, setApproverAlignsWithRes] = useState(true)
-  const [approverDesignation, setApproverDesignation] = useState('Key Executive Officer / Manager')
+  const defaultApproverDesignation = resolveIsSoleProprietor(pack, isSoleProprietor)
+    ? 'Sole Proprietor / Designated Officer'
+    : 'Key Executive Officer / Manager'
+  const [approverDesignation, setApproverDesignation] = useState(() =>
+    resolveIsSoleProprietor(initialPack, isSoleProprietor)
+      ? 'Sole Proprietor / Designated Officer'
+      : 'Key Executive Officer / Manager',
+  )
   const [approverNote, setApproverNote] = useState('')
   const [approvedCases, setApprovedCases] = useState<Record<string, string>>({})
+  const [cddCaseMessages, setCddCaseMessages] = useState<Record<string, string>>({})
 
   const checklistCompleted = pack.checklist?.status === 'COMPLETED'
   const checklistLocked = Boolean(pack.checklist && pack.checklist.status !== 'DRAFT')
@@ -636,8 +677,39 @@ export function CeaComplianceHub({
 
   // Pack 1 handlers
 
+  const currentAgreementRole = formRoleForCode(agreementForm.formCode)
+
+  function canReuseSavedClientId(client: DraftClient): boolean {
+    if (!editingAgreementId || editingOriginalRole !== currentAgreementRole) return false
+    const orig = editingOriginalClientsBySlot[client.slot]
+    if (!orig || !client.existingMaskedId) return false
+    return (
+      orig.name.trim().length > 0 &&
+      orig.name.trim().toLowerCase() === client.name.trim().toLowerCase()
+    )
+  }
+
+  function canReuseSavedInterpreterId(client: DraftClient): boolean {
+    if (!canReuseSavedClientId(client)) return false
+    const orig = editingOriginalClientsBySlot[client.slot]
+    if (!orig?.interpreterName || !client.existingInterpreterMaskedId) return false
+    return (
+      orig.interpreterName.trim().length > 0 &&
+      orig.interpreterName.trim().toLowerCase() === client.interpreterName.trim().toLowerCase()
+    )
+  }
+
+  function closeAgreementEditor() {
+    setAgreementEditorOpen(false)
+    setEditingAgreementId(null)
+    setEditingOriginalRole(null)
+    setEditingOriginalClientsBySlot({})
+  }
+
   function openNewAgreement(code: CeaAgencyFormCode) {
     setEditingAgreementId(null)
+    setEditingOriginalRole(null)
+    setEditingOriginalClientsBySlot({})
     setAgreementForm(buildInitialAgreementForm(pack, code))
     setAgreementEditorOpen(true)
     setErrorBanner(null)
@@ -645,6 +717,13 @@ export function CeaComplianceHub({
 
   function openEditAgreement(agreement: SerializedCeaAgreement) {
     setEditingAgreementId(agreement.id)
+    setEditingOriginalRole(formRoleForCode(agreement.formCode))
+    const bySlot: Partial<Record<1 | 2 | 3 | 4, { name: string; interpreterName: string | null }>> =
+      {}
+    for (const c of agreement.payload.clients) {
+      bySlot[c.slot] = { name: c.name, interpreterName: c.interpreterName }
+    }
+    setEditingOriginalClientsBySlot(bySlot)
     setAgreementForm(buildInitialAgreementForm(pack, agreement.formCode, agreement))
     setAgreementEditorOpen(true)
     setErrorBanner(null)
@@ -726,10 +805,24 @@ export function CeaComplianceHub({
   async function saveAgreementDraft(event: React.FormEvent) {
     event.preventDefault()
     if (savingAgreement) return
+    const form = activeAgreementMeta
+    for (const c of agreementForm.clients) {
+      if (!c.idNumber.trim() && !canReuseSavedClientId(c)) {
+        showError(
+          `Enter the NRIC, FIN, Passport, or UEN for ${form.role === 'LANDLORD' ? 'Landlord' : 'Tenant'} ${c.slot}.`,
+        )
+        return
+      }
+      if (c.hasInterpreter && !c.interpreterIdNumber.trim() && !canReuseSavedInterpreterId(c)) {
+        showError(
+          `Enter the interpreter NRIC or Passport for ${form.role === 'LANDLORD' ? 'Landlord' : 'Tenant'} ${c.slot}.`,
+        )
+        return
+      }
+    }
     setSavingAgreement(true)
     setErrorBanner(null)
     try {
-      const form = activeAgreementMeta
       const payload = {
         formCode: agreementForm.formCode,
         isRenewalAgreement: form.exclusive ? agreementForm.isRenewalAgreement : false,
@@ -840,10 +933,10 @@ export function CeaComplianceHub({
         throw new Error(data.message ?? 'Could not save the estate agency agreement.')
       }
       await refreshPack()
-      setAgreementEditorOpen(false)
-      setEditingAgreementId(null)
+      const wasEditing = Boolean(editingAgreementId)
+      closeAgreementEditor()
       showNotice(
-        editingAgreementId
+        wasEditing
           ? `Updated CEA Form ${form.number} draft.`
           : `Created CEA Form ${form.number} draft.`,
       )
@@ -979,11 +1072,31 @@ export function CeaComplianceHub({
     }
     await refreshPack()
     setInterpreterSigData(null)
-    if (data.agreement?.status === 'COMPLETED') {
+    const updated = data.agreement
+    if (!updated || updated.status === 'COMPLETED') {
       setSigningAgreementId(null)
-      showNotice(`CEA Form ${agreement.formNumber} is now fully signed and locked.`)
-    } else {
+      showNotice(
+        updated?.status === 'COMPLETED'
+          ? `CEA Form ${agreement.formNumber} is now fully signed and locked.`
+          : 'Signature saved on the agreement.',
+      )
+      return
+    }
+    const signedSlots = new Set(updated.clientSignatures.map((s) => s.slot))
+    if (!updated.salespersonSignature) {
+      setSigningTarget('SALESPERSON')
+      setSigningInitials(initialsFromName(updated.payload.salesperson.name))
       showNotice('Signature saved on the agreement.')
+    } else {
+      const nextClient = updated.payload.clients.find((c) => !signedSlots.has(c.slot))
+      if (nextClient) {
+        setSigningTarget(nextClient.slot)
+        setSigningInitials(initialsFromName(nextClient.name))
+        showNotice('Signature saved on the agreement.')
+      } else {
+        setSigningAgreementId(null)
+        showNotice('Signature saved on the agreement.')
+      }
     }
   }
 
@@ -992,25 +1105,38 @@ export function CeaComplianceHub({
   function openAddOccupier(defaultRole: DraftOccupier['role'] = 'OCCUPIER', defaultName = '') {
     setEditingOccupierIndex(null)
     setOccupierDraft(emptyDraftOccupier(defaultRole, defaultName))
+    setOccupierError(null)
     setOccupierFormOpen(true)
   }
 
   function openEditOccupier(index: number) {
     setEditingOccupierIndex(index)
     setOccupierDraft({ ...occupiers[index] })
+    setOccupierError(null)
     setOccupierFormOpen(true)
   }
 
   function commitOccupierDraft() {
     if (!occupierDraft.fullName.trim()) {
-      showError('Enter the tenant or occupier full name.')
+      const msg = 'Enter the tenant or occupier full name.'
+      setOccupierError(msg)
+      showError(msg)
       return
     }
+    const trimmedId = occupierDraft.idNumber.trim()
+    if (trimmedId.length > 0 && trimmedId.length < 4) {
+      const msg = 'ID or FIN number must be at least 4 characters, or leave it blank.'
+      setOccupierError(msg)
+      showError(msg)
+      return
+    }
+    setOccupierError(null)
     setOccupiers((prev) => {
       const next = prev.slice()
       const cleaned: DraftOccupier = {
         ...occupierDraft,
         fullName: occupierDraft.fullName.trim(),
+        idNumber: trimmedId,
         verificationRef: occupierDraft.verificationRef.trim(),
         remarks: occupierDraft.remarks.trim(),
       }
@@ -1386,6 +1512,7 @@ export function CeaComplianceHub({
     setApprovingCaseId(caseId)
     setApproverApproved(true)
     setApproverAlignsWithRes(true)
+    setApproverDesignation(defaultApproverDesignation)
     setApproverNote('')
     setErrorBanner(null)
   }
@@ -1431,7 +1558,7 @@ export function CeaComplianceHub({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           approved: approverApproved,
-          designation: approverDesignation.trim() || 'Designated Officer',
+          designation: approverDesignation.trim() || defaultApproverDesignation,
           alignsWithResRecommendation: approverAlignsWithRes,
           reason: approverNote.trim() || null,
           approverSignatureDataUrl,
@@ -1454,6 +1581,12 @@ export function CeaComplianceHub({
         }
         return next
       })
+      setCddCaseMessages((prev) => {
+        if (!(caseId in prev)) return prev
+        const next = { ...prev }
+        delete next[caseId]
+        return next
+      })
       setApprovingCaseId(null)
       setApproverNote('')
       await refreshPack()
@@ -1466,6 +1599,48 @@ export function CeaComplianceHub({
       const message = err instanceof Error ? err.message : 'Could not record higher-risk decision.'
       showError(message)
       throw err instanceof Error ? err : new Error(message)
+    } finally {
+      setCddBusy(false)
+    }
+  }
+
+  async function completeCddCase(caseId: string) {
+    setCddBusy(true)
+    setErrorBanner(null)
+    setCddCaseMessages((prev) => {
+      if (!(caseId in prev)) return prev
+      const next = { ...prev }
+      delete next[caseId]
+      return next
+    })
+    try {
+      const res = await fetch(`/api/v1/cdd/${encodeURIComponent(caseId)}/complete`, {
+        method: 'POST',
+      })
+      const data = (await res.json().catch(() => ({}))) as { message?: string }
+      if (!res.ok) {
+        const serverMsg = data.message?.trim()
+        const needsAppReview = Boolean(
+          serverMsg &&
+            /id first|screen|match|assess the client|risk first|politically exposed/i.test(
+              serverMsg,
+            ),
+        )
+        const guidance = serverMsg
+          ? needsAppReview
+            ? `${serverMsg.replace(/\.+$/, '')}. Finish ID check, screening, and risk assessment in the Kivilo app first, then return here to complete.`
+            : serverMsg
+          : 'Could not complete due diligence yet.'
+        setCddCaseMessages((prev) => ({ ...prev, [caseId]: guidance }))
+        showError(guidance)
+        return
+      }
+      await refreshPack()
+      showNotice('Client due diligence completed and locked.')
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Could not complete due diligence.'
+      setCddCaseMessages((prev) => ({ ...prev, [caseId]: msg }))
+      showError(msg)
     } finally {
       setCddBusy(false)
     }
@@ -1505,6 +1680,13 @@ export function CeaComplianceHub({
     Boolean(signingAgreementId) ||
     Boolean(checklistSigningRole) ||
     Boolean(approvingCaseId)
+  const hasActionableCddReview = pack.cddCases.some(
+    (c) =>
+      c.status === 'NEEDS_REVIEW' &&
+      (c.riskLevel !== 'HIGHER' ||
+        Boolean(getCddApprovedAt(c) ?? approvedCases[c.id]) ||
+        canApproveHighRisk),
+  )
   const rentDisplay =
     Number(pack.defaults.monthlyRent) > 0
       ? `SGD ${Number(pack.defaults.monthlyRent).toLocaleString('en-SG')}/mo`
@@ -1579,9 +1761,9 @@ export function CeaComplianceHub({
             <p className="font-semibold">HDB residential rental guidance</p>
             <p className="mt-1 text-emerald-900">
               Complete Pack 1 (Estate Agency Agreement) and Pack 2 (Annex A Occupier &amp; Pass
-              Verification, including HDB landlord compliance acknowledgement). Pack 3 (Anti-money
-              laundering (AML) client check) is exempt for HDB residential rentals, though optional
-              checks remain available below.
+              Verification, including HDB landlord compliance acknowledgement). Pack 3 (AML client
+              check) is exempt for HDB residential rentals, though optional checks remain available
+              below.
             </p>
           </div>
         ) : (
@@ -2111,6 +2293,7 @@ export function CeaComplianceHub({
                       )}
 
                       <SignatureCanvas
+                        key={`${agreement.id}-${signingTarget}`}
                         label={
                           signingTarget === 'SALESPERSON'
                             ? `${agreement.payload.salesperson.name} (Salesperson)`
@@ -2158,10 +2341,7 @@ export function CeaComplianceHub({
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  setAgreementEditorOpen(false)
-                  setEditingAgreementId(null)
-                }}
+                onClick={closeAgreementEditor}
                 className="action-secondary shrink-0 text-sm"
               >
                 Cancel
@@ -2490,34 +2670,43 @@ export function CeaComplianceHub({
                         className="field mt-1"
                       />
                     </div>
-                    <div>
-                      <label
-                        htmlFor={`cea-client-id-${client.slot}`}
-                        className="block text-xs font-medium text-gray-700"
-                      >
-                        NRIC, FIN, Passport, or UEN
-                        {client.existingMaskedId ? ` (saved: ${client.existingMaskedId})` : ''}
-                      </label>
-                      <input
-                        id={`cea-client-id-${client.slot}`}
-                        type="text"
-                        required={!client.existingMaskedId}
-                        placeholder={
-                          client.existingMaskedId
-                            ? 'Leave blank to keep saved ID'
-                            : 'e.g. S1234567A'
-                        }
-                        value={client.idNumber}
-                        onChange={(e) =>
-                          setAgreementForm((cur) => {
-                            const next = cur.clients.slice()
-                            next[idx] = { ...next[idx], idNumber: e.target.value }
-                            return { ...cur, clients: next }
-                          })
-                        }
-                        className="field mt-1"
-                      />
-                    </div>
+                    {(() => {
+                      const reusableId = canReuseSavedClientId(client)
+                      return (
+                        <div>
+                          <label
+                            htmlFor={`cea-client-id-${client.slot}`}
+                            className="block text-xs font-medium text-gray-700"
+                          >
+                            NRIC, FIN, Passport, or UEN
+                          </label>
+                          <input
+                            id={`cea-client-id-${client.slot}`}
+                            type="text"
+                            required={!reusableId}
+                            placeholder={
+                              reusableId
+                                ? 'Leave blank to keep saved ID'
+                                : 'e.g. S1234567A'
+                            }
+                            value={client.idNumber}
+                            onChange={(e) =>
+                              setAgreementForm((cur) => {
+                                const next = cur.clients.slice()
+                                next[idx] = { ...next[idx], idNumber: e.target.value }
+                                return { ...cur, clients: next }
+                              })
+                            }
+                            className="field mt-1"
+                          />
+                          {reusableId && client.existingMaskedId && (
+                            <p className="mt-1 text-xs text-[#52525b]">
+                              On file ({client.existingMaskedId}). Leave blank to keep saved ID.
+                            </p>
+                          )}
+                        </div>
+                      )
+                    })()}
                     <div>
                       <label
                         htmlFor={`cea-client-addr-${client.slot}`}
@@ -2601,31 +2790,44 @@ export function CeaComplianceHub({
                           className="field mt-1"
                         />
                       </div>
-                      <div>
-                        <label
-                          htmlFor={`cea-interp-id-${client.slot}`}
-                          className="block text-xs font-medium text-gray-700"
-                        >
-                          Interpreter NRIC or Passport
-                          {client.existingInterpreterMaskedId
-                            ? ` (saved: ${client.existingInterpreterMaskedId})`
-                            : ''}
-                        </label>
-                        <input
-                          id={`cea-interp-id-${client.slot}`}
-                          type="text"
-                          required={!client.existingInterpreterMaskedId}
-                          value={client.interpreterIdNumber}
-                          onChange={(e) =>
-                            setAgreementForm((cur) => {
-                              const next = cur.clients.slice()
-                              next[idx] = { ...next[idx], interpreterIdNumber: e.target.value }
-                              return { ...cur, clients: next }
-                            })
-                          }
-                          className="field mt-1"
-                        />
-                      </div>
+                      {(() => {
+                        const reusableInterpreterId = canReuseSavedInterpreterId(client)
+                        return (
+                          <div>
+                            <label
+                              htmlFor={`cea-interp-id-${client.slot}`}
+                              className="block text-xs font-medium text-gray-700"
+                            >
+                              Interpreter NRIC or Passport
+                            </label>
+                            <input
+                              id={`cea-interp-id-${client.slot}`}
+                              type="text"
+                              required={!reusableInterpreterId}
+                              placeholder={
+                                reusableInterpreterId
+                                  ? 'Leave blank to keep saved ID'
+                                  : 'e.g. S1234567A'
+                              }
+                              value={client.interpreterIdNumber}
+                              onChange={(e) =>
+                                setAgreementForm((cur) => {
+                                  const next = cur.clients.slice()
+                                  next[idx] = { ...next[idx], interpreterIdNumber: e.target.value }
+                                  return { ...cur, clients: next }
+                                })
+                              }
+                              className="field mt-1"
+                            />
+                            {reusableInterpreterId && client.existingInterpreterMaskedId && (
+                              <p className="mt-1 text-xs text-[#52525b]">
+                                On file ({client.existingInterpreterMaskedId}). Leave blank to keep
+                                saved ID.
+                              </p>
+                            )}
+                          </div>
+                        )
+                      })()}
                     </div>
                   )}
                 </div>
@@ -3170,10 +3372,7 @@ export function CeaComplianceHub({
               <button
                 type="button"
                 disabled={savingAgreement}
-                onClick={() => {
-                  setAgreementEditorOpen(false)
-                  setEditingAgreementId(null)
-                }}
+                onClick={closeAgreementEditor}
                 className="action-secondary"
               >
                 Cancel
@@ -3357,9 +3556,10 @@ export function CeaComplianceHub({
                     id="occ-name"
                     type="text"
                     value={occupierDraft.fullName}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      setOccupierError(null)
                       setOccupierDraft((cur) => ({ ...cur, fullName: e.target.value }))
-                    }
+                    }}
                     className="field mt-1 bg-white"
                   />
                 </div>
@@ -3437,9 +3637,10 @@ export function CeaComplianceHub({
                     id="occ-id-no"
                     type="text"
                     value={occupierDraft.idNumber}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      setOccupierError(null)
                       setOccupierDraft((cur) => ({ ...cur, idNumber: e.target.value }))
-                    }
+                    }}
                     className="field mt-1 bg-white"
                   />
                 </div>
@@ -3539,6 +3740,12 @@ export function CeaComplianceHub({
                 </label>
               </div>
 
+              {occupierError && (
+                <p role="alert" className="text-xs font-medium text-red-700">
+                  {occupierError}
+                </p>
+              )}
+
               <div className="action-group">
                 <button
                   type="button"
@@ -3550,6 +3757,7 @@ export function CeaComplianceHub({
                 <button
                   type="button"
                   onClick={() => {
+                    setOccupierError(null)
                     setOccupierFormOpen(false)
                     setEditingOccupierIndex(null)
                   }}
@@ -4024,18 +4232,33 @@ export function CeaComplianceHub({
                 </p>
               </div>
 
-              <SignatureCanvas
-                label={
-                  checklistSigningRole === 'LANDLORD_RES'
-                    ? 'Salesperson (RES) declaration (representing Landlord)'
-                    : checklistSigningRole === 'TENANT_RES'
-                      ? 'Salesperson (RES) declaration (representing Tenant)'
-                      : checklistSigningRole === 'LANDLORD'
-                        ? `Landlord acknowledgement (${pack.defaults.landlord.name})`
-                        : `Main Tenant acknowledgement (${pack.defaults.tenant.name})`
-                }
-                onSign={(imageData) => submitChecklistSignature(checklistSigningRole, imageData)}
-              />
+              {(() => {
+                const resSignMissingFields =
+                  (checklistSigningRole === 'LANDLORD_RES' ||
+                    checklistSigningRole === 'TENANT_RES') &&
+                  (!resSignName.trim() || !resSignRegNo.trim() || !resSignAgency.trim())
+                return (
+                  <SignatureCanvas
+                    key={checklistSigningRole}
+                    label={
+                      checklistSigningRole === 'LANDLORD_RES'
+                        ? 'Salesperson (RES) declaration (representing Landlord)'
+                        : checklistSigningRole === 'TENANT_RES'
+                          ? 'Salesperson (RES) declaration (representing Tenant)'
+                          : checklistSigningRole === 'LANDLORD'
+                            ? `Landlord acknowledgement (${pack.defaults.landlord.name})`
+                            : `Main Tenant acknowledgement (${pack.defaults.tenant.name})`
+                    }
+                    blocked={resSignMissingFields}
+                    note={
+                      resSignMissingFields
+                        ? 'Fill in your name, CEA registration number, and estate agent name above before signing.'
+                        : null
+                    }
+                    onSign={(imageData) => submitChecklistSignature(checklistSigningRole, imageData)}
+                  />
+                )
+              })()}
             </div>
           )}
 
@@ -4100,7 +4323,7 @@ export function CeaComplianceHub({
               type="button"
               onClick={() => openCddStarter('LANDLORD')}
               className={
-                !anyDrawerOpen && nextPrimaryStep === 'PACK_3'
+                !anyDrawerOpen && nextPrimaryStep === 'PACK_3' && !hasActionableCddReview
                   ? 'action-primary sm:w-auto'
                   : 'action-secondary sm:w-auto'
               }
@@ -4268,12 +4491,11 @@ export function CeaComplianceHub({
             {pack.cddCases.map((item) => {
               const badge = cddStatusBadge(item.status)
               const caseApprovedAt = getCddApprovedAt(item) ?? approvedCases[item.id] ?? null
-              const showApprove =
-                canApproveHighRisk &&
-                item.riskLevel === 'HIGHER' &&
-                !caseApprovedAt &&
-                item.status !== 'COMPLETE' &&
-                item.status !== 'ESCALATED'
+              const needsHigherRiskApproval =
+                item.status === 'NEEDS_REVIEW' && item.riskLevel === 'HIGHER' && !caseApprovedAt
+              const showApprove = needsHigherRiskApproval && canApproveHighRisk
+              const showComplete = item.status === 'NEEDS_REVIEW' && !needsHigherRiskApproval
+              const caseMessage = cddCaseMessages[item.id] ?? null
               const clientFormUrl =
                 typeof window !== 'undefined'
                   ? `${window.location.origin}/cdd/${item.id}${
@@ -4326,34 +4548,70 @@ export function CeaComplianceHub({
                     </div>
                   </div>
 
-                  <div className="action-group">
-                    {item.status !== 'COMPLETE' && item.status !== 'ESCALATED' && (
-                      <button
-                        type="button"
-                        disabled={cddBusy}
-                        onClick={() => void sendCddEmailRequest(item)}
-                        className="action-secondary text-sm"
-                      >
-                        Send email request
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void copyText(clientFormUrl, 'Client particulars link')
-                      }
-                      className="action-secondary text-sm"
+                  {needsHigherRiskApproval && !canApproveHighRisk && (
+                    <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
+                      Ask your agency owner or manager to approve this higher-risk case before
+                      completing.
+                    </p>
+                  )}
+
+                  {caseMessage && (
+                    <p
+                      role="alert"
+                      className="rounded-xl border border-amber-200 bg-white px-3.5 py-2.5 text-xs text-amber-950"
                     >
-                      Copy client link
-                    </button>
+                      {caseMessage}
+                    </p>
+                  )}
+
+                  <div className="action-group">
+                    {item.status === 'WAITING_FOR_CLIENT' && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={cddBusy}
+                          onClick={() => void sendCddEmailRequest(item)}
+                          className="action-secondary text-sm"
+                        >
+                          Send email request
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void copyText(clientFormUrl, 'Client particulars link')
+                          }
+                          className="action-secondary text-sm"
+                        >
+                          Copy client link
+                        </button>
+                      </>
+                    )}
                     {showApprove && (
                       <button
                         type="button"
                         disabled={cddBusy}
                         onClick={() => openApprovalDrawer(item.id)}
-                        className="action-secondary text-sm"
+                        className={
+                          approvingCaseId === item.id
+                            ? 'action-secondary text-sm'
+                            : 'action-primary sm:w-auto text-sm'
+                        }
                       >
                         {approvingCaseId === item.id ? 'Close approval form' : 'Approve higher-risk case'}
+                      </button>
+                    )}
+                    {showComplete && (
+                      <button
+                        type="button"
+                        disabled={cddBusy}
+                        onClick={() => void completeCddCase(item.id)}
+                        className={
+                          !anyDrawerOpen && nextPrimaryStep === 'PACK_3'
+                            ? 'action-primary sm:w-auto text-sm'
+                            : 'action-secondary text-sm'
+                        }
+                      >
+                        Complete due diligence
                       </button>
                     )}
                     {item.status === 'COMPLETE' && (
@@ -4478,6 +4736,7 @@ export function CeaComplianceHub({
                       </div>
 
                       <SignatureCanvas
+                        key={item.id}
                         label={`Approving officer signature (${approverApproved ? 'Approved' : 'Not approved'})`}
                         blocked={cddBusy || (!approverAlignsWithRes && !approverNote.trim())}
                         note={

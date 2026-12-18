@@ -58,33 +58,73 @@ export async function purgeStorageEntry(purge: StoragePurge) {
     const paths = purge.path.endsWith('.poster.webp')
       ? [purge.path, purge.path.slice(0, -'.poster.webp'.length)]
       : [purge.path]
-    const inUse = async () =>
-      await db.capture.findFirst({
-        where: { OR: [{ storagePath: { in: paths } }, { posterPath: { in: paths } }] },
-        select: { id: true },
-      }) ?? await db.reportAddendumPhoto.findFirst({
-        where: { storagePath: { in: paths } }, select: { id: true },
-      }) ?? await db.findingPhoto.findFirst({
-        where: { storagePath: { in: paths }, OR: [{ deletedAt: null }, { publishedAt: { not: null } }] },
-        select: { clientId: true },
-      }) ?? await db.maintenanceEvidence.findFirst({
-        where: { storagePath: { in: paths } }, select: { id: true },
-      }) ?? await db.supportingDocumentFile.findFirst({
-        where: { storagePath: { in: paths } }, select: { id: true },
-      }) ?? await db.propertyFloorPlan.findFirst({
-        where: { OR: [{ storagePath: { in: paths } }, { posterPath: { in: paths } }] }, select: { id: true },
-      }) ?? await db.marketingAsset.findFirst({
-        where: { OR: [{ storagePath: { in: paths } }, { posterPath: { in: paths } }] },
-        select: { id: true },
-      }) ?? await db.assessmentVersion.findFirst({
-        where: {
-          OR: paths.flatMap((path) => [
-            { snapshot: { path: ['findings'], array_contains: [{ photos: [{ storagePath: path }] }] } },
-            { snapshot: { path: ['findings'], array_contains: [{ maintenanceEvidence: { evidence: [{ storagePath: path }] } }] } },
-          ]),
-        },
-        select: { id: true },
+    const inUse = async () => {
+      const existing =
+        await db.capture.findFirst({
+          where: { OR: [{ storagePath: { in: paths } }, { posterPath: { in: paths } }] },
+          select: { id: true },
+        }) ?? await db.reportAddendumPhoto.findFirst({
+          where: { storagePath: { in: paths } }, select: { id: true },
+        }) ?? await db.findingPhoto.findFirst({
+          where: { storagePath: { in: paths }, OR: [{ deletedAt: null }, { publishedAt: { not: null } }] },
+          select: { clientId: true },
+        }) ?? await db.maintenanceEvidence.findFirst({
+          where: { storagePath: { in: paths } }, select: { id: true },
+        }) ?? await db.supportingDocumentFile.findFirst({
+          where: { storagePath: { in: paths } }, select: { id: true },
+        }) ?? await db.propertyFloorPlan.findFirst({
+          where: { OR: [{ storagePath: { in: paths } }, { posterPath: { in: paths } }] }, select: { id: true },
+        }) ?? await db.marketingAsset.findFirst({
+          where: { OR: [{ storagePath: { in: paths } }, { posterPath: { in: paths } }] },
+          select: { id: true },
+        }) ?? await db.assessmentVersion.findFirst({
+          where: {
+            OR: paths.flatMap((path) => [
+              { snapshot: { path: ['findings'], array_contains: [{ photos: [{ storagePath: path }] }] } },
+              { snapshot: { path: ['findings'], array_contains: [{ maintenanceEvidence: { evidence: [{ storagePath: path }] } }] } },
+            ]),
+          },
+          select: { id: true },
+        })
+      if (existing) return existing
+
+      const agreementPdfs = await db.ceaAgencyAgreement.findMany({
+        where: { pdfPath: { in: paths } },
+        select: { pdfPath: true },
       })
+      if (agreementPdfs.length > 0) return agreementPdfs[0]
+
+      const checklistPdfs = await db.ceaRentalChecklist.findMany({
+        where: { pdfPath: { in: paths } },
+        select: { pdfPath: true },
+      })
+      if (checklistPdfs.length > 0) return checklistPdfs[0]
+
+      const evidencePaths = paths.filter(
+        (path) => path.startsWith('cea/checklists/') && path.includes('/evidence/'),
+      )
+      if (evidencePaths.length > 0) {
+        const checklistIds = [
+          ...new Set(
+            evidencePaths
+              .map((path) => /^cea\/checklists\/([^/]+)\/evidence\//.exec(path)?.[1])
+              .filter((id): id is string => Boolean(id)),
+          ),
+        ]
+        const checklists = await db.ceaRentalChecklist.findMany({
+          where: checklistIds.length > 0 ? { id: { in: checklistIds } } : undefined,
+          select: { id: true, evidenceFiles: true },
+        })
+        const pathSet = new Set(evidencePaths)
+        for (const checklist of checklists) {
+          const files = (checklist.evidenceFiles ?? []) as Array<{ storagePath?: unknown }>
+          if (files.some((file) => typeof file.storagePath === 'string' && pathSet.has(file.storagePath))) {
+            return { id: checklist.id }
+          }
+        }
+      }
+      return null
+    }
     if (await inUse()) {
       throw new Error(`Object ${purge.path} still belongs to a report; refusing object purge`)
     }

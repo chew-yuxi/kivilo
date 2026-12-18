@@ -115,6 +115,7 @@ export default async function PropertyCeaPage({
         endDate: term.endDate,
       }))}
       canApproveHighRisk={canApproveHighRisk}
+      isSoleProprietor={!tenancyMeta?.agencyId}
     />
   )
 }

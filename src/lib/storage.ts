@@ -68,12 +68,19 @@ function encodeCopySource(bucket: string, storagePath: string): string {
   return `${encodeURIComponent(bucket)}/${encodedKey}`
 }
 
-function contentDispositionHeader(downloadAs: string): string {
-  const asciiFallback = downloadAs
-    .replaceAll('"', '')
-    .replace(/[^\x20-\x7e]/g, '-')
-    .trim() || 'download'
-  return `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(downloadAs)}`
+export function contentDispositionHeader(downloadAs: string): string {
+  const withoutControls = Array.from(downloadAs)
+    .filter((ch) => {
+      const code = ch.charCodeAt(0)
+      return code >= 0x20 && code !== 0x7f
+    })
+    .join('')
+  const asciiFallback =
+    withoutControls
+      .replace(/["\\;/]/g, '')
+      .replace(/[^\x20-\x7e]/g, '-')
+      .trim() || 'download'
+  return `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(withoutControls || 'download')}`
 }
 
 /// A one-shot presigned PUT URL so browsers and mobile apps upload straight to R2/S3.

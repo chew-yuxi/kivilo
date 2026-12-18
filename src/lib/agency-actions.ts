@@ -256,12 +256,13 @@ export async function assignTenancy(tenancyId: string, raw: z.input<typeof assig
   await authorizeLeadTenancy(tenancyId, actor.id)
   let changedAgencyId: string | undefined
   await db.$transaction(async (tx) => {
-    const before = await tx.tenancy.findUnique({ where: { id: tenancyId }, select: { agencyId: true } })
+    const before = await tx.tenancy.findUnique({ where: { id: tenancyId }, select: { agencyId: true, propertyId: true } })
     if (!before) throw new Error('Tenancy not found')
     const agencyId = before.agencyId ?? input.agencyId
     if (!agencyId) throw new AgencyActionError('Choose a team before assigning team members.')
     changedAgencyId = agencyId
     await lockAgency(agencyId, tx)
+    await tx.$queryRaw`SELECT "id" FROM "Property" WHERE "id" = ${before.propertyId} FOR KEY SHARE`
     await tx.$queryRaw`SELECT "id" FROM "Tenancy" WHERE "id" = ${tenancyId} FOR UPDATE`
     const tenancy = await authorizeLeadTenancy(tenancyId, actor.id, tx)
     if (tenancy.agencyId !== before.agencyId) throw new AgencyActionError('This tenancy’s team changed. Refresh and try again.')

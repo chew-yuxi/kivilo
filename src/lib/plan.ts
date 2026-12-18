@@ -194,12 +194,31 @@ export async function workspacePlan(
   ])
 
   const pro = subscription !== null && subscriptionIsLive(subscription)
-  // Share the Free property cap across Personal and Free Teams the actor owns/manages,
-  // without falsely blocking an AGENT working inside a colleague's empty Free Team.
-  const applySharedFreeCap = !pro && !agent.teamId && (target.kind === 'stakeholder' || target.canManage)
-  const active = applySharedFreeCap
-    ? Math.max(workspaceActive, await freeOwnerActiveProperties(agent, client))
-    : workspaceActive
+  // Share the Free property cap across Personal and Free Teams owned or managed by
+  // the workspace's active owners (and managers), even when an AGENT acts in a Free Team.
+  let active = workspaceActive
+  if (!pro) {
+    if (target.kind === 'stakeholder' && !agent.teamId) {
+      active = Math.max(active, await freeOwnerActiveProperties(agent, client))
+    } else if (target.kind === 'agency') {
+      const holders = new Map<string, Pick<Stakeholder, 'id' | 'teamId'>>()
+      if (!agent.teamId && target.canManage) {
+        holders.set(agent.id, agent)
+      }
+      const owners = await client.agencyMembership.findMany({
+        where: { agencyId: target.id, status: 'ACTIVE', role: 'OWNER' },
+        select: { stakeholder: { select: { id: true, teamId: true } } },
+      })
+      for (const row of owners) {
+        if (row.stakeholder && !row.stakeholder.teamId) {
+          holders.set(row.stakeholder.id, row.stakeholder)
+        }
+      }
+      for (const holder of holders.values()) {
+        active = Math.max(active, await freeOwnerActiveProperties(holder, client))
+      }
+    }
+  }
   const seats = pro ? subscription.seats : 1
   return {
     plan: pro ? ('PRO' as const) : ('FREE' as const),
@@ -238,15 +257,41 @@ export async function assertCanAddProperty(
   client: Prisma.TransactionClient = db,
   existingPropertyId?: string,
 ) {
-  // Serialize concurrent property creations against the billing workspace quota when
-  // running inside a transaction (guards against parallel Free-cap TOCTOU races).
+  // Serialize concurrent property creations against every affected billing quota key
+  // in deterministic sorted order (guards against parallel Personal + Free-Team TOCTOU races).
   if ('$executeRaw' in client && typeof client.$executeRaw === 'function') {
-    const quotaKey = agencyId
-      ? `property-quota:agency:${agencyId}`
-      : agent.teamId
-        ? `property-quota:team:${agent.teamId}`
-        : `property-quota:stakeholder:${agent.id}`
-    await client.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${quotaKey}, 0))`
+    const quotaKeys = new Set<string>()
+    if (agencyId) {
+      quotaKeys.add(`property-quota:agency:${agencyId}`)
+      if (!agent.teamId) {
+        quotaKeys.add(`property-quota:stakeholder:${agent.id}`)
+      }
+      const owners = await client.agencyMembership.findMany({
+        where: { agencyId, status: 'ACTIVE', role: 'OWNER' },
+        select: { stakeholderId: true },
+      })
+      for (const owner of owners) {
+        if (owner.stakeholderId) {
+          quotaKeys.add(`property-quota:stakeholder:${owner.stakeholderId}`)
+        }
+      }
+    } else if (agent.teamId) {
+      quotaKeys.add(`property-quota:team:${agent.teamId}`)
+    } else {
+      quotaKeys.add(`property-quota:stakeholder:${agent.id}`)
+      const managed = await client.agencyMembership.findMany({
+        where: { stakeholderId: agent.id, status: 'ACTIVE', role: { in: ['OWNER', 'MANAGER'] } },
+        select: { agencyId: true },
+      })
+      for (const row of managed) {
+        if (row.agencyId) {
+          quotaKeys.add(`property-quota:agency:${row.agencyId}`)
+        }
+      }
+    }
+    for (const quotaKey of [...quotaKeys].sort()) {
+      await client.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${quotaKey}, 0))`
+    }
   }
   // A renewal or assignment can reuse a property already in this pool. Only an
   // increase in active properties consumes another place.

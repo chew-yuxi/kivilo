@@ -33,6 +33,8 @@ const PNG_DATA_URL_PREFIX = 'data:image/png;base64,'
 const PNG_MAGIC_BYTES = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const
 const MAX_SIGNATURE_LEN = 2_000_000
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const MAX_SENDS_PER_24H = 8
+const RESEND_COOLDOWN_MS = 2 * 60 * 1000
 
 export type StoredCeaClient = {
   slot: 1 | 2 | 3 | 4
@@ -956,6 +958,7 @@ export async function updateAgencyAgreement(agreementId: string, actorId: string
         commencementDate: prepared.commencementDate,
         expiryDate: prepared.expiryDate,
         payload: prepared.payload as unknown as Prisma.InputJsonValue,
+        pdfPath: null,
       },
     })
     const form = CEA_FORMS[prepared.formCode]
@@ -983,6 +986,37 @@ export async function sendAgencyAgreement(agreementId: string, actorId: string) 
       throw new CddStateError('A voided agreement cannot be sent for signature')
     }
 
+    const now = Date.now()
+    const twentyFourHoursAgo = new Date(now - 24 * 60 * 60 * 1000)
+    const sendSubjectKey = `cea-agreement:${current.id}`
+    const recentSends = await tx.propertyEvent.findMany({
+      where: {
+        propertyId: current.propertyId,
+        subjectKey: sendSubjectKey,
+        kind: 'CEA_AGREEMENT_SENT',
+        createdAt: { gte: twentyFourHoursAgo },
+      },
+      orderBy: { createdAt: 'desc' },
+      select: { createdAt: true, detail: true },
+    })
+    if (recentSends.length >= MAX_SENDS_PER_24H) {
+      throw new CddStateError(
+        'You have reached the daily email send limit for this form. Share the signing link directly or try again later.',
+      )
+    }
+    const latestSend = recentSends[0]
+    if (latestSend) {
+      const latestRound = (latestSend.detail as { signingRound?: number } | null)?.signingRound
+      if (
+        latestRound === current.signingRound &&
+        now - latestSend.createdAt.getTime() < RESEND_COOLDOWN_MS
+      ) {
+        throw new CddStateError(
+          'Signing emails were just sent. Please wait 2 minutes before resending, or copy the signing link directly.',
+        )
+      }
+    }
+
     const payload = current.payload as unknown as CeaAgreementPayload
     const clientSigs = (current.clientSignatures ?? []) as StoredClientSignature[]
     const signedSlots = new Set(clientSigs.map((s) => s.slot))
@@ -993,17 +1027,24 @@ export async function sendAgencyAgreement(agreementId: string, actorId: string) 
       data: {
         status: 'AWAITING_SIGNATURE',
         sentAt: current.sentAt ?? new Date(),
+        pdfPath: null,
       },
     })
 
     const form = CEA_FORMS[current.formCode]
-    await recordEvent(tx, {
-      propertyId: current.propertyId,
-      tenancyId: current.tenancyId,
-      inspectionId: null,
-      actorId,
-      kind: 'CEA_AGREEMENT_SENT',
-      summary: `sent CEA Form ${form.formNumber} estate agency agreement for signature`,
+    const actor = await tx.stakeholder.findUnique({ where: { id: actorId }, select: { name: true } })
+    await tx.propertyEvent.create({
+      data: {
+        propertyId: current.propertyId,
+        tenancyId: current.tenancyId,
+        inspectionId: null,
+        actorId,
+        actorName: actor?.name ?? 'Someone',
+        kind: 'CEA_AGREEMENT_SENT',
+        subjectKey: sendSubjectKey,
+        summary: `sent CEA Form ${form.formNumber} estate agency agreement for signature`,
+        detail: { signingRound: current.signingRound },
+      },
     })
 
     const branding = reportBranding({
@@ -1202,6 +1243,7 @@ export async function signAgencyAgreementInPerson(
         status: completedNow ? 'COMPLETED' : 'AWAITING_SIGNATURE',
         salespersonSignature: salespersonSig as unknown as Prisma.InputJsonValue,
         clientSignatures: clientSigs as unknown as Prisma.InputJsonValue,
+        pdfPath: null,
         ...(completedNow ? { completedAt: new Date(), contentHash } : {}),
       },
     })
@@ -1353,6 +1395,7 @@ export async function signAgencyAgreementOwn(
       data: {
         status: completedNow ? 'COMPLETED' : 'AWAITING_SIGNATURE',
         clientSignatures: clientSigs as unknown as Prisma.InputJsonValue,
+        pdfPath: null,
         ...(completedNow ? { completedAt: new Date(), contentHash } : {}),
       },
     })

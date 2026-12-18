@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { propertyLabel } from '@/lib/format'
 import { reportBranding } from '@/lib/report-agent'
 import { createDownloadUrl } from '@/lib/storage'
+import { recordedAmount } from '@/lib/tenancy-amounts'
 import { serializeAgencyAgreement } from './agency-agreements'
 import { serializeRentalChecklist, type SerializedRentalChecklist } from './rental-checklist'
 import { formatUtcIsoDate } from './statutory-text'
@@ -97,7 +98,12 @@ export async function tenancyCeaPack(tenancyId: string, actorId: string) {
         ...rawChecklist,
         evidenceFiles: await Promise.all(
           rawChecklist.evidenceFiles.map(async (file) => {
-            const downloadUrl = await createDownloadUrl(file.storagePath, 10 * 60).catch(() => undefined)
+            const downloadUrl = await createDownloadUrl(
+              file.storagePath,
+              10 * 60,
+              file.fileName,
+              file.mimeType,
+            ).catch(() => undefined)
             return downloadUrl ? { ...file, downloadUrl } : file
           }),
         ),
@@ -134,7 +140,7 @@ export async function tenancyCeaPack(tenancyId: string, actorId: string) {
       propertyAddress: propertyLabel(tenancy.property),
       rentalStartDate: formatUtcIsoDate(tenancy.startDate),
       rentalEndDate: formatUtcIsoDate(tenancy.endDate),
-      monthlyRent: tenancy.monthlyRent.toString(),
+      monthlyRent: recordedAmount(tenancy.monthlyRent, tenancy.monthlyRentEntered) ?? '',
       landlord: {
         id: tenancy.landlord.id,
         name: tenancy.landlord.name,
