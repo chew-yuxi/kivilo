@@ -86,6 +86,8 @@ class NewPropertyScreen extends StatefulWidget {
     this.agencies = const [],
     this.country = 'SG',
     this.initialGoal = NewPropertyGoal.marketing,
+    this.initialAgreementFiles,
+    this.skipToAgreement = false,
     this.pickAgreementPdf,
     this.pickAgreementPhotos,
   });
@@ -95,6 +97,8 @@ class NewPropertyScreen extends StatefulWidget {
   final List<AgencySummary> agencies;
   final String country;
   final NewPropertyGoal initialGoal;
+  final List<XFile>? initialAgreementFiles;
+  final bool skipToAgreement;
   final Future<XFile?> Function()? pickAgreementPdf;
   final Future<List<XFile>> Function()? pickAgreementPhotos;
 
@@ -124,7 +128,10 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
 
   late NewPropertyGoal _goal = widget.initialGoal;
   late String _country = widget.country;
-  late _PropertyStep _step = _steps.first;
+  late _PropertyStep _step =
+      widget.skipToAgreement && _hasAgreementStep
+      ? _PropertyStep.agreement
+      : _steps.first;
 
   final _search = TextEditingController();
   final _line1 = TextEditingController();
@@ -153,6 +160,18 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
   Timer? _debounce;
 
   static const _maxAgreementUploadBytes = 4 * 1024 * 1024;
+
+  @override
+  void initState() {
+    super.initState();
+    final shared = widget.initialAgreementFiles;
+    if (shared != null && shared.isNotEmpty && _hasAgreementStep) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(_runAgreementExtraction(shared));
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -350,6 +369,15 @@ class _NewPropertyScreenState extends State<NewPropertyScreen> {
                     ],
                   ),
                 ],
+                const SizedBox(height: 12),
+                Divider(height: 1, color: kivilo.hairline),
+                const SizedBox(height: 10),
+                Text(
+                  'Tip: You can also open any PDF in OneDrive, WhatsApp, Mail or Google Drive and tap Share, then Kivilo.',
+                  style: text.bodySmall?.copyWith(
+                    color: kivilo.inkSecondary,
+                  ),
+                ),
               ],
             ),
           ),

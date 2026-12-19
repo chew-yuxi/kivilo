@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -15,6 +16,7 @@ import '../services/external_url.dart';
 import '../services/photo_cache.dart';
 import '../services/play_billing.dart';
 import '../services/product_events.dart';
+import '../services/share_intake.dart';
 import '../services/store_billing.dart';
 import '../services/walkthrough_prefs.dart';
 import '../services/workspace.dart';
@@ -82,11 +84,13 @@ class HomeScreen extends StatefulWidget {
     this.autoShowWelcome,
     this.demoImageProviderBuilder,
     this.billing,
+    this.shareIntake,
   });
   final Api? api;
   final bool? autoShowWelcome;
   final ImageProvider Function(String url)? demoImageProviderBuilder;
   final StoreBilling? billing;
+  final ShareIntakeService? shareIntake;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -97,6 +101,8 @@ class _HomeScreenState extends State<HomeScreen> {
   StoreBilling? get _billing =>
       widget.billing ?? AppleBilling.current ?? PlayBilling.current;
   late final _workspace = Workspace(_api)..addListener(_contextChanged);
+  late final _shareIntake = widget.shareIntake ?? ShareIntakeService.instance;
+  bool _handlingSharedFiles = false;
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _dismissed = ValueNotifier<Set<String>>({});
   final _propertiesKey = GlobalKey();
@@ -157,6 +163,12 @@ class _HomeScreenState extends State<HomeScreen> {
           : Config.apiBase.trim();
       unawaited(PhotoCache.prefetch(appWelcomeImageUrls(base)));
     }
+    _shareIntake.addListener(_onSharedFilesChanged);
+    if (_shareIntake.hasPending) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_handlePendingSharedFiles());
+      });
+    }
   }
 
   List<String> get _tabs => _workspace.party != null
@@ -179,6 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _shareIntake.removeListener(_onSharedFilesChanged);
     _workspace.removeListener(_contextChanged);
     _dismissed.dispose();
     _pageController.dispose();
@@ -754,7 +767,239 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Client checks left on the Free plan; null on Pro.
   int? _freeChecksLeft;
 
-  Future<void> _createProperty() async {
+  void _onSharedFilesChanged() {
+    if (!mounted || !_shareIntake.hasPending) return;
+    unawaited(_handlePendingSharedFiles());
+  }
+
+  Future<void> _handlePendingSharedFiles() async {
+    if (_handlingSharedFiles || !mounted) return;
+    final files = _shareIntake.takePending();
+    if (files.isEmpty) return;
+    _handlingSharedFiles = true;
+    try {
+      if (_workspace.party != null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Sign in with an agent account to scan shared tenancy agreements.',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+      final totalBytes = files.fold<int>(0, (sum, f) => sum + f.sizeBytes);
+      final isSinglePdf = files.length == 1 && files.first.isPdf;
+      final fileHeadline = files.length == 1
+          ? files.first.name
+          : '${files.length} files shared';
+      final fileMeta =
+          '${isSinglePdf ? 'PDF' : 'Photos'}, ${ShareIntakeService.formatSize(totalBytes)}';
+
+      final options = const [
+        (
+          NewPropertyGoal.renewal,
+          Icons.autorenew_outlined,
+          'Renew a tenancy',
+          'Scan file and open CEA renewal forms',
+        ),
+        (
+          NewPropertyGoal.ongoingTenancy,
+          Icons.key_outlined,
+          'Track an active tenancy',
+          'Scan file and save lease details',
+        ),
+        (
+          NewPropertyGoal.checkIn,
+          Icons.description_outlined,
+          'Start a check-in',
+          'Scan file, then photograph rooms',
+        ),
+        (
+          NewPropertyGoal.checkOut,
+          Icons.swap_horiz,
+          'Start a check-out',
+          'Scan file for move-out comparison',
+        ),
+      ];
+
+      final chosenGoal = await showKiviloDrawer<NewPropertyGoal>(
+        context: context,
+        builder: (drawerContext) {
+          final kivilo = drawerContext.kivilo;
+          final text = Theme.of(drawerContext).textTheme;
+          final isDark = Theme.of(drawerContext).brightness == Brightness.dark;
+          final cardBg = isDark ? kivilo.surfaceRaised : kivilo.surface;
+          return KiviloDrawer(
+            title: const Text('Shared with Kivilo'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: cardBg,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: kivilo.roseBlush,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          isSinglePdf
+                              ? Icons.description_outlined
+                              : Icons.photo_library_outlined,
+                          color: kivilo.accent,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              fileHeadline,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.titleSmall?.copyWith(
+                                color: kivilo.ink,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              fileMeta,
+                              style: text.bodySmall?.copyWith(
+                                color: kivilo.inkSecondary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  files.length == 1
+                      ? 'Choose what to do with this file'
+                      : 'Choose what to do with these files',
+                  style: text.bodySmall?.copyWith(color: kivilo.inkSecondary),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  decoration: BoxDecoration(
+                    color: cardBg,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < options.length; i++) ...[
+                        if (i > 0)
+                          Divider(
+                            height: 1,
+                            indent: 52,
+                            color: kivilo.hairline,
+                          ),
+                        InkWell(
+                          onTap: () =>
+                              Navigator.of(drawerContext).pop(options[i].$1),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  options[i].$2,
+                                  size: 20,
+                                  color: i == 0
+                                      ? kivilo.accent
+                                      : kivilo.inkSecondary,
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        options[i].$3,
+                                        style: text.titleSmall?.copyWith(
+                                          color: kivilo.ink,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        options[i].$4,
+                                        style: text.bodySmall?.copyWith(
+                                          color: kivilo.inkSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.chevron_right,
+                                  size: 18,
+                                  color: kivilo.inkSecondary,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              OutlinedButton(
+                onPressed: () => Navigator.of(drawerContext).pop(),
+                child: Text(t.cancel),
+              ),
+            ],
+          );
+        },
+      );
+
+      if (chosenGoal != null && mounted) {
+        await _createProperty(
+          initialGoal: chosenGoal,
+          initialAgreementFiles: files.map((f) => f.toXFile()).toList(),
+          skipToAgreement: true,
+        );
+      }
+    } finally {
+      _handlingSharedFiles = false;
+      if (mounted && _shareIntake.hasPending) {
+        unawaited(_handlePendingSharedFiles());
+      }
+    }
+  }
+
+  Future<void> _createProperty({
+    NewPropertyGoal initialGoal = NewPropertyGoal.marketing,
+    List<XFile>? initialAgreementFiles,
+    bool skipToAgreement = false,
+  }) async {
     final result = await Navigator.of(context).push<NewPropertyResult>(
       kiviloModalRoute(
         (_) => NewPropertyScreen(
@@ -764,6 +1009,9 @@ class _HomeScreenState extends State<HomeScreen> {
               : _workspace.agency,
           agencies: _workspace.index.agencies,
           country: _workspace.profile?.country ?? 'SG',
+          initialGoal: initialGoal,
+          initialAgreementFiles: initialAgreementFiles,
+          skipToAgreement: skipToAgreement,
         ),
       ),
     );

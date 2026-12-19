@@ -17,5 +17,20 @@ import UserNotifications
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RoomPlanBridge") {
       RoomPlanBridge.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ShareIntakeBridge") {
+      ShareIntakeBridge.register(with: registrar)
+    }
+  }
+
+  override func application(
+    _ app: UIApplication,
+    open url: URL,
+    options: [UIApplication.OpenURLOptionsKey: Any] = [:]
+  ) -> Bool {
+    if url.isFileURL {
+      ShareIntakeBridge.shared.handleIncomingURLs([url])
+      return true
+    }
+    return super.application(app, open: url, options: options)
   }
 }

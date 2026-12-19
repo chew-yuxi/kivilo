@@ -16,6 +16,7 @@ import 'services/foreground_capture_retry.dart';
 import 'services/push_notifications.dart';
 import 'services/patch_update.dart';
 import 'services/product_events.dart';
+import 'services/share_intake.dart';
 import 'services/walkthrough_prefs.dart';
 import 'services/play_billing.dart';
 import 'services/apple_billing.dart';
@@ -28,6 +29,7 @@ Future<void> main() async {
   await AppLanguage.load();
   await AppAppearance.load();
   await AppWalkthrough.load();
+  ShareIntakeService.instance.install();
 
   if (Config.isPushComplete) {
     await Firebase.initializeApp(
@@ -48,6 +50,7 @@ Future<void> main() async {
       (state) {
         if (state.event == KiviloAuthEvent.signedOut) {
           unawaited(PhotoCache.clear());
+          ShareIntakeService.instance.clearPending();
         }
         _resumeUserServices();
       },
@@ -233,6 +236,7 @@ class _RootState extends State<_Root> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed && Config.isComplete) {
       _captureRetry.start();
       _resumeUserServices();
+      unawaited(ShareIntakeService.instance.refreshFromNative());
     } else if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
