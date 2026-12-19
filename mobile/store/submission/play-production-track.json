@@ -2,17 +2,17 @@
   "track": "production",
   "releases": [
     {
-      "name": "Kivilo 1.0.3 (36)",
+      "name": "Kivilo 1.0.4 (37)",
       "versionCodes": [
-        "36"
+        "37"
       ],
-      "status": "completed",
       "releaseNotes": [
         {
           "language": "en-US",
-          "text": "Send tenant invites by email or share sheet, see landlord and tenant invite status at a glance, browse refreshed editorial property cards with portfolio view tabs, and get optional in-app review prompts after completed handovers or clean staging batches."
+          "text": "Share tenancy agreement PDFs or photos straight from OneDrive, WhatsApp, Mail, or Google Drive into Kivilo to auto-fill property details. Includes dedicated lease renewal setup, Singapore CEA compliance forms (Forms 3, 4, 7, 8, Annex A checklist, and full CDD/UCPDD pack), tap-to-pin virtual staging adjustments, and unbranded co-broke listing links."
         }
-      ]
+      ],
+      "status": "completed"
     }
   ]
 }
