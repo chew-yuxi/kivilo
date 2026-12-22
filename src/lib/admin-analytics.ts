@@ -1,9 +1,65 @@
 import { requireAdmin } from '@/lib/admin'
 import { db } from '@/lib/db'
+import type { Prisma } from '@/generated/prisma'
+
+const INTERNAL_TEST_DOMAINS = ['@nottoosweetlabs.com'] as const
+const INTERNAL_OWNER_BASE_EMAILS = ['ixuyixuy@gmail.com', 'yuxi.chew.94@gmail.com'] as const
+
+function canonicalBaseEmail(email: string): string {
+  const lower = email.trim().toLowerCase()
+  const at = lower.indexOf('@')
+  if (at <= 0) return lower
+  const local = lower.slice(0, at)
+  const domain = lower.slice(at + 1)
+  const plus = local.indexOf('+')
+  return `${plus >= 0 ? local.slice(0, plus) : local}@${domain}`
+}
+
+/// Identifies internal founder, QA, and Apple/Google store review accounts so weekly
+/// product briefs reflect genuine agent usage instead of test noise.
+export function isExcludedAnalyticsEmail(email: string | null | undefined): boolean {
+  if (!email) return false
+  const lower = email.trim().toLowerCase()
+  if (INTERNAL_TEST_DOMAINS.some((suffix) => lower.endsWith(suffix))) return true
+  const adminBases = (process.env.ADMIN_EMAILS ?? '')
+    .split(',')
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean)
+    .map(canonicalBaseEmail)
+  const excludedBases = new Set<string>([...INTERNAL_OWNER_BASE_EMAILS, ...adminBases])
+  return excludedBases.has(canonicalBaseEmail(lower))
+}
+
+function excludedStakeholderWhere(): Prisma.StakeholderWhereInput {
+  const bases = new Set<string>([
+    ...INTERNAL_OWNER_BASE_EMAILS,
+    ...(process.env.ADMIN_EMAILS ?? '')
+      .split(',')
+      .map((value) => value.trim().toLowerCase())
+      .filter(Boolean)
+      .map(canonicalBaseEmail),
+  ])
+  const orFilters: Prisma.StakeholderWhereInput[] = INTERNAL_TEST_DOMAINS.map((suffix) => ({
+    email: { endsWith: suffix, mode: 'insensitive' },
+  }))
+  for (const base of bases) {
+    const [local, domain] = base.split('@')
+    if (!local || !domain) continue
+    orFilters.push({ email: { equals: base, mode: 'insensitive' } })
+    orFilters.push({
+      AND: [
+        { email: { startsWith: `${local}+`, mode: 'insensitive' } },
+        { email: { endsWith: `@${domain}`, mode: 'insensitive' } },
+      ],
+    })
+  }
+  return { OR: orFilters }
+}
 
 export type AnonymizedReviewMetrics = {
   periodDays: number
   generatedAt: string
+  excludedInternalAccounts?: number
   usage: {
     activeUsers7d: number
     activeUsers30d: number
@@ -16,6 +72,12 @@ export type AnonymizedReviewMetrics = {
     reviewed: number
     sent: number
     completed: number
+  }
+  compliance30d?: {
+    ceaAgreements30d: number
+    ceaChecklists30d: number
+    cddCases30d: number
+    cddCompleted30d: number
   }
   marketing: {
     propertiesWithPhotos: number
@@ -61,6 +123,40 @@ export async function collectAnonymizedMetricsForReview(
   const sincePeriod = new Date(now.getTime() - periodDays * 86_400_000)
   const since30d = new Date(now.getTime() - 30 * 86_400_000)
 
+  const excludedRows = await db.stakeholder.findMany({
+    where: excludedStakeholderWhere(),
+    select: { id: true },
+  })
+  const excludedIds = excludedRows.map((row) => row.id)
+  const notExcludedUser = excludedIds.length > 0 ? { notIn: excludedIds } : undefined
+  const notExcludedInspection: Prisma.InspectionWhereInput =
+    excludedIds.length > 0
+      ? {
+          AND: [
+            { OR: [{ conductedById: null }, { conductedById: { notIn: excludedIds } }] },
+            { tenancy: { agentId: { notIn: excludedIds } } },
+          ],
+        }
+      : {}
+  const notExcludedMarketing: Prisma.MarketingAssetWhereInput =
+    excludedIds.length > 0
+      ? { OR: [{ uploadedById: null }, { uploadedById: { notIn: excludedIds } }] }
+      : {}
+  const notExcludedError: Prisma.ErrorEventWhereInput =
+    excludedIds.length > 0
+      ? { OR: [{ stakeholderId: null }, { stakeholderId: { notIn: excludedIds } }] }
+      : {}
+  const notExcludedProperty: Prisma.PropertyWhereInput =
+    excludedIds.length > 0
+      ? {
+          trashedAt: null,
+          AND: [
+            { OR: [{ landlordId: null }, { landlordId: { notIn: excludedIds } }] },
+            { tenancies: { none: { agentId: { in: excludedIds } } } },
+          ],
+        }
+      : { trashedAt: null }
+
   const [
     usersPeriod,
     users30d,
@@ -71,6 +167,10 @@ export async function collectAnonymizedMetricsForReview(
     reviewed30d,
     sent30d,
     completed30d,
+    ceaAgreements30d,
+    ceaChecklists30d,
+    cddCases30d,
+    cddCompleted30d,
     propsWithPhotos,
     variantsRaw,
     stylesRaw,
@@ -89,86 +189,134 @@ export async function collectAnonymizedMetricsForReview(
     errors7dRaw,
   ] = await Promise.all([
     db.productEvent.findMany({
-      where: { createdAt: { gte: sincePeriod } },
+      where: { createdAt: { gte: sincePeriod }, ...(notExcludedUser ? { stakeholderId: notExcludedUser } : {}) },
       distinct: ['stakeholderId'],
       select: { stakeholderId: true },
     }),
     db.productEvent.findMany({
-      where: { createdAt: { gte: since30d } },
+      where: { createdAt: { gte: since30d }, ...(notExcludedUser ? { stakeholderId: notExcludedUser } : {}) },
       distinct: ['stakeholderId'],
       select: { stakeholderId: true },
     }),
     db.productEvent.groupBy({
       by: ['source'],
-      where: { createdAt: { gte: sincePeriod } },
+      where: { createdAt: { gte: sincePeriod }, ...(notExcludedUser ? { stakeholderId: notExcludedUser } : {}) },
       _count: true,
     }),
     db.productEvent.groupBy({
       by: ['name'],
-      where: { createdAt: { gte: sincePeriod } },
+      where: { createdAt: { gte: sincePeriod }, ...(notExcludedUser ? { stakeholderId: notExcludedUser } : {}) },
       _count: true,
     }),
-    db.inspection.count({ where: { createdAt: { gte: since30d } } }),
+    db.inspection.count({ where: { createdAt: { gte: since30d }, ...notExcludedInspection } }),
     db.inspection.count({
-      where: { createdAt: { gte: since30d }, rooms: { some: { captures: { some: {} } } } },
+      where: {
+        createdAt: { gte: since30d },
+        ...notExcludedInspection,
+        rooms: { some: { captures: { some: {} } } },
+      },
     }),
     db.inspection.count({
       where: {
         createdAt: { gte: since30d },
+        ...notExcludedInspection,
         OR: [{ rooms: { some: { status: 'REVIEWED' } } }, { status: { in: ['AWAITING_SIGNATURE', 'COMPLETED'] } }],
       },
     }),
     db.inspection.count({
-      where: { createdAt: { gte: since30d }, status: { in: ['AWAITING_SIGNATURE', 'COMPLETED'] } },
+      where: {
+        createdAt: { gte: since30d },
+        ...notExcludedInspection,
+        status: { in: ['AWAITING_SIGNATURE', 'COMPLETED'] },
+      },
     }),
-    db.inspection.count({ where: { createdAt: { gte: since30d }, status: 'COMPLETED' } }),
+    db.inspection.count({
+      where: { createdAt: { gte: since30d }, ...notExcludedInspection, status: 'COMPLETED' },
+    }),
+    db.ceaAgencyAgreement.count({
+      where: { createdAt: { gte: since30d }, ...(notExcludedUser ? { agentId: notExcludedUser } : {}) },
+    }),
+    db.ceaRentalChecklist.count({
+      where: { createdAt: { gte: since30d }, ...(notExcludedUser ? { agentId: notExcludedUser } : {}) },
+    }),
+    db.cddCase.count({
+      where: { createdAt: { gte: since30d }, ...(notExcludedUser ? { agentId: notExcludedUser } : {}) },
+    }),
+    db.cddCase.count({
+      where: {
+        completedAt: { gte: since30d },
+        status: 'COMPLETE',
+        ...(notExcludedUser ? { agentId: notExcludedUser } : {}),
+      },
+    }),
     db.marketingAsset.findMany({
-      where: { property: { trashedAt: null } },
+      where: { property: { trashedAt: null }, ...notExcludedMarketing },
       distinct: ['propertyId'],
       select: { propertyId: true },
     }),
-    db.marketingAsset.groupBy({ by: ['variant'], _count: true }),
+    db.marketingAsset.groupBy({ by: ['variant'], where: notExcludedMarketing, _count: true }),
     db.marketingAsset.groupBy({
       by: ['stagingStyle'],
-      where: { variant: 'STAGED', stagingStyle: { not: null } },
+      where: { variant: 'STAGED', stagingStyle: { not: null }, ...notExcludedMarketing },
       _count: true,
     }),
     db.marketingAsset.groupBy({
       by: ['qualityTier'],
-      where: { variant: 'STAGED' },
+      where: { variant: 'STAGED', ...notExcludedMarketing },
       _count: true,
     }),
-    db.propertyListing.count({ where: { published: true, property: { trashedAt: null } } }),
-    db.listingEvent.count({ where: { createdAt: { gte: since30d }, kind: 'VIEW' } }),
-    db.listingEnquiry.count({ where: { createdAt: { gte: since30d } } }),
-    db.supportCase.count({ where: { status: 'OPEN' } }),
-    db.supportCase.count({ where: { status: 'PENDING' } }),
-    db.supportCase.count({
-      where: { status: 'OPEN', assistantHandedOffAt: { not: null } },
+    db.propertyListing.count({ where: { published: true, property: notExcludedProperty } }),
+    db.listingEvent.count({
+      where: { createdAt: { gte: since30d }, kind: 'VIEW', listing: { property: notExcludedProperty } },
     }),
-    db.supportCase.count({ where: { resolvedAt: { gte: since30d } } }),
-    db.supportCase.count({ where: { createdAt: { gte: since30d } } }),
+    db.listingEnquiry.count({
+      where: { createdAt: { gte: since30d }, listing: { property: notExcludedProperty } },
+    }),
+    db.supportCase.count({
+      where: { status: 'OPEN', ...(notExcludedUser ? { stakeholderId: notExcludedUser } : {}) },
+    }),
+    db.supportCase.count({
+      where: { status: 'PENDING', ...(notExcludedUser ? { stakeholderId: notExcludedUser } : {}) },
+    }),
+    db.supportCase.count({
+      where: {
+        status: 'OPEN',
+        assistantHandedOffAt: { not: null },
+        ...(notExcludedUser ? { stakeholderId: notExcludedUser } : {}),
+      },
+    }),
+    db.supportCase.count({
+      where: { resolvedAt: { gte: since30d }, ...(notExcludedUser ? { stakeholderId: notExcludedUser } : {}) },
+    }),
+    db.supportCase.count({
+      where: { createdAt: { gte: since30d }, ...(notExcludedUser ? { stakeholderId: notExcludedUser } : {}) },
+    }),
     db.supportCase.count({
       where: {
         createdAt: { gte: since30d },
         assistantHandedOffAt: null,
         messages: { some: { author: 'ASSISTANT' } },
+        ...(notExcludedUser ? { stakeholderId: notExcludedUser } : {}),
       },
     }),
     db.supportCase.groupBy({
       by: ['handoffReason'],
-      where: { createdAt: { gte: since30d }, handoffReason: { not: null } },
+      where: {
+        createdAt: { gte: since30d },
+        handoffReason: { not: null },
+        ...(notExcludedUser ? { stakeholderId: notExcludedUser } : {}),
+      },
       _count: true,
     }),
     db.supportCase.findMany({
-      where: { createdAt: { gte: since30d } },
+      where: { createdAt: { gte: since30d }, ...(notExcludedUser ? { stakeholderId: notExcludedUser } : {}) },
       orderBy: { createdAt: 'desc' },
       take: 12,
       select: { subject: true },
     }),
     db.errorEvent.groupBy({
       by: ['source', 'name'],
-      where: { createdAt: { gte: sincePeriod } },
+      where: { createdAt: { gte: sincePeriod }, ...notExcludedError },
       _count: true,
       orderBy: { _count: { id: 'desc' } },
       take: 8,
@@ -204,6 +352,7 @@ export async function collectAnonymizedMetricsForReview(
   return {
     periodDays,
     generatedAt: now.toISOString(),
+    excludedInternalAccounts: excludedIds.length,
     usage: {
       activeUsers7d: usersPeriod.length,
       activeUsers30d: users30d.length,
@@ -216,6 +365,12 @@ export async function collectAnonymizedMetricsForReview(
       reviewed: reviewed30d,
       sent: sent30d,
       completed: completed30d,
+    },
+    compliance30d: {
+      ceaAgreements30d,
+      ceaChecklists30d,
+      cddCases30d,
+      cddCompleted30d,
     },
     marketing: {
       propertiesWithPhotos: propsWithPhotos.length,
