@@ -10,28 +10,50 @@ import '../services/watermark_exporter.dart';
 import '../ui/kivilo_components.dart';
 import '../ui/kivilo_icons.dart';
 import '../ui/kivilo_theme.dart';
+import 'listing_blast_sections.dart';
 
 /// Optional test hook for downloading portal photo bytes without live HTTP.
 @visibleForTesting
 Future<Uint8List> Function(String url)? debugPortalPhotoDownloaderOverride;
 
-/// Opens the Family-style height-morphing portal blast tray for a single
-/// property portal (PropertyGuru, 99.co, EdgeProp, Mudah, etc.).
+/// Builds a stable album cache key covering album name, photo IDs, and staged
+/// inclusion so changing photos or toggling staged photos immediately
+/// invalidates the saved-album state across portals.
+String buildPortalAlbumSignature(PropertyListingWorkspace workspace) {
+  final first = workspace.displayAddress.trim().split(',').first.trim();
+  final clean = first.isEmpty ? 'Property' : first;
+  final short = clean.length > 28 ? clean.substring(0, 28).trim() : clean;
+  final albumName = 'Kivilo - $short';
+  final photoIds = workspace.portalPhotos.map((p) => p.id).join(',');
+  return '$albumName|$photoIds|${workspace.listing.allowStagedOnPortals}';
+}
+
+/// Opens the Family-style height-morphing portal tray for a single portal.
 Future<List<ListingPlacement>?> showBlastChannelTray({
   required BuildContext context,
   required Api api,
   required PropertyListingWorkspace workspace,
   required ListingPlacement placement,
   ListingChannel? channel,
+  ListingPreflight? preflight,
+  VoidCallback? onOpenChecks,
   ValueChanged<List<ListingPlacement>>? onPlacementsChanged,
+  String? savedAlbumSignature,
+  int? savedAlbumCount,
+  void Function(String signature, int count)? onAlbumSaved,
 }) => showKiviloDrawer<List<ListingPlacement>>(
   context: context,
-  builder: (sheetContext) => _BlastChannelTrayContent(
+  builder: (_) => _BlastChannelTrayContent(
     api: api,
     workspace: workspace,
     placement: placement,
     channel: channel,
+    preflight: preflight,
+    onOpenChecks: onOpenChecks,
     onPlacementsChanged: onPlacementsChanged,
+    savedAlbumSignature: savedAlbumSignature,
+    savedAlbumCount: savedAlbumCount,
+    onAlbumSaved: onAlbumSaved,
   ),
 );
 
@@ -41,14 +63,24 @@ class _BlastChannelTrayContent extends StatefulWidget {
     required this.workspace,
     required this.placement,
     this.channel,
+    this.preflight,
+    this.onOpenChecks,
     this.onPlacementsChanged,
+    this.savedAlbumSignature,
+    this.savedAlbumCount,
+    this.onAlbumSaved,
   });
 
   final Api api;
   final PropertyListingWorkspace workspace;
   final ListingPlacement placement;
   final ListingChannel? channel;
+  final ListingPreflight? preflight;
+  final VoidCallback? onOpenChecks;
   final ValueChanged<List<ListingPlacement>>? onPlacementsChanged;
+  final String? savedAlbumSignature;
+  final int? savedAlbumCount;
+  final void Function(String signature, int count)? onAlbumSaved;
 
   @override
   State<_BlastChannelTrayContent> createState() =>
@@ -56,19 +88,30 @@ class _BlastChannelTrayContent extends StatefulWidget {
 }
 
 class _BlastChannelTrayContentState extends State<_BlastChannelTrayContent> {
-  late final TextEditingController _externalUrl = TextEditingController(
+  late final _externalUrl = TextEditingController(
     text: widget.placement.externalUrl ?? '',
   );
   late String _currentStatus = widget.placement.status;
+  late bool _showLinkInput =
+      (widget.placement.externalUrl ?? '').trim().isNotEmpty;
   List<ListingPlacement>? _latestPlacements;
   bool _savingAlbum = false;
-  int? _savingIndex;
-  int? _savedPhotosCount;
-  bool _copiedHeadline = false;
-  bool _copiedDescription = false;
   bool _openedPortal = false;
+  int _completedDownloads = 0;
+  int? _savedPhotosCount;
+  String? _lastCopiedKind; // 'title' | 'description'
   bool _submitting = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.savedAlbumCount != null &&
+        widget.savedAlbumCount! > 0 &&
+        widget.savedAlbumSignature == _albumSignature) {
+      _savedPhotosCount = widget.savedAlbumCount;
+    }
+  }
 
   @override
   void dispose() {
@@ -76,41 +119,57 @@ class _BlastChannelTrayContentState extends State<_BlastChannelTrayContent> {
     super.dispose();
   }
 
+  ListingPreflight get _preflight =>
+      widget.preflight ?? widget.workspace.resolvedPreflight;
+
+  bool get _hasComplianceBlocker =>
+      !widget.placement.needsRemoval &&
+      (_preflight.hasBlocker ||
+          !_preflight.authorityVerified ||
+          !_preflight.identityComplete);
+
+  bool get _portalWasOpened =>
+      _openedPortal ||
+      _currentStatus == 'OPENED' ||
+      _currentStatus == 'LIVE' ||
+      _currentStatus == 'UPDATE_REQUIRED';
+
   bool get _includesStaged =>
       widget.workspace.portalPhotos.any((p) => p.isVirtuallyStaged);
 
+  String get _portalLabel => formatPortalTitle(widget.placement).name;
+
+  String get _albumSignature => buildPortalAlbumSignature(widget.workspace);
+
   String? get _validSavedExternalUrl {
     final trimmed = _externalUrl.text.trim();
-    if (trimmed.isEmpty) return null;
-    final uri = Uri.tryParse(trimmed);
-    if (uri == null ||
-        (uri.scheme != 'http' && uri.scheme != 'https') ||
-        uri.host.isEmpty) {
-      return null;
-    }
-    return trimmed;
+    final uri = trimmed.isEmpty ? null : Uri.tryParse(trimmed);
+    return (uri != null &&
+            (uri.scheme == 'http' || uri.scheme == 'https') &&
+            uri.host.isNotEmpty)
+        ? trimmed
+        : null;
   }
 
-  String get _albumShortName {
-    final raw = widget.workspace.displayAddress.trim();
-    final firstSegment = raw.split(',').first.trim();
-    final clean = firstSegment.isEmpty ? 'Property' : firstSegment;
-    return clean.length > 28 ? clean.substring(0, 28).trim() : clean;
+  String get _albumName {
+    final first = widget.workspace.displayAddress.trim().split(',').first.trim();
+    final clean = first.isEmpty ? 'Property' : first;
+    final short = clean.length > 28 ? clean.substring(0, 28).trim() : clean;
+    return 'Kivilo - $short';
   }
-
-  String get _albumName => 'Kivilo - $_albumShortName';
 
   String get _portalHeadline {
     final server = widget.workspace.listing.portalHeadline?.trim();
-    if (server != null && server.isNotEmpty) return server;
-    return widget.workspace.displayAddress;
+    return (server != null && server.isNotEmpty)
+        ? server
+        : widget.workspace.displayAddress;
   }
 
   String get _portalDescription {
     final server = widget.workspace.listing.portalCleanDescription?.trim();
     if (server != null && server.isNotEmpty) return server;
-    final channelCopy = widget.channel?.portalCopy?.trim();
-    if (channelCopy != null && channelCopy.isNotEmpty) return channelCopy;
+    final copy = widget.channel?.portalCopy?.trim();
+    if (copy != null && copy.isNotEmpty) return copy;
     if (!widget.workspace.listing.hideUnitNumber) {
       final desc = widget.workspace.listing.description?.trim();
       if (desc != null && desc.isNotEmpty) return desc;
@@ -119,8 +178,8 @@ class _BlastChannelTrayContentState extends State<_BlastChannelTrayContent> {
   }
 
   String? get _portalUrl {
-    final channelUrl = widget.channel?.portalUrl?.trim();
-    if (channelUrl != null && channelUrl.isNotEmpty) return channelUrl;
+    final url = widget.channel?.portalUrl?.trim();
+    if (url != null && url.isNotEmpty) return url;
     return switch (widget.placement.channelKey) {
       'propertyguru' => 'https://agentnet.propertyguru.com.sg/',
       'propertyguru_my' => 'https://agentnet.propertyguru.com.my/',
@@ -133,74 +192,126 @@ class _BlastChannelTrayContentState extends State<_BlastChannelTrayContent> {
     };
   }
 
-  String get _openPortalCta {
+  String get _portalDestName {
     final cta = widget.channel?.portalCta?.trim();
-    if (cta != null && cta.isNotEmpty) return cta;
+    if (cta != null && cta.isNotEmpty) {
+      return cta.replaceFirst(RegExp(r'^Open\s+', caseSensitive: false), '');
+    }
     return switch (widget.placement.channelKey) {
-      'propertyguru' || 'propertyguru_my' => 'Open AgentNet',
-      'iproperty' => 'Open iProperty',
-      '99co' => 'Open 99.co',
-      'edgeprop' || 'edgeprop_my' => 'Open EdgeProp',
-      'mudah' => 'Open Mudah',
-      _ => 'Open ${widget.placement.label}',
+      'propertyguru' || 'propertyguru_my' => 'AgentNet',
+      'iproperty' => 'iProperty',
+      '99co' => '99.co',
+      'edgeprop' || 'edgeprop_my' => 'EdgeProp',
+      'mudah' => 'Mudah',
+      _ => _portalLabel,
     };
   }
 
-  Future<Uint8List> _downloadBytes(String url) async {
+  String _complianceBlockerSummary() {
+    final reasons = <String>[];
+    final copyBlocker = _preflight.issues
+        .where(
+          (i) =>
+              i.isBlock &&
+              !const {
+                'agentName',
+                'agentCea',
+                'whatsappNumber',
+                'agencyName',
+                'agencyLicence',
+                'agencyPhone',
+                'agencyAddress',
+                'identity',
+                'authority',
+                'authorityConfirmedAt',
+                'authorityFormCode',
+              }.contains(i.field),
+        )
+        .firstOrNull;
+    if (copyBlocker != null) {
+      reasons.add(copyBlocker.message);
+    } else if (_preflight.hasBlocker &&
+        _preflight.authorityVerified &&
+        _preflight.identityComplete) {
+      reasons.add('Prohibited or blocked wording needs to be fixed.');
+    }
+    if (!_preflight.authorityVerified) {
+      reasons.add("Owner's written permission is not confirmed yet.");
+    }
+    if (!_preflight.identityComplete) {
+      reasons.add(
+        widget.workspace.country == 'MY'
+            ? 'Complete your REN/REA and firm details before exporting.'
+            : 'Complete your CEA and agency details before exporting.',
+      );
+    }
+    return reasons.join(' ');
+  }
+
+  Future<Uint8List> _downloadBytes(Dio? client, String url) async {
     final override = debugPortalPhotoDownloaderOverride;
     if (override != null) return override(url);
-    final client = Dio(
-      BaseOptions(
-        connectTimeout: const Duration(seconds: 15),
-        receiveTimeout: const Duration(seconds: 30),
-      ),
+    final res = await client!.get<List<int>>(
+      url,
+      options: Options(responseType: ResponseType.bytes),
     );
-    try {
-      final response = await client.get<List<int>>(
-        url,
-        options: Options(responseType: ResponseType.bytes),
-      );
-      return Uint8List.fromList(response.data ?? const <int>[]);
-    } finally {
-      client.close();
-    }
+    return Uint8List.fromList(res.data ?? const <int>[]);
   }
 
   Future<void> _saveAlbumBatch() async {
-    if (_savingAlbum) return;
+    if (_savingAlbum || widget.workspace.portalPhotos.isEmpty) return;
     final photos = widget.workspace.portalPhotos;
-    if (photos.isEmpty) return;
     setState(() {
       _savingAlbum = true;
-      _savingIndex = 1;
+      _completedDownloads = 0;
       _error = null;
     });
+    final client = debugPortalPhotoDownloaderOverride == null
+        ? Dio(
+            BaseOptions(
+              connectTimeout: const Duration(seconds: 15),
+              receiveTimeout: const Duration(seconds: 30),
+            ),
+          )
+        : null;
     try {
-      final items = <({Uint8List bytes, String fileName})>[];
-      for (var i = 0; i < photos.length; i++) {
-        if (mounted) setState(() => _savingIndex = i + 1);
-        final photo = photos[i];
-        final bytes = await _downloadBytes(photo.url);
-        if (bytes.isEmpty) continue;
-        final exportBytes = photo.isVirtuallyStaged
-            ? await WatermarkExporter.compose(
-                bytes,
-                const WatermarkOptions(
-                  includeBranding: false,
-                  isVirtuallyStaged: true,
-                ),
-              )
-            : bytes;
-        final safeFileName = photo.fileName.trim().isEmpty
-            ? '${(i + 1).toString().padLeft(2, '0')}-${photo.roomLabel.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-')}.jpg'
-            : photo.fileName.trim();
-        items.add((bytes: exportBytes, fileName: safeFileName));
+      final downloaded = List<({Uint8List bytes, String fileName})?>.filled(
+        photos.length,
+        null,
+      );
+      for (var start = 0; start < photos.length; start += 4) {
+        final end = (start + 4).clamp(0, photos.length);
+        await Future.wait([
+          for (var i = start; i < end; i++)
+            () async {
+              final photo = photos[i];
+              final bytes = await _downloadBytes(client, photo.url);
+              if (mounted) setState(() => _completedDownloads++);
+              if (bytes.isEmpty) return;
+              final out = photo.isVirtuallyStaged
+                  ? await WatermarkExporter.compose(
+                      bytes,
+                      const WatermarkOptions(
+                        includeBranding: false,
+                        isVirtuallyStaged: true,
+                      ),
+                    )
+                  : bytes;
+              final name = photo.fileName.trim().isEmpty
+                  ? '${(i + 1).toString().padLeft(2, '0')}-${photo.roomLabel.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-')}.jpg'
+                  : photo.fileName.trim();
+              downloaded[i] = (bytes: out, fileName: name);
+            }(),
+        ]);
       }
+      final items = downloaded
+          .whereType<({Uint8List bytes, String fileName})>()
+          .toList();
       if (items.isEmpty) {
         if (mounted) {
           setState(
             () => _error =
-                'Could not download any photos to save. Check your connection and try again.',
+                'Could not download photos. Check your connection and try again.',
           );
         }
         return;
@@ -213,58 +324,71 @@ class _BlastChannelTrayContentState extends State<_BlastChannelTrayContent> {
       if (count <= 0) {
         setState(
           () => _error =
-              'Could not save photos to your photo library. Check Photos permission and try again.',
+              'Could not save photos to Photos. Check Photos permission and try again.',
         );
         return;
       }
       setState(() => _savedPhotosCount = count);
+      widget.onAlbumSaved?.call(_albumSignature, count);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Saved $count photos to "$_albumName" album.')),
+        SnackBar(
+          content: Text(
+            count == 1
+                ? 'Saved 1 photo to "$_albumName".'
+                : 'Saved $count photos to "$_albumName".',
+          ),
+        ),
       );
     } catch (error) {
       if (mounted) setState(() => _error = plainError(error));
     } finally {
-      if (mounted) {
-        setState(() {
-          _savingAlbum = false;
-          _savingIndex = null;
-        });
-      }
+      client?.close();
+      if (mounted) setState(() => _savingAlbum = false);
     }
   }
 
-  Future<void> _copyText(
-    String value, {
-    required String toast,
-    required VoidCallback onCopied,
-  }) async {
-    await Clipboard.setData(ClipboardData(text: value));
+  Future<void> _copyTitle() async {
+    if (_hasComplianceBlocker) return;
+    await Clipboard.setData(ClipboardData(text: _portalHeadline));
     if (!mounted) return;
-    onCopied();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(toast)));
+    setState(() => _lastCopiedKind = 'title');
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Title copied for $_portalLabel.')),
+    );
   }
 
-  Future<void> _openSavedExternalUrl() async {
-    final raw = _validSavedExternalUrl;
-    if (raw == null) return;
-    final uri = Uri.tryParse(raw);
-    if (uri == null) return;
-    try {
-      await openWebUrl(uri, failureMessage: t.couldNotOpenLink);
-    } catch (error) {
-      if (mounted) setState(() => _error = plainError(error));
-    }
-  }
-
-  Future<void> _openPortal() async {
+  Future<void> _copyDescriptionAndOpenPortal() async {
+    if (_hasComplianceBlocker) return;
+    await Clipboard.setData(ClipboardData(text: _portalDescription));
+    if (!mounted) return;
+    setState(() {
+      _lastCopiedKind = 'description';
+      _error = null;
+    });
     final rawUrl = _portalUrl;
-    if (rawUrl == null) return;
+    if (rawUrl == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Description copied for $_portalLabel.')),
+      );
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Description copied. Paste it in $_portalDestName.'),
+      ),
+    );
+    await _openPortalUrl(rawUrl);
+  }
+
+  Future<void> _openPortalUrl(String rawUrl, {bool markOpened = true}) async {
     final uri = Uri.tryParse(rawUrl);
     if (uri == null) return;
     try {
       await openWebUrl(uri, failureMessage: t.couldNotOpenLink);
       if (mounted) setState(() => _openedPortal = true);
-      if (_currentStatus == 'PREPARED') {
+      if (markOpened &&
+          widget.workspace.listing.published &&
+          _currentStatus == 'PREPARED') {
         try {
           final res = await widget.api.updateListingPlacement(
             widget.workspace.propertyId,
@@ -278,9 +402,7 @@ class _BlastChannelTrayContentState extends State<_BlastChannelTrayContent> {
           if (mounted) {
             setState(() => _currentStatus = res.placement?.status ?? 'OPENED');
           }
-        } catch (_) {
-          // Non-blocking status hint; agent can still mark live below.
-        }
+        } catch (_) {}
       }
     } catch (error) {
       if (mounted) setState(() => _error = plainError(error));
@@ -315,243 +437,420 @@ class _BlastChannelTrayContentState extends State<_BlastChannelTrayContent> {
     }
   }
 
+  Widget _box(
+    BuildContext context,
+    KiviloPalette kivilo,
+    List<Widget> children,
+  ) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: blastDrawerCardBg(context, kivilo),
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
+
+  Widget _photosStep(
+    BuildContext context,
+    KiviloPalette kivilo,
+    TextTheme text,
+  ) {
+    final photos = widget.workspace.portalPhotos;
+    if (_savedPhotosCount != null && _savedPhotosCount! > 0) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: kivilo.greenSoft,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.check_circle_outline, size: 18, color: kivilo.green),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Photos saved in Photos ($_albumName)',
+                style: text.labelLarge?.copyWith(color: kivilo.green),
+              ),
+            ),
+            TextButton(
+              style: kiviloTertiaryStyle(context).copyWith(
+                minimumSize: const WidgetStatePropertyAll(Size(0, 36)),
+                padding: const WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: 8),
+                ),
+              ),
+              onPressed: _savingAlbum ? null : _saveAlbumBatch,
+              child: const Text('Save again'),
+            ),
+          ],
+        ),
+      );
+    }
+    return _box(context, kivilo, [
+      Text('1. Save photos', style: text.titleSmall),
+      const SizedBox(height: 6),
+      if (photos.isEmpty)
+        Text(
+          'No photos added yet. You can still copy your description and open $_portalDestName below.',
+          style: text.bodySmall,
+        )
+      else ...[
+        if (_includesStaged) ...[
+          Text(
+            'Staged photos include the required Virtually staged label.',
+            style: text.bodySmall,
+          ),
+          const SizedBox(height: 8),
+        ],
+        OutlinedButton.icon(
+          style: blastInnerOutlinedButtonStyle(context),
+          onPressed: _savingAlbum ? null : _saveAlbumBatch,
+          icon: const Icon(Icons.photo_outlined, size: 18),
+          label: Text(
+            _savingAlbum
+                ? 'Saving ${(_completedDownloads + 1).clamp(1, photos.length)} of ${photos.length}...'
+                : 'Save ${photos.length} photo${photos.length == 1 ? '' : 's'} to Photos',
+            style: const TextStyle(
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ],
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final kivilo = context.kivilo;
     final text = Theme.of(context).textTheme;
-    final photos = widget.workspace.portalPhotos;
-    final placement = widget.placement;
-    final isRemoval = placement.needsRemoval;
-    final isUpdate = placement.needsUpdate;
-    final targetStatus = isRemoval ? 'REMOVED' : 'LIVE';
-    final primaryLabel = _submitting
+    final dur = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
+    final isRemoval = widget.placement.needsRemoval;
+    final isUpdate = widget.placement.needsUpdate;
+    final isPublished = widget.workspace.listing.published;
+    final blocked = _hasComplianceBlocker;
+    final portalOpened = _portalWasOpened;
+    final isLive = _currentStatus == 'LIVE';
+
+    final step2IsPrimary = !blocked && (!isPublished || !portalOpened);
+    final step3IsPrimary = !blocked && isPublished && portalOpened && !isLive;
+    final step2Label = _portalUrl != null
+        ? 'Copy description & open $_portalDestName'
+        : 'Copy description';
+    final step3ButtonLabel = _submitting
         ? 'Saving...'
-        : isRemoval
-        ? 'Confirm Removed'
         : isUpdate
-        ? 'Confirm Updated'
-        : 'Mark Live';
+        ? 'Mark as updated'
+        : isLive
+        ? 'Save link'
+        : portalOpened
+        ? "I've posted it on $_portalLabel"
+        : 'Mark as posted';
 
     return KiviloDrawer(
       title: Row(
         children: [
           Expanded(
             child: Text(
-              placement.label,
+              isRemoval
+                  ? 'Remove from $_portalLabel'
+                  : isUpdate
+                  ? 'Update on $_portalLabel'
+                  : 'Post on $_portalLabel',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
           ),
           const SizedBox(width: 8),
-          _PlacementStatusPill(status: _currentStatus),
+          PortalStatusPill(status: _currentStatus),
         ],
       ),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_error != null) ...[
-            KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
+          if (!isRemoval)
+            Text(
+              'Kivilo prepares your photos and description. You publish the listing in $_portalDestName.',
+              style: text.bodySmall,
+            ),
+          if (blocked) ...[
             const SizedBox(height: 12),
-          ],
-          if (!isRemoval) ...[
-            _TrayStepCard(
-              stepNumber: '1',
-              title: _includesStaged ? 'Portal photos' : 'Clean portal photos',
-              done: _savedPhotosCount != null && _savedPhotosCount! > 0,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (photos.isEmpty)
-                    Text(
-                      'No clean original photos are queued yet. You can still copy text and mark live below.',
-                      style: text.bodySmall,
-                    )
-                  else ...[
-                    Text(
-                      _includesStaged
-                          ? 'Saves portal photos in room order (staged photos include the required "Virtually staged" label) to a dedicated album.'
-                          : 'Saves clean original photos in room order to a dedicated album for fast portal upload.',
-                      style: text.bodySmall,
-                    ),
-                    const SizedBox(height: 10),
-                    if (_savedPhotosCount != null && _savedPhotosCount! > 0)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: kivilo.greenSoft,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.check_circle_outline,
-                              size: 18,
-                              color: kivilo.green,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                _includesStaged
-                                    ? 'Saved $_savedPhotosCount Portal Photos to "$_albumName"'
-                                    : 'Saved $_savedPhotosCount Clean Originals to "$_albumName"',
-                                style: text.labelLarge?.copyWith(
-                                  color: kivilo.green,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    else
-                      OutlinedButton.icon(
-                        onPressed: _savingAlbum ? null : _saveAlbumBatch,
-                        icon: const Icon(Icons.photo_outlined, size: 18),
-                        label: Text(
-                          _savingAlbum
-                              ? 'Saving ${_savingIndex ?? 1} of ${photos.length}...'
-                              : _includesStaged
-                              ? 'Save ${photos.length} Portal Photos to "$_albumName" Album'
-                              : 'Save ${photos.length} Clean Originals to "$_albumName" Album',
-                          style: const TextStyle(
-                            fontFeatures: [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            _TrayStepCard(
-              stepNumber: '2',
-              title: 'Copy clean text & open portal',
-              done: (_copiedHeadline || _copiedDescription) && _openedPortal,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Clean copy with no external links or phone numbers so portals do not flag your listing.',
-                    style: text.bodySmall,
-                  ),
-                  const SizedBox(height: 10),
-                  KiviloButtonRow(
-                    spacing: 8,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: () => _copyText(
-                          _portalHeadline,
-                          toast: 'Copied headline for ${placement.label}',
-                          onCopied: () =>
-                              setState(() => _copiedHeadline = true),
-                        ),
-                        icon: _copiedHeadline
-                            ? Icon(Icons.check, size: 16, color: kivilo.green)
-                            : const KiviloCopyIcon(size: 16),
-                        label: const Text(
-                          'Copy Headline',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () => _copyText(
-                          _portalDescription,
-                          toast:
-                              'Copied clean description for ${placement.label}',
-                          onCopied: () =>
-                              setState(() => _copiedDescription = true),
-                        ),
-                        icon: _copiedDescription
-                            ? Icon(Icons.check, size: 16, color: kivilo.green)
-                            : const KiviloCopyIcon(size: 16),
-                        label: const Text(
-                          'Copy Clean Description',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (_portalUrl != null) ...[
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: _openPortal,
-                      icon: const Icon(Icons.open_in_new, size: 16),
-                      label: Text(_openPortalCta),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            _TrayStepCard(
-              stepNumber: '3',
-              title: isUpdate ? 'Confirm updated on portal' : 'Mark live',
-              done: _currentStatus == 'LIVE',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TextField(
-                    controller: _externalUrl,
-                    keyboardType: TextInputType.url,
-                    onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(
-                      labelText: 'Live portal link (optional)',
-                      hintText: 'https://...',
-                    ),
-                  ),
-                  if (_validSavedExternalUrl != null) ...[
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: _openSavedExternalUrl,
-                      icon: const Icon(Icons.open_in_new, size: 16),
-                      label: const Text('Open saved listing'),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ] else ...[
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: kivilo.surfaceRaised,
+                color: kivilo.amberSoft,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    'Remove this listing from ${placement.label} so buyers and tenants do not enquire on a closed unit.',
-                    style: text.bodyMedium,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.warning_amber_outlined,
+                        size: 18,
+                        color: kivilo.amber,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Fix checks before posting to $_portalLabel',
+                              style: text.titleSmall?.copyWith(
+                                color: kivilo.amber,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _complianceBlockerSummary(),
+                              style: text.bodySmall?.copyWith(
+                                color: kivilo.ink,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  if (_validSavedExternalUrl != null) ...[
-                    const SizedBox(height: 10),
-                    OutlinedButton.icon(
-                      onPressed: _openSavedExternalUrl,
-                      icon: const Icon(Icons.open_in_new, size: 16),
-                      label: const Text('Open saved listing'),
-                    ),
-                  ],
-                  if (_portalUrl != null) ...[
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: _openPortal,
-                      icon: const Icon(Icons.open_in_new, size: 16),
-                      label: Text(_openPortalCta),
+                  if (widget.onOpenChecks != null) ...[
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: () {
+                        Navigator.of(context).pop(_latestPlacements);
+                        widget.onOpenChecks?.call();
+                      },
+                      child: const Text('Fix before posting'),
                     ),
                   ],
                 ],
               ),
             ),
           ],
+          if (_error != null) ...[
+            const SizedBox(height: 10),
+            KiviloNotice(tone: KiviloTone.error, child: Text(_error!)),
+          ],
+          const SizedBox(height: 12),
+          if (!isRemoval) ...[
+            AnimatedSize(
+              duration: dur,
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: _photosStep(context, kivilo, text),
+            ),
+            const SizedBox(height: 10),
+            _box(context, kivilo, [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '2. Copy & open $_portalDestName',
+                      style: text.titleSmall,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton.icon(
+                    style: blastInnerOutlinedButtonStyle(
+                      context,
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                    onPressed: blocked ? null : _copyTitle,
+                    icon: _lastCopiedKind == 'title'
+                        ? Icon(Icons.check, size: 15, color: kivilo.green)
+                        : const KiviloCopyIcon(size: 15),
+                    label: const Text('Copy title'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: blastDrawerInnerControlBg(context, kivilo),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: kivilo.hairline),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _portalHeadline,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelLarge,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _portalDescription.replaceAll('\n', ' '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              if (_lastCopiedKind != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  _lastCopiedKind == 'title'
+                      ? 'Title copied to clipboard. Paste it in $_portalDestName.'
+                      : 'Description copied to clipboard. Paste it in $_portalDestName.',
+                  style: text.labelSmall?.copyWith(color: kivilo.green),
+                ),
+              ],
+              const SizedBox(height: 10),
+              if (step2IsPrimary)
+                FilledButton.icon(
+                  onPressed: _copyDescriptionAndOpenPortal,
+                  icon: Icon(
+                    _portalUrl != null ? Icons.open_in_new : Icons.check,
+                    size: 18,
+                  ),
+                  label: Text(step2Label),
+                )
+              else
+                OutlinedButton.icon(
+                  style: blastInnerOutlinedButtonStyle(context),
+                  onPressed: blocked ? null : _copyDescriptionAndOpenPortal,
+                  icon: Icon(
+                    _portalUrl != null ? Icons.open_in_new : Icons.check,
+                    size: 18,
+                  ),
+                  label: Text(step2Label),
+                ),
+            ]),
+            if (!isPublished && !blocked) ...[
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  'Publish this listing first to track live portal posts.',
+                  style: text.bodySmall,
+                ),
+              ),
+            ] else if (isPublished && !blocked) ...[
+              const SizedBox(height: 10),
+              _box(context, kivilo, [
+                Text('3. Track your post', style: text.titleSmall),
+                const SizedBox(height: 4),
+                if (isLive)
+                  Text(
+                    'Marked posted by you. Kivilo tracks this status manually and does not sync automatically with $_portalLabel.',
+                    style: text.bodySmall,
+                  )
+                else if (!portalOpened)
+                  Text(
+                    'Open $_portalDestName and publish your ad there first.',
+                    style: text.bodySmall,
+                  ),
+                const SizedBox(height: 8),
+                AnimatedSize(
+                  duration: dur,
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: _showLinkInput
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextField(
+                              controller: _externalUrl,
+                              keyboardType: TextInputType.url,
+                              onChanged: (_) => setState(() {}),
+                              decoration: blastInnerInputDecoration(
+                                context,
+                                labelText:
+                                    'Paste your $_portalLabel listing link',
+                                hintText: 'https://...',
+                              ),
+                            ),
+                            if (_validSavedExternalUrl != null) ...[
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
+                                style: blastInnerOutlinedButtonStyle(context),
+                                onPressed: () => _openPortalUrl(
+                                  _validSavedExternalUrl!,
+                                  markOpened: false,
+                                ),
+                                icon: const Icon(Icons.open_in_new, size: 16),
+                                label: const Text('Open saved listing'),
+                              ),
+                            ],
+                            const SizedBox(height: 10),
+                          ],
+                        )
+                      : Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton(
+                            style: kiviloTertiaryStyle(context).copyWith(
+                              minimumSize: const WidgetStatePropertyAll(
+                                Size(0, 40),
+                              ),
+                              padding: const WidgetStatePropertyAll(
+                                EdgeInsets.symmetric(horizontal: 4),
+                              ),
+                            ),
+                            onPressed: () =>
+                                setState(() => _showLinkInput = true),
+                            child: const Text('Add listing link (optional)'),
+                          ),
+                        ),
+                ),
+                if (step3IsPrimary)
+                  FilledButton(
+                    onPressed: _submitting ? null : () => _submitStatus('LIVE'),
+                    child: Text(step3ButtonLabel),
+                  )
+                else
+                  OutlinedButton(
+                    style: blastInnerOutlinedButtonStyle(context),
+                    onPressed: (_submitting || !portalOpened)
+                        ? null
+                        : () => _submitStatus('LIVE'),
+                    child: Text(step3ButtonLabel),
+                  ),
+              ]),
+            ],
+          ] else
+            _box(context, kivilo, [
+              Text(
+                'Remove this listing in $_portalDestName so buyers and tenants do not enquire on an unavailable property.',
+                style: text.bodyMedium,
+              ),
+              if (_validSavedExternalUrl != null) ...[
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  style: blastInnerOutlinedButtonStyle(context),
+                  onPressed: () => _openPortalUrl(
+                    _validSavedExternalUrl!,
+                    markOpened: false,
+                  ),
+                  icon: const Icon(Icons.open_in_new, size: 16),
+                  label: const Text('Open saved listing'),
+                ),
+              ],
+              if (_portalUrl != null) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  style: blastInnerOutlinedButtonStyle(context),
+                  onPressed: () => _openPortalUrl(_portalUrl!),
+                  icon: const Icon(Icons.open_in_new, size: 16),
+                  label: Text('Open $_portalDestName'),
+                ),
+              ],
+            ]),
         ],
       ),
       actions: [
@@ -559,110 +858,14 @@ class _BlastChannelTrayContentState extends State<_BlastChannelTrayContent> {
           onPressed: _submitting
               ? null
               : () => Navigator.of(context).pop(_latestPlacements),
-          child: const Text('Cancel'),
+          child: Text(isRemoval ? 'Cancel' : 'Close'),
         ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: KiviloColors.actionPink,
-            foregroundColor: Colors.white,
+        if (isRemoval)
+          FilledButton(
+            onPressed: _submitting ? null : () => _submitStatus('REMOVED'),
+            child: Text(_submitting ? 'Saving...' : 'Confirm removed'),
           ),
-          onPressed: _submitting ? null : () => _submitStatus(targetStatus),
-          child: Text(primaryLabel),
-        ),
       ],
-    );
-  }
-}
-
-class _TrayStepCard extends StatelessWidget {
-  const _TrayStepCard({
-    required this.stepNumber,
-    required this.title,
-    required this.done,
-    required this.child,
-  });
-
-  final String stepNumber;
-  final String title;
-  final bool done;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final kivilo = context.kivilo;
-    final text = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: kivilo.surfaceRaised,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 24,
-                height: 24,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: done ? kivilo.greenSoft : kivilo.surface,
-                  shape: BoxShape.circle,
-                ),
-                child: done
-                    ? Icon(Icons.check, size: 14, color: kivilo.green)
-                    : Text(
-                        stepNumber,
-                        style: text.labelMedium?.copyWith(
-                          color: kivilo.ink,
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(child: Text(title, style: text.titleSmall)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _PlacementStatusPill extends StatelessWidget {
-  const _PlacementStatusPill({required this.status});
-
-  final String status;
-
-  @override
-  Widget build(BuildContext context) {
-    final kivilo = context.kivilo;
-    final text = Theme.of(context).textTheme;
-    final (label, bg, fg) = switch (status) {
-      'LIVE' => ('Live', kivilo.greenSoft, kivilo.green),
-      'OPENED' => ('Opened', kivilo.surfaceRaised, kivilo.ink),
-      'UPDATE_REQUIRED' => ('Update needed', kivilo.amberSoft, kivilo.amber),
-      'REMOVAL_REQUIRED' => ('Remove now', kivilo.redSoft, kivilo.red),
-      'REMOVED' => ('Removed', kivilo.surfaceRaised, kivilo.inkSecondary),
-      _ => ('Ready', kivilo.surfaceRaised, kivilo.inkSecondary),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(
-        label,
-        style: text.labelSmall?.copyWith(
-          color: fg,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
     );
   }
 }

@@ -701,11 +701,12 @@ function buildWhatsappCoBrokeCopy(input: {
   agencyName: string | null
   agencyLicence: string | null
   agencyPhone: string | null
+  hasPhotos?: boolean
   hasFloorPlan: boolean
 }): string {
   const hideUnitNumber = input.hideUnitNumber !== false
   const cur = currency(input.country === 'MY' ? 'MY' : 'SG')
-  const modeLabel = input.listingType === 'SALE' ? 'FOR SALE (CO-BROKE WELCOME)' : 'FOR RENT (CO-BROKE WELCOME)'
+  const modeLabel = input.listingType === 'SALE' ? 'For Sale (Co-broke welcome)' : 'For Rent (Co-broke welcome)'
   const priceLine = input.askingPrice
     ? `Asking: ${cur} ${input.askingPrice.toLocaleString('en-SG')}${input.listingType === 'RENT' ? '/month' : ''}`
     : null
@@ -735,9 +736,15 @@ function buildWhatsappCoBrokeCopy(input: {
     agencyPhone: input.agencyPhone,
   })
 
-  const linkLabel = input.hasFloorPlan
-    ? 'Client-safe photos and floor plan:'
-    : 'Client-safe photos:'
+  const hasPhotos = input.hasPhotos ?? true
+  const linkLabel =
+    hasPhotos && input.hasFloorPlan
+      ? 'Client-safe photos and floor plan:'
+      : hasPhotos
+        ? 'Client-safe photos:'
+        : input.hasFloorPlan
+          ? 'Client-safe listing details and floor plan:'
+          : 'Client-safe listing details:'
 
   const safeHeadline =
     sanitizePortalHeadline(input.title, { hideUnitNumber, unit: input.unit }) ||
@@ -766,15 +773,19 @@ function buildWhatsappOwnerProofCopy(input: {
   askingPrice: number | null
   publicUrl: string | null
   liveChannels: string[]
+  hasPhotos?: boolean
 }): string {
   const cur = currency(input.country === 'MY' ? 'MY' : 'SG')
   const priceText = input.askingPrice
     ? ` at ${cur} ${input.askingPrice.toLocaleString('en-SG')}${input.listingType === 'RENT' ? '/month' : ''}`
     : ''
+  const hasPhotos = input.hasPhotos ?? true
   const channelsText =
     input.liveChannels.length > 0
-      ? `Active channels: ${input.liveChannels.join(', ')}.`
-      : 'Photos and marketing materials are ready for portal and co-broke outreach.'
+      ? `Channels marked posted: ${input.liveChannels.join(', ')}.`
+      : hasPhotos
+        ? 'Photos and marketing materials are ready for portal and co-broke outreach.'
+        : 'Marketing details are ready for portal and co-broke outreach.'
   const lines = [
     `Hi, your property listing at ${input.publicAddress} is now live${priceText}.`,
     channelsText,
@@ -795,7 +806,7 @@ function buildWhatsappOwnerUpdateCopy(input: {
 }): string {
   const channelsText =
     input.liveChannels.length > 0
-      ? `Live channels: ${input.liveChannels.join(', ')}.`
+      ? `Channels marked posted: ${input.liveChannels.join(', ')}.`
       : null
   const lines = [
     `Marketing update for ${input.publicAddress}:`,
@@ -1572,6 +1583,7 @@ export async function getPropertyListingWorkspace(propertyId: string, actorId: s
     agencyName: effectiveAgencyName,
     agencyLicence: effectiveAgencyLicence,
     agencyPhone: effectiveAgencyPhone,
+    hasPhotos: showcasePhotos.length > 0 || portalOriginalsCount > 0 || stagedPhotosCount > 0,
     hasFloorPlan: floorPlanData.floorPlans.length > 0,
   })
 
@@ -1601,6 +1613,7 @@ export async function getPropertyListingWorkspace(propertyId: string, actorId: s
     askingPrice: effectiveAskingPrice,
     publicUrl,
     liveChannels: liveChannelLabels,
+    hasPhotos: showcasePhotos.length > 0 || portalOriginalsCount > 0 || stagedPhotosCount > 0,
   })
 
   const whatsappOwnerUpdateCopy = buildWhatsappOwnerUpdateCopy({

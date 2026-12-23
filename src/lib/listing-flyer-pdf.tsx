@@ -346,7 +346,7 @@ export function buildStatutoryAttributionFields(
     fields.push({ label: isMy ? 'Negotiator' : 'Salesperson', value: cleanPublicText(input.agentName) })
   }
   if (input.agentCea?.trim()) {
-    fields.push({ label: isMy ? 'REN / PEA No.' : 'CEA Reg No.', value: cleanPublicText(input.agentCea) })
+    fields.push({ label: isMy ? 'REN / REA / PEA No.' : 'CEA Reg No.', value: cleanPublicText(input.agentCea) })
   }
   if (input.whatsappNumber?.trim()) {
     fields.push({ label: 'Contact', value: cleanPublicText(input.whatsappNumber) })

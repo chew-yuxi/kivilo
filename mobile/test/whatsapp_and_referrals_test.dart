@@ -1170,8 +1170,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Wave 1 "Warm / Opt-In Client" action uses the WhatsApp channel's trackedUrl.
-      await tester.tap(find.text('Warm / Opt-In Client'));
+      // Primary "Share on WhatsApp" opens recipient sheet; "A potential tenant" uses trackedUrl.
+      await tester.tap(find.text('Share on WhatsApp'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('A potential tenant'));
       await tester.pumpAndSettle();
       expect(launched.single.host, 'wa.me');
       expect(
@@ -1179,7 +1181,7 @@ void main() {
         contains('https://my.kivilo.app/l/marina-0802?src=wa'),
       );
 
-      // Wave 1 renders WhatsApp actions for Owner Launch Proof and Warm / Opt-In Client.
+      // Live screen renders WhatsApp actions for Share on WhatsApp and Send to landlord.
       expect(find.byType(KiviloWhatsAppIcon), findsAtLeastNWidgets(2));
     });
 
@@ -1926,6 +1928,9 @@ void main() {
             listingType: 'RENT',
             title: 'Bright 2BR',
             publicUrl: 'https://my.kivilo.app/l/marina-copy',
+            cobrokeUrl: 'https://my.kivilo.app/l/marina-copy?mode=cobroke',
+            authorityConfirmedAt: '2026-12-20T00:00:00Z',
+            authorityFormCode: 'FORM_3',
           ),
           channels: [
             ListingChannel(

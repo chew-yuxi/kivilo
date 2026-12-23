@@ -501,34 +501,43 @@ export function buildSocialCaption(
 
   // Only skip appending the statutory footer if ALL mandatory identifiers
   // (agentName, agencyName, agentCea, agencyLicence, whatsappNumber, and for MY agencyPhone)
-  // are ALREADY present in body, so partial references never suppress attribution.
-  const normalizedBody = normalizeIdentifierForMatch(body)
-  const normalizedBodyPhone = normalizePhoneForMatch(body)
-  const hasAgentName = Boolean(
-    data.agentName?.trim() && normalizedBody.includes(normalizeIdentifierForMatch(data.agentName)),
-  )
-  const hasAgencyName = Boolean(
-    data.agencyName?.trim() && normalizedBody.includes(normalizeIdentifierForMatch(data.agencyName)),
-  )
-  const hasAgentCea = Boolean(
-    data.agentCea?.trim() && normalizedBody.includes(normalizeIdentifierForMatch(data.agentCea)),
-  )
-  const hasAgencyLicence = Boolean(
-    data.agencyLicence?.trim() && normalizedBody.includes(normalizeIdentifierForMatch(data.agencyLicence)),
-  )
-  const hasWhatsappNumber = Boolean(
-    data.whatsappNumber?.trim() && normalizedBodyPhone.includes(normalizePhoneForMatch(data.whatsappNumber)),
-  )
-  const hasAgencyPhone = data.country !== 'MY'
-    ? true
-    : Boolean(
-        data.agencyPhone?.trim() && normalizedBodyPhone.includes(normalizePhoneForMatch(data.agencyPhone)),
-      )
-  const hasExactLine = Boolean(statutoryLine && body.includes(statutoryLine))
-  const hasAllMandatoryIds =
-    hasAgentName && hasAgencyName && hasAgentCea && hasAgencyLicence && hasWhatsappNumber && hasAgencyPhone
-  const hasFooterAlready = hasExactLine || hasAllMandatoryIds
+  // are ALREADY present in text, so partial references never suppress attribution.
+  const hasAllMandatoryStatutoryIds = (text: string): boolean => {
+    if (!statutoryLine) return true
+    if (text.includes(statutoryLine)) return true
+    const normalized = normalizeIdentifierForMatch(text)
+    const normalizedPhone = normalizePhoneForMatch(text)
+    const hasAgentName = Boolean(
+      data.agentName?.trim() && normalized.includes(normalizeIdentifierForMatch(data.agentName)),
+    )
+    const hasAgencyName = Boolean(
+      data.agencyName?.trim() && normalized.includes(normalizeIdentifierForMatch(data.agencyName)),
+    )
+    const hasAgentCea = Boolean(
+      data.agentCea?.trim() && normalized.includes(normalizeIdentifierForMatch(data.agentCea)),
+    )
+    const hasAgencyLicence = Boolean(
+      data.agencyLicence?.trim() && normalized.includes(normalizeIdentifierForMatch(data.agencyLicence)),
+    )
+    const hasWhatsappNumber = Boolean(
+      data.whatsappNumber?.trim() && normalizedPhone.includes(normalizePhoneForMatch(data.whatsappNumber)),
+    )
+    const hasAgencyPhone = data.country !== 'MY'
+      ? true
+      : Boolean(
+          data.agencyPhone?.trim() && normalizedPhone.includes(normalizePhoneForMatch(data.agencyPhone)),
+        )
+    return (
+      hasAgentName &&
+      hasAgencyName &&
+      hasAgentCea &&
+      hasAgencyLicence &&
+      hasWhatsappNumber &&
+      hasAgencyPhone
+    )
+  }
 
+  const hasFooterAlready = hasAllMandatoryStatutoryIds(body)
   const needsStagingNote = Boolean(stagingNote && !body.toLowerCase().includes('virtually staged'))
   const footerParts = [
     needsStagingNote ? stagingNote : null,
@@ -540,20 +549,35 @@ export function buildSocialCaption(
 
   if (combined.length <= limit) return combined
 
-  // Always preserve the mandatory statutory footer when trimming to provider limits (e.g. Telegram 1024).
+  // Always preserve both the virtual staging disclosure (when required) and the complete
+  // mandatory statutory footer when trimming to provider limits (e.g. Telegram 1024 / Meta 2200).
   const preservedFooter = [
     stagingNote,
     statutoryLine,
   ].filter((part): part is string => Boolean(part)).join('\n')
-  const effectiveFooter = footer || preservedFooter
-  const separator = effectiveFooter ? '\n\n' : ''
-  const reserved = effectiveFooter.length + separator.length + 3
-  if (effectiveFooter && limit > reserved + 20) {
-    const bodyBudget = limit - reserved
-    const trimmedBody = body.slice(0, bodyBudget).trimEnd()
-    return `${trimmedBody}...${separator}${effectiveFooter}`
+
+  const trimWithFooter = (activeFooter: string): string => {
+    const separator = activeFooter ? '\n\n' : ''
+    const reserved = activeFooter.length + separator.length + 3
+    if (activeFooter && limit > reserved + 20) {
+      const bodyBudget = limit - reserved
+      const trimmedBody = body.slice(0, bodyBudget).trimEnd()
+      return `${trimmedBody}...${separator}${activeFooter}`
+    }
+    return `${combined.slice(0, Math.max(0, limit - 3)).trimEnd()}...`
   }
-  return `${combined.slice(0, Math.max(0, limit - 3)).trimEnd()}...`
+
+  const candidate = trimWithFooter(footer || preservedFooter)
+  const missingRequiredStaging = Boolean(
+    stagingNote && !candidate.toLowerCase().includes('virtually staged'),
+  )
+  const missingRequiredStatutory = Boolean(
+    statutoryLine && !hasAllMandatoryStatutoryIds(candidate),
+  )
+  if ((missingRequiredStaging || missingRequiredStatutory) && preservedFooter) {
+    return trimWithFooter(preservedFooter)
+  }
+  return candidate
 }
 
 // Official API Transport Helpers (with injectable fetchFn for unit testing)
@@ -842,9 +866,42 @@ export async function postToInstagramPro(params: {
     )
   }
 
+  // Step 3 (best-effort): Fetch the published Instagram permalink so agents can jump
+  // directly to their post to edit or delete it (Instagram API does not support deletion).
+  let externalUrl: string | null = null
+  try {
+    const permalinkRes = await safeProviderFetch(
+      fetchFn,
+      `https://graph.facebook.com/v21.0/${encodeURIComponent(String(publishPayload.id))}?fields=permalink`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${params.token}`,
+        },
+      },
+      {
+        errorCode: 'social_publish_failed',
+        providerLabel: 'Instagram permalink',
+        secretToken: params.token,
+      },
+    )
+    if (permalinkRes.ok) {
+      const permalinkPayload = (await permalinkRes.json().catch(() => null)) as {
+        permalink?: string
+      } | null
+      const candidate = permalinkPayload?.permalink?.trim()
+      if (candidate && /^https:\/\//i.test(candidate)) {
+        externalUrl = candidate
+      }
+    }
+  } catch {
+    // Non-fatal: the post is already live on Instagram even if permalink lookup fails.
+    externalUrl = null
+  }
+
   return {
     externalId: String(publishPayload.id),
-    externalUrl: null,
+    externalUrl,
   }
 }
 

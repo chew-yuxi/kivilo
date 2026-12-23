@@ -325,6 +325,15 @@ class _FakeMarketingApi extends Api {
       agencyLicence:
           body['agencyLicence'] as String? ?? current.listing.agencyLicence,
       publicUrl: published ? 'https://my.kivilo.app/l/marina-way' : null,
+      cobrokeUrl: published
+          ? 'https://my.kivilo.app/l/marina-way?mode=cobroke'
+          : current.listing.cobrokeUrl,
+      authorityConfirmedAt: body['confirmExternalAuthority'] == true
+          ? '2026-12-23T00:00:00Z'
+          : current.listing.authorityConfirmedAt,
+      authorityFormCode: body['confirmExternalAuthority'] == true
+          ? 'EXTERNAL_SIGNED'
+          : current.listing.authorityFormCode,
     );
     listingWorkspace = PropertyListingWorkspace(
       propertyId: propertyId,
@@ -2574,10 +2583,10 @@ void main() {
       });
       await tester.pumpAndSettle();
 
-      // Draft with slug keeps Analytics visible and gates live Blast Queue behind Prepare Marketing Blast.
-      expect(find.text('Analytics'), findsOneWidget);
-      expect(find.text('Prepare Marketing Blast'), findsOneWidget);
-      expect(find.text('Blast Queue'), findsNothing);
+      // Draft hides Activity, unlocks Property portals, and gates publishing behind Review & publish.
+      expect(find.text('Activity'), findsNothing);
+      expect(find.text('Review & publish'), findsOneWidget);
+      expect(find.text('Property portals'), findsOneWidget);
 
       // Open Edit details drawer to test Available from, comma/currency parsing, and Sqft validation.
       await tester.tap(find.text('Edit details'));
@@ -2646,17 +2655,21 @@ void main() {
       expect(api.savedListingPayloads.first['agencyLicence'], 'L3008022J');
       expect(api.savedListingPayloads.first['published'], isFalse);
 
-      // Publish via Phase 2 Pre-Flight Check drawer to unlock the 3-Wave Blast Queue.
-      await tester.tap(find.text('Prepare Marketing Blast'));
+      // Publish via Before you publish drawer to unlock live sharing and Activity.
+      await tester.tap(find.text('Review & publish'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('I hold signed owner authority'));
+      await tester.tap(
+        find.text(
+          'The owner has given me written permission to advertise this property after receiving my name and CEA registration number.',
+        ),
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Publish & Open Blast Queue'));
+      await tester.tap(find.text('Publish on Kivilo'));
       await tester.pumpAndSettle();
       expect(api.savedListingPayloads.length, 2);
       expect(api.savedListingPayloads.last['published'], isTrue);
-      expect(find.text('Blast Queue'), findsOneWidget);
-      expect(find.text('Neutral Co-Broke Link'), findsOneWidget);
+      expect(find.text('Share on WhatsApp'), findsOneWidget);
+      expect(find.text('Copy unbranded link'), findsOneWidget);
     },
   );
 

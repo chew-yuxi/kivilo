@@ -1,5 +1,7 @@
 import 'floor_plan.dart';
 
+const Object _unset = Object();
+
 class StagingUsage {
   const StagingUsage({
     required this.used,
@@ -541,7 +543,7 @@ class SocialChannelItem {
   String get providerLabel => switch (provider) {
     'TELEGRAM_CHANNEL' => 'Telegram',
     'FACEBOOK_PAGE' => 'Facebook Page',
-    'INSTAGRAM_PRO' => 'Instagram Pro',
+    'INSTAGRAM_PRO' => 'Instagram Business account',
     _ => provider,
   };
 
@@ -748,6 +750,139 @@ class PropertyListingInfo {
   bool get isClosed =>
       closedReason != null && closedReason!.trim().isNotEmpty;
 
+  PropertyListingInfo copyWith({
+    Object? id = _unset,
+    Object? slug = _unset,
+    bool? published,
+    String? listingType,
+    String? title,
+    Object? askingPrice = _unset,
+    Object? bedrooms = _unset,
+    Object? bathrooms = _unset,
+    Object? areaSqft = _unset,
+    Object? furnishing = _unset,
+    Object? availableFrom = _unset,
+    Object? description = _unset,
+    Object? whatsappNumber = _unset,
+    Object? agentName = _unset,
+    Object? agentCea = _unset,
+    Object? agencyName = _unset,
+    Object? publicUrl = _unset,
+    Object? cobrokeUrl = _unset,
+    Object? agencyLicence = _unset,
+    Object? agencyPhone = _unset,
+    Object? agencyAddress = _unset,
+    Object? floorLevel = _unset,
+    bool? hideUnitNumber,
+    Object? publicAddress = _unset,
+    Object? authorityConfirmedAt = _unset,
+    Object? authorityFormCode = _unset,
+    List<String>? featuredAssetIds,
+    List<String>? portalPhotoAssetIds,
+    bool? allowStagedOnPortals,
+    Object? closedReason = _unset,
+    Object? closedAt = _unset,
+    Object? lastPublishedRevisionAt = _unset,
+    List<String>? preferredBlastChannels,
+    Object? portalHeadline = _unset,
+    Object? portalCleanDescription = _unset,
+    Object? whatsappCoBrokeCopy = _unset,
+    Object? whatsappOwnerProofCopy = _unset,
+    Object? whatsappOwnerUpdateCopy = _unset,
+    Object? withdrawalNoticeCopy = _unset,
+  }) => PropertyListingInfo(
+    id: identical(id, _unset) ? this.id : id as String?,
+    slug: identical(slug, _unset) ? this.slug : slug as String?,
+    published: published ?? this.published,
+    listingType: listingType ?? this.listingType,
+    title: title ?? this.title,
+    askingPrice: identical(askingPrice, _unset)
+        ? this.askingPrice
+        : askingPrice as int?,
+    bedrooms: identical(bedrooms, _unset) ? this.bedrooms : bedrooms as int?,
+    bathrooms: identical(bathrooms, _unset)
+        ? this.bathrooms
+        : bathrooms as int?,
+    areaSqft: identical(areaSqft, _unset) ? this.areaSqft : areaSqft as int?,
+    furnishing: identical(furnishing, _unset)
+        ? this.furnishing
+        : furnishing as String?,
+    availableFrom: identical(availableFrom, _unset)
+        ? this.availableFrom
+        : availableFrom as String?,
+    description: identical(description, _unset)
+        ? this.description
+        : description as String?,
+    whatsappNumber: identical(whatsappNumber, _unset)
+        ? this.whatsappNumber
+        : whatsappNumber as String?,
+    agentName: identical(agentName, _unset)
+        ? this.agentName
+        : agentName as String?,
+    agentCea: identical(agentCea, _unset) ? this.agentCea : agentCea as String?,
+    agencyName: identical(agencyName, _unset)
+        ? this.agencyName
+        : agencyName as String?,
+    publicUrl: identical(publicUrl, _unset)
+        ? this.publicUrl
+        : publicUrl as String?,
+    cobrokeUrl: identical(cobrokeUrl, _unset)
+        ? this.cobrokeUrl
+        : cobrokeUrl as String?,
+    agencyLicence: identical(agencyLicence, _unset)
+        ? this.agencyLicence
+        : agencyLicence as String?,
+    agencyPhone: identical(agencyPhone, _unset)
+        ? this.agencyPhone
+        : agencyPhone as String?,
+    agencyAddress: identical(agencyAddress, _unset)
+        ? this.agencyAddress
+        : agencyAddress as String?,
+    floorLevel: identical(floorLevel, _unset)
+        ? this.floorLevel
+        : floorLevel as String?,
+    hideUnitNumber: hideUnitNumber ?? this.hideUnitNumber,
+    publicAddress: identical(publicAddress, _unset)
+        ? this.publicAddress
+        : publicAddress as String?,
+    authorityConfirmedAt: identical(authorityConfirmedAt, _unset)
+        ? this.authorityConfirmedAt
+        : authorityConfirmedAt as String?,
+    authorityFormCode: identical(authorityFormCode, _unset)
+        ? this.authorityFormCode
+        : authorityFormCode as String?,
+    featuredAssetIds: featuredAssetIds ?? this.featuredAssetIds,
+    portalPhotoAssetIds: portalPhotoAssetIds ?? this.portalPhotoAssetIds,
+    allowStagedOnPortals: allowStagedOnPortals ?? this.allowStagedOnPortals,
+    closedReason: identical(closedReason, _unset)
+        ? this.closedReason
+        : closedReason as String?,
+    closedAt: identical(closedAt, _unset) ? this.closedAt : closedAt as String?,
+    lastPublishedRevisionAt: identical(lastPublishedRevisionAt, _unset)
+        ? this.lastPublishedRevisionAt
+        : lastPublishedRevisionAt as String?,
+    preferredBlastChannels:
+        preferredBlastChannels ?? this.preferredBlastChannels,
+    portalHeadline: identical(portalHeadline, _unset)
+        ? this.portalHeadline
+        : portalHeadline as String?,
+    portalCleanDescription: identical(portalCleanDescription, _unset)
+        ? this.portalCleanDescription
+        : portalCleanDescription as String?,
+    whatsappCoBrokeCopy: identical(whatsappCoBrokeCopy, _unset)
+        ? this.whatsappCoBrokeCopy
+        : whatsappCoBrokeCopy as String?,
+    whatsappOwnerProofCopy: identical(whatsappOwnerProofCopy, _unset)
+        ? this.whatsappOwnerProofCopy
+        : whatsappOwnerProofCopy as String?,
+    whatsappOwnerUpdateCopy: identical(whatsappOwnerUpdateCopy, _unset)
+        ? this.whatsappOwnerUpdateCopy
+        : whatsappOwnerUpdateCopy as String?,
+    withdrawalNoticeCopy: identical(withdrawalNoticeCopy, _unset)
+        ? this.withdrawalNoticeCopy
+        : withdrawalNoticeCopy as String?,
+  );
+
   factory PropertyListingInfo.fromJson(Map<String, dynamic> json) =>
       PropertyListingInfo(
         id: json['id'] as String?,
@@ -845,6 +980,44 @@ class PropertyListingWorkspace {
     if (pub != null && pub.isNotEmpty) return pub;
     return propertyAddress;
   }
+
+  PropertyListingWorkspace copyWith({
+    String? propertyId,
+    String? propertyAddress,
+    String? country,
+    String? currency,
+    PropertyListingInfo? listing,
+    List<ListingChannel>? channels,
+    ListingAnalytics? analytics,
+    List<ListingEnquiryItem>? enquiries,
+    List<PropertyFloorPlan>? floorPlans,
+    bool? canEditFloorPlans,
+    Object? preflight = _unset,
+    List<ListingPlacement>? placements,
+    List<ListingPhotoExportItem>? portalPhotos,
+    List<ListingPhotoExportItem>? showcasePhotos,
+    List<CobrokeGrantItem>? cobrokeGrants,
+    List<SocialChannelItem>? socialChannels,
+  }) => PropertyListingWorkspace(
+    propertyId: propertyId ?? this.propertyId,
+    propertyAddress: propertyAddress ?? this.propertyAddress,
+    country: country ?? this.country,
+    currency: currency ?? this.currency,
+    listing: listing ?? this.listing,
+    channels: channels ?? this.channels,
+    analytics: analytics ?? this.analytics,
+    enquiries: enquiries ?? this.enquiries,
+    floorPlans: floorPlans ?? this.floorPlans,
+    canEditFloorPlans: canEditFloorPlans ?? this.canEditFloorPlans,
+    preflight: identical(preflight, _unset)
+        ? this.preflight
+        : preflight as ListingPreflight?,
+    placements: placements ?? this.placements,
+    portalPhotos: portalPhotos ?? this.portalPhotos,
+    showcasePhotos: showcasePhotos ?? this.showcasePhotos,
+    cobrokeGrants: cobrokeGrants ?? this.cobrokeGrants,
+    socialChannels: socialChannels ?? this.socialChannels,
+  );
 
   /// Resolves server preflight or synthesizes a safe client-side fallback when
   /// connected to an older backend response without `preflight`.

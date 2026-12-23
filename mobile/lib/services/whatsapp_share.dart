@@ -94,6 +94,9 @@ String whatsappListingMessage({
   required String address,
   required String listingLink,
   String? headline,
+  String? askingPriceLabel,
+  String? specsSummary,
+  String? availableFromLabel,
   String? agentName,
   String? agentCea,
   String? agencyName,
@@ -101,11 +104,37 @@ String whatsappListingMessage({
   String? contactPhone,
   String? agencyPhone,
   String country = 'SG',
+  bool includeViewingNote = false,
+  int? photoCount,
 }) {
   final trimmedHeadline = headline?.trim() ?? '';
-  final body = trimmedHeadline.isNotEmpty
-      ? '$trimmedHeadline\n$address\nView verified photos and unit details: $listingLink'
-      : 'View verified photos and unit details for $address on Kivilo:\n$listingLink';
+  final trimmedPrice = askingPriceLabel?.trim() ?? '';
+  final trimmedSpecs = specsSummary?.trim() ?? '';
+  final trimmedAvailable = availableFromLabel?.trim() ?? '';
+  final hasPhotos = photoCount == null || photoCount > 0;
+  final details = <String>[
+    if (trimmedHeadline.isNotEmpty) trimmedHeadline,
+    address,
+    if (trimmedPrice.isNotEmpty) trimmedPrice,
+    if (trimmedSpecs.isNotEmpty) trimmedSpecs,
+    if (trimmedAvailable.isNotEmpty) 'Available $trimmedAvailable',
+  ];
+  final hasRichDetails =
+      trimmedPrice.isNotEmpty ||
+      trimmedSpecs.isNotEmpty ||
+      trimmedAvailable.isNotEmpty;
+  final linkPhrase = hasPhotos
+      ? 'View verified photos and unit details'
+      : 'View unit details';
+  final richLinkLabel = hasPhotos ? 'Photos and details' : 'View unit details';
+  final baseBody = hasRichDetails
+      ? '${details.join('\n')}\n$richLinkLabel: $listingLink'
+      : trimmedHeadline.isNotEmpty
+      ? '$trimmedHeadline\n$address\n$linkPhrase: $listingLink'
+      : '$linkPhrase for $address on Kivilo:\n$listingLink';
+  final body = includeViewingNote
+      ? '$baseBody\nReply here to arrange a viewing.'
+      : baseBody;
 
   final isMy = country == 'MY';
   final name = agentName?.trim() ?? '';

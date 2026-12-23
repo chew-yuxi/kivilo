@@ -289,6 +289,35 @@ describe('validation and caption builder', () => {
       customCaption: 'Marina One 2BR! Rachel Tan (R012345A), Harbour Realty L3009999Z.',
     })
     expect(customSgMissingPhone).toContain('+65 9123 4567')
+
+    // Max-length custom captions (1,024 Telegram / 2,200 Meta) that already end with statutory
+    // particulars must NEVER lose those particulars when staging disclosure triggers truncation.
+    const longSgWithParticulars = `${'Spacious bright high floor unit. '.repeat(35)}Rachel Tan, CEA R012345A, +65 9123 4567, Harbour Realty Pte Ltd, Licence L3009999Z.`
+    const truncatedSg = buildSocialCaption(sampleFlyer(), {
+      customCaption: longSgWithParticulars,
+      maxLength: 1024,
+      includeStagingNote: true,
+    })
+    expect(truncatedSg.length).toBeLessThanOrEqual(1024)
+    expect(truncatedSg).toContain('Virtually staged. Furniture shown is illustrative.')
+    expect(truncatedSg).toContain('Rachel Tan')
+    expect(truncatedSg).toContain('R012345A')
+    expect(truncatedSg).toContain('+65 9123 4567')
+    expect(truncatedSg).toContain('L3009999Z')
+
+    const longMyWithParticulars = `${'Spacious Mont Kiara condo near schools. '.repeat(60)}Aina Yusof, REN 12345, +60 12 345 6789, Kuala Lumpur Realty Sdn Bhd, E(1)1234, +60 3 2111 8888.`
+    const truncatedMy = buildSocialCaption(partialMyFixture, {
+      customCaption: longMyWithParticulars,
+      maxLength: 2200,
+      includeStagingNote: true,
+    })
+    expect(truncatedMy.length).toBeLessThanOrEqual(2200)
+    expect(truncatedMy).toContain('Virtually staged. Furniture shown is illustrative.')
+    expect(truncatedMy).toContain('Aina Yusof')
+    expect(truncatedMy).toContain('REN12345')
+    expect(truncatedMy).toContain('+60 12 345 6789')
+    expect(truncatedMy).toContain('E(1)1234')
+    expect(truncatedMy).toContain('+60 3 2111 8888')
   })
 
   it('sanitizes Telegram bot tokens and Meta access tokens on network fetch failures', async () => {
@@ -519,17 +548,24 @@ describe('Official API Publishers & Withdrawers (injected fetchFn)', () => {
     ).resolves.toEqual({ ok: true })
   })
 
-  it('publishes to Instagram Pro using two-step media + media_publish API', async () => {
-    const calls: Array<{ url: string; body: Record<string, unknown> }> = []
+  it('publishes to Instagram Pro using two-step media + media_publish API and captures permalink', async () => {
+    const calls: Array<{ url: string; method: string; body: Record<string, unknown> | null }> = []
     const igFetch: typeof fetch = async (input, init) => {
       const url = String(input)
-      const body = JSON.parse(String(init?.body))
-      calls.push({ url, body })
+      const method = init?.method ?? 'GET'
+      const body = init?.body ? JSON.parse(String(init.body)) : null
+      calls.push({ url, method, body })
       if (url.endsWith('/media')) {
         return new Response(JSON.stringify({ id: 'creation_555' }), { status: 200 })
       }
       if (url.endsWith('/media_publish')) {
         return new Response(JSON.stringify({ id: 'ig_media_888' }), { status: 200 })
+      }
+      if (url.includes('/ig_media_888?fields=permalink')) {
+        return new Response(
+          JSON.stringify({ permalink: 'https://www.instagram.com/p/C9xyz123/' }),
+          { status: 200 },
+        )
       }
       return new Response('Not found', { status: 404 })
     }
@@ -542,12 +578,17 @@ describe('Official API Publishers & Withdrawers (injected fetchFn)', () => {
       fetchFn: igFetch,
     })
 
-    expect(calls).toHaveLength(2)
+    expect(calls).toHaveLength(3)
     expect(calls[0].url).toBe('https://graph.facebook.com/v21.0/17841405822304914/media')
-    expect(calls[0].body.image_url).toBe('https://r2.example.com/signed-card.jpg')
+    expect(calls[0].body?.image_url).toBe('https://r2.example.com/signed-card.jpg')
     expect(calls[1].url).toBe('https://graph.facebook.com/v21.0/17841405822304914/media_publish')
-    expect(calls[1].body.creation_id).toBe('creation_555')
-    expect(res).toEqual({ externalId: 'ig_media_888', externalUrl: null })
+    expect(calls[1].body?.creation_id).toBe('creation_555')
+    expect(calls[2].url).toBe('https://graph.facebook.com/v21.0/ig_media_888?fields=permalink')
+    expect(calls[2].method).toBe('GET')
+    expect(res).toEqual({
+      externalId: 'ig_media_888',
+      externalUrl: 'https://www.instagram.com/p/C9xyz123/',
+    })
   })
 })
 

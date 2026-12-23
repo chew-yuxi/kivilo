@@ -605,8 +605,8 @@ class WatermarkExporter {
   }
 
   /// Copies [caption] to the system clipboard first, writes [files] to temp
-  /// storage, and opens the native share sheet with files ONLY so iOS WhatsApp
-  /// and Instagram never silently drop the caption.
+  /// storage, and opens the native share sheet with [files] and [caption] text
+  /// so targets that accept text receive it while clipboard remains a backup.
   static Future<void> shareFilesWithCopiedCaption({
     required List<({Uint8List bytes, String fileName})> files,
     required String caption,
@@ -659,7 +659,12 @@ class WatermarkExporter {
       await file.writeAsBytes(item.bytes, flush: true);
       xFiles.add(XFile(file.path, mimeType: mimeType, name: safeName));
     }
-    await SharePlus.instance.share(ShareParams(files: xFiles));
+    await SharePlus.instance.share(
+      ShareParams(
+        files: xFiles,
+        text: trimmedCaption.isEmpty ? null : trimmedCaption,
+      ),
+    );
   }
 
   static Future<Uint8List> composeAndShare({

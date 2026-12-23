@@ -132,7 +132,7 @@ describe('listing-flyer-pdf helpers', () => {
     expect(myFields).toHaveLength(6)
     expect(myFields.map((f) => f.label)).toEqual([
       'Negotiator',
-      'REN / PEA No.',
+      'REN / REA / PEA No.',
       'Contact',
       'Agency Firm',
       'Firm Reg No.',

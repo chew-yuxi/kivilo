@@ -9,6 +9,7 @@ import 'package:kivilo/models/listing.dart';
 import 'package:kivilo/models/maintenance.dart';
 import 'package:kivilo/screens/blast_channel_tray.dart';
 import 'package:kivilo/screens/listing_blast_section.dart';
+import 'package:kivilo/screens/listing_blast_sections.dart';
 import 'package:kivilo/screens/social_channels_drawer.dart';
 import 'package:kivilo/services/api.dart';
 import 'package:kivilo/services/external_url.dart';
@@ -373,7 +374,7 @@ class _FakeBlastV2Api extends Api {
     String mode = 'branded',
   }) async {
     flyerDownloads.add({'format': format, 'mode': mode});
-    return Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]);
+    return _tinyValidPngBytes();
   }
 
   @override
@@ -784,12 +785,26 @@ void _assertNoForbiddenTypography(WidgetTester tester) {
 }
 
 void main() {
+  setUp(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          if (call.method == 'Clipboard.setData') return null;
+          if (call.method == 'Clipboard.getData') {
+            return const <String, dynamic>{'text': ''};
+          }
+          return null;
+        });
+  });
+
   tearDown(() {
     debugUrlLauncherOverride = null;
     debugPortalPhotoDownloaderOverride = null;
     WatermarkExporter.debugAlbumSaverOverride = null;
     WatermarkExporter.debugMultiFileSharerOverride = null;
     WatermarkExporter.debugCaptionCopierOverride = null;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null);
   });
 
   group('V2 Models, WatermarkOptions & WhatsApp Phase 0 compliance', () {
@@ -1233,8 +1248,8 @@ void main() {
     });
   });
 
-  group('4-Phase Mobile-First Marketing Blast UX', () {
-    testWidgets('Phase 1 -> Phase 2 Pre-Flight quick-fix -> Live Phase 3 Blast Queue', (
+  group('Redesigned Plain-English Marketing UX', () {
+    testWidgets('Draft -> Exception-only Before you publish -> Live screen with single primary CTA and zero jargon', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -1259,33 +1274,45 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Phase 1 readiness header checks
+      // Honest draft status (NEVER "Ready"), portals unlocked even in draft, Activity hidden, max 1 FilledButton.
+      expect(find.text('Finish setup'), findsOneWidget);
+      expect(find.text('Ready'), findsNothing);
       expect(find.text('2 Marina Boulevard, High Floor, Singapore 018987'), findsOneWidget);
       expect(find.text('S\$6,800/mo'), findsOneWidget);
-      expect(find.text('2 clean portal originals'), findsOneWidget);
-      expect(find.text('1 staged'), findsOneWidget);
-      expect(find.text('Prepare Marketing Blast'), findsOneWidget);
+      expect(find.text('Review & publish'), findsOneWidget);
+      expect(find.text('Property portals'), findsOneWidget);
+      expect(find.text('PropertyGuru'), findsOneWidget);
+      expect(find.text('99.co'), findsOneWidget);
+      expect(find.text('Syncs to SRX'), findsOneWidget);
+      expect(find.text('Activity'), findsNothing);
+      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.textContaining('Blast Queue'), findsNothing);
+      expect(find.textContaining('Wave 1'), findsNothing);
       _assertNoForbiddenTypography(tester);
 
-      // Tap Prepare Marketing Blast -> Phase 2 Pre-Flight Drawer
-      await tester.tap(find.text('Prepare Marketing Blast'));
+      // Tap Review & publish -> Exception-only Before you publish drawer
+      await tester.tap(find.text('Review & publish'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Pre-Flight Check'), findsOneWidget);
-      expect(find.text('CEA Identity'), findsOneWidget);
-      expect(find.text('Authority to Market'), findsOneWidget);
-      expect(find.text('Clean Portal Originals'), findsOneWidget);
-      expect(find.text('Portal Copy Check'), findsOneWidget);
+      expect(find.text('Before you publish'), findsOneWidget);
+      // Passing checks collapsed into 1 calm green strip (description omitted while empty).
+      expect(find.text('2 photos look good'), findsOneWidget);
+      // Only missing identity + owner permission expanded!
+      expect(find.text('Your agent details'), findsOneWidget);
+      expect(find.text("Owner's permission"), findsOneWidget);
 
-      // Inline agency licence fix + 1-tap owner authority confirmation
       await tester.enterText(
-        find.widgetWithText(TextField, 'Agency licence (e.g. L3008022J)'),
+        find.widgetWithText(TextField, 'Agency licence'),
         'L3008022J',
       );
-      await tester.tap(find.text('I hold signed owner authority'));
+      await tester.tap(
+        find.text(
+          'The owner has given me written permission to advertise this property after receiving my name and CEA registration number.',
+        ),
+      );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Publish & Open Blast Queue'));
+      await tester.tap(find.text('Publish on Kivilo'));
       await tester.pumpAndSettle();
 
       expect(api.savedListingBodies.length, 1);
@@ -1293,26 +1320,89 @@ void main() {
       expect(api.savedListingBodies.first['agencyLicence'], 'L3008022J');
       expect(api.savedListingBodies.first['confirmExternalAuthority'], isTrue);
 
-      // Now in Phase 3 live 3-Wave Blast Queue!
-      expect(find.text('Open Blast Queue'), findsOneWidget);
-      expect(find.text('Blast Queue'), findsOneWidget);
-      expect(find.text('1 of 4 live'), findsOneWidget);
-      expect(find.text('Wave 1'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Wave 2'),
-        220,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Wave 2'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Wave 3'),
-        220,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Wave 3'), findsOneWidget);
+      // Now Live on Kivilo with single primary CTA: Share on WhatsApp (zero guilt progress bar!)
+      expect(find.text('Live on Kivilo'), findsOneWidget);
+      expect(find.text('Share on WhatsApp'), findsOneWidget);
+      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.text('1 of 4 live'), findsNothing);
+      expect(find.text('Open Blast Queue'), findsNothing);
+      expect(find.text('Share & post'), findsOneWidget);
+      expect(find.text('Share with agents'), findsOneWidget);
+      expect(find.text('Copy unbranded link'), findsOneWidget);
+      expect(find.text('Send to landlord'), findsOneWidget);
+      expect(find.text('More formats'), findsOneWidget);
     });
 
-    testWidgets('Phase 3 Wave 1 share, Wave 2 BlastChannelTray album + Mark Live, Wave 3 Social', (
+    testWidgets('Before you publish flags 0 photos honestly (amber) and offers inline Edit title & description on copy blocker', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final blockedWorkspace = _sampleWorkspace(
+        published: false,
+        issues: const [
+          ListingPreflightIssue(
+            id: 'copy_discrim',
+            severity: 'BLOCK',
+            field: 'description',
+            message: 'Remove discriminatory tenant preference wording.',
+          ),
+        ],
+      ).copyWith(
+        portalPhotos: const [],
+        preflight: const ListingPreflight(
+          ready: false,
+          hasBlocker: true,
+          identityComplete: true,
+          authorityVerified: true,
+          authoritySource: 'FORM_3',
+          portalOriginalsCount: 0,
+          issues: [
+            ListingPreflightIssue(
+              id: 'copy_discrim',
+              severity: 'BLOCK',
+              field: 'description',
+              message: 'Remove discriminatory tenant preference wording.',
+            ),
+          ],
+        ),
+      );
+      final api = _FakeBlastV2Api(workspace: blockedWorkspace);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloDarkTheme(),
+          home: Scaffold(
+            body: ListingBlastSection(propertyId: 'prop-1', api: api),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Review & publish'));
+      await tester.pumpAndSettle();
+
+      // 0 photos shows honest amber notice instead of false green tick.
+      expect(
+        find.text('No photos added yet. You can publish now and add photos later.'),
+        findsOneWidget,
+      );
+      // Copy blocker disables Publish on Kivilo and gives inline repair button.
+      final publishBtn = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Publish on Kivilo'),
+      );
+      expect(publishBtn.onPressed, isNull);
+      expect(find.text('Edit title & description'), findsOneWidget);
+
+      await tester.tap(find.text('Edit title & description'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit listing'), findsOneWidget);
+      expect(find.text('Continue to publish'), findsOneWidget);
+    });
+
+    testWidgets('WhatsApp recipient sheet, Consumer Story caption fix, hoisted album cache, honest portal tray & social preview', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 900);
@@ -1324,8 +1414,11 @@ void main() {
         launched.add(uri);
         return true;
       };
-      debugPortalPhotoDownloaderOverride = (url) async =>
-          Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]);
+      var downloadCalls = 0;
+      debugPortalPhotoDownloaderOverride = (url) async {
+        downloadCalls++;
+        return Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]);
+      };
 
       final savedAlbums = <String>[];
       WatermarkExporter.debugAlbumSaverOverride =
@@ -1356,44 +1449,58 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Wave 1: Co-Broke Bento Flyer + Fact Sheet copies caption & shares neutral flyer
-      await tester.scrollUntilVisible(
-        find.text('Co-Broke Bento Flyer + Fact Sheet'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('Co-Broke Bento Flyer + Fact Sheet'));
+      // 1. Primary Share on WhatsApp opens recipient sheet -> A potential tenant sends rich specs + tracked link.
+      await tester.tap(find.text('Share on WhatsApp'));
       await tester.pumpAndSettle();
-      expect(api.flyerDownloads.length, 1);
-      expect(api.flyerDownloads.first['format'], 'bento');
-      expect(api.flyerDownloads.first['mode'], 'neutral');
-      expect(sharedCaptions.single, contains('Licence L3008022J'));
-      expect(sharedFileCounts.single, 1);
+      expect(find.text('A potential tenant'), findsOneWidget);
+      expect(find.text('Another agent (co-broke)'), findsOneWidget);
+      expect(find.text('The landlord'), findsOneWidget);
+      await tester.tap(find.text('A potential tenant'));
+      await tester.pumpAndSettle();
+      expect(launched.single.host, 'wa.me');
+      final waText = launched.single.queryParameters['text'] ?? '';
+      expect(waText, contains('S\$6,800/mo'));
+      expect(waText, contains('2 bed, 2 bath, 1,120 sqft'));
+      expect(waText, contains('https://my.kivilo.app/l/marina-2br?src=wa'));
+      expect(waText, contains('Licence L3008022J'));
 
-      // Wave 1: Warm / Opt-In Client opens WhatsApp with tracked URL & CEA particulars
-      await tester.scrollUntilVisible(
-        find.text('Warm / Opt-In Client'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
+      // 2. Share with agents shares neutral flyer + co-broke caption.
+      await tester.tap(find.text('Share with agents'));
+      await tester.pumpAndSettle();
+      expect(api.flyerDownloads.last['format'], 'bento');
+      expect(api.flyerDownloads.last['mode'], 'neutral');
+      expect(sharedCaptions.last, contains('CO-BROKE FACT SHEET'));
+      expect(sharedFileCounts.last, 1);
+
+      // 3. Expand More formats -> Story photo card (branded) MUST copy consumer caption (NOT co-broke!).
       ScaffoldMessenger.of(
         tester.element(find.byType(ListingBlastSection)),
       ).clearSnackBars();
-      await tester.ensureVisible(find.text('Warm / Opt-In Client'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Warm / Opt-In Client'));
+      await tester.scrollUntilVisible(
+        find.text('More formats'),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('More formats'));
       await tester.pumpAndSettle();
-      expect(launched.single.host, 'wa.me');
-      expect(
-        launched.single.queryParameters['text'],
-        contains('https://my.kivilo.app/l/marina-2br?src=wa'),
+      await tester.tap(find.text('More formats'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Story photo card (Instagram / Status)'),
+        180,
+        scrollable: find.byType(Scrollable).first,
       );
-      expect(
-        launched.single.queryParameters['text'],
-        contains('Licence L3008022J'),
-      );
+      await tester.ensureVisible(find.text('Story photo card (Instagram / Status)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Story photo card (Instagram / Status)'));
+      await tester.pumpAndSettle();
+      expect(api.flyerDownloads.last['format'], 'story');
+      expect(api.flyerDownloads.last['mode'], 'branded');
+      expect(sharedCaptions.last, contains('https://my.kivilo.app/l/marina-2br?src=instagram'));
+      expect(sharedCaptions.last, isNot(contains('CO-BROKE')));
 
-      // Wave 2: Tap PropertyGuru -> BlastChannelTray
+      // 4. Open PropertyGuru tray -> Save 2 photos to Photos (parallel) -> Copy description & open AgentNet -> I've published this listing
       await tester.scrollUntilVisible(
         find.text('PropertyGuru'),
         220,
@@ -1403,88 +1510,84 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Save 2 Clean Originals to "Kivilo - 2 Marina Boulevard" Album'),
+        find.text('Kivilo prepares your photos and description. You publish the listing in AgentNet.'),
         findsOneWidget,
       );
-      await tester.tap(
-        find.text('Save 2 Clean Originals to "Kivilo - 2 Marina Boulevard" Album'),
-      );
+      expect(find.text('Save 2 photos to Photos'), findsOneWidget);
+      await tester.tap(find.text('Save 2 photos to Photos'));
       await tester.pumpAndSettle();
-
+      expect(downloadCalls, 2);
       expect(savedAlbums, [
         'Kivilo - 2 Marina Boulevard/01-living.jpg',
         'Kivilo - 2 Marina Boulevard/02-master.jpg',
       ]);
       expect(
-        find.text('Saved 2 Clean Originals to "Kivilo - 2 Marina Boulevard"'),
+        find.text('Photos saved in Photos (Kivilo - 2 Marina Boulevard)'),
         findsOneWidget,
       );
 
-      // Mark Live inside BlastChannelTray
-      await tester.tap(find.text('Mark Live'));
+      // Primary CTA copies description AND opens AgentNet + marks OPENED.
+      await tester.tap(find.text('Copy description & open AgentNet'));
+      await tester.pumpAndSettle();
+      expect(launched.last.toString(), 'https://agentnet.propertyguru.com.sg/');
+      expect(api.placementUpdates.last['status'], 'OPENED');
+
+      // Step 3 confirmation button is promoted to FilledButton and marks LIVE.
+      await tester.scrollUntilVisible(
+        find.text("I've posted it on PropertyGuru"),
+        180,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(find.text("I've posted it on PropertyGuru"));
       await tester.pumpAndSettle();
       expect(api.placementUpdates.last['channelKey'], 'propertyguru');
       expect(api.placementUpdates.last['status'], 'LIVE');
 
-      // Progress updates to 2 of 4 live!
+      // 5. Opening 99.co reuses hoisted saved album state (0 extra downloads!).
       await tester.scrollUntilVisible(
-        find.text('2 of 4 live'),
-        -250,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('2 of 4 live'), findsOneWidget);
-
-      // Owner Update immediately includes newly live PropertyGuru.
-      await tester.scrollUntilVisible(
-        find.text('Send Owner Update'),
-        250,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(find.text('Send Owner Update'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Send Owner Update'));
-      await tester.pumpAndSettle();
-      expect(launched.last.host, 'wa.me');
-      expect(launched.last.queryParameters['text'], contains('PropertyGuru'));
-
-      // Scroll back up to Wave 3: Official Social Auto-Post passes caption: null, flips to Live + Withdraw
-      await tester.scrollUntilVisible(
-        find.text('Auto-Post'),
-        -250,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(find.text('Auto-Post'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Auto-Post'));
-      await tester.pumpAndSettle();
-      expect(api.socialPublishCalls.single['socialChannelId'], 'soc-1');
-      expect(api.socialPublishCalls.single['caption'], isNull);
-
-      // Now shows Live pill, Open post, and Withdraw (never double-posting)
-      expect(find.text('Open post'), findsOneWidget);
-      expect(find.text('Withdraw'), findsOneWidget);
-      expect(find.text('Auto-Post'), findsNothing);
-
-      await tester.tap(find.text('Withdraw'));
-      await tester.pumpAndSettle();
-      expect(api.socialWithdrawCalls, ['social:telegram:soc-1']);
-      expect(find.text('Auto-Post'), findsOneWidget);
-
-      await tester.scrollUntilVisible(
-        find.text('Connect Telegram / Social Channel'),
+        find.text('99.co'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.ensureVisible(find.text('Connect Telegram / Social Channel'));
+      await tester.tap(find.text('99.co'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Connect Telegram / Social Channel'));
+      expect(
+        find.text('Photos saved in Photos (Kivilo - 2 Marina Boulevard)'),
+        findsOneWidget,
+      );
+      expect(find.text('Save again'), findsOneWidget);
+      expect(downloadCalls, 2);
+      await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
-      expect(find.text('Official social channels'), findsOneWidget);
-      await tester.tap(find.text('Done'));
+
+      // 6. Connected account: Review & post opens preview sheet with 4:5 flyer + editable caption!
+      await tester.scrollUntilVisible(
+        find.text('Review & post'),
+        -220,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Review & post'));
       await tester.pumpAndSettle();
+      expect(find.text('Review Telegram post'), findsOneWidget);
+      expect(find.byType(Image), findsWidgets);
+      expect(api.socialPublishCalls, isEmpty);
+      await tester.tap(find.text('Publish to Marina Bay Rentals'));
+      await tester.pumpAndSettle();
+      expect(api.socialPublishCalls.single['socialChannelId'], 'soc-1');
+      final postedCaption = api.socialPublishCalls.single['caption'] as String?;
+      expect(postedCaption, isNotNull);
+      expect(postedCaption, contains('[FOR RENT]'));
+      expect(postedCaption, contains('+65 9123 4567'));
+      expect(postedCaption, contains('virtually staged'));
+
+      expect(find.text('Open post'), findsOneWidget);
+      expect(find.text('Remove post'), findsOneWidget);
+      await tester.tap(find.text('Remove post'));
+      await tester.pumpAndSettle();
+      expect(api.socialWithdrawCalls, ['social:telegram:soc-1']);
     });
 
-    testWidgets('Phase 4 Amber Update Banner, Stop Marketing Pull Down & Closed State Banner', (
+    testWidgets('Price-change UPDATE_REQUIRED separates portals vs social, Activity hides at zero, and Stop advertising closes cleanly', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 900);
@@ -1501,6 +1604,13 @@ void main() {
               kind: 'portal',
               status: 'UPDATE_REQUIRED',
             ),
+            ListingPlacement(
+              channelKey: 'social:telegram:soc-1',
+              label: 'Marina Bay Rentals',
+              kind: 'social',
+              status: 'UPDATE_REQUIRED',
+              externalUrl: 'https://t.me/marinabay/10',
+            ),
           ],
         ),
       );
@@ -1515,62 +1625,95 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Scroll to Phase 4: Amber update banner, Analytics, Enquiries, Stop Marketing
+      // Honest Updates needed badge + portal chip + separate social "Review or delete old post" row.
+      expect(find.text('Updates needed'), findsOneWidget);
+      expect(find.text('Update PropertyGuru'), findsOneWidget);
+      expect(
+        find.text('Marina Bay Rentals: Review or delete old post'),
+        findsOneWidget,
+      );
+
+      // Scroll to Activity -> 1-row stats + Enquiries + WhatsApp stats to owner + Stop advertising.
       await tester.scrollUntilVisible(
-        find.text('Refresh PropertyGuru'),
+        find.text('WhatsApp stats to owner'),
         280,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Refresh PropertyGuru'), findsOneWidget);
+      expect(find.text('Activity'), findsOneWidget);
+      expect(find.text('Recent enquiries'), findsOneWidget);
+      expect(find.text('WhatsApp stats to owner'), findsOneWidget);
 
       await tester.scrollUntilVisible(
-        find.text('Reply on WhatsApp'),
+        find.text('Stop advertising'),
         250,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Send Owner Update'), findsOneWidget);
-      expect(find.text('Reply on WhatsApp'), findsOneWidget);
-
-      await tester.scrollUntilVisible(
-        find.text('Stop Marketing (Pull Down)'),
-        250,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(find.text('Stop Marketing (Pull Down)'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Stop Marketing (Pull Down)'));
+      await tester.tap(find.text('Stop advertising'));
       await tester.pumpAndSettle();
 
+      expect(find.text('What happens next'), findsOneWidget);
       expect(find.text('Rented'), findsOneWidget);
       expect(find.text('Sold'), findsOneWidget);
       expect(find.text('Option issued'), findsOneWidget);
       expect(find.text('Owner withdrew'), findsOneWidget);
       expect(find.text('Agreement ended'), findsOneWidget);
 
-      await tester.tap(find.text('Stop marketing now'));
+      await tester.tap(find.text('Stop advertising now'));
       await tester.pumpAndSettle();
-
       expect(api.stopCalls.single['reason'], 'RENTED');
       expect(api.stopCalls.single['autoWithdrawSocial'], isTrue);
 
-      // Scroll back to top -> Closed State Banner with portal removal guidance
       await tester.scrollUntilVisible(
-        find.text('Stopped marketing: Rented'),
+        find.text('Stopped advertising: Rented'),
         -350,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Stopped marketing: Rented'), findsOneWidget);
+      expect(find.text('Stopped advertising: Rented'), findsOneWidget);
       expect(find.text('Open portal'), findsOneWidget);
       expect(find.text('Confirm removed'), findsOneWidget);
-      expect(find.text('Copy takedown notice'), findsOneWidget);
-      expect(find.text('Start new campaign'), findsOneWidget);
+      expect(find.text('Copy removal message'), findsOneWidget);
+      expect(find.text('Start a new listing'), findsOneWidget);
 
       await tester.tap(find.text('Confirm removed'));
       await tester.pumpAndSettle();
       expect(api.placementUpdates.last['status'], 'REMOVED');
     });
 
-    testWidgets('320x640 compact viewport @ 1.5x text scale in Dark & Light modes has zero overflow', (
+    testWidgets('Activity hides completely on live listing with zero views, enquiries, and portals', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final zeroActivity = _sampleWorkspace(published: true).copyWith(
+        analytics: const ListingAnalytics(),
+        enquiries: const [],
+      );
+      final api = _FakeBlastV2Api(workspace: zeroActivity);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloDarkTheme(),
+          home: Scaffold(
+            body: ListingBlastSection(propertyId: 'prop-1', api: api),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Activity'), findsNothing);
+      expect(find.text('WhatsApp stats to owner'), findsNothing);
+      // Stop advertising remains reachable at bottom even at 0 activity.
+      await tester.scrollUntilVisible(
+        find.text('Stop advertising'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Stop advertising'), findsOneWidget);
+    });
+
+    testWidgets('320x640 compact viewport @ 1.5x text scale in Dark & Light modes has zero overflow and uses native FilledButton theme', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(320, 640);
@@ -1618,25 +1761,24 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: 'Overflow in $label mode');
+        // Max 1 primary FilledButton on main screen, using native theme (no local style override).
+        final filledButtons = tester.widgetList<FilledButton>(find.byType(FilledButton));
+        expect(filledButtons.length, 1, reason: 'Expected single FilledButton in $label');
+        expect(filledButtons.single.style, isNull, reason: 'Must use native FilledButton theme in $label');
         _assertNoForbiddenTypography(tester);
 
-        // Scroll through the entire screen to ensure every wave & tracker renders cleanly.
         await tester.scrollUntilVisible(
-          find.text('Stop Marketing (Pull Down)'),
+          find.text('Stop advertising'),
           220,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
-        expect(
-          tester.takeException(),
-          isNull,
-          reason: 'Overflow after scroll in $label mode',
-        );
+        expect(tester.takeException(), isNull, reason: 'Overflow after scroll in $label mode');
         _assertNoForbiddenTypography(tester);
       }
     });
 
-    testWidgets('Pre-Flight MY full identity inline fix resolves deadlock & avoids unit leak on empty title', (
+    testWidgets('Before you publish MY full identity inline fix resolves deadlock & avoids unit leak on empty title', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 900);
@@ -1715,51 +1857,34 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Prepare Marketing Blast'));
+      await tester.tap(find.text('Review & publish'));
       await tester.pumpAndSettle();
 
-      // Check 4 Portal Copy Check must NOT duplicate identity/authority blockers as stale red blockers.
-      expect(find.text('Headline and description pass portal hygiene checks.'), findsOneWidget);
+      // Passing checks (photos) collapse cleanly without duplicating identity blockers!
+      expect(find.text('2 photos look good'), findsOneWidget);
 
-      // Publish button is disabled while identity/authority are missing.
       final publishBtnBefore = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Publish & Open Blast Queue'),
+        find.widgetWithText(FilledButton, 'Publish on Kivilo'),
       );
       expect(publishBtnBefore.onPressed, isNull);
 
       // Fill all 6 mandatory MY identity fields inline.
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Agent name'),
-        'Farah Ali',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'REN / PEA registration'),
-        'REN23456',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'WhatsApp / contact number'),
-        '+60 12 345 6789',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Agency name'),
-        'Hartamas Real Estate',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Agency firm licence (e.g. E(1)1234)'),
-        'VEPM(1)0123',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Agency office phone'),
-        '+60 3 2123 4567',
-      );
+      await tester.enterText(find.widgetWithText(TextField, 'Agent name'), 'Farah Ali');
+      await tester.enterText(find.widgetWithText(TextField, 'REN, REA or PEA number'), 'REN23456');
+      await tester.enterText(find.widgetWithText(TextField, 'WhatsApp / contact number'), '+60 12 345 6789');
+      await tester.enterText(find.widgetWithText(TextField, 'Firm name'), 'Hartamas Real Estate');
+      await tester.enterText(find.widgetWithText(TextField, 'Firm registration number'), 'VEPM(1)0123');
+      await tester.enterText(find.widgetWithText(TextField, 'Firm office phone'), '+60 3 2123 4567');
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('I hold signed owner authority'));
-      await tester.tap(find.text('I hold signed owner authority'));
+      final permText = find.text(
+        'The owner has given me written permission to advertise this property.',
+      );
+      await tester.ensureVisible(permText);
+      await tester.tap(permText);
       await tester.pumpAndSettle();
 
-      // Now Publish is enabled and submits all 6 fields + safe displayAddress (never #18-05)!
-      await tester.tap(find.text('Publish & Open Blast Queue'));
+      await tester.tap(find.text('Publish on Kivilo'));
       await tester.pumpAndSettle();
 
       expect(api.savedListingBodies.length, 1);
@@ -1775,7 +1900,7 @@ void main() {
       expect(body.containsKey('reopenClosed'), isFalse);
     });
 
-    testWidgets('Closed listing edit stays closed, Start new campaign uses Edit -> Pre-Flight with reopenClosed, and social removal skips BlastChannelTray', (
+    testWidgets('Closed listing edit stays closed, Start a new listing uses inline confirm (zero AlertDialog) -> Edit -> Before you publish with reopenClosed', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 900);
@@ -1839,14 +1964,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Social REMOVAL_REQUIRED shows Open post (not Open portal / BlastChannelTray) + Confirm removed.
       expect(find.text('Open post'), findsOneWidget);
       expect(find.text('Open portal'), findsNothing);
       await tester.tap(find.text('Open post'));
       await tester.pumpAndSettle();
       expect(launched.single.toString(), 'https://instagram.com/p/abc123');
 
-      // Copy takedown notice uses server withdrawalNoticeCopy.
       String? copiedText;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
@@ -1863,11 +1986,11 @@ void main() {
           null,
         ),
       );
-      await tester.tap(find.text('Copy takedown notice'));
+      await tester.tap(find.text('Copy removal message'));
       await tester.pumpAndSettle();
       expect(copiedText, 'Official server withdrawal notice for Marina Bay.');
 
-      // Editing details directly keeps listing closed and never sends reopenClosed or #28-04.
+      // Direct edit keeps listing closed.
       await tester.scrollUntilVisible(
         find.text('Edit details'),
         200,
@@ -1879,37 +2002,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(api.savedListingBodies.last['published'], isFalse);
       expect(api.savedListingBodies.last.containsKey('reopenClosed'), isFalse);
-      expect(
-        api.savedListingBodies.last['title'],
-        '2 Marina Boulevard, High Floor, Singapore 018987',
-      );
+      expect(api.savedListingBodies.last['title'], '2 Marina Boulevard, High Floor, Singapore 018987');
 
-      // Start new campaign warns about the 1 unconfirmed removal, then opens Edit Details -> Pre-Flight.
+      // Start a new listing shows inline warning (NO AlertDialog!), then Edit -> Before you publish.
       await tester.scrollUntilVisible(
-        find.text('Start new campaign'),
+        find.text('Start a new listing'),
         -250,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.tap(find.text('Start new campaign'));
+      await tester.tap(find.text('Start a new listing'));
       await tester.pumpAndSettle();
-      expect(find.text('1 unconfirmed external removal remaining'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('1 unconfirmed removal remaining'), findsOneWidget);
       await tester.tap(find.text('Continue anyway'));
       await tester.pumpAndSettle();
-      expect(find.text('Continue to Pre-Flight'), findsOneWidget);
-      await tester.tap(find.text('Continue to Pre-Flight'));
-      await tester.pumpAndSettle();
 
+      expect(find.text('Continue to publish'), findsOneWidget);
+      await tester.tap(find.text('Continue to publish'));
+      await tester.pumpAndSettle();
       expect(api.savedListingBodies.last['published'], isFalse);
       expect(api.savedListingBodies.last.containsKey('reopenClosed'), isFalse);
 
-      expect(find.text('Pre-Flight Check'), findsOneWidget);
-      await tester.tap(find.text('Publish & Open Blast Queue'));
+      expect(find.text('Before you publish'), findsOneWidget);
+      await tester.tap(find.text('Publish on Kivilo'));
       await tester.pumpAndSettle();
       expect(api.savedListingBodies.last['published'], isTrue);
       expect(api.savedListingBodies.last['reopenClosed'], isTrue);
     });
 
-    testWidgets('BlastChannelTray staged pill, zero-saved error, OPENED persistence, clearable URL & iProperty fallback', (
+    testWidgets('BlastChannelTray staged pill, zero-saved error, parallel downloads, clearable URL & iProperty fallback', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 900);
@@ -1946,6 +2067,13 @@ void main() {
         channels: const [],
         analytics: const ListingAnalytics(),
         enquiries: const [],
+        preflight: const ListingPreflight(
+          ready: true,
+          identityComplete: true,
+          authorityVerified: true,
+          authoritySource: 'EXTERNAL_SIGNED',
+          portalOriginalsCount: 2,
+        ),
         placements: const [
           ListingPlacement(
             channelKey: 'iproperty',
@@ -1977,7 +2105,6 @@ void main() {
       final api = _FakeBlastV2Api(workspace: stagedWorkspace);
       List<ListingPlacement>? observedPlacements;
 
-      // 1. Zero downloaded bytes must NOT mark Step 1 green.
       debugPortalPhotoDownloaderOverride = (url) async => Uint8List(0);
       await tester.pumpWidget(
         MaterialApp(
@@ -2001,26 +2128,15 @@ void main() {
       await tester.tap(find.text('Open tray'));
       await tester.pumpAndSettle();
 
-      // Label says "Save 2 Portal Photos..." (not Clean Originals) when staged included.
-      expect(
-        find.text('Save 2 Portal Photos to "Kivilo - 10 Jalan Ampang" Album'),
-        findsOneWidget,
-      );
-      await tester.tap(
-        find.text('Save 2 Portal Photos to "Kivilo - 10 Jalan Ampang" Album'),
-      );
+      // Short button label + staged note; 0 bytes shows error.
+      expect(find.text('Save 2 photos to Photos'), findsOneWidget);
+      await tester.tap(find.text('Save 2 photos to Photos'));
       await tester.pumpAndSettle();
-      expect(
-        find.textContaining('Could not download any photos'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('Saved 0'), findsNothing);
+      expect(find.textContaining('Could not download photos'), findsOneWidget);
 
-      // 2. Valid PNG bytes compose "Virtually staged" pill onto staged photo.
+      // Valid PNG bytes compose "Virtually staged" pill onto staged photo.
       debugPortalPhotoDownloaderOverride = (url) async => samplePng;
-      await tester.tap(
-        find.text('Save 2 Portal Photos to "Kivilo - 10 Jalan Ampang" Album'),
-      );
+      await tester.tap(find.text('Save 2 photos to Photos'));
       for (var i = 0; i < 40 && savedPhotos.length < 2; i++) {
         await tester.pump();
         await tester.runAsync(
@@ -2029,19 +2145,29 @@ void main() {
       }
       await tester.pumpAndSettle();
       expect(savedPhotos.length, 2);
-      // Original stays unmodified; staged photo is re-encoded as JPEG with pill!
       expect(savedPhotos[0].bytes, samplePng);
       expect(savedPhotos[1].bytes, isNot(equals(samplePng)));
       expect(savedPhotos[1].bytes[0], 0xFF);
       expect(savedPhotos[1].bytes[1], 0xD8);
 
-      // 3. iProperty fallback URL opens https://www.iproperty.com.my/ and notifies OPENED immediately.
-      await tester.tap(find.text('Open iProperty'));
+      // Primary CTA opens iProperty fallback and marks OPENED.
+      ScaffoldMessenger.of(
+        tester.element(find.text('Post on iProperty')),
+      ).clearSnackBars();
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Copy description & open iProperty'),
+        150,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.ensureVisible(find.text('Copy description & open iProperty'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Copy description & open iProperty'));
       await tester.pumpAndSettle();
       expect(launched.last.toString(), 'https://www.iproperty.com.my/');
       expect(observedPlacements?.single.status, 'OPENED');
 
-      // 4. Open saved listing button opens the saved externalUrl.
+      // Open saved listing button works without overwriting status.
       await tester.scrollUntilVisible(
         find.text('Open saved listing'),
         150,
@@ -2049,25 +2175,22 @@ void main() {
       );
       await tester.tap(find.text('Open saved listing'));
       await tester.pumpAndSettle();
-      expect(
-        launched.last.toString(),
-        'https://www.iproperty.com.my/property/123',
-      );
+      expect(launched.last.toString(), 'https://www.iproperty.com.my/property/123');
 
-      // 5. Clearing externalUrl and tapping Mark Live sends includeExternalUrl: true, externalUrl: null.
+      // Clearing URL and tapping Step 3 confirmation sends externalUrl: null.
       await tester.enterText(
-        find.widgetWithText(TextField, 'Live portal link (optional)'),
+        find.widgetWithText(TextField, 'Paste your iProperty listing link'),
         '',
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Mark Live'));
+      await tester.tap(find.text("I've posted it on iProperty"));
       await tester.pumpAndSettle();
       expect(api.placementUpdates.last['status'], 'LIVE');
       expect(api.placementUpdates.last['includeExternalUrl'], isTrue);
       expect(api.placementUpdates.last['externalUrl'], isNull);
     });
 
-    testWidgets('SocialChannelsDrawer validates input, shows Telegram hint, confirms delete & persists via onChanged', (
+    testWidgets('SocialChannelsDrawer validates input, uses inline disconnect confirm (zero AlertDialog) & persists via onChanged', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 900);
@@ -2098,71 +2221,52 @@ void main() {
       await tester.tap(find.text('Open social'));
       await tester.pumpAndSettle();
 
-      // Telegram setup hint is visible.
       expect(
-        find.text('Add your bot as channel admin first.'),
+        find.textContaining('Add your bot as an administrator'),
         findsOneWidget,
       );
 
-      // Client-side validation rejects short target & short token.
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Display name'),
-        'D10 Homes',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Channel username or chat ID'),
-        'a',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Telegram Bot token'),
-        'short',
-      );
-      await tester.tap(find.text('Connect channel'));
+      await tester.enterText(find.widgetWithText(TextField, 'Display name'), 'D10 Homes');
+      await tester.enterText(find.widgetWithText(TextField, 'Channel username or chat ID'), 'a');
+      await tester.enterText(find.widgetWithText(TextField, 'Telegram Bot token'), 'short');
+      await tester.tap(find.text('Save account'));
       await tester.pumpAndSettle();
       expect(api.connectedChannels, isEmpty);
       expect(find.textContaining('at least 2 characters'), findsOneWidget);
 
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Channel username or chat ID'),
-        '@d10_homes',
-      );
-      await tester.tap(find.text('Connect channel'));
+      await tester.enterText(find.widgetWithText(TextField, 'Channel username or chat ID'), '@d10_homes');
+      await tester.tap(find.text('Save account'));
       await tester.pumpAndSettle();
-      expect(api.connectedChannels, isEmpty);
       expect(find.textContaining('at least 8 characters'), findsOneWidget);
 
-      // Valid input connects and propagates immediately via onChanged before Done is tapped.
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Telegram Bot token'),
-        '123456:ABCDEFGH_TOKEN',
-      );
-      await tester.tap(find.text('Connect channel'));
+      await tester.enterText(find.widgetWithText(TextField, 'Telegram Bot token'), '123456:ABCDEFGH_TOKEN');
+      await tester.tap(find.text('Save account'));
       await tester.pumpAndSettle();
       expect(api.connectedChannels.length, 1);
       expect(propagated?.length, 2);
 
-      // Delete asks for confirmation first; Cancel keeps channel, Disconnect removes it.
-      await tester.tap(find.byTooltip('Disconnect channel').first);
+      // Inline disconnect confirm (ZERO AlertDialog!).
+      await tester.tap(find.byTooltip('Disconnect account').first);
       await tester.pumpAndSettle();
-      expect(find.text('Disconnect channel?'), findsOneWidget);
-      await tester.tap(find.text('Cancel'));
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.textContaining('Disconnect Marina Bay Rentals?'), findsOneWidget);
+      await tester.tap(find.text('Cancel').first);
       await tester.pumpAndSettle();
       expect(api.deletedChannelIds, isEmpty);
 
-      await tester.tap(find.byTooltip('Disconnect channel').first);
+      await tester.tap(find.byTooltip('Disconnect account').first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Disconnect'));
       await tester.pumpAndSettle();
       expect(api.deletedChannelIds, ['soc-1']);
       expect(propagated?.length, 1);
 
-      // Dismissing without tapping Done (simulating swipe/back) still kept propagated state.
-      Navigator.of(tester.element(find.text('Official social channels'))).pop();
+      Navigator.of(tester.element(find.text('Connected accounts'))).pop();
       await tester.pumpAndSettle();
       expect(propagated?.length, 1);
     });
 
-    testWidgets('CobrokeGrantsDrawer propagates created grant via onChanged even on swipe/back dismiss', (
+    testWidgets('PartnerAgentLinkDrawer 1-tap SG agency chips auto-fill licence and persist via onChanged', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 900);
@@ -2182,59 +2286,49 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-        find.text('Authorised Co-Broke Card'),
+        find.text('More formats'),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('More formats'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('More formats'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Partner agent link'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.ensureVisible(find.text('Authorised Co-Broke Card'));
+      await tester.ensureVisible(find.text('Partner agent link'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Authorised Co-Broke Card'));
+      await tester.tap(find.text('Partner agent link'));
       await tester.pumpAndSettle();
 
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Partner agent name'),
-        'Ben Koh',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'CEA number'),
-        'R099999B',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Phone'),
-        '+65 9000 1111',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Agency name'),
-        'ERA Realty',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Agency licence'),
-        'L3002382K',
-      );
-      await tester.tap(find.text('Create & Copy Link'));
+      // 1-tap ERA agency chip auto-fills agency name & CEA licence!
+      await tester.tap(find.text('ERA'));
       await tester.pumpAndSettle();
-      expect(api.createdCobrokeGrants.length, 1);
+      await tester.enterText(find.widgetWithText(TextField, 'Partner agent name'), 'Ben Koh');
+      await tester.enterText(find.widgetWithText(TextField, 'CEA registration'), 'R099999B');
+      await tester.enterText(find.widgetWithText(TextField, 'Phone'), '+65 9000 1111');
+      await tester.tap(find.text('Create & copy link'));
+      await tester.pumpAndSettle();
 
-      // Dismiss without tapping Done (null pop result) -> parent still shows Co-Broke Cards (1).
-      Navigator.of(tester.element(find.text('Authorised Co-Broke Cards'))).pop();
+      expect(api.createdCobrokeGrants.single['cobrokeAgencyName'], 'ERA Realty Network Pte Ltd');
+      expect(api.createdCobrokeGrants.single['cobrokeAgencyLicence'], 'L3002382K');
+
+      Navigator.of(tester.element(find.text('Partner agent links'))).pop();
       await tester.pumpAndSettle();
-      expect(find.text('Co-Broke Cards (1)'), findsOneWidget);
+      expect(find.text('Partner agent link (1)'), findsOneWidget);
     });
   });
 
-  group('Round 2 P1 Surgical Fixes (Mobile Edge Cases)', () {
-    testWidgets('P1 #4: Published listing with expired/missing authority shows amber warning and gates Wave 1/2/3 until renewed', (
+  group('Compliance & Edge-Case Guards', () {
+    testWidgets('Authority expired shows ONE warning card, ONE FilledButton, and hides disabled share rows until confirmed', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
-
-      final launched = <Uri>[];
-      debugUrlLauncherOverride = (uri, {mode = LaunchMode.platformDefault}) async {
-        launched.add(uri);
-        return true;
-      };
 
       final api = _FakeBlastV2Api(
         workspace: _sampleWorkspace(
@@ -2253,86 +2347,40 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.text(
-          'Owner authority expired or missing. Renew authority before sharing or reposting.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Renew authority'), findsOneWidget);
+      // Single warning card + single primary FilledButton + share rows hidden!
+      expect(find.text("Owner's permission needed"), findsOneWidget);
+      expect(find.text("Confirm owner's permission"), findsOneWidget);
+      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.text('Share with agents'), findsNothing);
+      expect(find.text('PropertyGuru'), findsNothing);
       _assertNoForbiddenTypography(tester);
 
-      // Wave 1 actions are disabled while authority is expired/missing.
-      await tester.scrollUntilVisible(
-        find.text('Owner Launch Proof'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('Owner Launch Proof'));
+      // Confirm via Before you publish -> share rows appear cleanly.
+      await tester.tap(find.text("Confirm owner's permission"));
       await tester.pumpAndSettle();
-      expect(launched, isEmpty);
-
-      final neutralBtn = tester.widget<OutlinedButton>(
-        find.widgetWithText(OutlinedButton, 'Neutral Co-Broke Link'),
-      );
-      expect(neutralBtn.onPressed, isNull);
-
-      // Wave 2 portal tap does not open BlastChannelTray.
-      await tester.scrollUntilVisible(
-        find.text('PropertyGuru'),
-        220,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('PropertyGuru'));
-      await tester.pumpAndSettle();
-      expect(find.text('Copy Headline'), findsNothing);
-
-      // Wave 3 Auto-Post and flyers are disabled.
-      await tester.scrollUntilVisible(
-        find.text('Auto-Post'),
-        220,
-        scrollable: find.byType(Scrollable).first,
-      );
-      final autoPostBtn = tester.widget<OutlinedButton>(
-        find.widgetWithText(OutlinedButton, 'Auto-Post'),
-      );
-      expect(autoPostBtn.onPressed, isNull);
-      await tester.tap(find.text('Share A4 Co-Broke PDF'));
-      await tester.pumpAndSettle();
-      expect(api.flyerDownloads, isEmpty);
-
-      // Renew authority via Pre-Flight Check -> warning disappears and Wave 1/2/3 unlock.
-      await tester.scrollUntilVisible(
-        find.text('Renew authority'),
-        -300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('Renew authority'));
-      await tester.pumpAndSettle();
-      expect(find.text('Pre-Flight Check'), findsOneWidget);
-      await tester.tap(find.text('I hold signed owner authority'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Publish & Open Blast Queue'));
-      await tester.pumpAndSettle();
-
-      expect(
+      expect(find.text('Before you publish'), findsOneWidget);
+      await tester.tap(
         find.text(
-          'Owner authority expired or missing. Renew authority before sharing or reposting.',
+          'The owner has given me written permission to advertise this property after receiving my name and CEA registration number.',
         ),
-        findsNothing,
       );
-      final neutralBtnAfter = tester.widget<OutlinedButton>(
-        find.widgetWithText(OutlinedButton, 'Neutral Co-Broke Link'),
-      );
-      expect(neutralBtnAfter.onPressed, isNotNull);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Publish on Kivilo'));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Owner's permission needed"), findsNothing);
+      expect(find.text('Share on WhatsApp'), findsOneWidget);
+      expect(find.text('Share with agents'), findsOneWidget);
     });
 
-    testWidgets('P1 #6: BlastChannelTray never falls back to raw listing.title when sanitized portalHeadline is empty', (
+    testWidgets('BlastChannelTray never falls back to raw listing.title when sanitized portalHeadline is empty', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
+
+      debugUrlLauncherOverride = (uri, {mode = LaunchMode.platformDefault}) async => true;
 
       String? copiedText;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -2371,6 +2419,12 @@ void main() {
         channels: const [],
         analytics: const ListingAnalytics(),
         enquiries: const [],
+        preflight: const ListingPreflight(
+          ready: true,
+          identityComplete: true,
+          authorityVerified: true,
+          authoritySource: 'FORM_3',
+        ),
         placements: const [
           ListingPlacement(
             channelKey: 'propertyguru',
@@ -2404,19 +2458,18 @@ void main() {
       await tester.tap(find.text('Open tray'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Copy Headline'));
+      await tester.tap(find.text('Copy title'));
       await tester.pumpAndSettle();
       expect(copiedText, '2 Marina Boulevard, Mid Floor, Singapore 018987');
       expect(copiedText, isNot(contains('#12-34')));
 
-      await tester.tap(find.text('Copy Clean Description'));
+      await tester.tap(find.text('Copy description & open AgentNet'));
       await tester.pumpAndSettle();
       expect(copiedText, isNot(contains('#12-34')));
       expect(copiedText, contains('2 Marina Boulevard, Mid Floor, Singapore 018987'));
     });
 
-    test('P1 #7 & #8: Malaysia agencyAddress and cobrokeAgencyPhone models and Api payloads', () async {
-      // Model JSON parsing
+    test('Malaysia agencyAddress and cobrokeAgencyPhone models and Api payloads', () async {
       final parsedWorkspace = PropertyListingWorkspace.fromJson({
         'propertyId': 'prop-my',
         'propertyAddress': '10 Jalan Ampang, Kuala Lumpur',
@@ -2447,16 +2500,9 @@ void main() {
           },
         ],
       });
-      expect(
-        parsedWorkspace.listing.agencyAddress,
-        'Level 12, Menara KL, 50450 Kuala Lumpur',
-      );
-      expect(
-        parsedWorkspace.cobrokeGrants.single.cobrokeAgencyPhone,
-        '+60 3 2123 4567',
-      );
+      expect(parsedWorkspace.listing.agencyAddress, 'Level 12, Menara KL, 50450 Kuala Lumpur');
+      expect(parsedWorkspace.cobrokeGrants.single.cobrokeAgencyPhone, '+60 3 2123 4567');
 
-      // Direct Api payload verification for agencyAddress and cobrokeAgencyPhone
       final recordedRequests = <({String path, Object? data})>[];
       final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test'));
       dio.httpClientAdapter = _StubHttpAdapter((options) async {
@@ -2479,9 +2525,7 @@ void main() {
               },
             }),
             200,
-            headers: {
-              Headers.contentTypeHeader: ['application/json'],
-            },
+            headers: {Headers.contentTypeHeader: ['application/json']},
           );
         }
         return ResponseBody.fromString(
@@ -2501,9 +2545,7 @@ void main() {
             'enquiries': [],
           }),
           200,
-          headers: {
-            Headers.contentTypeHeader: ['application/json'],
-          },
+          headers: {Headers.contentTypeHeader: ['application/json']},
         );
       });
       final wireApi = Api(dio: dio, attachAuth: false);
@@ -2512,10 +2554,7 @@ void main() {
         title: 'Ampang Condo',
         agencyAddress: 'Suite 8-1, Plaza Sentral, KL',
       );
-      expect(
-        (recordedRequests.last.data as Map<String, dynamic>)['agencyAddress'],
-        'Suite 8-1, Plaza Sentral, KL',
-      );
+      expect((recordedRequests.last.data as Map<String, dynamic>)['agencyAddress'], 'Suite 8-1, Plaza Sentral, KL');
       final createdGrant = await wireApi.createCobrokeGrant(
         'prop-my',
         cobrokeName: 'Aiman Aziz',
@@ -2525,21 +2564,20 @@ void main() {
         cobrokeAgencyLicence: 'E(1)1800',
         cobrokeAgencyPhone: '+60 3 7954 2233',
       );
-      expect(
-        (recordedRequests.last.data as Map<String, dynamic>)['cobrokeAgencyPhone'],
-        '+60 3 7954 2233',
-      );
+      expect((recordedRequests.last.data as Map<String, dynamic>)['cobrokeAgencyPhone'], '+60 3 7954 2233');
       expect(createdGrant.cobrokeAgencyPhone, '+60 3 7954 2233');
     });
 
-    testWidgets('P1 #7 & #8: Malaysia Edit Details and Co-Broke drawers capture agencyAddress and cobrokeAgencyPhone', (
+    testWidgets('Malaysia A4 PDF firm address gate + collapsed Agent details summary in Edit listing + Partner firm phone', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      // Drawer UI verification for MY listing
+      WatermarkExporter.debugCaptionCopierOverride = (_) async {};
+      WatermarkExporter.debugMultiFileSharerOverride = (_) async {};
+
       final myWorkspace = PropertyListingWorkspace(
         propertyId: 'prop-my',
         propertyAddress: '10 Jalan Ampang, Kuala Lumpur',
@@ -2583,77 +2621,141 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Edit Details Drawer shows MY Firm office address (MY MEAS 6.2.7)
+      // 1. Edit listing collapses populated agent details into a 1-line summary row!
       await tester.tap(find.text('Edit details'));
       await tester.pumpAndSettle();
-      final addressField = find.widgetWithText(
-        TextField,
-        'Firm office address (MY MEAS 6.2.7)',
+      await tester.scrollUntilVisible(
+        find.text('Agent details: Farah Ali, REN23456'),
+        250,
+        scrollable: find.byType(Scrollable).last,
       );
+      expect(find.text('Agent details: Farah Ali, REN23456'), findsOneWidget);
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      final addressField = find.widgetWithText(TextField, 'Firm office address');
       await tester.ensureVisible(addressField);
-      await tester.pumpAndSettle();
       expect(addressField, findsOneWidget);
-      await tester.enterText(addressField, 'Level 12, Menara KL, 50450 KL');
-      await tester.tap(find.text('Save & update listing'));
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
-      expect(
-        api.savedListingBodies.last['agencyAddress'],
+
+      // 2. Tapping Printable A4 flyer (PDF) with blank MY agencyAddress prompts inline drawer & downloads PDF after saving!
+      await tester.scrollUntilVisible(
+        find.text('More formats'),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('More formats'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('More formats'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Printable A4 flyer (PDF)'),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Printable A4 flyer (PDF)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Printable A4 flyer (PDF)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add your firm office address'), findsOneWidget);
+      expect(api.flyerDownloads, isEmpty);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Firm office address'),
         'Level 12, Menara KL, 50450 KL',
       );
+      await tester.tap(find.text('Save & download PDF'));
+      await tester.pumpAndSettle();
+      expect(api.savedListingBodies.last['agencyAddress'], 'Level 12, Menara KL, 50450 KL');
+      expect(api.flyerDownloads.single['format'], 'pdf');
 
-      // Co-Broke Grants Drawer shows Partner firm office phone for MY listings
+      // 3. Partner agent link drawer captures MY partner firm office phone.
       await tester.scrollUntilVisible(
-        find.text('Authorised Co-Broke Card'),
+        find.text('Partner agent link'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.ensureVisible(find.text('Authorised Co-Broke Card'));
+      await tester.tap(find.text('Partner agent link'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Authorised Co-Broke Card'));
+      expect(find.widgetWithText(TextField, 'Partner firm office phone'), findsOneWidget);
+      await tester.enterText(find.widgetWithText(TextField, 'Partner agent name'), 'Aiman Aziz');
+      await tester.enterText(find.widgetWithText(TextField, 'REN, REA or PEA'), 'REN55555');
+      await tester.enterText(find.widgetWithText(TextField, 'Phone'), '+60 19 888 7777');
+      await tester.enterText(find.widgetWithText(TextField, 'Firm name'), 'PropNex Malaysia');
+      await tester.enterText(find.widgetWithText(TextField, 'Firm registration'), 'E(1)1800');
+      await tester.enterText(find.widgetWithText(TextField, 'Partner firm office phone'), '+60 3 7954 2233');
+      await tester.tap(find.text('Create & copy link'));
       await tester.pumpAndSettle();
-
-      expect(
-        find.widgetWithText(TextField, 'Partner firm office phone'),
-        findsOneWidget,
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Partner agent name'),
-        'Aiman Aziz',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'REN / PEA'),
-        'REN55555',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Phone'),
-        '+60 19 888 7777',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Agency name'),
-        'PropNex Malaysia',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Firm licence'),
-        'E(1)1800',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Partner firm office phone'),
-        '+60 3 7954 2233',
-      );
-      await tester.tap(find.text('Create & Copy Link'));
-      await tester.pumpAndSettle();
-
-      expect(
-        api.createdCobrokeGrants.single['cobrokeAgencyPhone'],
-        '+60 3 7954 2233',
-      );
-      expect(
-        find.text('PropNex Malaysia, E(1)1800, +60 3 7954 2233'),
-        findsOneWidget,
-      );
+      expect(api.createdCobrokeGrants.single['cobrokeAgencyPhone'], '+60 3 7954 2233');
     });
 
-    testWidgets('P1 #9: WatermarkExporter wraps long statutory identity lines up to 3 lines without ellipsis truncation', (
+    testWidgets('Enquiry reply adapts to email vs local 8-digit SG phone', (tester) async {
+      tester.view.physicalSize = const Size(390, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final launched = <Uri>[];
+      debugUrlLauncherOverride = (uri, {mode = LaunchMode.platformDefault}) async {
+        launched.add(uri);
+        return true;
+      };
+
+      final ws = _sampleWorkspace(published: true).copyWith(
+        enquiries: const [
+          ListingEnquiryItem(
+            id: 'enq-email',
+            source: 'kivilo',
+            sourceLabel: 'Kivilo',
+            name: 'David Koh',
+            contact: 'david@example.com',
+            createdAt: '2026-12-22T10:00:00Z',
+          ),
+          ListingEnquiryItem(
+            id: 'enq-sg',
+            source: 'whatsapp',
+            sourceLabel: 'WhatsApp',
+            name: 'Mei Ling',
+            contact: '9123 4567',
+            createdAt: '2026-12-22T11:00:00Z',
+          ),
+        ],
+      );
+      final api = _FakeBlastV2Api(workspace: ws);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildKiviloDarkTheme(),
+          home: Scaffold(
+            body: ListingBlastSection(propertyId: 'prop-1', api: api),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Reply by email'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Reply by email'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reply by email'));
+      await tester.pumpAndSettle();
+      expect(launched.last.scheme, 'mailto');
+
+      await tester.scrollUntilVisible(
+        find.text('WhatsApp'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('WhatsApp'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('WhatsApp'));
+      await tester.pumpAndSettle();
+      expect(launched.last.toString(), contains('wa.me/6591234567'));
+    });
+
+    testWidgets('WatermarkExporter wraps long statutory identity lines up to 3 lines without ellipsis truncation', (
       tester,
     ) async {
       const longOptions = WatermarkOptions(
@@ -2686,7 +2788,6 @@ void main() {
         expect(painter.didExceedMaxLines, isFalse);
       }
 
-      // Full compose succeeds on a photo with long statutory lines.
       final photo = img.Image(width: 800, height: 600);
       img.fill(photo, color: img.ColorRgb8(180, 195, 210));
       final pngBytes = Uint8List.fromList(img.encodePng(photo));
@@ -2698,98 +2799,525 @@ void main() {
       expect(composited[0], 0xFF);
       expect(composited[1], 0xD8);
     });
+  });
 
-    testWidgets('P1 #11: ClosedStateBanner shows unconfirmed external removal count when tapping Start new campaign', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(390, 900);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+  group('Final Surgical Polish Verification', () {
+    testWidgets(
+      'Draft portal compliance gate blocks copy/open on blocker or missing permission, hides Mark as posted in Draft, and Fix before posting opens checks',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
 
-      final closedWithTwoRemovals = _sampleWorkspace(
-        published: false,
-        closedReason: 'SOLD',
-        placements: const [
-          ListingPlacement(
-            channelKey: 'propertyguru',
-            label: 'PropertyGuru',
-            kind: 'portal',
-            status: 'REMOVAL_REQUIRED',
+        final blockedDraft = _sampleWorkspace(
+          published: false,
+          authorityFormCode: null,
+          issues: const [
+            ListingPreflightIssue(
+              id: 'copy_discrim',
+              severity: 'BLOCK',
+              field: 'description',
+              message: 'Remove discriminatory tenant preference wording.',
+            ),
+          ],
+        ).copyWith(
+          preflight: const ListingPreflight(
+            ready: false,
+            hasBlocker: true,
+            identityComplete: true,
+            authorityVerified: false,
+            portalOriginalsCount: 2,
+            issues: [
+              ListingPreflightIssue(
+                id: 'copy_discrim',
+                severity: 'BLOCK',
+                field: 'description',
+                message: 'Remove discriminatory tenant preference wording.',
+              ),
+            ],
           ),
-          ListingPlacement(
-            channelKey: 'social:instagram:ig-1',
-            label: 'Instagram Pro',
-            kind: 'social',
-            status: 'REMOVAL_REQUIRED',
-            externalUrl: 'https://instagram.com/p/xyz',
+        );
+        final api = _FakeBlastV2Api(workspace: blockedDraft);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildKiviloDarkTheme(),
+            home: Scaffold(
+              body: ListingBlastSection(propertyId: 'prop-1', api: api),
+            ),
           ),
-        ],
-      );
-      final api = _FakeBlastV2Api(workspace: closedWithTwoRemovals);
+        );
+        await tester.pumpAndSettle();
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: buildKiviloDarkTheme(),
-          home: Scaffold(
-            body: ListingBlastSection(propertyId: 'prop-1', api: api),
+        // Draft listing also exposes Connected accounts before publishing.
+        expect(find.text('Connected accounts'), findsOneWidget);
+
+        await tester.scrollUntilVisible(
+          find.text('PropertyGuru'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.text('PropertyGuru'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Fix checks before posting to PropertyGuru'),
+          findsOneWidget,
+        );
+        expect(find.text('Fix before posting'), findsOneWidget);
+        expect(find.text('Mark as posted'), findsNothing);
+        expect(find.text("I've posted it on PropertyGuru"), findsNothing);
+
+        // Copy title & Copy description & open AgentNet are strictly disabled.
+        final copyTitleBtn = tester.widget<ButtonStyleButton>(
+          find.ancestor(
+            of: find.text('Copy title'),
+            matching: find.bySubtype<ButtonStyleButton>(),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        expect(copyTitleBtn.onPressed, isNull);
+        final copyOpenBtn = tester.widget<ButtonStyleButton>(
+          find.ancestor(
+            of: find.text('Copy description & open AgentNet'),
+            matching: find.bySubtype<ButtonStyleButton>(),
+          ),
+        );
+        expect(copyOpenBtn.onPressed, isNull);
+        _assertNoForbiddenTypography(tester);
 
-      expect(
-        find.textContaining('2 unconfirmed external removals remaining'),
-        findsOneWidget,
-      );
-      _assertNoForbiddenTypography(tester);
+        // Tapping Fix before posting closes tray and opens Before you publish.
+        await tester.tap(find.text('Fix before posting'));
+        await tester.pumpAndSettle();
+        expect(find.text('Before you publish'), findsOneWidget);
+      },
+    );
 
-      await tester.scrollUntilVisible(
-        find.text('Start new campaign'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('Start new campaign'));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'Compliant Draft allows portal export without Step 3, Published tray promotes Step 3 only after opening, and album signature invalidates on change',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
 
-      expect(
-        find.text('2 unconfirmed external removals remaining'),
-        findsOneWidget,
-      );
-      expect(
-        find.textContaining(
-          'Unconfirmed portal and Instagram removals stay tracked until you confirm them removed.',
-        ),
-        findsOneWidget,
-      );
+        debugUrlLauncherOverride =
+            (uri, {mode = LaunchMode.platformDefault}) async => true;
 
-      // Cancel returns to the closed banner without opening Edit Details.
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-      expect(find.text('Continue to Pre-Flight'), findsNothing);
+        // 1. Compliant draft: Step 2 enabled, Step 3 hidden with publish note.
+        final compliantDraft = _sampleWorkspace(published: false);
+        final draftApi = _FakeBlastV2Api(workspace: compliantDraft);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildKiviloTheme(),
+            home: Scaffold(
+              body: ListingBlastSection(propertyId: 'prop-1', api: draftApi),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // Confirm both removals -> Start new campaign opens Edit Details directly with no warning dialog.
-      await tester.drag(find.byType(ListView), const Offset(0, 500));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Confirm removed').first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Confirm removed').first);
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Confirm removed').first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Confirm removed').first);
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('PropertyGuru'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Publish this listing first to track live portal posts.'),
+          findsOneWidget,
+        );
+        expect(find.text('Mark as posted'), findsNothing);
+        expect(find.text('3. Track your post'), findsNothing);
+        await tester.tap(find.text('Close'));
+        await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(
-        find.text('Start new campaign'),
-        -250,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(find.text('Start new campaign'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Start new campaign'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('unconfirmed external removal'), findsNothing);
-      expect(find.text('Continue to Pre-Flight'), findsOneWidget);
-    });
+        // 2. Published listing: before opening, Step 2 is FilledButton and Step 3 Mark as posted is disabled.
+        final pubWs = _sampleWorkspace(published: true);
+        final pubApi = _FakeBlastV2Api(workspace: pubWs);
+        await tester.pumpWidget(
+          MaterialApp(
+            key: const ValueKey('pub-tray'),
+            theme: buildKiviloDarkTheme(),
+            home: Scaffold(
+              body: ListingBlastSection(propertyId: 'prop-1', api: pubApi),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+          find.text('PropertyGuru'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(find.text('PropertyGuru'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('PropertyGuru'));
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+          find.text('Open AgentNet and publish your ad there first.'),
+          150,
+          scrollable: find.byType(Scrollable).last,
+        );
+        expect(
+          find.text('Open AgentNet and publish your ad there first.'),
+          findsOneWidget,
+        );
+        // 2-line preview of portal headline is shown in Step 2.
+        expect(
+          find.text('High-Floor 2BR Condo near Downtown MRT'),
+          findsWidgets,
+        );
+        final markPostedBefore = tester.widget<OutlinedButton>(
+          find.widgetWithText(OutlinedButton, 'Mark as posted'),
+        );
+        expect(markPostedBefore.onPressed, isNull);
+        expect(
+          find.widgetWithText(
+            FilledButton,
+            'Copy description & open AgentNet',
+          ),
+          findsOneWidget,
+        );
+
+        // Tap Step 2 -> Step 3 promoted to sole FilledButton, Step 2 demoted to OutlinedButton.
+        await tester.ensureVisible(
+          find.text('Copy description & open AgentNet'),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Copy description & open AgentNet'));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text("I've posted it on PropertyGuru"),
+          150,
+          scrollable: find.byType(Scrollable).last,
+        );
+        expect(
+          find.widgetWithText(FilledButton, "I've posted it on PropertyGuru"),
+          findsOneWidget,
+        );
+        expect(
+          find.widgetWithText(
+            OutlinedButton,
+            'Copy description & open AgentNet',
+          ),
+          findsOneWidget,
+        );
+        await tester.ensureVisible(find.text("I've posted it on PropertyGuru"));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text("I've posted it on PropertyGuru"));
+        await tester.pumpAndSettle();
+
+        // Reopen when LIVE -> shows honest self-reported status and Save link.
+        await tester.ensureVisible(find.text('PropertyGuru'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('PropertyGuru'));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text('Save link'),
+          150,
+          scrollable: find.byType(Scrollable).last,
+        );
+        expect(find.textContaining('Marked posted by you'), findsOneWidget);
+        expect(find.text('Save link'), findsOneWidget);
+        await tester.tap(find.text('Close'));
+        await tester.pumpAndSettle();
+
+        // 3. Album signature invalidates when photos or allowStagedOnPortals changes.
+        final sigBase = buildPortalAlbumSignature(pubWs);
+        final sigStagedToggled = buildPortalAlbumSignature(
+          pubWs.copyWith(
+            listing: pubWs.listing.copyWith(allowStagedOnPortals: true),
+          ),
+        );
+        final sigPhotoChanged = buildPortalAlbumSignature(
+          pubWs.copyWith(portalPhotos: [pubWs.portalPhotos.first]),
+        );
+        expect(sigStagedToggled, isNot(equals(sigBase)));
+        expect(sigPhotoChanged, isNot(equals(sigBase)));
+      },
+    );
+
+    testWidgets(
+      'Instagram honest removal, UPDATE_REQUIRED Mark as updated, and StopAdvertisingDrawer SALE + Instagram-only messaging',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final launched = <Uri>[];
+        debugUrlLauncherOverride =
+            (uri, {mode = LaunchMode.platformDefault}) async {
+              launched.add(uri);
+              return true;
+            };
+
+        final igOnlySale = _sampleWorkspace(
+          published: true,
+          placements: const [
+            ListingPlacement(
+              channelKey: 'social:instagram:ig-1',
+              label: 'Alex IG',
+              kind: 'social',
+              status: 'UPDATE_REQUIRED',
+              externalUrl: 'https://instagram.com/p/sale1',
+            ),
+          ],
+        ).copyWith(
+          listing: _sampleWorkspace(published: true).listing.copyWith(
+            listingType: 'SALE',
+          ),
+          socialChannels: const [
+            SocialChannelItem(
+              id: 'ig-1',
+              provider: 'INSTAGRAM_PRO',
+              displayName: 'Alex IG',
+              externalTargetId: '17841400000',
+              enabled: true,
+            ),
+          ],
+        );
+        final api = _FakeBlastV2Api(workspace: igOnlySale);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildKiviloDarkTheme(),
+            home: Scaffold(
+              body: ListingBlastSection(propertyId: 'prop-1', api: api),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Instagram NEVER renders "Remove post" or "Remove old post".
+        expect(find.text('Remove post'), findsNothing);
+        expect(find.text('Remove old post'), findsNothing);
+        expect(find.text('Open Instagram'), findsWidgets);
+        expect(find.text('Mark deleted'), findsWidgets);
+        expect(find.text('Mark as updated'), findsWidgets);
+        expect(
+          find.text('Delete in Instagram first, then mark deleted here.'),
+          findsWidgets,
+        );
+        // Scroll to Connected accounts card to verify plain-language provider label.
+        await tester.scrollUntilVisible(
+          find.text('Instagram Business account'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Instagram Business account'), findsOneWidget);
+        expect(find.text('Remove post'), findsNothing);
+        expect(find.text('Remove old post'), findsNothing);
+        _assertNoForbiddenTypography(tester);
+
+        // Tapping Mark as updated clears UPDATE_REQUIRED to LIVE.
+        await tester.ensureVisible(find.text('Mark as updated').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Mark as updated').last);
+        await tester.pumpAndSettle();
+        expect(api.placementUpdates.last['channelKey'], 'social:instagram:ig-1');
+        expect(api.placementUpdates.last['status'], 'LIVE');
+
+        // StopAdvertisingDrawer for SALE + Instagram-only defaults to SOLD and explains Instagram manual removal (no portal-only note).
+        await tester.scrollUntilVisible(
+          find.text('Stop advertising'),
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.text('Stop advertising'));
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining(
+            'Instagram does not let apps delete posts automatically. You will need to delete your Instagram post in the Instagram app, then mark it removed here.',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('Any property portal listings need manual removal'),
+          findsNothing,
+        );
+        await tester.tap(find.text('Stop advertising now'));
+        await tester.pumpAndSettle();
+        expect(api.stopCalls.single['reason'], 'SOLD');
+      },
+    );
+
+    testWidgets(
+      'Empty draft shows Draft for returning agent, singular/plural grammar + Form 3 date + round-trip draft preservation, Enquiries above Activity with timestamps & strict phone validation',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        // 1. Strict phone validation unit checks.
+        expect(extractCallablePhone('+65 9888 7766'), '6598887766');
+        expect(extractCallablePhone('9123 4567'), '91234567');
+        expect(extractCallablePhone('+60 (12) 345-6789'), '60123456789');
+        expect(extractCallablePhone('Call office 1234 ext 5678'), isNull);
+        expect(extractCallablePhone('david@example.com'), isNull);
+        expect(extractCallablePhone('1234567'), isNull);
+        expect(extractCallablePhone('1234567890123456'), isNull);
+
+        // 2. WhatsApp message alignment (includeViewingNote & photoCount == 0).
+        final noPhotoWa = whatsappListingMessage(
+          address: '2 Marina Boulevard',
+          listingLink: 'https://my.kivilo.app/l/marina-2br',
+          includeViewingNote: true,
+          photoCount: 0,
+        );
+        expect(noPhotoWa, contains('View unit details'));
+        expect(noPhotoWa, isNot(contains('verified photos')));
+        expect(noPhotoWa, contains('Reply here to arrange a viewing.'));
+
+        // 3. Empty draft for returning agent (identity + Form 3 complete, no price/description) shows Draft, NOT Ready to publish!
+        final emptyDraftReturning = _sampleWorkspace(published: false).copyWith(
+          listing: _sampleWorkspace(published: false).listing.copyWith(
+            askingPrice: null,
+            description: null,
+          ),
+          portalPhotos: [_sampleWorkspace(published: false).portalPhotos.first],
+          preflight: const ListingPreflight(
+            ready: true,
+            identityComplete: true,
+            authorityVerified: true,
+            authoritySource: 'FORM_3',
+            portalOriginalsCount: 1,
+          ),
+        );
+        final api = _FakeBlastV2Api(workspace: emptyDraftReturning);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildKiviloTheme(),
+            home: Scaffold(
+              body: ListingBlastSection(propertyId: 'prop-1', api: api),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Draft'), findsOneWidget);
+        expect(find.text('Ready to publish'), findsNothing);
+
+        // Before you publish shows Form 3 date explicitly and uses singular grammar for 1 photo when identity is missing, or combined strip.
+        await tester.tap(find.text('Review & publish'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Form 3 signed'), findsOneWidget);
+        expect(find.textContaining('2026'), findsOneWidget);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+
+        // 4. Round-trip preservation on Edit title & description + singular "1 photo looks good".
+        final roundTripWs = _sampleWorkspace(
+          published: false,
+          agencyLicence: null,
+          authorityFormCode: null,
+        ).copyWith(
+          listing: _sampleWorkspace(
+            published: false,
+            agencyLicence: null,
+            authorityFormCode: null,
+          ).listing.copyWith(description: null),
+          preflight: const ListingPreflight(
+            ready: false,
+            hasBlocker: true,
+            identityComplete: false,
+            missingIdentityFields: ['agencyLicence'],
+            authorityVerified: false,
+            portalOriginalsCount: 1,
+            issues: [
+              ListingPreflightIssue(
+                id: 'copy_1',
+                severity: 'BLOCK',
+                field: 'description',
+                message: 'Fix wording.',
+              ),
+            ],
+          ),
+        );
+        final rtApi = _FakeBlastV2Api(workspace: roundTripWs);
+        await tester.pumpWidget(
+          MaterialApp(
+            key: const ValueKey('rt-draft'),
+            theme: buildKiviloDarkTheme(),
+            home: Scaffold(
+              body: ListingBlastSection(propertyId: 'prop-1', api: rtApi),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Review & publish'));
+        await tester.pumpAndSettle();
+        expect(find.text('1 photo looks good'), findsOneWidget);
+
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Agency licence'),
+          'L3009999Z',
+        );
+        await tester.tap(
+          find.text(
+            'The owner has given me written permission to advertise this property after receiving my name and CEA registration number.',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+          find.text('Edit title & description'),
+          180,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.tap(find.text('Edit title & description'));
+        await tester.pumpAndSettle();
+        expect(find.text('Edit listing'), findsOneWidget);
+        await tester.tap(find.text('Continue to publish'));
+        await tester.pumpAndSettle();
+
+        // Reopened Before you publish preserves BOTH typed licence and checked permission!
+        expect(find.text('Before you publish'), findsOneWidget);
+        final checkbox = tester.widget<CheckboxListTile>(
+          find.byType(CheckboxListTile),
+        );
+        expect(checkbox.value, isTrue);
+        expect(rtApi.savedListingBodies.last['agencyLicence'], 'L3009999Z');
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+
+        // 5. Enquiries appear ABOVE Activity stats with timestamp, plus Copy listing link & WhatsApp preview buttons.
+        final liveWs = _sampleWorkspace(published: true);
+        final liveApi = _FakeBlastV2Api(workspace: liveWs);
+        await tester.pumpWidget(
+          MaterialApp(
+            key: const ValueKey('live-order'),
+            theme: buildKiviloDarkTheme(),
+            home: Scaffold(
+              body: ListingBlastSection(propertyId: 'prop-1', api: liveApi),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Copy listing link'), findsOneWidget);
+        await tester.tap(find.text('Share on WhatsApp'));
+        await tester.pumpAndSettle();
+        expect(find.text('Preview listing page'), findsOneWidget);
+        expect(find.text('Preview unbranded page'), findsOneWidget);
+        expect(
+          find.text(
+            'Your registered details and contact number stay visible, with no enquiry buttons.',
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+          find.text('WhatsApp stats to owner'),
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        final enquiriesY = tester.getTopLeft(find.text('Recent enquiries')).dy;
+        final activityY = tester.getTopLeft(find.text('Activity')).dy;
+        expect(enquiriesY, lessThan(activityY));
+        // Timestamp rendered on enquiry row.
+        expect(find.text(formatEnquiryTimestamp('2026-12-22T10:00:00Z')), findsOneWidget);
+        _assertNoForbiddenTypography(tester);
+      },
+    );
   });
 }

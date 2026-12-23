@@ -413,7 +413,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final drawerScroll = find.byType(Scrollable).last;
-      final draftButton = find.text('Generate verified description (free)');
+      final draftButton = find.text('Draft description');
       await tester.scrollUntilVisible(
         draftButton,
         300,
@@ -422,9 +422,15 @@ void main() {
       await tester.tap(draftButton);
       await tester.pumpAndSettle();
 
+      // Editor stays open so unsaved listing edits are never lost on quota errors,
+      // and inline Upgrade opens BillingScreen cleanly without discarding the drawer.
+      expect(find.text('Edit listing'), findsOneWidget);
       expect(find.text(t.errorListingCopyLimit), findsOneWidget);
       expect(find.widgetWithText(SnackBarAction, 'Upgrade'), findsOneWidget);
-      await tester.tap(find.widgetWithText(SnackBarAction, 'Upgrade'));
+      final inlineUpgrade = find.widgetWithText(OutlinedButton, 'Upgrade');
+      await tester.ensureVisible(inlineUpgrade);
+      await tester.pumpAndSettle();
+      await tester.tap(inlineUpgrade);
       await tester.pumpAndSettle();
       expect(find.byType(BillingScreen), findsOneWidget);
     },
