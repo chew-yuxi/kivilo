@@ -117,6 +117,22 @@ describe('property-first, trackable listings, staging cap, and recall/reopen', (
       },
     })
 
+    // Missing CEA registration / agency licence / owner authority is blocked on publish
+    await expect(
+      upsertPropertyListing(prop.id, owner.id, {
+        published: true,
+        listingType: 'RENT',
+        title: 'Marina Bay Residences 3-Bed',
+        askingPrice: 8500,
+        bedrooms: 3,
+        bathrooms: 2,
+        areaSqft: 1450,
+        furnishing: 'FULLY_FURNISHED',
+        whatsappNumber: '+65 9123 4567',
+        description: 'Panoramic sea view.',
+      }),
+    ).rejects.toThrow(/CEA registration/i)
+
     const saved = await upsertPropertyListing(prop.id, owner.id, {
       published: true,
       listingType: 'RENT',
@@ -127,13 +143,20 @@ describe('property-first, trackable listings, staging cap, and recall/reopen', (
       areaSqft: 1450,
       furnishing: 'FULLY_FURNISHED',
       whatsappNumber: '+65 9123 4567',
+      agentName: 'Owner Agent',
+      agentCea: 'R012345A',
+      agencyName: 'PropNex Realty Pte Ltd',
+      agencyLicence: 'L3008022J',
+      confirmExternalAuthority: true,
       description: 'Panoramic sea view.',
     })
     expect(saved.listing.published).toBe(true)
     const slug = saved.listing.slug!
+    expect(slug).not.toContain('28-05')
 
     const pub = await getPublicListing(slug)
     expect(pub).not.toBeNull()
+    expect(pub?.address).not.toContain('#28-05')
     expect(pub?.photos).toHaveLength(1)
     expect(pub?.photos[0].isVirtuallyStaged).toBe(true)
 

@@ -36,6 +36,7 @@ import { binCapture, binFinding, binItem, binRoom, reinsert } from '@/lib/bin'
 import { restoreAllowed } from '@/lib/bin-rules'
 import { allowsPropertyType, countryName } from '@/lib/country'
 import { fieldChanges, inspectionPlace, recordBurst, recordEvent, tenancyPlace } from '@/lib/property-history'
+import { closeActiveListingForProperty } from '@/lib/listings'
 import { AgencyActionError } from '@/lib/agency-errors'
 import { activeNotificationRecipients } from '@/lib/notification-recipients'
 import { propertyLabel } from '@/lib/format'
@@ -419,6 +420,9 @@ export async function createInspection(input: {
         where: { id: createdTenancy.propertyId },
         data: { landlordId: createdTenancy.landlordId },
       })
+    }
+    if (!visit && createdTenancy?.propertyId) {
+      await closeActiveListingForProperty(tx, createdTenancy.propertyId, agent.id, 'RENTED')
     }
     if (visit) await createMoveOutRoom(tx, created.id, agent.id, visit)
     else if (asIsPlan) await insertAsIsRooms(tx, created.id, agent.id, asIsPlan)

@@ -29,6 +29,16 @@ export type ListingWorkspaceData = {
     agentName: string | null
     agentCea: string | null
     agencyName: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    publicAddress?: string
+    portalHeadline?: string | null
+    authorityConfirmedAt?: string | null
+    authorityFormCode?: string | null
+    closedReason?: string | null
+    closedAt?: string | null
+    withdrawalNoticeCopy?: string | null
     publicUrl: string | null
     cobrokeUrl?: string | null
   }
@@ -93,6 +103,13 @@ export function ListingBlastPanel({
   const [agentName, setAgentName] = useState(initial.listing.agentName ?? '')
   const [agentCea, setAgentCea] = useState(initial.listing.agentCea ?? '')
   const [agencyName, setAgencyName] = useState(initial.listing.agencyName ?? '')
+  const [agencyLicence, setAgencyLicence] = useState(initial.listing.agencyLicence ?? '')
+  const [agencyPhone, setAgencyPhone] = useState(initial.listing.agencyPhone ?? '')
+  const [agencyAddress, setAgencyAddress] = useState(initial.listing.agencyAddress ?? '')
+  const [confirmExternalAuthority, setConfirmExternalAuthority] = useState(
+    initial.listing.authorityFormCode === 'EXTERNAL_SIGNED' &&
+      Boolean(initial.listing.authorityConfirmedAt),
+  )
   const [saving, setSaving] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
@@ -163,8 +180,9 @@ export function ListingBlastPanel({
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           published: publishedOverride ?? data.listing.published,
+          ...(publishedOverride === true && data.listing.closedReason ? { reopenClosed: true } : {}),
           listingType,
-          title: title.trim() || data.propertyAddress,
+          title: title.trim() || data.listing.publicAddress || data.propertyAddress,
           askingPrice: askingPrice.trim() ? Number(askingPrice) : null,
           bedrooms: bedrooms.trim() ? Number(bedrooms) : null,
           bathrooms: bathrooms.trim() ? Number(bathrooms) : null,
@@ -176,6 +194,10 @@ export function ListingBlastPanel({
           agentName: agentName.trim() || null,
           agentCea: agentCea.trim() || null,
           agencyName: agencyName.trim() || null,
+          agencyLicence: agencyLicence.trim() || null,
+          agencyPhone: agencyPhone.trim() || null,
+          agencyAddress: agencyAddress.trim() || null,
+          confirmExternalAuthority,
         }),
       })
       if (!response.ok) {
@@ -185,6 +207,10 @@ export function ListingBlastPanel({
       }
       const updated = (await response.json()) as ListingWorkspaceData
       setData(updated)
+      setConfirmExternalAuthority(
+        updated.listing.authorityFormCode === 'EXTERNAL_SIGNED' &&
+          Boolean(updated.listing.authorityConfirmedAt),
+      )
       if (updated.floorPlans) setFloorPlans(updated.floorPlans)
       setStatusMsg(updated.listing.published ? 'Listing is live and ready to share.' : 'Listing saved as draft.')
     } catch (error) {
@@ -239,7 +265,17 @@ export function ListingBlastPanel({
           <label className="block text-xs font-medium text-gray-600">Listing type</label>
           <select
             value={listingType}
-            onChange={(e) => setListingType(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value
+              setListingType(next)
+              if (
+                data.listing.authorityFormCode === 'EXTERNAL_SIGNED' &&
+                Boolean(data.listing.authorityConfirmedAt) &&
+                next !== data.listing.listingType
+              ) {
+                setConfirmExternalAuthority(false)
+              }
+            }}
             className="field mt-1 w-full"
           >
             <option value="RENT">For Rent</option>
@@ -295,12 +331,105 @@ export function ListingBlastPanel({
           <input type="text" value={agentName} onChange={(e) => setAgentName(e.target.value)} className="field mt-1 w-full" />
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-600">CEA / REN registration</label>
-          <input type="text" value={agentCea} onChange={(e) => setAgentCea(e.target.value)} placeholder="R012345A" className="field mt-1 w-full" />
+          <label className="block text-xs font-medium text-gray-600">
+            {data.country === 'MY' ? 'BOVAEP REN / REA / PEA tag' : 'CEA registration'}
+          </label>
+          <input
+            type="text"
+            value={agentCea}
+            onChange={(e) => {
+              const next = e.target.value
+              setAgentCea(next)
+              if (
+                data.listing.authorityFormCode === 'EXTERNAL_SIGNED' &&
+                Boolean(data.listing.authorityConfirmedAt) &&
+                next.trim().toLowerCase() !== (data.listing.agentCea ?? '').trim().toLowerCase()
+              ) {
+                setConfirmExternalAuthority(false)
+              }
+            }}
+            placeholder={data.country === 'MY' ? 'REN12345' : 'R012345A'}
+            className="field mt-1 w-full"
+          />
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-600">Agency name</label>
-          <input type="text" value={agencyName} onChange={(e) => setAgencyName(e.target.value)} placeholder="Harbour Homes" className="field mt-1 w-full" />
+          <label className="block text-xs font-medium text-gray-600">
+            {data.country === 'MY' ? 'Real estate firm name' : 'Agency name'}
+          </label>
+          <input
+            type="text"
+            value={agencyName}
+            onChange={(e) => {
+              const next = e.target.value
+              setAgencyName(next)
+              if (
+                data.listing.authorityFormCode === 'EXTERNAL_SIGNED' &&
+                Boolean(data.listing.authorityConfirmedAt) &&
+                next.trim().toLowerCase() !== (data.listing.agencyName ?? '').trim().toLowerCase()
+              ) {
+                setConfirmExternalAuthority(false)
+              }
+            }}
+            placeholder={data.country === 'MY' ? 'Kivilo Realty Sdn Bhd' : 'Harbour Homes'}
+            className="field mt-1 w-full"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-gray-600">
+            {data.country === 'MY' ? 'Firm registration (E / VE / VEPM)' : 'Agency licence'}
+          </label>
+          <input
+            type="text"
+            value={agencyLicence}
+            onChange={(e) => setAgencyLicence(e.target.value)}
+            placeholder={data.country === 'MY' ? 'E(1)1234' : 'L3008022J'}
+            className="field mt-1 w-full"
+          />
+        </div>
+        {data.country === 'MY' && (
+          <>
+            <div>
+              <label className="block text-xs font-medium text-gray-600">Firm office phone</label>
+              <input
+                type="text"
+                value={agencyPhone}
+                onChange={(e) => setAgencyPhone(e.target.value)}
+                placeholder="+60 3 2123 4567"
+                className="field mt-1 w-full"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium text-gray-600">Firm address (optional)</label>
+              <input
+                type="text"
+                value={agencyAddress}
+                onChange={(e) => setAgencyAddress(e.target.value)}
+                placeholder="Level 12, Menara KL, 50450 Kuala Lumpur"
+                className="field mt-1 w-full"
+              />
+            </div>
+          </>
+        )}
+        <div className="sm:col-span-2 rounded-xl border border-gray-200 bg-gray-50 p-3.5">
+          <label className="flex cursor-pointer items-start gap-2.5 text-sm font-medium text-gray-900">
+            <input
+              type="checkbox"
+              checked={confirmExternalAuthority}
+              onChange={(e) => setConfirmExternalAuthority(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+            />
+            <span>I hold signed written owner authority to market this property</span>
+          </label>
+          <p className="mt-1 pl-6.5 text-xs text-gray-500">
+            {data.country === 'MY'
+              ? 'Required before publishing under BOVAEP advertising rules.'
+              : listingType === 'SALE'
+                ? 'Required before publishing a sale listing.'
+                : data.listing.authorityFormCode === 'FORM_3' ||
+                    data.listing.authorityFormCode === 'FORM_7'
+                  ? `Active CEA ${data.listing.authorityFormCode === 'FORM_7' ? 'Form 7' : 'Form 3'} on file. Tick this box if you also hold external written authority.`
+                  : 'Required for publishing unless an in-force CEA Form 3 or Form 7 landlord agreement is completed on Kivilo.'}
+          </p>
         </div>
         <div className="sm:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -366,12 +495,22 @@ export function ListingBlastPanel({
               <>
                 <WhatsAppShareButton
                   href={listingBlastWhatsAppUrl({
-                    address: data.propertyAddress,
+                    address: data.listing.publicAddress ?? data.propertyAddress,
                     listingUrl:
                       data.channels.find((ch) => ch.key === 'whatsapp')?.trackedUrl ??
                       data.listing.publicUrl,
-                    title,
+                    title:
+                      data.listing.portalHeadline ||
+                      data.listing.publicAddress ||
+                      data.propertyAddress,
                     listingType,
+                    country: data.country,
+                    agentName: agentName.trim() || data.listing.agentName,
+                    agentCea: agentCea.trim() || data.listing.agentCea,
+                    whatsappNumber: whatsappNumber.trim() || data.listing.whatsappNumber,
+                    agencyName: agencyName.trim() || data.listing.agencyName,
+                    agencyLicence: agencyLicence.trim() || data.listing.agencyLicence || null,
+                    agencyPhone: agencyPhone.trim() || data.listing.agencyPhone || null,
                   })}
                 />
                 <a
@@ -459,10 +598,21 @@ export function ListingBlastPanel({
                         {ch.key === 'whatsapp' && ch.trackedUrl && data.listing.published && (
                           <WhatsAppShareButton
                             href={listingBlastWhatsAppUrl({
-                              address: data.propertyAddress,
+                              address: data.listing.publicAddress ?? data.propertyAddress,
                               listingUrl: ch.trackedUrl,
-                              title,
+                              title:
+                                data.listing.portalHeadline ||
+                                data.listing.publicAddress ||
+                                data.propertyAddress,
                               listingType,
+                              country: data.country,
+                              agentName: agentName.trim() || data.listing.agentName,
+                              agentCea: agentCea.trim() || data.listing.agentCea,
+                              whatsappNumber: whatsappNumber.trim() || data.listing.whatsappNumber,
+                              agencyName: agencyName.trim() || data.listing.agencyName,
+                              agencyLicence:
+                                agencyLicence.trim() || data.listing.agencyLicence || null,
+                              agencyPhone: agencyPhone.trim() || data.listing.agencyPhone || null,
                             })}
                             compact
                           />

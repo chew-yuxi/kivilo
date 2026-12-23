@@ -322,6 +322,8 @@ class _FakeMarketingApi extends Api {
       agentName: body['agentName'] as String?,
       agentCea: body['agentCea'] as String?,
       agencyName: body['agencyName'] as String?,
+      agencyLicence:
+          body['agencyLicence'] as String? ?? current.listing.agencyLicence,
       publicUrl: published ? 'https://my.kivilo.app/l/marina-way' : null,
     );
     listingWorkspace = PropertyListingWorkspace(
@@ -2541,6 +2543,10 @@ void main() {
             listingType: 'RENT',
             title: 'Marina Bay 2BR',
             askingPrice: 6800,
+            agentName: 'Alex Tan',
+            agentCea: 'R012345A',
+            agencyName: 'PropNex Realty',
+            whatsappNumber: '+65 9123 4567',
           ),
           channels: [
             ListingChannel(
@@ -2568,18 +2574,20 @@ void main() {
       });
       await tester.pumpAndSettle();
 
-      // Draft with slug keeps Analytics visible, shows publish notice, and hides copy buttons.
+      // Draft with slug keeps Analytics visible and gates live Blast Queue behind Prepare Marketing Blast.
       expect(find.text('Analytics'), findsOneWidget);
-      expect(
-        find.text('Publish this listing first so the tracked link works'),
-        findsOneWidget,
-      );
-      expect(find.text('Copy link'), findsNothing);
-      expect(find.text('Copy text'), findsNothing);
+      expect(find.text('Prepare Marketing Blast'), findsOneWidget);
+      expect(find.text('Blast Queue'), findsNothing);
+
+      // Open Edit details drawer to test Available from, comma/currency parsing, and Sqft validation.
+      await tester.tap(find.text('Edit details'));
+      await tester.pumpAndSettle();
+
+      final drawerScroll = find.byType(Scrollable).last;
       await tester.scrollUntilVisible(
         find.text('Available from'),
         250,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: drawerScroll,
       );
       await tester.ensureVisible(find.text('Not specified'));
       await tester.pumpAndSettle();
@@ -2597,7 +2605,7 @@ void main() {
       await tester.scrollUntilVisible(
         find.widgetWithText(TextField, 'Asking price (SGD)'),
         -250,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: drawerScroll,
       );
       await tester.ensureVisible(
         find.widgetWithText(TextField, 'Asking price (SGD)'),
@@ -2610,79 +2618,45 @@ void main() {
       await tester.scrollUntilVisible(
         find.widgetWithText(TextField, 'Sqft'),
         250,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: drawerScroll,
       );
       await tester.enterText(find.widgetWithText(TextField, 'Sqft'), '80');
-      await tester.scrollUntilVisible(
-        find.text('Publish listing'),
-        250,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(find.text('Publish listing'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Publish listing'));
+      await tester.tap(find.text('Save details'));
       await tester.pumpAndSettle();
       expect(find.text('Minimum 100 sqft'), findsOneWidget);
       expect(api.savedListingPayloads, isEmpty);
 
-      // Fix Sqft with comma formatting and publish.
-      await tester.scrollUntilVisible(
-        find.widgetWithText(TextField, 'Sqft'),
-        -250,
-        scrollable: find.byType(Scrollable).first,
-      );
+      // Fix Sqft with comma formatting, add agency licence, and save draft details.
       await tester.enterText(find.widgetWithText(TextField, 'Sqft'), '1,250');
       await tester.scrollUntilVisible(
-        find.text('Publish listing'),
+        find.widgetWithText(TextField, 'Agency licence'),
         250,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: drawerScroll,
       );
-      await tester.ensureVisible(find.text('Publish listing'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Publish listing'));
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Agency licence'),
+        'L3008022J',
+      );
+      await tester.tap(find.text('Save details'));
       await tester.pumpAndSettle();
       expect(api.savedListingPayloads.length, 1);
       expect(api.savedListingPayloads.first['askingPrice'], 7200);
       expect(api.savedListingPayloads.first['areaSqft'], 1250);
       expect(api.savedListingPayloads.first['availableFrom'], isNotNull);
-      expect(api.savedListingPayloads.first['published'], isTrue);
+      expect(api.savedListingPayloads.first['agencyLicence'], 'L3008022J');
+      expect(api.savedListingPayloads.first['published'], isFalse);
 
-      // Once published, Copy link and Copy text are enabled.
-      await tester.scrollUntilVisible(
-        find.text('Copy text'),
-        -250,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(find.text('Copy text'));
+      // Publish via Phase 2 Pre-Flight Check drawer to unlock the 3-Wave Blast Queue.
+      await tester.tap(find.text('Prepare Marketing Blast'));
       await tester.pumpAndSettle();
-      expect(find.text('Copy link'), findsOneWidget);
-      expect(find.text('Copy text'), findsOneWidget);
-
-      // Editing a field and tapping Copy text warns about unsaved edits.
-      await tester.scrollUntilVisible(
-        find.widgetWithText(TextField, 'Asking price (SGD)'),
-        250,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(
-        find.widgetWithText(TextField, 'Asking price (SGD)'),
-      );
+      await tester.tap(find.text('I hold signed owner authority'));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Asking price (SGD)'),
-        '7500',
-      );
-      await tester.scrollUntilVisible(
-        find.text('Copy text'),
-        -250,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(find.text('Copy text'));
+      await tester.tap(find.text('Publish & Open Blast Queue'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Copy text'));
-      await tester.pumpAndSettle();
-      expect(find.text('Unsaved listing changes'), findsOneWidget);
-      expect(find.text('Save & copy'), findsOneWidget);
+      expect(api.savedListingPayloads.length, 2);
+      expect(api.savedListingPayloads.last['published'], isTrue);
+      expect(find.text('Blast Queue'), findsOneWidget);
+      expect(find.text('Neutral Co-Broke Link'), findsOneWidget);
     },
   );
 
@@ -4155,10 +4129,7 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(
-        find.widgetWithText(
-          TextField,
-          '2BR Condominium at Marina One (For Rent)',
-        ),
+        find.text('2BR Condominium at Marina One (For Rent)'),
         findsOneWidget,
       );
 

@@ -40,6 +40,7 @@ const nextConfig: NextConfig = {
     '/api/v1/tenancies/\\[id\\]/cea/checklist/sign': [pdfkitFonts],
     '/sign/checklist/\\[checklistId\\]': [pdfkitFonts],
     '/sign/checklist/\\[checklistId\\]/pdf': [pdfkitFonts],
+    '/api/v1/properties/\\[id\\]/listing/flyer': [pdfkitFonts],
     // PDF.js loads its worker and fonts dynamically when reading an agreement or floor plan PDF.
     '/api/v1/tenancies/\\[id\\]/documents/agreement/files/\\[fileId\\]/analysis': pdfjsAssets,
     '/api/v1/properties/\\[id\\]/floor-plans': pdfjsAssets,

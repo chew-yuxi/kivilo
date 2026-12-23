@@ -87,17 +87,83 @@ String whatsappPartyInviteMessage({
   return '$greeting I added your tenancy at $address on Kivilo. Sign in$emailClause on the Kivilo app ($appUrl) or at $loginUrl to see it under Homes I rent.';
 }
 
-/// Plain-English Singapore agent copy for sharing a public tracked listing.
+/// Plain-English Singapore/Malaysia agent copy for sharing a public tracked
+/// listing, including mandatory CEA (SG) or BOVAEP (MY) advertiser particulars
+/// when provided.
 String whatsappListingMessage({
   required String address,
   required String listingLink,
   String? headline,
+  String? agentName,
+  String? agentCea,
+  String? agencyName,
+  String? agencyLicence,
+  String? contactPhone,
+  String? agencyPhone,
+  String country = 'SG',
 }) {
   final trimmedHeadline = headline?.trim() ?? '';
-  if (trimmedHeadline.isNotEmpty) {
-    return '$trimmedHeadline\n$address\nView verified photos and unit details: $listingLink';
-  }
-  return 'View verified photos and unit details for $address on Kivilo:\n$listingLink';
+  final body = trimmedHeadline.isNotEmpty
+      ? '$trimmedHeadline\n$address\nView verified photos and unit details: $listingLink'
+      : 'View verified photos and unit details for $address on Kivilo:\n$listingLink';
+
+  final isMy = country == 'MY';
+  final name = agentName?.trim() ?? '';
+  final rawReg = agentCea?.trim() ?? '';
+  final formattedReg = rawReg.isEmpty
+      ? ''
+      : isMy
+      ? (RegExp(
+              r'^(?:REN|REA|PEA)(?=$|[\s\d\-/])',
+              caseSensitive: false,
+            ).hasMatch(rawReg)
+            ? rawReg
+            : 'REN $rawReg')
+      : (RegExp(
+              r'^CEA(?=$|[\s\d\-/])',
+              caseSensitive: false,
+            ).hasMatch(rawReg)
+            ? rawReg
+            : 'CEA $rawReg');
+  final agency = agencyName?.trim() ?? '';
+  final rawLicence = agencyLicence?.trim() ?? '';
+  final formattedLicence = rawLicence.isEmpty
+      ? ''
+      : isMy
+      ? rawLicence
+      : (RegExp(r'^Licence\b', caseSensitive: false).hasMatch(rawLicence)
+            ? rawLicence
+            : 'Licence $rawLicence');
+  final mobile = contactPhone?.trim() ?? '';
+  final office = agencyPhone?.trim() ?? '';
+  final distinctPhones =
+      mobile.isNotEmpty &&
+      office.isNotEmpty &&
+      mobile.replaceAll(RegExp(r'\s+'), '') !=
+          office.replaceAll(RegExp(r'\s+'), '');
+
+  final agentLine = [
+    if (name.isNotEmpty) name,
+    if (formattedReg.isNotEmpty) formattedReg,
+    if (distinctPhones) mobile,
+  ].join(', ');
+  final agencyLine = [
+    if (agency.isNotEmpty) agency,
+    if (formattedLicence.isNotEmpty) formattedLicence,
+    if (distinctPhones)
+      office
+    else if (mobile.isNotEmpty)
+      mobile
+    else if (office.isNotEmpty)
+      office,
+  ].join(', ');
+  final particulars = [
+    if (agentLine.isNotEmpty) agentLine,
+    if (agencyLine.isNotEmpty) agencyLine,
+  ].join('\n');
+
+  if (particulars.isEmpty) return body;
+  return '$body\n\n$particulars';
 }
 
 /// Plain-English Singapore agent copy for sharing a referral link.

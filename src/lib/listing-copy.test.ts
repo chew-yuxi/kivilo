@@ -258,6 +258,10 @@ describe('generatePropertyListingCopy grounding, fallback, and draft persistence
     expect(result.verified).toBe(true)
     expect(result.headline).toBe('2BR Condominium at Scotts Square (For Rent)')
     expect(result.description).toContain('Orchard MRT (NS22/TE14), 4 min walk (340 m)')
+    expect(result.headline).not.toContain('#10-01')
+    expect(result.description).not.toContain('#10-01')
+    const sentPrompt = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body ?? '{}')).contents[0].parts[0].text as string
+    expect(sentPrompt).not.toContain('#10-01')
   })
 
   it('never uses google_search and handles unverified SG and MY addresses honestly', async () => {
@@ -477,6 +481,7 @@ describe('generatePropertyListingCopy grounding, fallback, and draft persistence
         whatsappNumber: '+65 9123 4567',
         agencyName: 'Kivilo Realty',
       }),
+      { draftOnlyIfUnpublished: true },
     )
   })
 
@@ -536,6 +541,33 @@ describe('generatePropertyListingCopy grounding, fallback, and draft persistence
     accountDeletionFindFirstMock.mockResolvedValueOnce({ id: 'del-1' })
     await expect(generatePropertyListingCopy('prop-1', 'agent-1', {})).rejects.toThrow('Property not found')
     expect(executeRawMock).not.toHaveBeenCalled()
+  })
+
+  it('never overwrites a live published listing when saveDraft is true', async () => {
+    stubProperty({
+      listing: {
+        id: 'list-live',
+        published: true,
+        listingType: 'RENT',
+        askingPrice: 6800,
+        bedrooms: 2,
+        bathrooms: 2,
+        areaSqft: 900,
+        furnishing: 'FULLY_FURNISHED',
+        floorLevel: 'HIGH_FLOOR',
+        hideUnitNumber: true,
+      },
+    })
+    resolveNearbyMock.mockResolvedValue(VERIFIED_SCOTTS)
+
+    const result = await generatePropertyListingCopy('prop-1', 'agent-1', {
+      listingType: 'RENT',
+      askingPrice: 5000,
+      saveDraft: true,
+    })
+    expect(result.savedDraft).toBe(false)
+    expect(result.headline).toContain('Scotts Square')
+    expect(upsertListingMock).not.toHaveBeenCalled()
   })
 
   it('throws Property not found without touching quota on missing or unauthorized properties', async () => {

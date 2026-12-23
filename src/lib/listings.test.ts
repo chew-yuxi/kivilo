@@ -5,11 +5,15 @@ import {
   MALAYSIA_LISTING_CHANNELS,
   buildListingShareMetadata,
   buildListingSlug,
+  createCobrokeGrantSchema,
   formatPortalCopy,
   listingChannelLabel,
   listingChannelsForCountry,
+  revokeCobrokeGrantSchema,
   sanitizeListingSource,
+  stopListingMarketingSchema,
   submitListingEnquirySchema,
+  updateListingPlacementSchema,
   upsertListingSchema,
 } from '@/lib/listings'
 import { singaporeMonthStart } from '@/lib/marketing-media'
@@ -24,14 +28,19 @@ describe('listings and property-first helpers', () => {
     expect(sanitizeListingSource(null)).toBe('direct')
   })
 
-  it('builds URL-safe unique listing slugs', () => {
+  it('builds URL-safe unique listing slugs without leaking unit numbers', () => {
     const a = buildListingSlug('8 Scotts Road #16-06')
     const b = buildListingSlug('8 Scotts Road #16-06')
-    expect(a).toMatch(/^8-scotts-road-16-06-[a-f0-9]{6}$/)
+    expect(a).toMatch(/^8-scotts-road-[a-f0-9]{6}$/)
+    expect(a).not.toContain('16-06')
     expect(a).not.toBe(b)
+
+    const c = buildListingSlug('#28-05, 2 Marina Boulevard, Singapore 018987')
+    expect(c).toMatch(/^2-marina-boulevard-singapore-018987-[a-f0-9]{6}$/)
+    expect(c).not.toContain('28-05')
   })
 
-  it('formats share copy, portal-safe copy (zero URLs), and unbranded co-broke copy', () => {
+  it('formats share copy, portal-safe copy (zero URLs and masked unit), and unbranded co-broke copy', () => {
     const shareText = formatPortalCopy({
       title: 'Scotts Square 2-Bed High Floor',
       address: '8 Scotts Road #16-06, 228238',
@@ -46,18 +55,23 @@ describe('listings and property-first helpers', () => {
       trackedUrl: 'https://my.kivilo.app/l/8-scotts-abc123?src=whatsapp',
       agentName: 'Jacq Tan',
       agentCea: 'R012345A',
+      whatsappNumber: '+65 9123 4567',
       agencyName: 'Harbour Homes',
+      agencyLicence: 'L3008022J',
+      floorLevel: 'HIGH_FLOOR',
     })
     expect(shareText).toContain('SGD 6,800/month')
     expect(shareText).toContain('2 Bed, 2 Bath, 950 sqft, Fully furnished')
+    expect(shareText).not.toContain('#16-06')
+    expect(shareText).toContain('High Floor')
     expect(shareText).not.toContain('\u00b7')
     expect(shareText).toContain('Photos and viewing enquiry:')
     expect(shareText).not.toContain('floor plan')
     expect(shareText).toContain('https://my.kivilo.app/l/8-scotts-abc123?src=whatsapp')
-    expect(shareText).toContain('Jacq Tan | CEA R012345A | Harbour Homes')
+    expect(shareText).toContain('Jacq Tan | CEA R012345A | +65 9123 4567 | Harbour Homes | Licence L3008022J')
 
     const portalSafeText = formatPortalCopy({
-      title: 'Scotts Square 2-Bed High Floor',
+      title: 'Scotts Square #16-06 2-Bed High Floor',
       address: '8 Scotts Road #16-06, 228238',
       country: 'SG',
       listingType: 'RENT',
@@ -66,7 +80,7 @@ describe('listings and property-first helpers', () => {
       bathrooms: 2,
       areaSqft: 950,
       furnishing: 'FULLY_FURNISHED',
-      description: 'Bright corner stack near Orchard MRT.',
+      description: 'Bright corner stack near Orchard MRT. Call 9123 4567 or visit https://kivilo.app/l/x.',
       trackedUrl: 'https://my.kivilo.app/l/8-scotts-abc123?src=propertyguru',
       agentName: 'Jacq Tan',
       agentCea: 'R012345A',
@@ -74,6 +88,8 @@ describe('listings and property-first helpers', () => {
       portalSafe: true,
     })
     expect(portalSafeText).toContain('Bright corner stack near Orchard MRT.')
+    expect(portalSafeText).not.toContain('#16-06')
+    expect(portalSafeText).not.toContain('9123 4567')
     expect(portalSafeText).not.toContain('http')
     expect(portalSafeText).not.toContain('kivilo.app')
     expect(portalSafeText).not.toContain('Jacq Tan')
@@ -97,15 +113,17 @@ describe('listings and property-first helpers', () => {
       hasFloorPlan: true,
       unbranded: true,
     })
-    expect(cobrokeText).toContain('Photos and floor plan (unbranded):')
+    expect(cobrokeText).toContain('Photos and floor plan (neutral co-broke gallery):')
     expect(cobrokeText).toContain('https://my.kivilo.app/l/cb/opaque-token')
-    expect(cobrokeText).not.toContain('Jacq Tan')
-    expect(cobrokeText).not.toContain('R012345A')
-    expect(cobrokeText).not.toContain('Harbour Homes')
+    expect(cobrokeText).not.toContain('#16-06')
+    expect(cobrokeText).toContain('Jacq Tan')
+    expect(cobrokeText).toContain('R012345A')
+    expect(cobrokeText).toContain('Harbour Homes')
 
     const myText = formatPortalCopy({
-      title: 'Bangsar South 2-Bed',
+      title: 'Bangsar South B-28-05 2-Bed',
       address: 'Jalan Kerinchi, 59200 Malaysia',
+      unit: '#B-28-05',
       country: 'MY',
       listingType: 'RENT',
       askingPrice: 3200,
@@ -113,14 +131,35 @@ describe('listings and property-first helpers', () => {
       bathrooms: 2,
       areaSqft: 900,
       furnishing: 'PARTIALLY_FURNISHED',
-      description: null,
+      description: 'Corner home at Unit B-28-05 near LRT.',
       trackedUrl: 'https://my.kivilo.app/l/bangsar-123?src=whatsapp',
       agentName: 'Aina',
-      agentCea: 'REN12345',
+      agentCea: 'PEA12345',
+      whatsappNumber: '+60 12 345 6789',
       agencyName: 'Kivilo MY',
+      agencyLicence: 'E(1)1234',
+      agencyPhone: '+60 3 2123 4567',
     })
     expect(myText).toContain('MYR 3,200/month')
-    expect(myText).toContain('Aina | REN REN12345 | Kivilo MY')
+    expect(myText).not.toContain('B-28-05')
+    expect(myText).toContain('Aina | PEA12345 | +60 12 345 6789 | Kivilo MY | E(1)1234 | Office +60 3 2123 4567')
+    expect(myText).not.toContain('REN PEA12345')
+
+    const unitOnlyTitle = formatPortalCopy({
+      title: '#28-05',
+      address: '2 Marina Boulevard, Singapore 018987',
+      unit: '#28-05',
+      country: 'SG',
+      listingType: 'RENT',
+      askingPrice: 6000,
+      bedrooms: 2,
+      bathrooms: 2,
+      areaSqft: 950,
+      furnishing: null,
+      description: 'Visit unit 28-05 today.',
+    })
+    expect(unitOnlyTitle).not.toContain('28-05')
+    expect(unitOnlyTitle).toContain('2 Marina Boulevard, Singapore 018987')
   })
 
   it('creates stable opaque authenticated co-broke tokens and rejects tampering', () => {
@@ -157,8 +196,91 @@ describe('listings and property-first helpers', () => {
         listingType: 'RENT',
         askingPrice: 6800,
         published: true,
-      }).published,
-    ).toBe(true)
+        reopenClosed: true,
+        agencyLicence: 'L3008022J',
+        agencyPhone: '+60 3 2123 4567',
+        agencyAddress: 'Level 12, Menara KL, 50450 Kuala Lumpur',
+        floorLevel: 'HIGH_FLOOR',
+        hideUnitNumber: true,
+        confirmExternalAuthority: true,
+        portalPhotoAssetIds: ['asset-1'],
+        allowStagedOnPortals: false,
+        preferredBlastChannels: ['propertyguru', '99co'],
+      }),
+    ).toMatchObject({
+      published: true,
+      reopenClosed: true,
+      agencyLicence: 'L3008022J',
+      agencyAddress: 'Level 12, Menara KL, 50450 Kuala Lumpur',
+      floorLevel: 'HIGH_FLOOR',
+      hideUnitNumber: true,
+      confirmExternalAuthority: true,
+      allowStagedOnPortals: false,
+    })
+
+    expect(
+      updateListingPlacementSchema.parse({
+        channelKey: 'propertyguru',
+        status: 'LIVE',
+        externalUrl: 'https://www.propertyguru.com.sg/listing/12345',
+      }).status,
+    ).toBe('LIVE')
+    expect(
+      updateListingPlacementSchema.parse({
+        channelKey: 'propertyguru',
+        status: 'PREPARED',
+        externalUrl: null,
+      }).externalUrl,
+    ).toBeNull()
+    expect(() =>
+      updateListingPlacementSchema.parse({
+        channelKey: 'propertyguru',
+        status: 'LIVE',
+        externalUrl: 'javascript:alert(1)',
+      }),
+    ).toThrow()
+
+    expect(stopListingMarketingSchema.parse({ reason: 'RENTED' })).toEqual({
+      reason: 'RENTED',
+      autoWithdrawSocial: true,
+    })
+
+    expect(
+      createCobrokeGrantSchema.parse({
+        cobrokeName: 'Ben Lee',
+        cobrokeCea: 'R065432B',
+        cobrokePhone: '+65 9876 5432',
+        cobrokeAgencyName: 'PropNext Realty',
+        cobrokeAgencyLicence: 'L3008022J',
+      }),
+    ).toMatchObject({
+      cobrokeName: 'Ben Lee',
+      cobrokeAgencyPhone: null,
+    })
+
+    expect(
+      createCobrokeGrantSchema.parse({
+        cobrokeName: 'Aina Rahman',
+        cobrokeCea: 'REN12345',
+        cobrokePhone: '+60 12 345 6789',
+        cobrokeAgencyName: 'Kivilo Realty Sdn Bhd',
+        cobrokeAgencyLicence: 'E(1)1234',
+        cobrokeAgencyPhone: '+60 3 2123 4567',
+      }).cobrokeAgencyPhone,
+    ).toBe('+60 3 2123 4567')
+
+    expect(() =>
+      createCobrokeGrantSchema.parse({
+        cobrokeName: 'Aina Rahman',
+        cobrokeCea: 'REN12345',
+        cobrokePhone: '+60 12 345 6789',
+        cobrokeAgencyName: 'Kivilo Realty Sdn Bhd',
+        cobrokeAgencyLicence: 'E(1)1234',
+        cobrokeAgencyPhone: '12',
+      }),
+    ).toThrow()
+
+    expect(revokeCobrokeGrantSchema.parse({ grantId: 'grant-1' }).grantId).toBe('grant-1')
 
     expect(
       submitListingEnquirySchema.parse({
@@ -276,7 +398,8 @@ describe('listings and property-first helpers', () => {
 
     expect(sgRent.title).toBe('S$5,400/mo | Scotts Square 2BR High Floor | Kivilo')
     expect(sgRent.description).toContain('2 Bed, 2 Bath, 950 sqft, Fully furnished')
-    expect(sgRent.description).toContain('8 Scotts Road #16-06, 228238')
+    expect(sgRent.description).toContain('8 Scotts Road, 228238')
+    expect(sgRent.description).not.toContain('#16-06')
     expect(sgRent.description).toContain('Bright corner stack near Orchard MRT.')
     expect(sgRent.alternates).toEqual({
       canonical: 'https://my.kivilo.app/l/8-scotts-road-a1b2c3',
@@ -356,8 +479,9 @@ describe('listings and property-first helpers', () => {
     const cobrokeMeta = buildListingShareMetadata(
       {
         slug: 'secret-listing-slug-999',
-        title: 'Marina One 2BR High Floor',
+        title: 'Marina One #28-04 2BR High Floor',
         address: '21 Marina Way #28-04, 018978',
+        unit: '#28-04',
         country: 'SG',
         listingType: 'RENT',
         askingPrice: 5400,
@@ -365,14 +489,14 @@ describe('listings and property-first helpers', () => {
         bathrooms: 2,
         areaSqft: 1033,
         furnishing: 'FULLY_FURNISHED',
-        description: 'Unblocked bay view, move-in ready.',
+        description: 'Unblocked bay view at 28-04, move-in ready.',
         whatsappNumber: '+6598765432',
         agentName: 'Jacq Tan',
         agentCea: 'R012345A',
         agencyName: 'Harbour Homes Realty',
         photos: [
           {
-            roomLabel: 'Living room',
+            roomLabel: 'Living room #28-04',
             url: 'https://cdn.example.com/marina-living.jpg',
             posterUrl: null,
           },
@@ -386,7 +510,7 @@ describe('listings and property-first helpers', () => {
     expect(cobrokeMeta.title).toBe('S$5,400/mo | Marina One 2BR High Floor')
     expect(cobrokeMeta.openGraph).toEqual({
       title: 'S$5,400/mo | Marina One 2BR High Floor',
-      description: '2 Bed, 2 Bath, 1,033 sqft, Fully furnished. 21 Marina Way #28-04, 018978. Unblocked bay view, move-in ready.',
+      description: '2 Bed, 2 Bath, 1,033 sqft, Fully furnished. 21 Marina Way, 018978. Unblocked bay view at, move-in ready.',
       type: 'website',
       images: [
         {
@@ -398,11 +522,12 @@ describe('listings and property-first helpers', () => {
     expect(cobrokeMeta.twitter).toEqual({
       card: 'summary_large_image',
       title: 'S$5,400/mo | Marina One 2BR High Floor',
-      description: '2 Bed, 2 Bath, 1,033 sqft, Fully furnished. 21 Marina Way #28-04, 018978. Unblocked bay view, move-in ready.',
+      description: '2 Bed, 2 Bath, 1,033 sqft, Fully furnished. 21 Marina Way, 018978. Unblocked bay view at, move-in ready.',
       images: ['https://cdn.example.com/marina-living.jpg'],
     })
 
     const serialized = JSON.stringify(cobrokeMeta)
+    expect(serialized).not.toContain('28-04')
     expect(serialized).not.toContain('secret-listing-slug-999')
     expect(serialized).not.toContain('Jacq Tan')
     expect(serialized).not.toContain('R012345A')
@@ -420,6 +545,28 @@ describe('listings and property-first helpers', () => {
     })
     expect(buildListingShareMetadata(null)).toEqual({
       title: 'Listing not found',
+    })
+
+    expect(
+      buildListingShareMetadata({
+        slug: 'closed-unit-111',
+        title: 'Marina One 2BR High Floor',
+        address: '21 Marina Way, High Floor, Singapore 018978',
+        country: 'SG',
+        listingType: 'RENT',
+        askingPrice: null,
+        bedrooms: 2,
+        bathrooms: 2,
+        areaSqft: 1033,
+        furnishing: null,
+        description: null,
+        closedReason: 'RENTED',
+        photos: [],
+      }),
+    ).toEqual({
+      title: 'No longer available | Marina One 2BR High Floor',
+      description: 'This property is no longer available.',
+      robots: { index: false, follow: false },
     })
   })
 })

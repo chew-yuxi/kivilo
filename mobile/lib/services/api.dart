@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -2757,6 +2758,270 @@ class Api {
     );
     return PropertyListingWorkspace.fromJson(response.data!);
   });
+
+  /// Upserts property listing fields, including V2 compliance, floor level,
+  /// authority confirmation, portal photo selection, and blast preferences.
+  Future<PropertyListingWorkspace> upsertPropertyListing(
+    String propertyId, {
+    required String title,
+    bool? published,
+    bool? reopenClosed,
+    String? listingType,
+    int? askingPrice,
+    int? bedrooms,
+    int? bathrooms,
+    int? areaSqft,
+    String? furnishing,
+    String? availableFrom,
+    String? description,
+    String? whatsappNumber,
+    String? agentName,
+    String? agentCea,
+    String? agencyName,
+    List<String>? featuredAssetIds,
+    String? agencyLicence,
+    String? agencyPhone,
+    String? agencyAddress,
+    String? floorLevel,
+    bool? hideUnitNumber,
+    bool? confirmExternalAuthority,
+    List<String>? portalPhotoAssetIds,
+    bool? allowStagedOnPortals,
+    List<String>? preferredBlastChannels,
+  }) => savePropertyListing(propertyId, {
+    'published': ?published,
+    'reopenClosed': ?reopenClosed,
+    'listingType': ?listingType,
+    'title': title,
+    'askingPrice': ?askingPrice,
+    'bedrooms': ?bedrooms,
+    'bathrooms': ?bathrooms,
+    'areaSqft': ?areaSqft,
+    'furnishing': ?furnishing,
+    'availableFrom': ?availableFrom,
+    'description': ?description,
+    'whatsappNumber': ?whatsappNumber,
+    'agentName': ?agentName,
+    'agentCea': ?agentCea,
+    'agencyName': ?agencyName,
+    'featuredAssetIds': ?featuredAssetIds,
+    'agencyLicence': ?agencyLicence,
+    'agencyPhone': ?agencyPhone,
+    'agencyAddress': ?agencyAddress,
+    'floorLevel': ?floorLevel,
+    'hideUnitNumber': ?hideUnitNumber,
+    'confirmExternalAuthority': ?confirmExternalAuthority,
+    'portalPhotoAssetIds': ?portalPhotoAssetIds,
+    'allowStagedOnPortals': ?allowStagedOnPortals,
+    'preferredBlastChannels': ?preferredBlastChannels,
+  });
+
+  /// Updates the blast placement status for one channel on a property listing.
+  Future<({ListingPlacement? placement, List<ListingPlacement> placements})>
+  updateListingPlacement(
+    String propertyId, {
+    required String channelKey,
+    required String status,
+    String? externalUrl,
+    bool includeExternalUrl = false,
+    String? note,
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/listing/placements',
+      data: {
+        'channelKey': channelKey,
+        'status': status,
+        if (includeExternalUrl || externalUrl != null)
+          'externalUrl': externalUrl,
+        'note': ?note,
+      },
+    );
+    final data = response.data ?? const <String, dynamic>{};
+    final placement = data['placement'] is Map<String, dynamic>
+        ? ListingPlacement.fromJson(data['placement'] as Map<String, dynamic>)
+        : null;
+    final placements = ((data['placements'] as List<dynamic>?) ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .map(ListingPlacement.fromJson)
+        .toList();
+    return (placement: placement, placements: placements);
+  });
+
+  /// Stops marketing, unpublishes the listing, revokes co-broke grants, and
+  /// withdraws supported social posts while flagging manual portal removals.
+  Future<StopMarketingResult> stopListingMarketing(
+    String propertyId, {
+    required String reason,
+    bool autoWithdrawSocial = true,
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/listing/stop',
+      data: {
+        'reason': reason,
+        'autoWithdrawSocial': autoWithdrawSocial,
+      },
+    );
+    return StopMarketingResult.fromJson(response.data ?? const {});
+  });
+
+  /// Downloads a generated A4 PDF, 4:5 Bento JPEG, or 9:16 Story JPEG flyer.
+  Future<Uint8List> downloadListingFlyer(
+    String propertyId, {
+    required String format,
+    String mode = 'branded',
+  }) => _call(() async {
+    try {
+      final response = await _dio.get<List<int>>(
+        '/api/v1/properties/$propertyId/listing/flyer',
+        queryParameters: {'format': format, 'mode': mode},
+        options: Options(
+          responseType: ResponseType.bytes,
+          receiveTimeout: const Duration(seconds: 45),
+        ),
+      );
+      return Uint8List.fromList(response.data ?? const <int>[]);
+    } on DioException catch (error) {
+      final raw = error.response?.data;
+      if (raw is List<int> && raw.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(utf8.decode(raw, allowMalformed: true));
+          if (decoded is Map) {
+            throw ApiFailure.fromDio(
+              DioException(
+                requestOptions: error.requestOptions,
+                response: Response<dynamic>(
+                  requestOptions: error.requestOptions,
+                  statusCode: error.response?.statusCode,
+                  statusMessage: error.response?.statusMessage,
+                  headers: error.response?.headers,
+                  data: decoded,
+                ),
+                type: error.type,
+                error: error.error,
+              ),
+            );
+          }
+        } on FormatException {
+          // Non-JSON byte payload; fall through to standard Dio error handling.
+        }
+      }
+      rethrow;
+    }
+  });
+
+  /// Auto-posts the listing to a connected official Telegram, Facebook, or Instagram channel.
+  Future<SocialPublishResult> publishListingSocial(
+    String propertyId, {
+    required String socialChannelId,
+    String? caption,
+    String assetFormat = 'bento',
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/listing/publish-social',
+      data: {
+        'socialChannelId': socialChannelId,
+        'caption': ?caption,
+        'assetFormat': assetFormat,
+      },
+      options: Options(receiveTimeout: const Duration(seconds: 45)),
+    );
+    return SocialPublishResult.fromJson(response.data ?? const {});
+  });
+
+  /// Withdraws a published official social placement on Telegram, Facebook, or Instagram.
+  Future<SocialWithdrawResult> withdrawListingSocial(
+    String propertyId, {
+    required String channelKey,
+  }) => _call(() async {
+    final response = await _dio.delete<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/listing/publish-social',
+      data: {'channelKey': channelKey},
+      options: Options(receiveTimeout: const Duration(seconds: 45)),
+    );
+    return SocialWithdrawResult.fromJson(response.data ?? const {});
+  });
+
+  /// Lists the signed-in agent's connected official social channels.
+  Future<List<SocialChannelItem>> listSocialChannels() => _call(() async {
+    final response = await _dio.get<Object>('/api/v1/social-channels');
+    final raw = response.data;
+    final list = raw is List
+        ? raw
+        : (raw is Map<String, dynamic>
+              ? (raw['channels'] as List<dynamic>? ??
+                    raw['socialChannels'] as List<dynamic>? ??
+                    const [])
+              : const []);
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(SocialChannelItem.fromJson)
+        .toList();
+  });
+
+  /// Connects a Telegram Channel, Facebook Page, or Instagram Pro channel.
+  Future<SocialChannelItem> connectSocialChannel({
+    required String provider,
+    required String displayName,
+    required String externalTargetId,
+    required String token,
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/social-channels',
+      data: {
+        'provider': provider,
+        'displayName': displayName,
+        'externalTargetId': externalTargetId,
+        'token': token,
+      },
+    );
+    final data = response.data ?? const <String, dynamic>{};
+    final channelJson = data['channel'] is Map<String, dynamic>
+        ? data['channel'] as Map<String, dynamic>
+        : data;
+    return SocialChannelItem.fromJson(channelJson);
+  });
+
+  /// Disconnects a previously saved social channel owned by the signed-in agent.
+  Future<void> deleteSocialChannel(String id) => _call(() async {
+    await _dio.delete<Object>('/api/v1/social-channels/$id');
+  });
+
+  /// Creates an authorised named co-broke card link for a partner agent.
+  Future<CobrokeGrantItem> createCobrokeGrant(
+    String propertyId, {
+    required String cobrokeName,
+    required String cobrokeCea,
+    required String cobrokePhone,
+    required String cobrokeAgencyName,
+    required String cobrokeAgencyLicence,
+    String? cobrokeAgencyPhone,
+  }) => _call(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/properties/$propertyId/listing/cobroke-grants',
+      data: {
+        'cobrokeName': cobrokeName,
+        'cobrokeCea': cobrokeCea,
+        'cobrokePhone': cobrokePhone,
+        'cobrokeAgencyName': cobrokeAgencyName,
+        'cobrokeAgencyLicence': cobrokeAgencyLicence,
+        'cobrokeAgencyPhone': ?cobrokeAgencyPhone,
+      },
+    );
+    final data = response.data ?? const <String, dynamic>{};
+    final grantJson = data['grant'] is Map<String, dynamic>
+        ? data['grant'] as Map<String, dynamic>
+        : data;
+    return CobrokeGrantItem.fromJson(grantJson);
+  });
+
+  /// Revokes a previously issued co-broke card link.
+  Future<void> revokeCobrokeGrant(String propertyId, String grantId) =>
+      _call(() async {
+        await _dio.delete<Object>(
+          '/api/v1/properties/$propertyId/listing/cobroke-grants',
+          data: {'grantId': grantId},
+        );
+      });
 
   /// Generates a listing headline, description, and nearby MRT/schools/amenities for a property.
   Future<GeneratedListingCopyResult> generateListingCopy(

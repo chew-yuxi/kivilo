@@ -39,4 +39,11 @@ describe('redactSecrets', () => {
       'Upload failed: 400 https://x.supabase.co/storage/v1/object/upload/sign/captures/r/a.jpg?token=:jwt',
     )
   })
+
+  it('redacts Telegram bot tokens in error URLs', () => {
+    const msg = 'Telegram request failed: https://api.telegram.org/bot123456789:AAH_abc-123XYZ/sendPhoto'
+    expect(redactSecrets(msg)).toBe(
+      'Telegram request failed: https://api.telegram.org/bot[REDACTED]/sendPhoto',
+    )
+  })
 })

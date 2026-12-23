@@ -27,6 +27,7 @@ export function normalize(text: string) {
 /// credentials and identifiers before anything is stored or mailed.
 export function redactSecrets(text: string) {
   return text
+    .replace(/\/bot\d+:[A-Za-z0-9_-]+/g, '/bot[REDACTED]')
     .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer :token')
     .replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, ':jwt')
     .replace(/(X-Amz-(?:Signature|Credential|Security-Token))=[^&\s"']+/gi, '$1=:redacted')

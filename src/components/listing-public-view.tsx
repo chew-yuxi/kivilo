@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { KiviloMark } from '@/components/kivilo-mark'
+import { formatAgencyLicenceTag, formatAgentRegistrationTag } from '@/lib/listing-compliance'
 
 type PublicPhoto = {
   id: string
@@ -10,6 +11,7 @@ type PublicPhoto = {
   isVirtuallyStaged: boolean
   url: string
   posterUrl: string | null
+  originalUrl?: string | null
 }
 
 type PublicFloorPlan = {
@@ -21,6 +23,24 @@ type PublicFloorPlan = {
   areaSqm: number | null
   url: string
   posterUrl: string | null
+}
+
+type PublicCobrokeAttribution = {
+  name: string
+  cea: string
+  phone: string
+  agencyName: string
+  agencyLicence: string
+  agencyPhone?: string | null
+}
+
+type PublicStatutoryAttribution = {
+  agentName: string | null
+  agentCea: string | null
+  agentPhone?: string | null
+  agencyName: string | null
+  agencyLicence: string | null
+  agencyPhone: string | null
 }
 
 type PublicListingData = {
@@ -38,12 +58,19 @@ type PublicListingData = {
   bathrooms: number | null
   areaSqft: number | null
   furnishing: string | null
+  floorLevel?: string | null
   availableFrom: string | null
   description: string | null
+  closedReason?: string | null
+  closedAt?: string | null
   whatsappNumber: string | null
   agentName: string | null
   agentCea: string | null
   agencyName: string | null
+  agencyLicence?: string | null
+  agencyPhone?: string | null
+  cobrokeAttribution?: PublicCobrokeAttribution | null
+  statutoryAttribution?: PublicStatutoryAttribution | null
   photos: PublicPhoto[]
   floorPlans?: PublicFloorPlan[]
 }
@@ -57,6 +84,27 @@ function cleanWhatsAppDigits(raw: string | null, country: string): string | null
   return digits
 }
 
+function formatCeaTag(raw: string | null | undefined, country: string): string | null {
+  return formatAgentRegistrationTag(raw, country)
+}
+
+function formatLicenceTag(raw: string | null | undefined, country: string): string | null {
+  return formatAgencyLicenceTag(raw, country)
+}
+
+function closedStatusBadge(reason: string): string {
+  switch (reason) {
+    case 'RENTED':
+      return 'Leased'
+    case 'SOLD':
+      return 'Sold'
+    case 'OPTION_ISSUED':
+      return 'Option issued'
+    default:
+      return 'No longer available'
+  }
+}
+
 export function ListingPublicView({
   listing,
   source,
@@ -67,7 +115,10 @@ export function ListingPublicView({
   cobrokeToken?: string
 }) {
   const isCobroke = Boolean(cobrokeToken)
+  const isClosed = Boolean(listing.closedReason)
+  const cobrokeGrant = isCobroke ? (listing.cobrokeAttribution ?? null) : null
   const [selectedIndex, setSelectedIndex] = useState(0)
+  const [showOriginal, setShowOriginal] = useState(false)
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [selectedPlanIndex, setSelectedPlanIndex] = useState(0)
   const [planLightboxOpen, setPlanLightboxOpen] = useState(false)
@@ -86,6 +137,7 @@ export function ListingPublicView({
   const activePlan = floorPlans[Math.min(selectedPlanIndex, Math.max(0, floorPlans.length - 1))] ?? null
 
   function track(kind: 'VIEW' | 'PHOTO_CLICK' | 'WHATSAPP_CLICK' | 'CALL_CLICK' | 'SHARE_COPY', assetId?: string) {
+    if (isClosed) return
     const endpoint = cobrokeToken
       ? `/api/public/listings/cb/${encodeURIComponent(cobrokeToken)}/events`
       : `/api/public/listings/${encodeURIComponent(listing.slug)}/events`
@@ -97,20 +149,25 @@ export function ListingPublicView({
     }).catch(() => {})
   }
 
-  function stepPhoto(delta: number) {
-    if (listing.photos.length <= 1) return
-    const nextIndex = (selectedIndex + delta + listing.photos.length) % listing.photos.length
-    setSelectedIndex(nextIndex)
-    const nextPhoto = listing.photos[nextIndex]
+  function selectPhoto(index: number) {
+    setSelectedIndex(index)
+    setShowOriginal(false)
+    const nextPhoto = listing.photos[index]
     if (nextPhoto) track('PHOTO_CLICK', nextPhoto.id)
   }
 
+  function stepPhoto(delta: number) {
+    if (listing.photos.length <= 1) return
+    const nextIndex = (selectedIndex + delta + listing.photos.length) % listing.photos.length
+    selectPhoto(nextIndex)
+  }
+
   useEffect(() => {
-    if (viewedRef.current) return
+    if (isClosed || viewedRef.current) return
     viewedRef.current = true
     track('VIEW')
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listing.slug, source])
+  }, [listing.slug, source, isClosed])
 
   useEffect(() => {
     if (!lightboxOpen && !planLightboxOpen) return
@@ -126,23 +183,6 @@ export function ListingPublicView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lightboxOpen, planLightboxOpen, selectedIndex, listing.photos.length])
 
-  const activePhoto = listing.photos[selectedIndex] ?? listing.photos[0] ?? null
-  const waDigits = cleanWhatsAppDigits(listing.whatsappNumber, listing.country)
-  const waText = encodeURIComponent(
-    `Hi${listing.agentName ? ` ${listing.agentName}` : ''}, I am interested in ${listing.title} (${listing.address}).`,
-  )
-  const whatsappUrl = waDigits ? `https://wa.me/${waDigits}?text=${waText}` : null
-  const telUrl = listing.whatsappNumber ? `tel:${listing.whatsappNumber.replace(/[^\d+]/g, '')}` : null
-
-  const furnishingLabel =
-    listing.furnishing === 'FULLY_FURNISHED'
-      ? 'Fully furnished'
-      : listing.furnishing === 'PARTIALLY_FURNISHED'
-        ? 'Partially furnished'
-        : listing.furnishing === 'UNFURNISHED'
-          ? 'Unfurnished'
-          : null
-
   async function handleCopyShare() {
     try {
       await navigator.clipboard.writeText(window.location.href)
@@ -153,6 +193,115 @@ export function ListingPublicView({
       // Clipboard unavailable on insecure context.
     }
   }
+
+  if (isClosed && listing.closedReason) {
+    return (
+      <div className="min-h-screen bg-white text-ink">
+        <header className="border-b border-black/[0.06] bg-white">
+          <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
+            {isCobroke ? (
+              <span className="text-sm font-semibold tracking-tight text-ink">
+                Property showcase
+              </span>
+            ) : (
+              <a
+                href="https://kivilo.app/?utm_source=listing&utm_medium=header"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 text-ink hover:opacity-80"
+              >
+                <KiviloMark size={24} />
+                <span className="text-[15px] font-bold tracking-tight">Kivilo</span>
+              </a>
+            )}
+          </div>
+        </header>
+        <main className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+          <div className="rounded-2xl border border-gray-200 bg-[#f5f5f7] p-8 text-center">
+            <span className="inline-block rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-700 border border-gray-200">
+              {closedStatusBadge(listing.closedReason)}
+            </span>
+            <h1 className="mt-4 text-2xl font-semibold tracking-tight text-gray-900">
+              This property is no longer available
+            </h1>
+            <p className="mt-2 text-sm font-medium text-gray-800">{listing.title}</p>
+            <p className="mt-1 text-sm text-gray-600">{listing.address}</p>
+            <p className="mt-4 text-xs leading-relaxed text-gray-500">
+              Marketing for this listing has ended. Check with your agent for similar homes currently available.
+            </p>
+          </div>
+        </main>
+      </div>
+    )
+  }
+
+  const activePhoto = listing.photos[selectedIndex] ?? listing.photos[0] ?? null
+  const canCompareOriginal = Boolean(activePhoto?.isVirtuallyStaged && activePhoto?.originalUrl)
+  const displayedPhotoUrl =
+    activePhoto
+      ? (canCompareOriginal && showOriginal && activePhoto.originalUrl ? activePhoto.originalUrl : activePhoto.url)
+      : null
+
+  const waDigits = cleanWhatsAppDigits(listing.whatsappNumber, listing.country)
+  const waText = encodeURIComponent(
+    `Hi${listing.agentName ? ` ${listing.agentName}` : ''}, I am interested in ${listing.title} (${listing.address}).`,
+  )
+  const whatsappUrl = !isCobroke && waDigits ? `https://wa.me/${waDigits}?text=${waText}` : null
+  const telUrl =
+    !isCobroke && listing.whatsappNumber
+      ? `tel:${listing.whatsappNumber.replace(/[^\d+]/g, '')}`
+      : null
+
+  const cobrokeWaDigits = cobrokeGrant ? cleanWhatsAppDigits(cobrokeGrant.phone, listing.country) : null
+  const cobrokeWaText = cobrokeGrant
+    ? encodeURIComponent(
+        `Hi ${cobrokeGrant.name}, I am interested in ${listing.title} (${listing.address}).`,
+      )
+    : ''
+  const cobrokeWhatsappUrl =
+    cobrokeGrant && cobrokeWaDigits ? `https://wa.me/${cobrokeWaDigits}?text=${cobrokeWaText}` : null
+  const cobrokeTelUrl =
+    cobrokeGrant && cobrokeGrant.phone
+      ? `tel:${cobrokeGrant.phone.replace(/[^\d+]/g, '')}`
+      : null
+
+  const furnishingLabel =
+    listing.furnishing === 'FULLY_FURNISHED'
+      ? 'Fully furnished'
+      : listing.furnishing === 'PARTIALLY_FURNISHED'
+        ? 'Partially furnished'
+        : listing.furnishing === 'UNFURNISHED'
+          ? 'Unfurnished'
+          : null
+
+  const quietStatutoryLine = (() => {
+    const stat = listing.statutoryAttribution
+    if (!stat) return null
+    const agentDetails = [
+      formatCeaTag(stat.agentCea, listing.country),
+      stat.agentPhone?.trim() || null,
+    ].filter((part): part is string => Boolean(part))
+    const agentSegment = stat.agentName?.trim()
+      ? agentDetails.length > 0
+        ? `${stat.agentName.trim()} (${agentDetails.join(', ')})`
+        : stat.agentName.trim()
+      : agentDetails.join(', ') || null
+
+    const agencyDetails = [
+      formatLicenceTag(stat.agencyLicence, listing.country),
+      listing.country === 'MY' && stat.agencyPhone?.trim()
+        ? `Office ${stat.agencyPhone.trim()}`
+        : null,
+    ].filter((part): part is string => Boolean(part))
+    const agencySegment = stat.agencyName?.trim()
+      ? agencyDetails.length > 0
+        ? `${stat.agencyName.trim()} (${agencyDetails.join(', ')})`
+        : stat.agencyName.trim()
+      : agencyDetails.join(', ') || null
+
+    const segments = [agentSegment, agencySegment].filter((part): part is string => Boolean(part))
+    return segments.length > 0 ? segments.join(', ') : null
+  })()
 
   async function handleEnquiry(event: React.FormEvent) {
     event.preventDefault()
@@ -194,24 +343,32 @@ export function ListingPublicView({
     <div className="min-h-screen bg-white text-ink">
       <header className="border-b border-black/[0.06] bg-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className="flex items-center">
-            <a
-              href="https://kivilo.app/?utm_source=listing&utm_medium=header"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 text-ink hover:opacity-80"
-            >
-              <KiviloMark size={24} />
-              <span className="text-[15px] font-bold tracking-tight">Kivilo</span>
-            </a>
-            {!isCobroke && listing.agencyName && (
-              <span className="text-xs text-[#52525b]">, {listing.agencyName}</span>
+          <div className="flex min-w-0 items-center">
+            {isCobroke ? (
+              <span className="truncate text-sm font-semibold tracking-tight text-ink">
+                {cobrokeGrant?.agencyName || listing.title}
+              </span>
+            ) : (
+              <>
+                <a
+                  href="https://kivilo.app/?utm_source=listing&utm_medium=header"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 text-ink hover:opacity-80"
+                >
+                  <KiviloMark size={24} />
+                  <span className="text-[15px] font-bold tracking-tight">Kivilo</span>
+                </a>
+                {listing.agencyName && (
+                  <span className="truncate text-xs text-[#52525b]">, {listing.agencyName}</span>
+                )}
+              </>
             )}
           </div>
           <button
             type="button"
             onClick={handleCopyShare}
-            className="inline-flex min-h-11 items-center rounded-full bg-[#f5f5f7] px-4 py-2 text-xs font-semibold text-ink hover:bg-[#ececf0]"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[#f5f5f7] px-4 py-2 text-xs font-semibold text-ink hover:bg-[#ececf0]"
           >
             {copied ? 'Link copied' : 'Share'}
           </button>
@@ -219,7 +376,7 @@ export function ListingPublicView({
       </header>
 
       <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
-        {activePhoto ? (
+        {activePhoto && displayedPhotoUrl ? (
           <section ref={galleryRef} className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
             <div className="relative aspect-[16/10] w-full bg-gray-900">
               <button
@@ -233,8 +390,12 @@ export function ListingPublicView({
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={activePhoto.url}
-                  alt={activePhoto.roomLabel}
+                  src={displayedPhotoUrl}
+                  alt={
+                    canCompareOriginal && showOriginal
+                      ? `${activePhoto.roomLabel} (Original)`
+                      : activePhoto.roomLabel
+                  }
                   className="h-full w-full object-cover"
                 />
               </button>
@@ -264,11 +425,39 @@ export function ListingPublicView({
                 </span>
                 {activePhoto.isVirtuallyStaged && (
                   <span className="rounded-full bg-brand-600/90 px-3 py-1 text-xs font-semibold text-white">
-                    Virtually staged
+                    {canCompareOriginal && showOriginal ? 'Original photo' : 'Virtually staged'}
                   </span>
                 )}
               </div>
-              <div className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/65 px-2.5 py-1 text-xs font-medium text-white">
+              {canCompareOriginal && (
+                <div
+                  role="group"
+                  aria-label="Compare staged and original photo"
+                  className="absolute bottom-3 left-3 inline-flex rounded-full border border-white/20 bg-black/75 p-0.5 text-xs font-semibold text-white backdrop-blur-sm"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={!showOriginal}
+                    onClick={() => setShowOriginal(false)}
+                    className={`min-h-8 rounded-full px-3 py-1 transition ${
+                      !showOriginal ? 'bg-white text-gray-900' : 'text-white/85 hover:text-white'
+                    }`}
+                  >
+                    Staged
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={showOriginal}
+                    onClick={() => setShowOriginal(true)}
+                    className={`min-h-8 rounded-full px-3 py-1 transition ${
+                      showOriginal ? 'bg-white text-gray-900' : 'text-white/85 hover:text-white'
+                    }`}
+                  >
+                    Original
+                  </button>
+                </div>
+              )}
+              <div className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/65 px-2.5 py-1 text-xs font-medium tabular-nums text-white">
                 {selectedIndex + 1} / {listing.photos.length}
               </div>
             </div>
@@ -278,10 +467,7 @@ export function ListingPublicView({
                   <button
                     key={photo.id}
                     type="button"
-                    onClick={() => {
-                      setSelectedIndex(index)
-                      track('PHOTO_CLICK', photo.id)
-                    }}
+                    onClick={() => selectPhoto(index)}
                     className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 transition ${
                       index === selectedIndex ? 'border-brand-600' : 'border-transparent opacity-75 hover:opacity-100'
                     }`}
@@ -308,8 +494,8 @@ export function ListingPublicView({
           </div>
         )}
 
-        <div className={isCobroke ? 'space-y-5' : 'grid gap-6 md:grid-cols-3'}>
-          <div className={isCobroke ? 'space-y-5' : 'space-y-5 md:col-span-2'}>
+        <div className={isCobroke && !cobrokeGrant ? 'space-y-5' : 'grid gap-6 md:grid-cols-3'}>
+          <div className={isCobroke && !cobrokeGrant ? 'space-y-5' : 'space-y-5 md:col-span-2'}>
             <div className="rounded-2xl border border-gray-200 bg-white p-5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
@@ -327,7 +513,7 @@ export function ListingPublicView({
               <p className="mt-1 text-sm text-gray-600">{listing.address}</p>
 
               {listing.askingPrice != null && (
-                <p className="mt-4 text-2xl font-bold text-brand-600">
+                <p className="mt-4 text-2xl font-bold tabular-nums text-brand-600">
                   {listing.currency} {listing.askingPrice.toLocaleString('en-SG')}
                   {listing.listingType === 'RENT' && (
                     <span className="text-sm font-normal text-gray-500"> / month</span>
@@ -335,7 +521,7 @@ export function ListingPublicView({
                 </p>
               )}
 
-              <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-gray-100 pt-4 text-sm">
+              <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-gray-100 pt-4 text-sm tabular-nums">
                 <div>
                   <dt className="text-xs text-gray-500">Bedrooms</dt>
                   <dd className="font-semibold">{listing.bedrooms ?? '-'}</dd>
@@ -354,7 +540,13 @@ export function ListingPublicView({
 
               {listing.availableFrom && (
                 <p className="mt-3 text-xs text-gray-500">
-                  Available from {new Date(`${listing.availableFrom}T00:00:00Z`).toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}
+                  Available from{' '}
+                  {new Date(`${listing.availableFrom}T00:00:00Z`).toLocaleDateString('en-SG', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                    timeZone: 'UTC',
+                  })}
                 </p>
               )}
 
@@ -459,9 +651,68 @@ export function ListingPublicView({
           </div>
 
           {isCobroke ? (
-            <div className="rounded-2xl bg-[#f5f5f7] px-5 py-4 text-center text-sm text-[#52525b]">
-              Shared for viewing. Contact your agent to arrange a viewing.
-            </div>
+            cobrokeGrant ? (
+              <aside className="space-y-4">
+                <div className="rounded-2xl border border-gray-200 bg-white p-5">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Presented by
+                  </p>
+                  <p className="mt-1 text-base font-semibold text-gray-900">
+                    {cobrokeGrant.name}
+                  </p>
+                  <p className="mt-0.5 text-xs text-gray-600">
+                    {[
+                      formatCeaTag(cobrokeGrant.cea, listing.country),
+                      cobrokeGrant.agencyName,
+                      formatLicenceTag(cobrokeGrant.agencyLicence, listing.country),
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                  </p>
+                  <p className="mt-1 text-xs tabular-nums text-gray-600">
+                    {cobrokeGrant.phone}
+                  </p>
+                  {listing.country === 'MY' && cobrokeGrant.agencyPhone && (
+                    <p className="mt-0.5 text-xs tabular-nums text-gray-500">
+                      Office {cobrokeGrant.agencyPhone}
+                    </p>
+                  )}
+                  <div className="mt-4 flex flex-col gap-2">
+                    {cobrokeWhatsappUrl && (
+                      <a
+                        href={cobrokeWhatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => track('WHATSAPP_CLICK')}
+                        className="action-primary w-full justify-center text-center"
+                      >
+                        WhatsApp agent
+                      </a>
+                    )}
+                    {cobrokeTelUrl && (
+                      <a
+                        href={cobrokeTelUrl}
+                        onClick={() => track('CALL_CLICK')}
+                        className="action-secondary w-full justify-center text-center"
+                      >
+                        Call agent
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </aside>
+            ) : (
+              <div className="space-y-2 rounded-2xl bg-[#f5f5f7] px-5 py-4 text-center">
+                <p className="text-sm text-[#52525b]">
+                  Shared for viewing. Contact your agent to arrange a viewing.
+                </p>
+                {quietStatutoryLine && (
+                  <p className="text-xs text-gray-500">
+                    Listed by {quietStatutoryLine}
+                  </p>
+                )}
+              </div>
+            )
           ) : (
             <aside className="space-y-4">
               <div className="rounded-2xl border border-gray-200 bg-white p-5">
@@ -471,14 +722,25 @@ export function ListingPublicView({
                 <p className="mt-1 text-base font-semibold text-gray-900">
                   {listing.agentName || 'Property Agent'}
                 </p>
-                {(listing.agencyName || listing.agentCea) && (
+                {(listing.agencyName || listing.agentCea || listing.agencyLicence) && (
                   <p className="mt-0.5 text-xs text-gray-600">
                     {[
+                      formatCeaTag(listing.agentCea, listing.country),
                       listing.agencyName,
-                      listing.agentCea ? `${listing.country === 'MY' ? 'REN' : 'CEA'} ${listing.agentCea}` : null,
+                      formatLicenceTag(listing.agencyLicence, listing.country),
                     ]
                       .filter(Boolean)
                       .join(', ')}
+                  </p>
+                )}
+                {listing.whatsappNumber && (
+                  <p className="mt-1 text-xs tabular-nums text-gray-600">
+                    {listing.whatsappNumber}
+                  </p>
+                )}
+                {listing.country === 'MY' && listing.agencyPhone && (
+                  <p className="mt-0.5 text-xs tabular-nums text-gray-500">
+                    Office {listing.agencyPhone}
                   </p>
                 )}
 
@@ -580,17 +842,19 @@ export function ListingPublicView({
           )}
         </div>
       </main>
-      <footer className="mx-auto max-w-4xl border-t border-black/[0.06] px-4 py-6 text-center text-xs text-gray-500 sm:px-6">
-        <a
-          href="https://kivilo.app/virtual-staging?utm_source=listing&utm_medium=footer"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-gray-600 underline underline-offset-2 hover:text-gray-900"
-        >
-          Staged and hosted on Kivilo. Free for property agents.
-        </a>
-      </footer>
-      {lightboxOpen && activePhoto && (
+      {!isCobroke && (
+        <footer className="mx-auto max-w-4xl border-t border-black/[0.06] px-4 py-6 text-center text-xs text-gray-500 sm:px-6">
+          <a
+            href="https://kivilo.app/virtual-staging?utm_source=listing&utm_medium=footer"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-gray-600 underline underline-offset-2 hover:text-gray-900"
+          >
+            Staged and hosted on Kivilo. Free for property agents.
+          </a>
+        </footer>
+      )}
+      {lightboxOpen && activePhoto && displayedPhotoUrl && (
         <div
           role="dialog"
           aria-modal="true"
@@ -602,17 +866,45 @@ export function ListingPublicView({
             onClick={(e) => e.stopPropagation()}
             className="relative flex max-h-[90vh] w-full max-w-5xl flex-col items-center"
           >
-            <div className="mb-3 flex w-full items-center justify-between text-white">
+            <div className="mb-3 flex w-full items-center justify-between gap-2 text-white">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
                   {activePhoto.roomLabel}
                 </span>
                 {activePhoto.isVirtuallyStaged && (
                   <span className="rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold">
-                    Virtually staged
+                    {canCompareOriginal && showOriginal ? 'Original photo' : 'Virtually staged'}
                   </span>
                 )}
-                <span className="text-xs text-gray-300">
+                {canCompareOriginal && (
+                  <div
+                    role="group"
+                    aria-label="Compare staged and original photo"
+                    className="inline-flex rounded-full border border-white/20 bg-white/10 p-0.5 text-xs font-semibold"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={!showOriginal}
+                      onClick={() => setShowOriginal(false)}
+                      className={`min-h-8 rounded-full px-3 py-1 transition ${
+                        !showOriginal ? 'bg-white text-gray-900' : 'text-white/85 hover:text-white'
+                      }`}
+                    >
+                      Staged
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={showOriginal}
+                      onClick={() => setShowOriginal(true)}
+                      className={`min-h-8 rounded-full px-3 py-1 transition ${
+                        showOriginal ? 'bg-white text-gray-900' : 'text-white/85 hover:text-white'
+                      }`}
+                    >
+                      Original
+                    </button>
+                  </div>
+                )}
+                <span className="text-xs tabular-nums text-gray-300">
                   {selectedIndex + 1} / {listing.photos.length}
                 </span>
               </div>
@@ -638,8 +930,12 @@ export function ListingPublicView({
               )}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={activePhoto.url}
-                alt={activePhoto.roomLabel}
+                src={displayedPhotoUrl}
+                alt={
+                  canCompareOriginal && showOriginal
+                    ? `${activePhoto.roomLabel} (Original)`
+                    : activePhoto.roomLabel
+                }
                 className="max-h-[78vh] max-w-full rounded-xl object-contain"
               />
               {listing.photos.length > 1 && (

@@ -409,12 +409,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final listingScroll = find.byType(Scrollable).first;
+      await tester.tap(find.text('Edit details'));
+      await tester.pumpAndSettle();
+
+      final drawerScroll = find.byType(Scrollable).last;
       final draftButton = find.text('Generate verified description (free)');
       await tester.scrollUntilVisible(
         draftButton,
         300,
-        scrollable: listingScroll,
+        scrollable: drawerScroll,
       );
       await tester.tap(draftButton);
       await tester.pumpAndSettle();

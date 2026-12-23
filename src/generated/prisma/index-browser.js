@@ -1123,11 +1123,69 @@ exports.Prisma.PropertyListingScalarFieldEnum = {
   agentName: 'agentName',
   agentCea: 'agentCea',
   agencyName: 'agencyName',
+  agencyLicence: 'agencyLicence',
+  agencyPhone: 'agencyPhone',
+  agencyAddress: 'agencyAddress',
+  floorLevel: 'floorLevel',
+  hideUnitNumber: 'hideUnitNumber',
+  authorityConfirmedAt: 'authorityConfirmedAt',
+  authorityFormCode: 'authorityFormCode',
   featuredAssetIds: 'featuredAssetIds',
+  portalPhotoAssetIds: 'portalPhotoAssetIds',
+  allowStagedOnPortals: 'allowStagedOnPortals',
+  closedReason: 'closedReason',
+  closedAt: 'closedAt',
+  lastPublishedRevisionAt: 'lastPublishedRevisionAt',
+  preferredBlastChannels: 'preferredBlastChannels',
   createdById: 'createdById',
   publishedAt: 'publishedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ListingPlacementScalarFieldEnum = {
+  id: 'id',
+  listingId: 'listingId',
+  channelKey: 'channelKey',
+  status: 'status',
+  externalUrl: 'externalUrl',
+  externalId: 'externalId',
+  blastedAt: 'blastedAt',
+  lastRefreshedAt: 'lastRefreshedAt',
+  removedAt: 'removedAt',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AgentSocialChannelScalarFieldEnum = {
+  id: 'id',
+  stakeholderId: 'stakeholderId',
+  provider: 'provider',
+  displayName: 'displayName',
+  externalTargetId: 'externalTargetId',
+  encryptedToken: 'encryptedToken',
+  tokenExpiresAt: 'tokenExpiresAt',
+  enabled: 'enabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CobrokeGrantScalarFieldEnum = {
+  id: 'id',
+  listingId: 'listingId',
+  token: 'token',
+  cobrokeAgentId: 'cobrokeAgentId',
+  cobrokeName: 'cobrokeName',
+  cobrokeCea: 'cobrokeCea',
+  cobrokePhone: 'cobrokePhone',
+  cobrokeAgencyName: 'cobrokeAgencyName',
+  cobrokeAgencyLicence: 'cobrokeAgencyLicence',
+  cobrokeAgencyPhone: 'cobrokeAgencyPhone',
+  status: 'status',
+  approvedById: 'approvedById',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.ListingEventScalarFieldEnum = {
@@ -1769,6 +1827,9 @@ exports.Prisma.ModelName = {
   CeaRentalChecklist: 'CeaRentalChecklist',
   MarketingAsset: 'MarketingAsset',
   PropertyListing: 'PropertyListing',
+  ListingPlacement: 'ListingPlacement',
+  AgentSocialChannel: 'AgentSocialChannel',
+  CobrokeGrant: 'CobrokeGrant',
   ListingEvent: 'ListingEvent',
   ListingEnquiry: 'ListingEnquiry',
   SupportCase: 'SupportCase',

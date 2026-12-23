@@ -1,3 +1,5 @@
+import { formatAgencyLicenceTag, formatAgentRegistrationTag } from '@/lib/listing-compliance'
+
 const DEFAULT_APP_URL = 'https://kivilo.app/app'
 const DEFAULT_LOGIN_URL = 'https://my.kivilo.app/login'
 const DEFAULT_ORIGIN = 'https://my.kivilo.app'
@@ -121,16 +123,67 @@ export function partyInviteWhatsAppUrl(params: Parameters<typeof partyInviteWhat
   return buildWhatsAppShareUrl(partyInviteWhatsAppMessage(params))
 }
 
+function formatStatutoryAdvertiserBlock({
+  country,
+  agentName,
+  agentCea,
+  whatsappNumber,
+  agencyName,
+  agencyLicence,
+  agencyPhone,
+}: {
+  country?: string | null
+  agentName?: string | null
+  agentCea?: string | null
+  whatsappNumber?: string | null
+  agencyName?: string | null
+  agencyLicence?: string | null
+  agencyPhone?: string | null
+}): string | null {
+  const isMy = country === 'MY'
+  const cleanName = agentName ? cleanText(agentName) : ''
+  const cleanCea = formatAgentRegistrationTag(agentCea, country) ?? ''
+  const cleanPhone = whatsappNumber ? cleanText(whatsappNumber) : ''
+  const cleanAgency = agencyName ? cleanText(agencyName) : ''
+  const cleanLicence = formatAgencyLicenceTag(agencyLicence, country) ?? ''
+  const cleanOffice = isMy && agencyPhone ? `Office ${cleanText(agencyPhone)}` : ''
+
+  const parts = [
+    cleanName || null,
+    cleanCea || null,
+    cleanPhone || null,
+    cleanAgency || null,
+    cleanLicence || null,
+    cleanOffice || null,
+  ].filter((part): part is string => Boolean(part))
+
+  return parts.length > 0 ? parts.join(' | ') : null
+}
+
 export function listingBlastWhatsAppMessage({
   address,
   listingUrl,
   title,
   listingType,
+  country,
+  agentName,
+  agentCea,
+  whatsappNumber,
+  agencyName,
+  agencyLicence,
+  agencyPhone,
 }: {
   address: string
   listingUrl: string
   title?: string | null
   listingType?: string | null
+  country?: string | null
+  agentName?: string | null
+  agentCea?: string | null
+  whatsappNumber?: string | null
+  agencyName?: string | null
+  agencyLicence?: string | null
+  agencyPhone?: string | null
 }): string {
   const place = cleanText(address)
   const heading = title ? cleanText(title) : ''
@@ -144,7 +197,17 @@ export function listingBlastWhatsAppMessage({
     heading && heading.toLowerCase() !== place.toLowerCase()
       ? `${heading} (${place})`
       : place
-  return `${prefix}: ${subject}. View photos, floor plan and full details on Kivilo: ${listingUrl.trim()}`
+  const base = `${prefix}: ${subject}. View photos, floor plan and full details on Kivilo: ${listingUrl.trim()}`
+  const advertiserBlock = formatStatutoryAdvertiserBlock({
+    country,
+    agentName,
+    agentCea,
+    whatsappNumber,
+    agencyName,
+    agencyLicence,
+    agencyPhone,
+  })
+  return advertiserBlock ? `${base} Advertised by: ${advertiserBlock}.` : base
 }
 
 export function listingBlastWhatsAppUrl(params: Parameters<typeof listingBlastWhatsAppMessage>[0]): string {

@@ -1,10 +1,10 @@
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
@@ -18,6 +18,7 @@ class WatermarkOptions {
   const WatermarkOptions({
     this.agentName,
     this.branding,
+    this.agencyPhone,
     this.logoBytes,
     this.country = 'SG',
     this.placement = WatermarkPlacement.bottomRight,
@@ -28,6 +29,10 @@ class WatermarkOptions {
 
   final String? agentName;
   final AgentBranding? branding;
+
+  /// Optional distinct firm office phone (required alongside negotiator mobile
+  /// on Malaysia BOVAEP / MEAS 6.2 advertisements).
+  final String? agencyPhone;
   final Uint8List? logoBytes;
   final String country;
   final WatermarkPlacement placement;
@@ -41,21 +46,74 @@ class WatermarkOptions {
   /// mandatory "Virtually staged" pill when [isVirtuallyStaged] is true.
   final bool includeBranding;
 
+  static String formatRegistration(String raw, {required String country}) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    if (country == 'MY') {
+      if (RegExp(
+        r'^(?:REN|REA|PEA)(?=$|[\s\d\-/])',
+        caseSensitive: false,
+      ).hasMatch(trimmed)) {
+        return trimmed;
+      }
+      return 'REN $trimmed';
+    }
+    if (RegExp(
+      r'^CEA(?=$|[\s\d\-/])',
+      caseSensitive: false,
+    ).hasMatch(trimmed)) {
+      return trimmed;
+    }
+    return 'CEA $trimmed';
+  }
+
+  static String formatAgencyLicence(String raw, {required String country}) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    if (country == 'MY') {
+      return trimmed;
+    }
+    if (RegExp(r'^Licence\b', caseSensitive: false).hasMatch(trimmed)) {
+      return trimmed;
+    }
+    return 'Licence $trimmed';
+  }
+
   List<String> get lines {
     if (!includeBranding) return const [];
-    final regLabel = country == 'MY' ? 'REN' : 'CEA';
-    final reg = branding?.ceaRegistration?.trim();
+    final rawReg = branding?.ceaRegistration?.trim();
+    final formattedReg = rawReg != null && rawReg.isNotEmpty
+        ? formatRegistration(rawReg, country: country)
+        : null;
     final name = agentName?.trim();
     final agency = branding?.agencyName.trim();
-    final phone = branding?.phone?.trim();
+    final licence = branding?.agencyLicence?.trim();
+    final formattedLicence = licence != null && licence.isNotEmpty
+        ? formatAgencyLicence(licence, country: country)
+        : null;
+    final mobile = branding?.phone?.trim() ?? '';
+    final office = agencyPhone?.trim() ?? '';
+    final distinctPhones =
+        mobile.isNotEmpty &&
+        office.isNotEmpty &&
+        mobile.replaceAll(RegExp(r'\s+'), '') !=
+            office.replaceAll(RegExp(r'\s+'), '');
 
     final firstParts = <String>[
       if (name != null && name.isNotEmpty) name,
-      if (reg != null && reg.isNotEmpty) '$regLabel $reg',
+      if (formattedReg != null && formattedReg.isNotEmpty) formattedReg,
+      if (distinctPhones) mobile,
     ];
     final secondParts = <String>[
       if (agency != null && agency.isNotEmpty) agency,
-      if (phone != null && phone.isNotEmpty) phone,
+      if (formattedLicence != null && formattedLicence.isNotEmpty)
+        formattedLicence,
+      if (distinctPhones)
+        office
+      else if (mobile.isNotEmpty)
+        mobile
+      else if (office.isNotEmpty)
+        office,
     ];
     return [
       if (firstParts.isNotEmpty) firstParts.join(', '),
@@ -69,11 +127,20 @@ typedef PhotoLibrarySaver = Future<void> Function(
   required String name,
 });
 
+typedef AlbumLibrarySaver = Future<void> Function(
+  Uint8List bytes, {
+  required String name,
+  required String album,
+});
+
 typedef PhotoSharer = Future<void> Function(
   Uint8List bytes, {
   required String name,
   String? text,
 });
+
+typedef MultiFileSharer = Future<void> Function(List<XFile> files);
+typedef CaptionCopier = Future<void> Function(String caption);
 
 /// Pure Dart watermark compositor using `dart:ui` Canvas and `package:image`.
 /// Zero new native plugins; saves directly via the existing `gal` plugin.
@@ -228,6 +295,34 @@ class WatermarkExporter {
     return Size(painter.width + padX * 2, fontSize * 1.9);
   }
 
+  @visibleForTesting
+  static List<TextPainter> layoutCornerPainters({
+    required List<String> lines,
+    required double titleFontSize,
+    required double subFontSize,
+    required double maxTextWidth,
+    required double alpha,
+  }) {
+    final painters = <TextPainter>[];
+    for (var i = 0; i < lines.length; i++) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: lines[i],
+          style: TextStyle(
+            color: Colors.white.withValues(
+              alpha: i == 0 ? alpha : alpha * 0.88,
+            ),
+            fontSize: i == 0 ? titleFontSize : subFontSize,
+            fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w500,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: maxTextWidth);
+      painters.add(painter);
+    }
+    return painters;
+  }
+
   static void _drawCornerWatermark(
     Canvas canvas,
     Size canvasSize, {
@@ -261,34 +356,23 @@ class WatermarkExporter {
         logoH = logoW * (logoImage.height / math.max(1, logoImage.width));
       }
     }
+    final reservedLogoW = logoW;
     final logoGap = logoImage != null && lines.isNotEmpty ? 12.0 : 0.0;
     final maxTextWidth = math.max(
       24.0,
       math.min(
-        canvasSize.width * 0.72,
+        canvasSize.width * 0.84,
         maxBoxWidth - padX * 2 - logoW - logoGap,
       ),
     );
 
-    final painters = <TextPainter>[];
-    for (var i = 0; i < lines.length; i++) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: lines[i],
-          style: TextStyle(
-            color: Colors.white.withValues(
-              alpha: i == 0 ? alpha : alpha * 0.88,
-            ),
-            fontSize: i == 0 ? titleFontSize : subFontSize,
-            fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w500,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-        maxLines: 1,
-        ellipsis: '…',
-      )..layout(maxWidth: maxTextWidth);
-      painters.add(painter);
-    }
+    final painters = layoutCornerPainters(
+      lines: lines,
+      titleFontSize: titleFontSize,
+      subFontSize: subFontSize,
+      maxTextWidth: maxTextWidth,
+      alpha: alpha,
+    );
 
     final textWidth = painters.fold<double>(
       0,
@@ -299,10 +383,14 @@ class WatermarkExporter {
         : painters.fold<double>(0, (sum, painter) => sum + painter.height) +
               (painters.length - 1) * lineGap;
     if (logoImage != null) {
-      logoH = math.max(textHeight, titleFontSize * 1.5);
+      logoH = math.max(
+        math.min(textHeight, titleFontSize * 2.6),
+        titleFontSize * 1.5,
+      );
       logoW = logoH * (logoImage.width / math.max(1, logoImage.height));
-      if (logoW > canvasSize.width * 0.22) {
-        logoW = canvasSize.width * 0.22;
+      final maxAllowedLogoW = math.min(canvasSize.width * 0.22, reservedLogoW);
+      if (logoW > maxAllowedLogoW && maxAllowedLogoW > 0) {
+        logoW = maxAllowedLogoW;
         logoH = logoW * (logoImage.height / math.max(1, logoImage.width));
       }
     }
@@ -480,6 +568,98 @@ class WatermarkExporter {
         text: text,
       ),
     );
+  }
+
+  @visibleForTesting
+  static AlbumLibrarySaver? debugAlbumSaverOverride;
+
+  @visibleForTesting
+  static MultiFileSharer? debugMultiFileSharerOverride;
+
+  @visibleForTesting
+  static CaptionCopier? debugCaptionCopierOverride;
+
+  /// Saves an ordered batch of photos into a dedicated album in Apple Photos or
+  /// Android Gallery so agents can upload them cleanly into property portals.
+  static Future<int> saveOrderedAlbumBatch(
+    List<({Uint8List bytes, String fileName})> items, {
+    required String albumName,
+    AlbumLibrarySaver? saver,
+  }) async {
+    final cleanAlbum = albumName.trim().isEmpty ? 'Kivilo' : albumName.trim();
+    final resolvedSaver = saver ?? debugAlbumSaverOverride;
+    var saved = 0;
+    for (final item in items) {
+      if (resolvedSaver != null) {
+        await resolvedSaver(item.bytes, name: item.fileName, album: cleanAlbum);
+      } else {
+        await Gal.putImageBytes(
+          item.bytes,
+          name: item.fileName,
+          album: cleanAlbum,
+        );
+      }
+      saved += 1;
+    }
+    return saved;
+  }
+
+  /// Copies [caption] to the system clipboard first, writes [files] to temp
+  /// storage, and opens the native share sheet with files ONLY so iOS WhatsApp
+  /// and Instagram never silently drop the caption.
+  static Future<void> shareFilesWithCopiedCaption({
+    required List<({Uint8List bytes, String fileName})> files,
+    required String caption,
+    CaptionCopier? copyCaption,
+    MultiFileSharer? sharer,
+  }) async {
+    final trimmedCaption = caption.trim();
+    if (trimmedCaption.isNotEmpty) {
+      final copier = copyCaption ?? debugCaptionCopierOverride;
+      if (copier != null) {
+        await copier(trimmedCaption);
+      } else {
+        await Clipboard.setData(ClipboardData(text: trimmedCaption));
+      }
+    }
+    final resolvedSharer = sharer ?? debugMultiFileSharerOverride;
+    final xFiles = <XFile>[];
+    if (resolvedSharer != null) {
+      for (var i = 0; i < files.length; i++) {
+        final item = files[i];
+        final safeName = item.fileName.trim().isEmpty
+            ? 'kivilo-share-$i.jpg'
+            : item.fileName.trim();
+        final lower = safeName.toLowerCase();
+        final mimeType = lower.endsWith('.pdf')
+            ? 'application/pdf'
+            : lower.endsWith('.png')
+            ? 'image/png'
+            : 'image/jpeg';
+        xFiles.add(
+          XFile.fromData(item.bytes, mimeType: mimeType, name: safeName),
+        );
+      }
+      await resolvedSharer(xFiles);
+      return;
+    }
+    final dir = await getTemporaryDirectory();
+    for (var i = 0; i < files.length; i++) {
+      final item = files[i];
+      final safeName = item.fileName.trim().isEmpty
+          ? 'kivilo-share-$i.jpg'
+          : item.fileName.trim();
+      final lower = safeName.toLowerCase();
+      final mimeType = lower.endsWith('.pdf')
+          ? 'application/pdf'
+          : lower.endsWith('.png')
+          ? 'image/png'
+          : 'image/jpeg';
+      final file = File('${dir.path}/$safeName');
+      await file.writeAsBytes(item.bytes, flush: true);
+      xFiles.add(XFile(file.path, mimeType: mimeType, name: safeName));
+    }
+    await SharePlus.instance.share(ShareParams(files: xFiles));
   }
 
   static Future<Uint8List> composeAndShare({

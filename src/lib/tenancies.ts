@@ -10,6 +10,7 @@ import { inRecipientLanguage, type Messages } from '@/lib/i18n'
 import { activeNotificationRecipients } from '@/lib/notification-recipients'
 import { assertCanAddProperty } from '@/lib/plan'
 import { inspectionPlace, recordEvent, tenancyPlace } from '@/lib/property-history'
+import { closeActiveListingForProperty } from '@/lib/listings'
 import { createStarterRooms } from '@/lib/starter-rooms'
 import { amountEntered, optionalTenancyAmount } from '@/lib/tenancy-amounts'
 import { Prisma, type FurnishingLevel } from '@/generated/prisma'
@@ -258,6 +259,7 @@ export async function createOngoingTenancy(propertyId: string, actorId: string, 
       })
     }
 
+    await closeActiveListingForProperty(tx, propertyId, actorId, 'RENTED')
     await recordEvent(tx, {
       propertyId,
       tenancyId: created.id,
@@ -372,6 +374,10 @@ export async function startTenancyInspection(tenancyId: string, actorId: string,
       })
       createdId = created.id
       await createStarterRooms(tx, createdId, input.rooms ?? [], furnishingLevel, actorId)
+    }
+
+    if (input.kind === 'CHECK_IN') {
+      await closeActiveListingForProperty(tx, tenancy.propertyId, actorId, 'RENTED')
     }
 
     await recordEvent(tx, {

@@ -3,7 +3,7 @@ import { db } from '@/lib/db'
 import { FREE_DAILY_LISTING_COPIES } from '@/lib/plan-limits'
 import { isUnlimitedStagingEmail, marketingPropertyScope } from '@/lib/marketing-media'
 import { workspacePlan } from '@/lib/plan'
-import { propertyLabel } from '@/lib/format'
+import { maskUnitFromText, publicMarketingAddress } from '@/lib/listing-compliance'
 import { currency } from '@/lib/country'
 import { getBranding } from '@/lib/branding'
 import { upsertPropertyListing } from '@/lib/listings'
@@ -395,6 +395,8 @@ export async function generatePropertyListingCopy(
           bathrooms: true,
           areaSqft: true,
           furnishing: true,
+          floorLevel: true,
+          hideUnitNumber: true,
         },
       },
       floorPlans: {
@@ -488,7 +490,11 @@ export async function generatePropertyListingCopy(
   const furnishing = furnishingLabel(furnishingRaw)
   const countryName = property.country === 'MY' ? 'Malaysia' : 'Singapore'
   const ccy = currency(property.country)
-  const address = propertyLabel(property)
+  const address = publicMarketingAddress(property, {
+    hideUnitNumber: true,
+    floorLevel: property.listing?.floorLevel ?? null,
+  })
+  const safeLine1 = maskUnitFromText(property.line1, property.unit) || propertyTypeLabel(property.type)
 
   const nearby: VerifiedNearbyContext =
     property.country === 'MY'
@@ -556,7 +562,7 @@ export async function generatePropertyListingCopy(
 
   const deterministic = buildDeterministicCopy({
     address,
-    line1: property.line1,
+    line1: safeLine1,
     building: nearby.building,
     listingType,
     bedrooms,
@@ -576,11 +582,12 @@ export async function generatePropertyListingCopy(
     const parsed = extractJsonObject(rawText)
     const candidateHeadline =
       typeof parsed.headline === 'string' && parsed.headline.trim()
-        ? sanitizeListingText(parsed.headline).slice(0, 140)
+        ? sanitizeListingText(maskUnitFromText(parsed.headline, property.unit)).slice(0, 140) ||
+          deterministic.headline
         : deterministic.headline
     const candidateSummary =
       typeof parsed.summary === 'string' && parsed.summary.trim()
-        ? sanitizeListingText(parsed.summary)
+        ? sanitizeListingText(maskUnitFromText(parsed.summary, property.unit))
         : ''
 
     if (
@@ -589,7 +596,7 @@ export async function generatePropertyListingCopy(
         candidateHeadline,
         candidateSummary,
         nearby,
-        property.line1,
+        safeLine1,
         input.highlights,
       )
     ) {
@@ -612,7 +619,7 @@ export async function generatePropertyListingCopy(
     },
   )
 
-  if (input.saveDraft) {
+  if (input.saveDraft && !property.listing?.published) {
     let newDraftContact: {
       whatsappNumber?: string | null
       agentName?: string | null
@@ -634,23 +641,31 @@ export async function generatePropertyListingCopy(
       }
     }
     try {
-      await upsertPropertyListing(propertyId, agentId, {
-        ...(property.listing ? {} : { published: false }),
-        listingType,
-        title: formatted.headline,
-        askingPrice,
-        bedrooms,
-        bathrooms,
-        areaSqft,
-        furnishing:
-          furnishingRaw === 'FULLY_FURNISHED' ||
-          furnishingRaw === 'PARTIALLY_FURNISHED' ||
-          furnishingRaw === 'UNFURNISHED'
-            ? furnishingRaw
-            : null,
-        description: formatted.description,
-        ...newDraftContact,
-      })
+      const saved = await upsertPropertyListing(
+        propertyId,
+        agentId,
+        {
+          published: false,
+          listingType,
+          title: formatted.headline,
+          askingPrice,
+          bedrooms,
+          bathrooms,
+          areaSqft,
+          furnishing:
+            furnishingRaw === 'FULLY_FURNISHED' ||
+            furnishingRaw === 'PARTIALLY_FURNISHED' ||
+            furnishingRaw === 'UNFURNISHED'
+              ? furnishingRaw
+              : null,
+          description: formatted.description,
+          ...newDraftContact,
+        },
+        { draftOnlyIfUnpublished: true },
+      )
+      if (saved?.listing?.published) {
+        return { ...formatted, savedDraft: false }
+      }
     } catch (error) {
       await db.$executeRaw`
         UPDATE "Stakeholder"

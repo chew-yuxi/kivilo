@@ -99,6 +99,9 @@ model Stakeholder {
   propertiesCreated           Property[]                  @relation("PropertyCreator")
   ownedProperties             Property[]                  @relation("OwnedProperties")
   listingsCreated             PropertyListing[]           @relation("ListingCreator")
+  socialChannels              AgentSocialChannel[]
+  cobrokeGrantsApproved       CobrokeGrant[]              @relation("CobrokeGrantApprover")
+  cobrokeGrantsReceived       CobrokeGrant[]              @relation("CobrokeGrantRecipient")
   supportCases                SupportCase[]
   supportMessages             SupportMessage[]            @relation("SupportMessageAuthor")
   referralsSent               AgentReferral[]             @relation("ReferralReferrer")
@@ -2172,35 +2175,117 @@ model MarketingAsset {
 /// Shareable, trackable public property listing for portal blast and analytics.
 /// Strictly separate from legal condition reports and tenancy agreements.
 model PropertyListing {
+  id                      String    @id @default(cuid())
+  propertyId              String    @unique
+  slug                    String    @unique
+  published               Boolean   @default(false)
+  listingType             String    @default("RENT")
+  title                   String
+  askingPrice             Int?
+  bedrooms                Int?
+  bathrooms               Int?
+  areaSqft                Int?
+  furnishing              String?
+  availableFrom           DateTime? @db.Date
+  description             String?
+  whatsappNumber          String?
+  agentName               String?
+  agentCea                String?
+  agencyName              String?
+  agencyLicence           String?
+  agencyPhone             String?
+  agencyAddress           String?
+  floorLevel              String?
+  hideUnitNumber          Boolean   @default(true)
+  authorityConfirmedAt    DateTime?
+  authorityFormCode       String?
+  featuredAssetIds        String[]  @default([])
+  portalPhotoAssetIds     String[]  @default([])
+  allowStagedOnPortals    Boolean   @default(false)
+  closedReason            String?
+  closedAt                DateTime?
+  lastPublishedRevisionAt DateTime?
+  preferredBlastChannels  String[]  @default([])
+  createdById             String?
+  publishedAt             DateTime?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  property      Property           @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  createdBy     Stakeholder?       @relation("ListingCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  events        ListingEvent[]
+  enquiries     ListingEnquiry[]
+  placements    ListingPlacement[]
+  cobrokeGrants CobrokeGrant[]
+
+  @@index([published, updatedAt])
+}
+
+/// Tracks every external portal, WhatsApp, and social placement for a PropertyListing
+/// so agents know what is live, needs a price update, or must be removed on close.
+model ListingPlacement {
+  id              String    @id @default(cuid())
+  listingId       String
+  channelKey      String
+  status          String    @default("PREPARED")
+  externalUrl     String?
+  externalId      String?
+  blastedAt       DateTime?
+  lastRefreshedAt DateTime?
+  removedAt       DateTime?
+  note            String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  listing PropertyListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([listingId, channelKey])
+  @@index([listingId, status])
+}
+
+/// Encrypted official social publishing connection owned by a signed-in agent
+/// (Telegram Bot Channel, Facebook Page API, Instagram Professional API).
+model AgentSocialChannel {
   id               String    @id @default(cuid())
-  propertyId       String    @unique
-  slug             String    @unique
-  published        Boolean   @default(false)
-  listingType      String    @default("RENT")
-  title            String
-  askingPrice      Int?
-  bedrooms         Int?
-  bathrooms        Int?
-  areaSqft         Int?
-  furnishing       String?
-  availableFrom    DateTime? @db.Date
-  description      String?
-  whatsappNumber   String?
-  agentName        String?
-  agentCea         String?
-  agencyName       String?
-  featuredAssetIds String[]  @default([])
-  createdById      String?
-  publishedAt      DateTime?
+  stakeholderId    String
+  provider         String
+  displayName      String
+  externalTargetId String
+  encryptedToken   String
+  tokenExpiresAt   DateTime?
+  enabled          Boolean   @default(true)
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
-  property  Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade)
-  createdBy Stakeholder?     @relation("ListingCreator", fields: [createdById], references: [id], onDelete: SetNull)
-  events    ListingEvent[]
-  enquiries ListingEnquiry[]
+  stakeholder Stakeholder @relation(fields: [stakeholderId], references: [id], onDelete: Cascade)
 
-  @@index([published, updatedAt])
+  @@unique([stakeholderId, provider, externalTargetId])
+  @@index([stakeholderId, provider])
+}
+
+/// Listing-agent-authorised co-broke attribution grant giving a named co-broker
+/// their own CEA/BOVAEP-attributed client showcase link for an active listing.
+model CobrokeGrant {
+  id                   String    @id @default(cuid())
+  listingId            String
+  token                String    @unique
+  cobrokeAgentId       String?
+  cobrokeName          String
+  cobrokeCea           String
+  cobrokePhone         String
+  cobrokeAgencyName    String
+  cobrokeAgencyLicence String
+  cobrokeAgencyPhone   String?
+  status               String    @default("ACTIVE")
+  approvedById         String
+  expiresAt            DateTime?
+  createdAt            DateTime  @default(now())
+
+  listing      PropertyListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  approvedBy   Stakeholder     @relation("CobrokeGrantApprover", fields: [approvedById], references: [id], onDelete: Cascade)
+  cobrokeAgent Stakeholder?    @relation("CobrokeGrantRecipient", fields: [cobrokeAgentId], references: [id], onDelete: SetNull)
+
+  @@index([listingId, status])
 }
 
 /// Privacy-safe analytics event for a published PropertyListing (no raw IP stored).

@@ -193,7 +193,7 @@ class ListingChannel {
 
   final String key;
   final String label;
-  final String? kind; // share | portal
+  final String? kind; // share | portal | social
   final String? portalUrl;
   final String? portalCta;
   final String? trackedUrl;
@@ -312,6 +312,356 @@ class ListingEnquiryItem {
       );
 }
 
+class ListingPreflightIssue {
+  const ListingPreflightIssue({
+    required this.id,
+    required this.severity,
+    required this.field,
+    required this.message,
+    this.suggestion,
+  });
+
+  final String id;
+  final String severity; // BLOCK | WARN
+  final String field;
+  final String message;
+  final String? suggestion;
+
+  bool get isBlock => severity == 'BLOCK';
+  bool get isWarn => severity == 'WARN';
+
+  factory ListingPreflightIssue.fromJson(Map<String, dynamic> json) =>
+      ListingPreflightIssue(
+        id: json['id'] as String? ?? '',
+        severity: json['severity'] as String? ?? 'WARN',
+        field: json['field'] as String? ?? '',
+        message: json['message'] as String? ?? '',
+        suggestion: json['suggestion'] as String?,
+      );
+}
+
+class ListingPreflight {
+  const ListingPreflight({
+    this.ready = true,
+    this.hasBlocker = false,
+    this.identityComplete = true,
+    this.missingIdentityFields = const [],
+    this.authorityVerified = false,
+    this.authoritySource,
+    this.portalOriginalsCount = 0,
+    this.stagedPhotosCount = 0,
+    this.issues = const [],
+  });
+
+  final bool ready;
+  final bool hasBlocker;
+  final bool identityComplete;
+  final List<String> missingIdentityFields;
+  final bool authorityVerified;
+  final String? authoritySource; // FORM_3 | FORM_7 | EXTERNAL_SIGNED
+  final int portalOriginalsCount;
+  final int stagedPhotosCount;
+  final List<ListingPreflightIssue> issues;
+
+  factory ListingPreflight.fromJson(Map<String, dynamic> json) =>
+      ListingPreflight(
+        ready: json['ready'] == true,
+        hasBlocker: json['hasBlocker'] == true,
+        identityComplete: json.containsKey('identityComplete')
+            ? json['identityComplete'] == true
+            : true,
+        missingIdentityFields:
+            ((json['missingIdentityFields'] as List<dynamic>?) ?? const [])
+                .whereType<String>()
+                .toList(),
+        authorityVerified: json['authorityVerified'] == true,
+        authoritySource: json['authoritySource'] as String?,
+        portalOriginalsCount:
+            (json['portalOriginalsCount'] as num?)?.toInt() ?? 0,
+        stagedPhotosCount: (json['stagedPhotosCount'] as num?)?.toInt() ?? 0,
+        issues: ((json['issues'] as List<dynamic>?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(ListingPreflightIssue.fromJson)
+            .toList(),
+      );
+}
+
+class ListingPlacement {
+  const ListingPlacement({
+    required this.channelKey,
+    required this.label,
+    required this.kind,
+    required this.status,
+    this.externalUrl,
+    this.externalId,
+    this.blastedAt,
+    this.lastRefreshedAt,
+    this.removedAt,
+    this.note,
+  });
+
+  final String channelKey;
+  final String label;
+  final String kind; // share | portal | social
+  final String status; // PREPARED | OPENED | LIVE | UPDATE_REQUIRED | REMOVAL_REQUIRED | REMOVED
+  final String? externalUrl;
+  final String? externalId;
+  final String? blastedAt;
+  final String? lastRefreshedAt;
+  final String? removedAt;
+  final String? note;
+
+  bool get isLive => status == 'LIVE';
+  bool get isOpened => status == 'OPENED';
+  bool get isPrepared => status == 'PREPARED';
+  bool get needsUpdate => status == 'UPDATE_REQUIRED';
+  bool get needsRemoval => status == 'REMOVAL_REQUIRED';
+  bool get isRemoved => status == 'REMOVED';
+  bool get isPortal => kind == 'portal';
+  bool get isSocial => kind == 'social';
+  bool get isShare => kind == 'share';
+
+  factory ListingPlacement.fromJson(Map<String, dynamic> json) {
+    final channelKey = json['channelKey'] as String? ?? '';
+    final rawKind = json['kind'] as String?;
+    final inferredKind =
+        rawKind ??
+        ((channelKey.startsWith('social:') ||
+                const {'telegram', 'facebook', 'instagram'}.contains(channelKey))
+            ? 'social'
+            : const {'whatsapp', 'cobroke'}.contains(channelKey)
+            ? 'share'
+            : 'portal');
+    return ListingPlacement(
+      channelKey: channelKey,
+      label: json['label'] as String? ?? channelKey,
+      kind: inferredKind,
+      status: json['status'] as String? ?? 'PREPARED',
+      externalUrl: json['externalUrl'] as String?,
+      externalId: json['externalId'] as String?,
+      blastedAt: json['blastedAt'] as String?,
+      lastRefreshedAt: json['lastRefreshedAt'] as String?,
+      removedAt: json['removedAt'] as String?,
+      note: json['note'] as String?,
+    );
+  }
+}
+
+class ListingPhotoExportItem {
+  const ListingPhotoExportItem({
+    required this.id,
+    required this.roomLabel,
+    required this.variant,
+    required this.isVirtuallyStaged,
+    required this.url,
+    required this.fileName,
+    this.originalUrl,
+  });
+
+  final String id;
+  final String roomLabel;
+  final String variant;
+  final bool isVirtuallyStaged;
+  final String url;
+  final String? originalUrl;
+  final String fileName;
+
+  factory ListingPhotoExportItem.fromJson(Map<String, dynamic> json) =>
+      ListingPhotoExportItem(
+        id: json['id'] as String? ?? '',
+        roomLabel: json['roomLabel'] as String? ?? 'Photo',
+        variant: json['variant'] as String? ?? 'ORIGINAL',
+        isVirtuallyStaged: json['isVirtuallyStaged'] == true,
+        url: json['url'] as String? ?? '',
+        originalUrl: json['originalUrl'] as String?,
+        fileName: json['fileName'] as String? ?? 'photo.jpg',
+      );
+}
+
+class CobrokeGrantItem {
+  const CobrokeGrantItem({
+    required this.id,
+    required this.token,
+    required this.url,
+    required this.cobrokeName,
+    required this.cobrokeCea,
+    required this.cobrokePhone,
+    required this.cobrokeAgencyName,
+    required this.cobrokeAgencyLicence,
+    required this.status,
+    required this.createdAt,
+    this.cobrokeAgencyPhone,
+  });
+
+  final String id;
+  final String token;
+  final String url;
+  final String cobrokeName;
+  final String cobrokeCea;
+  final String cobrokePhone;
+  final String cobrokeAgencyName;
+  final String cobrokeAgencyLicence;
+  final String? cobrokeAgencyPhone;
+  final String status; // ACTIVE | REVOKED
+  final String createdAt;
+
+  bool get isActive => status == 'ACTIVE';
+
+  factory CobrokeGrantItem.fromJson(Map<String, dynamic> json) =>
+      CobrokeGrantItem(
+        id: json['id'] as String? ?? '',
+        token: json['token'] as String? ?? '',
+        url: json['url'] as String? ?? '',
+        cobrokeName: json['cobrokeName'] as String? ?? '',
+        cobrokeCea: json['cobrokeCea'] as String? ?? '',
+        cobrokePhone: json['cobrokePhone'] as String? ?? '',
+        cobrokeAgencyName: json['cobrokeAgencyName'] as String? ?? '',
+        cobrokeAgencyLicence: json['cobrokeAgencyLicence'] as String? ?? '',
+        cobrokeAgencyPhone: json['cobrokeAgencyPhone'] as String?,
+        status: json['status'] as String? ?? 'ACTIVE',
+        createdAt: json['createdAt'] as String? ?? '',
+      );
+}
+
+class SocialChannelItem {
+  const SocialChannelItem({
+    required this.id,
+    required this.provider,
+    required this.displayName,
+    required this.externalTargetId,
+    this.enabled = true,
+  });
+
+  final String id;
+  final String provider; // TELEGRAM_CHANNEL | FACEBOOK_PAGE | INSTAGRAM_PRO
+  final String displayName;
+  final String externalTargetId;
+  final bool enabled;
+
+  String get providerLabel => switch (provider) {
+    'TELEGRAM_CHANNEL' => 'Telegram',
+    'FACEBOOK_PAGE' => 'Facebook Page',
+    'INSTAGRAM_PRO' => 'Instagram Pro',
+    _ => provider,
+  };
+
+  String get placementChannelKey {
+    final slug = switch (provider) {
+      'TELEGRAM_CHANNEL' => 'telegram',
+      'FACEBOOK_PAGE' => 'facebook',
+      'INSTAGRAM_PRO' => 'instagram',
+      _ => provider.toLowerCase(),
+    };
+    return 'social:$slug:$id';
+  }
+
+  factory SocialChannelItem.fromJson(Map<String, dynamic> json) =>
+      SocialChannelItem(
+        id: json['id'] as String? ?? '',
+        provider: json['provider'] as String? ?? 'TELEGRAM_CHANNEL',
+        displayName: json['displayName'] as String? ?? '',
+        externalTargetId: json['externalTargetId'] as String? ?? '',
+        enabled: json.containsKey('enabled') ? json['enabled'] == true : true,
+      );
+}
+
+class StopMarketingResult {
+  const StopMarketingResult({
+    required this.ok,
+    required this.closedReason,
+    this.closedAt,
+    this.placements = const [],
+    this.autoWithdrawn = const [],
+    this.manualRemovalRequired = const [],
+    this.withdrawalNoticeCopy = '',
+  });
+
+  final bool ok;
+  final String closedReason;
+  final String? closedAt;
+  final List<ListingPlacement> placements;
+  final List<String> autoWithdrawn;
+  final List<String> manualRemovalRequired;
+  final String withdrawalNoticeCopy;
+
+  factory StopMarketingResult.fromJson(Map<String, dynamic> json) =>
+      StopMarketingResult(
+        ok: json['ok'] != false,
+        closedReason: json['closedReason'] as String? ?? 'WITHDRAWN',
+        closedAt: json['closedAt'] as String?,
+        placements: ((json['placements'] as List<dynamic>?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(ListingPlacement.fromJson)
+            .toList(),
+        autoWithdrawn: ((json['autoWithdrawn'] as List<dynamic>?) ?? const [])
+            .whereType<String>()
+            .toList(),
+        manualRemovalRequired:
+            ((json['manualRemovalRequired'] as List<dynamic>?) ?? const [])
+                .whereType<String>()
+                .toList(),
+        withdrawalNoticeCopy: json['withdrawalNoticeCopy'] as String? ?? '',
+      );
+}
+
+class SocialPublishResult {
+  const SocialPublishResult({
+    required this.ok,
+    this.placement,
+    this.externalId,
+    this.externalUrl,
+  });
+
+  final bool ok;
+  final ListingPlacement? placement;
+  final String? externalId;
+  final String? externalUrl;
+
+  factory SocialPublishResult.fromJson(Map<String, dynamic> json) =>
+      SocialPublishResult(
+        ok: json['ok'] != false,
+        placement: json['placement'] is Map<String, dynamic>
+            ? ListingPlacement.fromJson(
+                json['placement'] as Map<String, dynamic>,
+              )
+            : null,
+        externalId: json['externalId'] as String?,
+        externalUrl: json['externalUrl'] as String?,
+      );
+}
+
+class SocialWithdrawResult {
+  const SocialWithdrawResult({
+    required this.ok,
+    required this.withdrawn,
+    required this.status,
+    required this.channelKey,
+    this.reason,
+    this.placement,
+  });
+
+  final bool ok;
+  final bool withdrawn;
+  final String status; // REMOVED | REMOVAL_REQUIRED
+  final String channelKey;
+  final String? reason;
+  final ListingPlacement? placement;
+
+  factory SocialWithdrawResult.fromJson(Map<String, dynamic> json) =>
+      SocialWithdrawResult(
+        ok: json['ok'] != false,
+        withdrawn: json['withdrawn'] == true,
+        status: json['status'] as String? ?? 'REMOVED',
+        channelKey: json['channelKey'] as String? ?? '',
+        reason: json['reason'] as String?,
+        placement: json['placement'] is Map<String, dynamic>
+            ? ListingPlacement.fromJson(
+                json['placement'] as Map<String, dynamic>,
+              )
+            : null,
+      );
+}
+
 class PropertyListingInfo {
   const PropertyListingInfo({
     required this.published,
@@ -332,6 +682,27 @@ class PropertyListingInfo {
     this.agencyName,
     this.publicUrl,
     this.cobrokeUrl,
+    this.agencyLicence,
+    this.agencyPhone,
+    this.agencyAddress,
+    this.floorLevel,
+    this.hideUnitNumber = true,
+    this.publicAddress,
+    this.authorityConfirmedAt,
+    this.authorityFormCode,
+    this.featuredAssetIds = const [],
+    this.portalPhotoAssetIds = const [],
+    this.allowStagedOnPortals = false,
+    this.closedReason,
+    this.closedAt,
+    this.lastPublishedRevisionAt,
+    this.preferredBlastChannels = const [],
+    this.portalHeadline,
+    this.portalCleanDescription,
+    this.whatsappCoBrokeCopy,
+    this.whatsappOwnerProofCopy,
+    this.whatsappOwnerUpdateCopy,
+    this.withdrawalNoticeCopy,
   });
 
   final String? id;
@@ -352,6 +723,30 @@ class PropertyListingInfo {
   final String? agencyName;
   final String? publicUrl;
   final String? cobrokeUrl;
+  final String? agencyLicence;
+  final String? agencyPhone;
+  final String? agencyAddress;
+  final String? floorLevel;
+  final bool hideUnitNumber;
+  final String? publicAddress;
+  final String? authorityConfirmedAt;
+  final String? authorityFormCode;
+  final List<String> featuredAssetIds;
+  final List<String> portalPhotoAssetIds;
+  final bool allowStagedOnPortals;
+  final String? closedReason;
+  final String? closedAt;
+  final String? lastPublishedRevisionAt;
+  final List<String> preferredBlastChannels;
+  final String? portalHeadline;
+  final String? portalCleanDescription;
+  final String? whatsappCoBrokeCopy;
+  final String? whatsappOwnerProofCopy;
+  final String? whatsappOwnerUpdateCopy;
+  final String? withdrawalNoticeCopy;
+
+  bool get isClosed =>
+      closedReason != null && closedReason!.trim().isNotEmpty;
 
   factory PropertyListingInfo.fromJson(Map<String, dynamic> json) =>
       PropertyListingInfo(
@@ -373,6 +768,38 @@ class PropertyListingInfo {
         agencyName: json['agencyName'] as String?,
         publicUrl: json['publicUrl'] as String?,
         cobrokeUrl: json['cobrokeUrl'] as String?,
+        agencyLicence: json['agencyLicence'] as String?,
+        agencyPhone: json['agencyPhone'] as String?,
+        agencyAddress: json['agencyAddress'] as String?,
+        floorLevel: json['floorLevel'] as String?,
+        hideUnitNumber: json.containsKey('hideUnitNumber')
+            ? json['hideUnitNumber'] == true
+            : true,
+        publicAddress: json['publicAddress'] as String?,
+        authorityConfirmedAt: json['authorityConfirmedAt'] as String?,
+        authorityFormCode: json['authorityFormCode'] as String?,
+        featuredAssetIds:
+            ((json['featuredAssetIds'] as List<dynamic>?) ?? const [])
+                .whereType<String>()
+                .toList(),
+        portalPhotoAssetIds:
+            ((json['portalPhotoAssetIds'] as List<dynamic>?) ?? const [])
+                .whereType<String>()
+                .toList(),
+        allowStagedOnPortals: json['allowStagedOnPortals'] == true,
+        closedReason: json['closedReason'] as String?,
+        closedAt: json['closedAt'] as String?,
+        lastPublishedRevisionAt: json['lastPublishedRevisionAt'] as String?,
+        preferredBlastChannels:
+            ((json['preferredBlastChannels'] as List<dynamic>?) ?? const [])
+                .whereType<String>()
+                .toList(),
+        portalHeadline: json['portalHeadline'] as String?,
+        portalCleanDescription: json['portalCleanDescription'] as String?,
+        whatsappCoBrokeCopy: json['whatsappCoBrokeCopy'] as String?,
+        whatsappOwnerProofCopy: json['whatsappOwnerProofCopy'] as String?,
+        whatsappOwnerUpdateCopy: json['whatsappOwnerUpdateCopy'] as String?,
+        withdrawalNoticeCopy: json['withdrawalNoticeCopy'] as String?,
       );
 }
 
@@ -388,6 +815,12 @@ class PropertyListingWorkspace {
     required this.enquiries,
     this.floorPlans = const [],
     this.canEditFloorPlans = false,
+    this.preflight,
+    this.placements = const [],
+    this.portalPhotos = const [],
+    this.showcasePhotos = const [],
+    this.cobrokeGrants = const [],
+    this.socialChannels = const [],
   });
 
   final String propertyId;
@@ -400,32 +833,109 @@ class PropertyListingWorkspace {
   final List<ListingEnquiryItem> enquiries;
   final List<PropertyFloorPlan> floorPlans;
   final bool canEditFloorPlans;
+  final ListingPreflight? preflight;
+  final List<ListingPlacement> placements;
+  final List<ListingPhotoExportItem> portalPhotos;
+  final List<ListingPhotoExportItem> showcasePhotos;
+  final List<CobrokeGrantItem> cobrokeGrants;
+  final List<SocialChannelItem> socialChannels;
 
-  factory PropertyListingWorkspace.fromJson(Map<String, dynamic> json) =>
-      PropertyListingWorkspace(
-        propertyId: json['propertyId'] as String,
-        propertyAddress: json['propertyAddress'] as String,
-        country: json['country'] as String? ?? 'SG',
-        currency: json['currency'] as String? ?? 'SGD',
-        listing: PropertyListingInfo.fromJson(
-          json['listing'] as Map<String, dynamic>,
-        ),
-        channels: ((json['channels'] as List<dynamic>?) ?? const [])
-            .map((e) => ListingChannel.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        analytics: json['analytics'] == null
-            ? const ListingAnalytics()
-            : ListingAnalytics.fromJson(
-                json['analytics'] as Map<String, dynamic>,
-              ),
-        enquiries: ((json['enquiries'] as List<dynamic>?) ?? const [])
-            .map((e) => ListingEnquiryItem.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        floorPlans: ((json['floorPlans'] as List<dynamic>?) ?? const [])
-            .map((p) => PropertyFloorPlan.fromJson(p as Map<String, dynamic>))
-            .toList(),
-        canEditFloorPlans: json['canEditFloorPlans'] == true,
-      );
+  String get displayAddress {
+    final pub = listing.publicAddress?.trim();
+    if (pub != null && pub.isNotEmpty) return pub;
+    return propertyAddress;
+  }
+
+  /// Resolves server preflight or synthesizes a safe client-side fallback when
+  /// connected to an older backend response without `preflight`.
+  ListingPreflight get resolvedPreflight {
+    if (preflight != null) return preflight!;
+    final missing = <String>[
+      if ((listing.agentName ?? '').trim().isEmpty) 'agentName',
+      if ((listing.agentCea ?? '').trim().isEmpty) 'agentCea',
+      if ((listing.whatsappNumber ?? '').trim().isEmpty) 'whatsappNumber',
+      if ((listing.agencyName ?? '').trim().isEmpty) 'agencyName',
+      if ((listing.agencyLicence ?? '').trim().isEmpty) 'agencyLicence',
+      if (country == 'MY' && (listing.agencyPhone ?? '').trim().isEmpty)
+        'agencyPhone',
+    ];
+    final authorityVerified =
+        listing.authorityConfirmedAt != null ||
+        (listing.authorityFormCode != null &&
+            listing.authorityFormCode!.trim().isNotEmpty);
+    final stagedCount = showcasePhotos.where((p) => p.isVirtuallyStaged).length;
+    return ListingPreflight(
+      ready: missing.isEmpty && authorityVerified,
+      hasBlocker: false,
+      identityComplete: missing.isEmpty,
+      missingIdentityFields: missing,
+      authorityVerified: authorityVerified,
+      authoritySource: listing.authorityFormCode,
+      portalOriginalsCount: portalPhotos.length,
+      stagedPhotosCount: stagedCount,
+      issues: const [],
+    );
+  }
+
+  static Map<String, dynamic>? _asMap(Object? raw) =>
+      raw is Map ? Map<String, dynamic>.from(raw) : null;
+
+  factory PropertyListingWorkspace.fromJson(Map<String, dynamic> json) {
+    final prop = _asMap(json['property']);
+    final listingMap = _asMap(json['listing']) ?? const <String, dynamic>{};
+    final analyticsMap = _asMap(json['analytics']);
+    final preflightMap = _asMap(json['preflight']);
+    List<Map<String, dynamic>> listMaps(Object? raw) =>
+        ((raw as List<dynamic>?) ?? const [])
+            .whereType<Map<dynamic, dynamic>>()
+            .map(Map<String, dynamic>.from)
+            .toList();
+
+    return PropertyListingWorkspace(
+      propertyId:
+          (json['propertyId'] as String?) ?? (prop?['id'] as String?) ?? '',
+      propertyAddress:
+          (json['propertyAddress'] as String?) ??
+          (prop?['address'] as String?) ??
+          '',
+      country:
+          (json['country'] as String?) ?? (prop?['country'] as String?) ?? 'SG',
+      currency:
+          (json['currency'] as String?) ??
+          (prop?['currency'] as String?) ??
+          'SGD',
+      listing: PropertyListingInfo.fromJson(listingMap),
+      channels: listMaps(json['channels']).map(ListingChannel.fromJson).toList(),
+      analytics: analyticsMap == null
+          ? const ListingAnalytics()
+          : ListingAnalytics.fromJson(analyticsMap),
+      enquiries: listMaps(json['enquiries'])
+          .map(ListingEnquiryItem.fromJson)
+          .toList(),
+      floorPlans: listMaps(json['floorPlans'])
+          .map(PropertyFloorPlan.fromJson)
+          .toList(),
+      canEditFloorPlans: json['canEditFloorPlans'] == true,
+      preflight: preflightMap == null
+          ? null
+          : ListingPreflight.fromJson(preflightMap),
+      placements: listMaps(json['placements'])
+          .map(ListingPlacement.fromJson)
+          .toList(),
+      portalPhotos: listMaps(json['portalPhotos'])
+          .map(ListingPhotoExportItem.fromJson)
+          .toList(),
+      showcasePhotos: listMaps(json['showcasePhotos'])
+          .map(ListingPhotoExportItem.fromJson)
+          .toList(),
+      cobrokeGrants: listMaps(json['cobrokeGrants'])
+          .map(CobrokeGrantItem.fromJson)
+          .toList(),
+      socialChannels: listMaps(json['socialChannels'])
+          .map(SocialChannelItem.fromJson)
+          .toList(),
+    );
+  }
 }
 
 class GeneratedListingCopyResult {

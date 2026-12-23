@@ -152,5 +152,54 @@ describe('whatsapp share helpers', () => {
       'For sale: Apartment 08-12, Linden Court. View photos, floor plan and full details on Kivilo: https://my.kivilo.app/l/linden-0812',
     )
     expect(decoded).not.toMatch(FORBIDDEN_PUNCTUATION)
+
+    const sgCompliant = listingBlastWhatsAppMessage({
+      address: '2 Marina Boulevard, High Floor, Singapore 018987',
+      title: '2BR Bay View High Floor',
+      listingType: 'RENT',
+      listingUrl: 'https://my.kivilo.app/l/marina-abc123?src=whatsapp',
+      country: 'SG',
+      agentName: 'Jacq Tan',
+      agentCea: 'R012345A',
+      whatsappNumber: '+65 9123 4567',
+      agencyName: 'Harbour Homes Realty',
+      agencyLicence: 'L3008022J',
+    })
+    expect(sgCompliant).toContain('Advertised by: Jacq Tan | CEA R012345A | +65 9123 4567 | Harbour Homes Realty | Licence L3008022J.')
+    expect(sgCompliant).not.toMatch(FORBIDDEN_PUNCTUATION)
+
+    const myCompliant = listingBlastWhatsAppMessage({
+      address: 'Jalan Kerinchi, High Floor, 59200 Malaysia',
+      title: 'Bangsar South 2BR',
+      listingType: 'RENT',
+      listingUrl: 'https://my.kivilo.app/l/bangsar-abc123?src=whatsapp',
+      country: 'MY',
+      agentName: 'Aina Rahman',
+      agentCea: 'REN12345',
+      whatsappNumber: '+60 12 345 6789',
+      agencyName: 'Kivilo Realty Sdn Bhd',
+      agencyLicence: 'E(1)1234',
+      agencyPhone: '+60 3 2123 4567',
+    })
+    expect(myCompliant).toContain(
+      'Advertised by: Aina Rahman | REN12345 | +60 12 345 6789 | Kivilo Realty Sdn Bhd | E(1)1234 | Office +60 3 2123 4567.',
+    )
+    expect(myCompliant).not.toMatch(FORBIDDEN_PUNCTUATION)
+
+    const myPea = listingBlastWhatsAppMessage({
+      address: 'Jalan Kerinchi, 59200 Malaysia',
+      title: 'Bangsar South 2BR',
+      listingType: 'SALE',
+      listingUrl: 'https://my.kivilo.app/l/bangsar-pea',
+      country: 'MY',
+      agentName: 'Farah Lee',
+      agentCea: 'PEA12345',
+      whatsappNumber: '+60 12 345 6789',
+      agencyName: 'Kivilo Realty Sdn Bhd',
+      agencyLicence: 'E(1)1234',
+      agencyPhone: '+60 3 2123 4567',
+    })
+    expect(myPea).toContain('Farah Lee | PEA12345 |')
+    expect(myPea).not.toContain('REN PEA12345')
   })
 })

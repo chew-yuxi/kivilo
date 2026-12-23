@@ -8,6 +8,7 @@ import { requireAgent, authorizeAgentTenancy, authorizeLeadTenancy } from '@/lib
 import { lockAgencyTenancy } from '@/lib/agency'
 import { assertCanAddProperty } from '@/lib/plan'
 import { recordEvent } from '@/lib/property-history'
+import { closeActiveListingForProperty } from '@/lib/listings'
 import { createStarterRooms } from '@/lib/starter-rooms'
 
 export async function respondToRenewal(tenancyId: string, choice: 'NOT_RENEWING' | 'DISMISSED' | 'LATER') {
@@ -156,6 +157,7 @@ export async function createRenewal(tenancyId: string, raw: RenewalInput): Promi
         },
         select: { id: true },
       })
+      await closeActiveListingForProperty(tx, source.propertyId, agent.id, 'RENTED')
       await recordEvent(tx, {
         propertyId: source.propertyId,
         tenancyId: renewed.id,
@@ -204,6 +206,7 @@ export async function createRenewal(tenancyId: string, raw: RenewalInput): Promi
       select: { id: true, tenancyId: true, furnishingLevel: true },
     })
     await createStarterRooms(tx, renewal.id, input.rooms, renewal.furnishingLevel, agent.id)
+    await closeActiveListingForProperty(tx, source.propertyId, agent.id, 'RENTED')
     await recordEvent(tx, {
       propertyId: source.propertyId,
       tenancyId: renewal.tenancyId,

@@ -276,6 +276,7 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
       db.inspectionAccessGrant.deleteMany({ where: { stakeholderId: person.id } }),
       db.supportCase.deleteMany({ where: { stakeholderId: person.id } }),
       db.stagingCreditLedger.deleteMany({ where: { stakeholderId: person.id } }),
+      db.agentSocialChannel.deleteMany({ where: { stakeholderId: person.id } }),
     ])
 
     // A plan this person pays for would keep charging their card after they are gone,
@@ -508,6 +509,7 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
       await tx.inspectionAccessGrant.deleteMany({ where: { stakeholderId: person.id } })
       await tx.supportCase.deleteMany({ where: { stakeholderId: person.id } })
       await tx.stagingCreditLedger.deleteMany({ where: { stakeholderId: person.id } })
+      await tx.agentSocialChannel.deleteMany({ where: { stakeholderId: person.id } })
       // Unpublish public listings and clear viewer enquiries on properties belonging
       // solely to this account so contact details never stay live after deletion.
       const soleListings = await tx.propertyListing.findMany({
@@ -541,9 +543,23 @@ export async function fulfillAccountDeletion(requestId: string | undefined, poli
             agentName: null,
             agentCea: null,
             agencyName: null,
+            agencyLicence: null,
+            agencyPhone: null,
+            closedReason: null,
+            closedAt: null,
           },
         })
       }
+      await tx.cobrokeGrant.updateMany({
+        where: {
+          status: 'ACTIVE',
+          OR: [
+            { approvedById: person.id },
+            ...(soleListingIds.length > 0 ? [{ listingId: { in: soleListingIds } }] : []),
+          ],
+        },
+        data: { status: 'REVOKED' },
+      })
       // The logo object went before this transaction; see above.
       await tx.agentBranding.deleteMany({ where: { stakeholderId: person.id } })
 

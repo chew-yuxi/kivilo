@@ -1132,6 +1132,8 @@ void main() {
             listingType: 'RENT',
             title: 'Bright 2BR near Downtown MRT',
             publicUrl: 'https://my.kivilo.app/l/marina-0802',
+            authorityConfirmedAt: '2026-12-20T00:00:00Z',
+            authorityFormCode: 'FORM_3',
           ),
           channels: [
             ListingChannel(
@@ -1168,8 +1170,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Top "Share on WhatsApp" button uses the WhatsApp channel's trackedUrl.
-      await tester.tap(find.text('Share on WhatsApp'));
+      // Wave 1 "Warm / Opt-In Client" action uses the WhatsApp channel's trackedUrl.
+      await tester.tap(find.text('Warm / Opt-In Client'));
       await tester.pumpAndSettle();
       expect(launched.single.host, 'wa.me');
       expect(
@@ -1177,9 +1179,8 @@ void main() {
         contains('https://my.kivilo.app/l/marina-0802?src=wa'),
       );
 
-      // Only the WhatsApp channel row renders a per-row WhatsApp icon button
-      // (1 top button + 1 WhatsApp row button = 2 total KiviloWhatsAppIcon widgets).
-      expect(find.byType(KiviloWhatsAppIcon), findsNWidgets(2));
+      // Wave 1 renders WhatsApp actions for Owner Launch Proof and Warm / Opt-In Client.
+      expect(find.byType(KiviloWhatsAppIcon), findsAtLeastNWidgets(2));
     });
 
     testWidgets('InspectionScreen launches signing link offline without refresh and confirms before minting report share', (

@@ -435,6 +435,24 @@ export type MarketingAsset = $Result.DefaultSelection<Prisma.$MarketingAssetPayl
  */
 export type PropertyListing = $Result.DefaultSelection<Prisma.$PropertyListingPayload>
 /**
+ * Model ListingPlacement
+ * Tracks every external portal, WhatsApp, and social placement for a PropertyListing
+ * so agents know what is live, needs a price update, or must be removed on close.
+ */
+export type ListingPlacement = $Result.DefaultSelection<Prisma.$ListingPlacementPayload>
+/**
+ * Model AgentSocialChannel
+ * Encrypted official social publishing connection owned by a signed-in agent
+ * (Telegram Bot Channel, Facebook Page API, Instagram Professional API).
+ */
+export type AgentSocialChannel = $Result.DefaultSelection<Prisma.$AgentSocialChannelPayload>
+/**
+ * Model CobrokeGrant
+ * Listing-agent-authorised co-broke attribution grant giving a named co-broker
+ * their own CEA/BOVAEP-attributed client showcase link for an active listing.
+ */
+export type CobrokeGrant = $Result.DefaultSelection<Prisma.$CobrokeGrantPayload>
+/**
  * Model ListingEvent
  * Privacy-safe analytics event for a published PropertyListing (no raw IP stored).
  */
@@ -2069,6 +2087,36 @@ export class PrismaClient<
   get propertyListing(): Prisma.PropertyListingDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.listingPlacement`: Exposes CRUD operations for the **ListingPlacement** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ListingPlacements
+    * const listingPlacements = await prisma.listingPlacement.findMany()
+    * ```
+    */
+  get listingPlacement(): Prisma.ListingPlacementDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.agentSocialChannel`: Exposes CRUD operations for the **AgentSocialChannel** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AgentSocialChannels
+    * const agentSocialChannels = await prisma.agentSocialChannel.findMany()
+    * ```
+    */
+  get agentSocialChannel(): Prisma.AgentSocialChannelDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.cobrokeGrant`: Exposes CRUD operations for the **CobrokeGrant** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CobrokeGrants
+    * const cobrokeGrants = await prisma.cobrokeGrant.findMany()
+    * ```
+    */
+  get cobrokeGrant(): Prisma.CobrokeGrantDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.listingEvent`: Exposes CRUD operations for the **ListingEvent** model.
     * Example usage:
     * ```ts
@@ -2724,6 +2772,9 @@ export namespace Prisma {
     CeaRentalChecklist: 'CeaRentalChecklist',
     MarketingAsset: 'MarketingAsset',
     PropertyListing: 'PropertyListing',
+    ListingPlacement: 'ListingPlacement',
+    AgentSocialChannel: 'AgentSocialChannel',
+    CobrokeGrant: 'CobrokeGrant',
     ListingEvent: 'ListingEvent',
     ListingEnquiry: 'ListingEnquiry',
     SupportCase: 'SupportCase',
@@ -2753,7 +2804,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "propertyFloorPlan" | "floorPlanPin" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList" | "dilisenseCache" | "ceaAgencyAgreement" | "ceaRentalChecklist" | "marketingAsset" | "propertyListing" | "listingEvent" | "listingEnquiry" | "supportCase" | "supportMessage" | "adminAiDigest" | "authUser" | "authOtpCode" | "authSession" | "marketingStagingJob" | "stagingCreditLedger" | "airwallexOrder" | "airwallexCatalogCache" | "airwallexWebhookEvent" | "agentReferral"
+      modelProps: "stakeholder" | "accountAcquisition" | "team" | "agency" | "agencyBranding" | "agencyMembership" | "agencyActivity" | "subscription" | "appleBillingAccount" | "applePurchase" | "googlePlayBillingAccount" | "googlePlayPurchase" | "agentBranding" | "property" | "propertyEvent" | "binItem" | "tenancy" | "tenancyCollaborator" | "inspection" | "inspectionAccessGrant" | "capture" | "photoPoster" | "room" | "inspectionItem" | "itemEvidence" | "propertyAsset" | "maintenanceCase" | "maintenanceEvent" | "maintenanceVisit" | "maintenanceEvidence" | "maintenanceVerification" | "responsibilityProposal" | "serviceProvider" | "propertyFloorPlan" | "floorPlanPin" | "supportingDocumentRequest" | "supportingDocumentFile" | "deviceInstallation" | "notification" | "notificationPushDelivery" | "finding" | "findingPhotoDraft" | "findingPhoto" | "signature" | "reportEmail" | "assessmentVersion" | "reportAddendum" | "reportAddendumEntry" | "reportAddendumPhoto" | "addendumAcknowledgement" | "accountDeletionRequest" | "accountDeletionStoragePurge" | "storagePurge" | "errorEvent" | "productEvent" | "issuedReportFile" | "assessmentResponse" | "cddCase" | "cddParticulars" | "cddBeneficialOwner" | "screeningRun" | "screeningCandidate" | "cddRiskAssessment" | "cddEvent" | "sanctionsList" | "dilisenseCache" | "ceaAgencyAgreement" | "ceaRentalChecklist" | "marketingAsset" | "propertyListing" | "listingPlacement" | "agentSocialChannel" | "cobrokeGrant" | "listingEvent" | "listingEnquiry" | "supportCase" | "supportMessage" | "adminAiDigest" | "authUser" | "authOtpCode" | "authSession" | "marketingStagingJob" | "stagingCreditLedger" | "airwallexOrder" | "airwallexCatalogCache" | "airwallexWebhookEvent" | "agentReferral"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -7937,6 +7988,228 @@ export namespace Prisma {
           }
         }
       }
+      ListingPlacement: {
+        payload: Prisma.$ListingPlacementPayload<ExtArgs>
+        fields: Prisma.ListingPlacementFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ListingPlacementFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingPlacementPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ListingPlacementFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingPlacementPayload>
+          }
+          findFirst: {
+            args: Prisma.ListingPlacementFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingPlacementPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ListingPlacementFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingPlacementPayload>
+          }
+          findMany: {
+            args: Prisma.ListingPlacementFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingPlacementPayload>[]
+          }
+          create: {
+            args: Prisma.ListingPlacementCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingPlacementPayload>
+          }
+          createMany: {
+            args: Prisma.ListingPlacementCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ListingPlacementCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingPlacementPayload>[]
+          }
+          delete: {
+            args: Prisma.ListingPlacementDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingPlacementPayload>
+          }
+          update: {
+            args: Prisma.ListingPlacementUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingPlacementPayload>
+          }
+          deleteMany: {
+            args: Prisma.ListingPlacementDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ListingPlacementUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ListingPlacementUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingPlacementPayload>[]
+          }
+          upsert: {
+            args: Prisma.ListingPlacementUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingPlacementPayload>
+          }
+          aggregate: {
+            args: Prisma.ListingPlacementAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateListingPlacement>
+          }
+          groupBy: {
+            args: Prisma.ListingPlacementGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ListingPlacementGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ListingPlacementCountArgs<ExtArgs>
+            result: $Utils.Optional<ListingPlacementCountAggregateOutputType> | number
+          }
+        }
+      }
+      AgentSocialChannel: {
+        payload: Prisma.$AgentSocialChannelPayload<ExtArgs>
+        fields: Prisma.AgentSocialChannelFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AgentSocialChannelFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentSocialChannelPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AgentSocialChannelFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentSocialChannelPayload>
+          }
+          findFirst: {
+            args: Prisma.AgentSocialChannelFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentSocialChannelPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AgentSocialChannelFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentSocialChannelPayload>
+          }
+          findMany: {
+            args: Prisma.AgentSocialChannelFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentSocialChannelPayload>[]
+          }
+          create: {
+            args: Prisma.AgentSocialChannelCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentSocialChannelPayload>
+          }
+          createMany: {
+            args: Prisma.AgentSocialChannelCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AgentSocialChannelCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentSocialChannelPayload>[]
+          }
+          delete: {
+            args: Prisma.AgentSocialChannelDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentSocialChannelPayload>
+          }
+          update: {
+            args: Prisma.AgentSocialChannelUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentSocialChannelPayload>
+          }
+          deleteMany: {
+            args: Prisma.AgentSocialChannelDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AgentSocialChannelUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AgentSocialChannelUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentSocialChannelPayload>[]
+          }
+          upsert: {
+            args: Prisma.AgentSocialChannelUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AgentSocialChannelPayload>
+          }
+          aggregate: {
+            args: Prisma.AgentSocialChannelAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAgentSocialChannel>
+          }
+          groupBy: {
+            args: Prisma.AgentSocialChannelGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AgentSocialChannelGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AgentSocialChannelCountArgs<ExtArgs>
+            result: $Utils.Optional<AgentSocialChannelCountAggregateOutputType> | number
+          }
+        }
+      }
+      CobrokeGrant: {
+        payload: Prisma.$CobrokeGrantPayload<ExtArgs>
+        fields: Prisma.CobrokeGrantFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CobrokeGrantFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CobrokeGrantPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CobrokeGrantFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CobrokeGrantPayload>
+          }
+          findFirst: {
+            args: Prisma.CobrokeGrantFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CobrokeGrantPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CobrokeGrantFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CobrokeGrantPayload>
+          }
+          findMany: {
+            args: Prisma.CobrokeGrantFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CobrokeGrantPayload>[]
+          }
+          create: {
+            args: Prisma.CobrokeGrantCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CobrokeGrantPayload>
+          }
+          createMany: {
+            args: Prisma.CobrokeGrantCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CobrokeGrantCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CobrokeGrantPayload>[]
+          }
+          delete: {
+            args: Prisma.CobrokeGrantDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CobrokeGrantPayload>
+          }
+          update: {
+            args: Prisma.CobrokeGrantUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CobrokeGrantPayload>
+          }
+          deleteMany: {
+            args: Prisma.CobrokeGrantDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CobrokeGrantUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.CobrokeGrantUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CobrokeGrantPayload>[]
+          }
+          upsert: {
+            args: Prisma.CobrokeGrantUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CobrokeGrantPayload>
+          }
+          aggregate: {
+            args: Prisma.CobrokeGrantAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCobrokeGrant>
+          }
+          groupBy: {
+            args: Prisma.CobrokeGrantGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CobrokeGrantGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CobrokeGrantCountArgs<ExtArgs>
+            result: $Utils.Optional<CobrokeGrantCountAggregateOutputType> | number
+          }
+        }
+      }
       ListingEvent: {
         payload: Prisma.$ListingEventPayload<ExtArgs>
         fields: Prisma.ListingEventFieldRefs
@@ -9166,6 +9439,9 @@ export namespace Prisma {
     ceaRentalChecklist?: CeaRentalChecklistOmit
     marketingAsset?: MarketingAssetOmit
     propertyListing?: PropertyListingOmit
+    listingPlacement?: ListingPlacementOmit
+    agentSocialChannel?: AgentSocialChannelOmit
+    cobrokeGrant?: CobrokeGrantOmit
     listingEvent?: ListingEventOmit
     listingEnquiry?: ListingEnquiryOmit
     supportCase?: SupportCaseOmit
@@ -9305,6 +9581,9 @@ export namespace Prisma {
     propertiesCreated: number
     ownedProperties: number
     listingsCreated: number
+    socialChannels: number
+    cobrokeGrantsApproved: number
+    cobrokeGrantsReceived: number
     supportCases: number
     supportMessages: number
     referralsSent: number
@@ -9356,6 +9635,9 @@ export namespace Prisma {
     propertiesCreated?: boolean | StakeholderCountOutputTypeCountPropertiesCreatedArgs
     ownedProperties?: boolean | StakeholderCountOutputTypeCountOwnedPropertiesArgs
     listingsCreated?: boolean | StakeholderCountOutputTypeCountListingsCreatedArgs
+    socialChannels?: boolean | StakeholderCountOutputTypeCountSocialChannelsArgs
+    cobrokeGrantsApproved?: boolean | StakeholderCountOutputTypeCountCobrokeGrantsApprovedArgs
+    cobrokeGrantsReceived?: boolean | StakeholderCountOutputTypeCountCobrokeGrantsReceivedArgs
     supportCases?: boolean | StakeholderCountOutputTypeCountSupportCasesArgs
     supportMessages?: boolean | StakeholderCountOutputTypeCountSupportMessagesArgs
     referralsSent?: boolean | StakeholderCountOutputTypeCountReferralsSentArgs
@@ -9685,6 +9967,27 @@ export namespace Prisma {
    */
   export type StakeholderCountOutputTypeCountListingsCreatedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PropertyListingWhereInput
+  }
+
+  /**
+   * StakeholderCountOutputType without action
+   */
+  export type StakeholderCountOutputTypeCountSocialChannelsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AgentSocialChannelWhereInput
+  }
+
+  /**
+   * StakeholderCountOutputType without action
+   */
+  export type StakeholderCountOutputTypeCountCobrokeGrantsApprovedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CobrokeGrantWhereInput
+  }
+
+  /**
+   * StakeholderCountOutputType without action
+   */
+  export type StakeholderCountOutputTypeCountCobrokeGrantsReceivedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CobrokeGrantWhereInput
   }
 
   /**
@@ -11078,11 +11381,15 @@ export namespace Prisma {
   export type PropertyListingCountOutputType = {
     events: number
     enquiries: number
+    placements: number
+    cobrokeGrants: number
   }
 
   export type PropertyListingCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     events?: boolean | PropertyListingCountOutputTypeCountEventsArgs
     enquiries?: boolean | PropertyListingCountOutputTypeCountEnquiriesArgs
+    placements?: boolean | PropertyListingCountOutputTypeCountPlacementsArgs
+    cobrokeGrants?: boolean | PropertyListingCountOutputTypeCountCobrokeGrantsArgs
   }
 
   // Custom InputTypes
@@ -11108,6 +11415,20 @@ export namespace Prisma {
    */
   export type PropertyListingCountOutputTypeCountEnquiriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ListingEnquiryWhereInput
+  }
+
+  /**
+   * PropertyListingCountOutputType without action
+   */
+  export type PropertyListingCountOutputTypeCountPlacementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ListingPlacementWhereInput
+  }
+
+  /**
+   * PropertyListingCountOutputType without action
+   */
+  export type PropertyListingCountOutputTypeCountCobrokeGrantsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CobrokeGrantWhereInput
   }
 
 
@@ -11535,6 +11856,9 @@ export namespace Prisma {
     propertiesCreated?: boolean | Stakeholder$propertiesCreatedArgs<ExtArgs>
     ownedProperties?: boolean | Stakeholder$ownedPropertiesArgs<ExtArgs>
     listingsCreated?: boolean | Stakeholder$listingsCreatedArgs<ExtArgs>
+    socialChannels?: boolean | Stakeholder$socialChannelsArgs<ExtArgs>
+    cobrokeGrantsApproved?: boolean | Stakeholder$cobrokeGrantsApprovedArgs<ExtArgs>
+    cobrokeGrantsReceived?: boolean | Stakeholder$cobrokeGrantsReceivedArgs<ExtArgs>
     supportCases?: boolean | Stakeholder$supportCasesArgs<ExtArgs>
     supportMessages?: boolean | Stakeholder$supportMessagesArgs<ExtArgs>
     referralsSent?: boolean | Stakeholder$referralsSentArgs<ExtArgs>
@@ -11649,6 +11973,9 @@ export namespace Prisma {
     propertiesCreated?: boolean | Stakeholder$propertiesCreatedArgs<ExtArgs>
     ownedProperties?: boolean | Stakeholder$ownedPropertiesArgs<ExtArgs>
     listingsCreated?: boolean | Stakeholder$listingsCreatedArgs<ExtArgs>
+    socialChannels?: boolean | Stakeholder$socialChannelsArgs<ExtArgs>
+    cobrokeGrantsApproved?: boolean | Stakeholder$cobrokeGrantsApprovedArgs<ExtArgs>
+    cobrokeGrantsReceived?: boolean | Stakeholder$cobrokeGrantsReceivedArgs<ExtArgs>
     supportCases?: boolean | Stakeholder$supportCasesArgs<ExtArgs>
     supportMessages?: boolean | Stakeholder$supportMessagesArgs<ExtArgs>
     referralsSent?: boolean | Stakeholder$referralsSentArgs<ExtArgs>
@@ -11717,6 +12044,9 @@ export namespace Prisma {
       propertiesCreated: Prisma.$PropertyPayload<ExtArgs>[]
       ownedProperties: Prisma.$PropertyPayload<ExtArgs>[]
       listingsCreated: Prisma.$PropertyListingPayload<ExtArgs>[]
+      socialChannels: Prisma.$AgentSocialChannelPayload<ExtArgs>[]
+      cobrokeGrantsApproved: Prisma.$CobrokeGrantPayload<ExtArgs>[]
+      cobrokeGrantsReceived: Prisma.$CobrokeGrantPayload<ExtArgs>[]
       supportCases: Prisma.$SupportCasePayload<ExtArgs>[]
       supportMessages: Prisma.$SupportMessagePayload<ExtArgs>[]
       referralsSent: Prisma.$AgentReferralPayload<ExtArgs>[]
@@ -12208,6 +12538,9 @@ export namespace Prisma {
     propertiesCreated<T extends Stakeholder$propertiesCreatedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$propertiesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     ownedProperties<T extends Stakeholder$ownedPropertiesArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$ownedPropertiesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     listingsCreated<T extends Stakeholder$listingsCreatedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$listingsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    socialChannels<T extends Stakeholder$socialChannelsArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$socialChannelsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgentSocialChannelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    cobrokeGrantsApproved<T extends Stakeholder$cobrokeGrantsApprovedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$cobrokeGrantsApprovedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CobrokeGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    cobrokeGrantsReceived<T extends Stakeholder$cobrokeGrantsReceivedArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$cobrokeGrantsReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CobrokeGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     supportCases<T extends Stakeholder$supportCasesArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$supportCasesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     supportMessages<T extends Stakeholder$supportMessagesArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$supportMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     referralsSent<T extends Stakeholder$referralsSentArgs<ExtArgs> = {}>(args?: Subset<T, Stakeholder$referralsSentArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgentReferralPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -13810,6 +14143,78 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: PropertyListingScalarFieldEnum | PropertyListingScalarFieldEnum[]
+  }
+
+  /**
+   * Stakeholder.socialChannels
+   */
+  export type Stakeholder$socialChannelsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentSocialChannel
+     */
+    select?: AgentSocialChannelSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentSocialChannel
+     */
+    omit?: AgentSocialChannelOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentSocialChannelInclude<ExtArgs> | null
+    where?: AgentSocialChannelWhereInput
+    orderBy?: AgentSocialChannelOrderByWithRelationInput | AgentSocialChannelOrderByWithRelationInput[]
+    cursor?: AgentSocialChannelWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AgentSocialChannelScalarFieldEnum | AgentSocialChannelScalarFieldEnum[]
+  }
+
+  /**
+   * Stakeholder.cobrokeGrantsApproved
+   */
+  export type Stakeholder$cobrokeGrantsApprovedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CobrokeGrant
+     */
+    select?: CobrokeGrantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CobrokeGrant
+     */
+    omit?: CobrokeGrantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CobrokeGrantInclude<ExtArgs> | null
+    where?: CobrokeGrantWhereInput
+    orderBy?: CobrokeGrantOrderByWithRelationInput | CobrokeGrantOrderByWithRelationInput[]
+    cursor?: CobrokeGrantWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CobrokeGrantScalarFieldEnum | CobrokeGrantScalarFieldEnum[]
+  }
+
+  /**
+   * Stakeholder.cobrokeGrantsReceived
+   */
+  export type Stakeholder$cobrokeGrantsReceivedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CobrokeGrant
+     */
+    select?: CobrokeGrantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CobrokeGrant
+     */
+    omit?: CobrokeGrantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CobrokeGrantInclude<ExtArgs> | null
+    where?: CobrokeGrantWhereInput
+    orderBy?: CobrokeGrantOrderByWithRelationInput | CobrokeGrantOrderByWithRelationInput[]
+    cursor?: CobrokeGrantWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CobrokeGrantScalarFieldEnum | CobrokeGrantScalarFieldEnum[]
   }
 
   /**
@@ -96951,6 +97356,17 @@ export namespace Prisma {
     agentName: string | null
     agentCea: string | null
     agencyName: string | null
+    agencyLicence: string | null
+    agencyPhone: string | null
+    agencyAddress: string | null
+    floorLevel: string | null
+    hideUnitNumber: boolean | null
+    authorityConfirmedAt: Date | null
+    authorityFormCode: string | null
+    allowStagedOnPortals: boolean | null
+    closedReason: string | null
+    closedAt: Date | null
+    lastPublishedRevisionAt: Date | null
     createdById: string | null
     publishedAt: Date | null
     createdAt: Date | null
@@ -96975,6 +97391,17 @@ export namespace Prisma {
     agentName: string | null
     agentCea: string | null
     agencyName: string | null
+    agencyLicence: string | null
+    agencyPhone: string | null
+    agencyAddress: string | null
+    floorLevel: string | null
+    hideUnitNumber: boolean | null
+    authorityConfirmedAt: Date | null
+    authorityFormCode: string | null
+    allowStagedOnPortals: boolean | null
+    closedReason: string | null
+    closedAt: Date | null
+    lastPublishedRevisionAt: Date | null
     createdById: string | null
     publishedAt: Date | null
     createdAt: Date | null
@@ -96999,7 +97426,20 @@ export namespace Prisma {
     agentName: number
     agentCea: number
     agencyName: number
+    agencyLicence: number
+    agencyPhone: number
+    agencyAddress: number
+    floorLevel: number
+    hideUnitNumber: number
+    authorityConfirmedAt: number
+    authorityFormCode: number
     featuredAssetIds: number
+    portalPhotoAssetIds: number
+    allowStagedOnPortals: number
+    closedReason: number
+    closedAt: number
+    lastPublishedRevisionAt: number
+    preferredBlastChannels: number
     createdById: number
     publishedAt: number
     createdAt: number
@@ -97040,6 +97480,17 @@ export namespace Prisma {
     agentName?: true
     agentCea?: true
     agencyName?: true
+    agencyLicence?: true
+    agencyPhone?: true
+    agencyAddress?: true
+    floorLevel?: true
+    hideUnitNumber?: true
+    authorityConfirmedAt?: true
+    authorityFormCode?: true
+    allowStagedOnPortals?: true
+    closedReason?: true
+    closedAt?: true
+    lastPublishedRevisionAt?: true
     createdById?: true
     publishedAt?: true
     createdAt?: true
@@ -97064,6 +97515,17 @@ export namespace Prisma {
     agentName?: true
     agentCea?: true
     agencyName?: true
+    agencyLicence?: true
+    agencyPhone?: true
+    agencyAddress?: true
+    floorLevel?: true
+    hideUnitNumber?: true
+    authorityConfirmedAt?: true
+    authorityFormCode?: true
+    allowStagedOnPortals?: true
+    closedReason?: true
+    closedAt?: true
+    lastPublishedRevisionAt?: true
     createdById?: true
     publishedAt?: true
     createdAt?: true
@@ -97088,7 +97550,20 @@ export namespace Prisma {
     agentName?: true
     agentCea?: true
     agencyName?: true
+    agencyLicence?: true
+    agencyPhone?: true
+    agencyAddress?: true
+    floorLevel?: true
+    hideUnitNumber?: true
+    authorityConfirmedAt?: true
+    authorityFormCode?: true
     featuredAssetIds?: true
+    portalPhotoAssetIds?: true
+    allowStagedOnPortals?: true
+    closedReason?: true
+    closedAt?: true
+    lastPublishedRevisionAt?: true
+    preferredBlastChannels?: true
     createdById?: true
     publishedAt?: true
     createdAt?: true
@@ -97200,7 +97675,20 @@ export namespace Prisma {
     agentName: string | null
     agentCea: string | null
     agencyName: string | null
+    agencyLicence: string | null
+    agencyPhone: string | null
+    agencyAddress: string | null
+    floorLevel: string | null
+    hideUnitNumber: boolean
+    authorityConfirmedAt: Date | null
+    authorityFormCode: string | null
     featuredAssetIds: string[]
+    portalPhotoAssetIds: string[]
+    allowStagedOnPortals: boolean
+    closedReason: string | null
+    closedAt: Date | null
+    lastPublishedRevisionAt: Date | null
+    preferredBlastChannels: string[]
     createdById: string | null
     publishedAt: Date | null
     createdAt: Date
@@ -97244,7 +97732,20 @@ export namespace Prisma {
     agentName?: boolean
     agentCea?: boolean
     agencyName?: boolean
+    agencyLicence?: boolean
+    agencyPhone?: boolean
+    agencyAddress?: boolean
+    floorLevel?: boolean
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: boolean
+    authorityFormCode?: boolean
     featuredAssetIds?: boolean
+    portalPhotoAssetIds?: boolean
+    allowStagedOnPortals?: boolean
+    closedReason?: boolean
+    closedAt?: boolean
+    lastPublishedRevisionAt?: boolean
+    preferredBlastChannels?: boolean
     createdById?: boolean
     publishedAt?: boolean
     createdAt?: boolean
@@ -97253,6 +97754,8 @@ export namespace Prisma {
     createdBy?: boolean | PropertyListing$createdByArgs<ExtArgs>
     events?: boolean | PropertyListing$eventsArgs<ExtArgs>
     enquiries?: boolean | PropertyListing$enquiriesArgs<ExtArgs>
+    placements?: boolean | PropertyListing$placementsArgs<ExtArgs>
+    cobrokeGrants?: boolean | PropertyListing$cobrokeGrantsArgs<ExtArgs>
     _count?: boolean | PropertyListingCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["propertyListing"]>
 
@@ -97274,7 +97777,20 @@ export namespace Prisma {
     agentName?: boolean
     agentCea?: boolean
     agencyName?: boolean
+    agencyLicence?: boolean
+    agencyPhone?: boolean
+    agencyAddress?: boolean
+    floorLevel?: boolean
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: boolean
+    authorityFormCode?: boolean
     featuredAssetIds?: boolean
+    portalPhotoAssetIds?: boolean
+    allowStagedOnPortals?: boolean
+    closedReason?: boolean
+    closedAt?: boolean
+    lastPublishedRevisionAt?: boolean
+    preferredBlastChannels?: boolean
     createdById?: boolean
     publishedAt?: boolean
     createdAt?: boolean
@@ -97301,7 +97817,20 @@ export namespace Prisma {
     agentName?: boolean
     agentCea?: boolean
     agencyName?: boolean
+    agencyLicence?: boolean
+    agencyPhone?: boolean
+    agencyAddress?: boolean
+    floorLevel?: boolean
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: boolean
+    authorityFormCode?: boolean
     featuredAssetIds?: boolean
+    portalPhotoAssetIds?: boolean
+    allowStagedOnPortals?: boolean
+    closedReason?: boolean
+    closedAt?: boolean
+    lastPublishedRevisionAt?: boolean
+    preferredBlastChannels?: boolean
     createdById?: boolean
     publishedAt?: boolean
     createdAt?: boolean
@@ -97328,19 +97857,34 @@ export namespace Prisma {
     agentName?: boolean
     agentCea?: boolean
     agencyName?: boolean
+    agencyLicence?: boolean
+    agencyPhone?: boolean
+    agencyAddress?: boolean
+    floorLevel?: boolean
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: boolean
+    authorityFormCode?: boolean
     featuredAssetIds?: boolean
+    portalPhotoAssetIds?: boolean
+    allowStagedOnPortals?: boolean
+    closedReason?: boolean
+    closedAt?: boolean
+    lastPublishedRevisionAt?: boolean
+    preferredBlastChannels?: boolean
     createdById?: boolean
     publishedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type PropertyListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "propertyId" | "slug" | "published" | "listingType" | "title" | "askingPrice" | "bedrooms" | "bathrooms" | "areaSqft" | "furnishing" | "availableFrom" | "description" | "whatsappNumber" | "agentName" | "agentCea" | "agencyName" | "featuredAssetIds" | "createdById" | "publishedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["propertyListing"]>
+  export type PropertyListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "propertyId" | "slug" | "published" | "listingType" | "title" | "askingPrice" | "bedrooms" | "bathrooms" | "areaSqft" | "furnishing" | "availableFrom" | "description" | "whatsappNumber" | "agentName" | "agentCea" | "agencyName" | "agencyLicence" | "agencyPhone" | "agencyAddress" | "floorLevel" | "hideUnitNumber" | "authorityConfirmedAt" | "authorityFormCode" | "featuredAssetIds" | "portalPhotoAssetIds" | "allowStagedOnPortals" | "closedReason" | "closedAt" | "lastPublishedRevisionAt" | "preferredBlastChannels" | "createdById" | "publishedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["propertyListing"]>
   export type PropertyListingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     property?: boolean | PropertyDefaultArgs<ExtArgs>
     createdBy?: boolean | PropertyListing$createdByArgs<ExtArgs>
     events?: boolean | PropertyListing$eventsArgs<ExtArgs>
     enquiries?: boolean | PropertyListing$enquiriesArgs<ExtArgs>
+    placements?: boolean | PropertyListing$placementsArgs<ExtArgs>
+    cobrokeGrants?: boolean | PropertyListing$cobrokeGrantsArgs<ExtArgs>
     _count?: boolean | PropertyListingCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type PropertyListingIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -97359,6 +97903,8 @@ export namespace Prisma {
       createdBy: Prisma.$StakeholderPayload<ExtArgs> | null
       events: Prisma.$ListingEventPayload<ExtArgs>[]
       enquiries: Prisma.$ListingEnquiryPayload<ExtArgs>[]
+      placements: Prisma.$ListingPlacementPayload<ExtArgs>[]
+      cobrokeGrants: Prisma.$CobrokeGrantPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -97378,7 +97924,20 @@ export namespace Prisma {
       agentName: string | null
       agentCea: string | null
       agencyName: string | null
+      agencyLicence: string | null
+      agencyPhone: string | null
+      agencyAddress: string | null
+      floorLevel: string | null
+      hideUnitNumber: boolean
+      authorityConfirmedAt: Date | null
+      authorityFormCode: string | null
       featuredAssetIds: string[]
+      portalPhotoAssetIds: string[]
+      allowStagedOnPortals: boolean
+      closedReason: string | null
+      closedAt: Date | null
+      lastPublishedRevisionAt: Date | null
+      preferredBlastChannels: string[]
       createdById: string | null
       publishedAt: Date | null
       createdAt: Date
@@ -97781,6 +98340,8 @@ export namespace Prisma {
     createdBy<T extends PropertyListing$createdByArgs<ExtArgs> = {}>(args?: Subset<T, PropertyListing$createdByArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     events<T extends PropertyListing$eventsArgs<ExtArgs> = {}>(args?: Subset<T, PropertyListing$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     enquiries<T extends PropertyListing$enquiriesArgs<ExtArgs> = {}>(args?: Subset<T, PropertyListing$enquiriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingEnquiryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    placements<T extends PropertyListing$placementsArgs<ExtArgs> = {}>(args?: Subset<T, PropertyListing$placementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingPlacementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    cobrokeGrants<T extends PropertyListing$cobrokeGrantsArgs<ExtArgs> = {}>(args?: Subset<T, PropertyListing$cobrokeGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CobrokeGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -97827,7 +98388,20 @@ export namespace Prisma {
     readonly agentName: FieldRef<"PropertyListing", 'String'>
     readonly agentCea: FieldRef<"PropertyListing", 'String'>
     readonly agencyName: FieldRef<"PropertyListing", 'String'>
+    readonly agencyLicence: FieldRef<"PropertyListing", 'String'>
+    readonly agencyPhone: FieldRef<"PropertyListing", 'String'>
+    readonly agencyAddress: FieldRef<"PropertyListing", 'String'>
+    readonly floorLevel: FieldRef<"PropertyListing", 'String'>
+    readonly hideUnitNumber: FieldRef<"PropertyListing", 'Boolean'>
+    readonly authorityConfirmedAt: FieldRef<"PropertyListing", 'DateTime'>
+    readonly authorityFormCode: FieldRef<"PropertyListing", 'String'>
     readonly featuredAssetIds: FieldRef<"PropertyListing", 'String[]'>
+    readonly portalPhotoAssetIds: FieldRef<"PropertyListing", 'String[]'>
+    readonly allowStagedOnPortals: FieldRef<"PropertyListing", 'Boolean'>
+    readonly closedReason: FieldRef<"PropertyListing", 'String'>
+    readonly closedAt: FieldRef<"PropertyListing", 'DateTime'>
+    readonly lastPublishedRevisionAt: FieldRef<"PropertyListing", 'DateTime'>
+    readonly preferredBlastChannels: FieldRef<"PropertyListing", 'String[]'>
     readonly createdById: FieldRef<"PropertyListing", 'String'>
     readonly publishedAt: FieldRef<"PropertyListing", 'DateTime'>
     readonly createdAt: FieldRef<"PropertyListing", 'DateTime'>
@@ -98300,6 +98874,54 @@ export namespace Prisma {
   }
 
   /**
+   * PropertyListing.placements
+   */
+  export type PropertyListing$placementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingPlacement
+     */
+    select?: ListingPlacementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingPlacement
+     */
+    omit?: ListingPlacementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingPlacementInclude<ExtArgs> | null
+    where?: ListingPlacementWhereInput
+    orderBy?: ListingPlacementOrderByWithRelationInput | ListingPlacementOrderByWithRelationInput[]
+    cursor?: ListingPlacementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ListingPlacementScalarFieldEnum | ListingPlacementScalarFieldEnum[]
+  }
+
+  /**
+   * PropertyListing.cobrokeGrants
+   */
+  export type PropertyListing$cobrokeGrantsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CobrokeGrant
+     */
+    select?: CobrokeGrantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CobrokeGrant
+     */
+    omit?: CobrokeGrantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CobrokeGrantInclude<ExtArgs> | null
+    where?: CobrokeGrantWhereInput
+    orderBy?: CobrokeGrantOrderByWithRelationInput | CobrokeGrantOrderByWithRelationInput[]
+    cursor?: CobrokeGrantWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CobrokeGrantScalarFieldEnum | CobrokeGrantScalarFieldEnum[]
+  }
+
+  /**
    * PropertyListing without action
    */
   export type PropertyListingDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -98315,6 +98937,3503 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: PropertyListingInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ListingPlacement
+   */
+
+  export type AggregateListingPlacement = {
+    _count: ListingPlacementCountAggregateOutputType | null
+    _min: ListingPlacementMinAggregateOutputType | null
+    _max: ListingPlacementMaxAggregateOutputType | null
+  }
+
+  export type ListingPlacementMinAggregateOutputType = {
+    id: string | null
+    listingId: string | null
+    channelKey: string | null
+    status: string | null
+    externalUrl: string | null
+    externalId: string | null
+    blastedAt: Date | null
+    lastRefreshedAt: Date | null
+    removedAt: Date | null
+    note: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ListingPlacementMaxAggregateOutputType = {
+    id: string | null
+    listingId: string | null
+    channelKey: string | null
+    status: string | null
+    externalUrl: string | null
+    externalId: string | null
+    blastedAt: Date | null
+    lastRefreshedAt: Date | null
+    removedAt: Date | null
+    note: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ListingPlacementCountAggregateOutputType = {
+    id: number
+    listingId: number
+    channelKey: number
+    status: number
+    externalUrl: number
+    externalId: number
+    blastedAt: number
+    lastRefreshedAt: number
+    removedAt: number
+    note: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ListingPlacementMinAggregateInputType = {
+    id?: true
+    listingId?: true
+    channelKey?: true
+    status?: true
+    externalUrl?: true
+    externalId?: true
+    blastedAt?: true
+    lastRefreshedAt?: true
+    removedAt?: true
+    note?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ListingPlacementMaxAggregateInputType = {
+    id?: true
+    listingId?: true
+    channelKey?: true
+    status?: true
+    externalUrl?: true
+    externalId?: true
+    blastedAt?: true
+    lastRefreshedAt?: true
+    removedAt?: true
+    note?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ListingPlacementCountAggregateInputType = {
+    id?: true
+    listingId?: true
+    channelKey?: true
+    status?: true
+    externalUrl?: true
+    externalId?: true
+    blastedAt?: true
+    lastRefreshedAt?: true
+    removedAt?: true
+    note?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ListingPlacementAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ListingPlacement to aggregate.
+     */
+    where?: ListingPlacementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ListingPlacements to fetch.
+     */
+    orderBy?: ListingPlacementOrderByWithRelationInput | ListingPlacementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ListingPlacementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ListingPlacements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ListingPlacements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ListingPlacements
+    **/
+    _count?: true | ListingPlacementCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ListingPlacementMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ListingPlacementMaxAggregateInputType
+  }
+
+  export type GetListingPlacementAggregateType<T extends ListingPlacementAggregateArgs> = {
+        [P in keyof T & keyof AggregateListingPlacement]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateListingPlacement[P]>
+      : GetScalarType<T[P], AggregateListingPlacement[P]>
+  }
+
+
+
+
+  export type ListingPlacementGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ListingPlacementWhereInput
+    orderBy?: ListingPlacementOrderByWithAggregationInput | ListingPlacementOrderByWithAggregationInput[]
+    by: ListingPlacementScalarFieldEnum[] | ListingPlacementScalarFieldEnum
+    having?: ListingPlacementScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ListingPlacementCountAggregateInputType | true
+    _min?: ListingPlacementMinAggregateInputType
+    _max?: ListingPlacementMaxAggregateInputType
+  }
+
+  export type ListingPlacementGroupByOutputType = {
+    id: string
+    listingId: string
+    channelKey: string
+    status: string
+    externalUrl: string | null
+    externalId: string | null
+    blastedAt: Date | null
+    lastRefreshedAt: Date | null
+    removedAt: Date | null
+    note: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: ListingPlacementCountAggregateOutputType | null
+    _min: ListingPlacementMinAggregateOutputType | null
+    _max: ListingPlacementMaxAggregateOutputType | null
+  }
+
+  type GetListingPlacementGroupByPayload<T extends ListingPlacementGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ListingPlacementGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ListingPlacementGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ListingPlacementGroupByOutputType[P]>
+            : GetScalarType<T[P], ListingPlacementGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ListingPlacementSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    listingId?: boolean
+    channelKey?: boolean
+    status?: boolean
+    externalUrl?: boolean
+    externalId?: boolean
+    blastedAt?: boolean
+    lastRefreshedAt?: boolean
+    removedAt?: boolean
+    note?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    listing?: boolean | PropertyListingDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["listingPlacement"]>
+
+  export type ListingPlacementSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    listingId?: boolean
+    channelKey?: boolean
+    status?: boolean
+    externalUrl?: boolean
+    externalId?: boolean
+    blastedAt?: boolean
+    lastRefreshedAt?: boolean
+    removedAt?: boolean
+    note?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    listing?: boolean | PropertyListingDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["listingPlacement"]>
+
+  export type ListingPlacementSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    listingId?: boolean
+    channelKey?: boolean
+    status?: boolean
+    externalUrl?: boolean
+    externalId?: boolean
+    blastedAt?: boolean
+    lastRefreshedAt?: boolean
+    removedAt?: boolean
+    note?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    listing?: boolean | PropertyListingDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["listingPlacement"]>
+
+  export type ListingPlacementSelectScalar = {
+    id?: boolean
+    listingId?: boolean
+    channelKey?: boolean
+    status?: boolean
+    externalUrl?: boolean
+    externalId?: boolean
+    blastedAt?: boolean
+    lastRefreshedAt?: boolean
+    removedAt?: boolean
+    note?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type ListingPlacementOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "listingId" | "channelKey" | "status" | "externalUrl" | "externalId" | "blastedAt" | "lastRefreshedAt" | "removedAt" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["listingPlacement"]>
+  export type ListingPlacementInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    listing?: boolean | PropertyListingDefaultArgs<ExtArgs>
+  }
+  export type ListingPlacementIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    listing?: boolean | PropertyListingDefaultArgs<ExtArgs>
+  }
+  export type ListingPlacementIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    listing?: boolean | PropertyListingDefaultArgs<ExtArgs>
+  }
+
+  export type $ListingPlacementPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ListingPlacement"
+    objects: {
+      listing: Prisma.$PropertyListingPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      listingId: string
+      channelKey: string
+      status: string
+      externalUrl: string | null
+      externalId: string | null
+      blastedAt: Date | null
+      lastRefreshedAt: Date | null
+      removedAt: Date | null
+      note: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["listingPlacement"]>
+    composites: {}
+  }
+
+  type ListingPlacementGetPayload<S extends boolean | null | undefined | ListingPlacementDefaultArgs> = $Result.GetResult<Prisma.$ListingPlacementPayload, S>
+
+  type ListingPlacementCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ListingPlacementFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ListingPlacementCountAggregateInputType | true
+    }
+
+  export interface ListingPlacementDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ListingPlacement'], meta: { name: 'ListingPlacement' } }
+    /**
+     * Find zero or one ListingPlacement that matches the filter.
+     * @param {ListingPlacementFindUniqueArgs} args - Arguments to find a ListingPlacement
+     * @example
+     * // Get one ListingPlacement
+     * const listingPlacement = await prisma.listingPlacement.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ListingPlacementFindUniqueArgs>(args: SelectSubset<T, ListingPlacementFindUniqueArgs<ExtArgs>>): Prisma__ListingPlacementClient<$Result.GetResult<Prisma.$ListingPlacementPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ListingPlacement that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ListingPlacementFindUniqueOrThrowArgs} args - Arguments to find a ListingPlacement
+     * @example
+     * // Get one ListingPlacement
+     * const listingPlacement = await prisma.listingPlacement.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ListingPlacementFindUniqueOrThrowArgs>(args: SelectSubset<T, ListingPlacementFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ListingPlacementClient<$Result.GetResult<Prisma.$ListingPlacementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ListingPlacement that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingPlacementFindFirstArgs} args - Arguments to find a ListingPlacement
+     * @example
+     * // Get one ListingPlacement
+     * const listingPlacement = await prisma.listingPlacement.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ListingPlacementFindFirstArgs>(args?: SelectSubset<T, ListingPlacementFindFirstArgs<ExtArgs>>): Prisma__ListingPlacementClient<$Result.GetResult<Prisma.$ListingPlacementPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ListingPlacement that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingPlacementFindFirstOrThrowArgs} args - Arguments to find a ListingPlacement
+     * @example
+     * // Get one ListingPlacement
+     * const listingPlacement = await prisma.listingPlacement.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ListingPlacementFindFirstOrThrowArgs>(args?: SelectSubset<T, ListingPlacementFindFirstOrThrowArgs<ExtArgs>>): Prisma__ListingPlacementClient<$Result.GetResult<Prisma.$ListingPlacementPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ListingPlacements that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingPlacementFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ListingPlacements
+     * const listingPlacements = await prisma.listingPlacement.findMany()
+     * 
+     * // Get first 10 ListingPlacements
+     * const listingPlacements = await prisma.listingPlacement.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const listingPlacementWithIdOnly = await prisma.listingPlacement.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ListingPlacementFindManyArgs>(args?: SelectSubset<T, ListingPlacementFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingPlacementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ListingPlacement.
+     * @param {ListingPlacementCreateArgs} args - Arguments to create a ListingPlacement.
+     * @example
+     * // Create one ListingPlacement
+     * const ListingPlacement = await prisma.listingPlacement.create({
+     *   data: {
+     *     // ... data to create a ListingPlacement
+     *   }
+     * })
+     * 
+     */
+    create<T extends ListingPlacementCreateArgs>(args: SelectSubset<T, ListingPlacementCreateArgs<ExtArgs>>): Prisma__ListingPlacementClient<$Result.GetResult<Prisma.$ListingPlacementPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ListingPlacements.
+     * @param {ListingPlacementCreateManyArgs} args - Arguments to create many ListingPlacements.
+     * @example
+     * // Create many ListingPlacements
+     * const listingPlacement = await prisma.listingPlacement.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ListingPlacementCreateManyArgs>(args?: SelectSubset<T, ListingPlacementCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ListingPlacements and returns the data saved in the database.
+     * @param {ListingPlacementCreateManyAndReturnArgs} args - Arguments to create many ListingPlacements.
+     * @example
+     * // Create many ListingPlacements
+     * const listingPlacement = await prisma.listingPlacement.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ListingPlacements and only return the `id`
+     * const listingPlacementWithIdOnly = await prisma.listingPlacement.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ListingPlacementCreateManyAndReturnArgs>(args?: SelectSubset<T, ListingPlacementCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingPlacementPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ListingPlacement.
+     * @param {ListingPlacementDeleteArgs} args - Arguments to delete one ListingPlacement.
+     * @example
+     * // Delete one ListingPlacement
+     * const ListingPlacement = await prisma.listingPlacement.delete({
+     *   where: {
+     *     // ... filter to delete one ListingPlacement
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ListingPlacementDeleteArgs>(args: SelectSubset<T, ListingPlacementDeleteArgs<ExtArgs>>): Prisma__ListingPlacementClient<$Result.GetResult<Prisma.$ListingPlacementPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ListingPlacement.
+     * @param {ListingPlacementUpdateArgs} args - Arguments to update one ListingPlacement.
+     * @example
+     * // Update one ListingPlacement
+     * const listingPlacement = await prisma.listingPlacement.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ListingPlacementUpdateArgs>(args: SelectSubset<T, ListingPlacementUpdateArgs<ExtArgs>>): Prisma__ListingPlacementClient<$Result.GetResult<Prisma.$ListingPlacementPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ListingPlacements.
+     * @param {ListingPlacementDeleteManyArgs} args - Arguments to filter ListingPlacements to delete.
+     * @example
+     * // Delete a few ListingPlacements
+     * const { count } = await prisma.listingPlacement.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ListingPlacementDeleteManyArgs>(args?: SelectSubset<T, ListingPlacementDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ListingPlacements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingPlacementUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ListingPlacements
+     * const listingPlacement = await prisma.listingPlacement.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ListingPlacementUpdateManyArgs>(args: SelectSubset<T, ListingPlacementUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ListingPlacements and returns the data updated in the database.
+     * @param {ListingPlacementUpdateManyAndReturnArgs} args - Arguments to update many ListingPlacements.
+     * @example
+     * // Update many ListingPlacements
+     * const listingPlacement = await prisma.listingPlacement.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ListingPlacements and only return the `id`
+     * const listingPlacementWithIdOnly = await prisma.listingPlacement.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ListingPlacementUpdateManyAndReturnArgs>(args: SelectSubset<T, ListingPlacementUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingPlacementPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ListingPlacement.
+     * @param {ListingPlacementUpsertArgs} args - Arguments to update or create a ListingPlacement.
+     * @example
+     * // Update or create a ListingPlacement
+     * const listingPlacement = await prisma.listingPlacement.upsert({
+     *   create: {
+     *     // ... data to create a ListingPlacement
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ListingPlacement we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ListingPlacementUpsertArgs>(args: SelectSubset<T, ListingPlacementUpsertArgs<ExtArgs>>): Prisma__ListingPlacementClient<$Result.GetResult<Prisma.$ListingPlacementPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ListingPlacements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingPlacementCountArgs} args - Arguments to filter ListingPlacements to count.
+     * @example
+     * // Count the number of ListingPlacements
+     * const count = await prisma.listingPlacement.count({
+     *   where: {
+     *     // ... the filter for the ListingPlacements we want to count
+     *   }
+     * })
+    **/
+    count<T extends ListingPlacementCountArgs>(
+      args?: Subset<T, ListingPlacementCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ListingPlacementCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ListingPlacement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingPlacementAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ListingPlacementAggregateArgs>(args: Subset<T, ListingPlacementAggregateArgs>): Prisma.PrismaPromise<GetListingPlacementAggregateType<T>>
+
+    /**
+     * Group by ListingPlacement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingPlacementGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ListingPlacementGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ListingPlacementGroupByArgs['orderBy'] }
+        : { orderBy?: ListingPlacementGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ListingPlacementGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetListingPlacementGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ListingPlacement model
+   */
+  readonly fields: ListingPlacementFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ListingPlacement.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ListingPlacementClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    listing<T extends PropertyListingDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PropertyListingDefaultArgs<ExtArgs>>): Prisma__PropertyListingClient<$Result.GetResult<Prisma.$PropertyListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ListingPlacement model
+   */
+  interface ListingPlacementFieldRefs {
+    readonly id: FieldRef<"ListingPlacement", 'String'>
+    readonly listingId: FieldRef<"ListingPlacement", 'String'>
+    readonly channelKey: FieldRef<"ListingPlacement", 'String'>
+    readonly status: FieldRef<"ListingPlacement", 'String'>
+    readonly externalUrl: FieldRef<"ListingPlacement", 'String'>
+    readonly externalId: FieldRef<"ListingPlacement", 'String'>
+    readonly blastedAt: FieldRef<"ListingPlacement", 'DateTime'>
+    readonly lastRefreshedAt: FieldRef<"ListingPlacement", 'DateTime'>
+    readonly removedAt: FieldRef<"ListingPlacement", 'DateTime'>
+    readonly note: FieldRef<"ListingPlacement", 'String'>
+    readonly createdAt: FieldRef<"ListingPlacement", 'DateTime'>
+    readonly updatedAt: FieldRef<"ListingPlacement", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ListingPlacement findUnique
+   */
+  export type ListingPlacementFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingPlacement
+     */
+    select?: ListingPlacementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingPlacement
+     */
+    omit?: ListingPlacementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingPlacementInclude<ExtArgs> | null
+    /**
+     * Filter, which ListingPlacement to fetch.
+     */
+    where: ListingPlacementWhereUniqueInput
+  }
+
+  /**
+   * ListingPlacement findUniqueOrThrow
+   */
+  export type ListingPlacementFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingPlacement
+     */
+    select?: ListingPlacementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingPlacement
+     */
+    omit?: ListingPlacementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingPlacementInclude<ExtArgs> | null
+    /**
+     * Filter, which ListingPlacement to fetch.
+     */
+    where: ListingPlacementWhereUniqueInput
+  }
+
+  /**
+   * ListingPlacement findFirst
+   */
+  export type ListingPlacementFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingPlacement
+     */
+    select?: ListingPlacementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingPlacement
+     */
+    omit?: ListingPlacementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingPlacementInclude<ExtArgs> | null
+    /**
+     * Filter, which ListingPlacement to fetch.
+     */
+    where?: ListingPlacementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ListingPlacements to fetch.
+     */
+    orderBy?: ListingPlacementOrderByWithRelationInput | ListingPlacementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ListingPlacements.
+     */
+    cursor?: ListingPlacementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ListingPlacements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ListingPlacements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ListingPlacements.
+     */
+    distinct?: ListingPlacementScalarFieldEnum | ListingPlacementScalarFieldEnum[]
+  }
+
+  /**
+   * ListingPlacement findFirstOrThrow
+   */
+  export type ListingPlacementFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingPlacement
+     */
+    select?: ListingPlacementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingPlacement
+     */
+    omit?: ListingPlacementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingPlacementInclude<ExtArgs> | null
+    /**
+     * Filter, which ListingPlacement to fetch.
+     */
+    where?: ListingPlacementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ListingPlacements to fetch.
+     */
+    orderBy?: ListingPlacementOrderByWithRelationInput | ListingPlacementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ListingPlacements.
+     */
+    cursor?: ListingPlacementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ListingPlacements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ListingPlacements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ListingPlacements.
+     */
+    distinct?: ListingPlacementScalarFieldEnum | ListingPlacementScalarFieldEnum[]
+  }
+
+  /**
+   * ListingPlacement findMany
+   */
+  export type ListingPlacementFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingPlacement
+     */
+    select?: ListingPlacementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingPlacement
+     */
+    omit?: ListingPlacementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingPlacementInclude<ExtArgs> | null
+    /**
+     * Filter, which ListingPlacements to fetch.
+     */
+    where?: ListingPlacementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ListingPlacements to fetch.
+     */
+    orderBy?: ListingPlacementOrderByWithRelationInput | ListingPlacementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ListingPlacements.
+     */
+    cursor?: ListingPlacementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ListingPlacements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ListingPlacements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ListingPlacements.
+     */
+    distinct?: ListingPlacementScalarFieldEnum | ListingPlacementScalarFieldEnum[]
+  }
+
+  /**
+   * ListingPlacement create
+   */
+  export type ListingPlacementCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingPlacement
+     */
+    select?: ListingPlacementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingPlacement
+     */
+    omit?: ListingPlacementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingPlacementInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ListingPlacement.
+     */
+    data: XOR<ListingPlacementCreateInput, ListingPlacementUncheckedCreateInput>
+  }
+
+  /**
+   * ListingPlacement createMany
+   */
+  export type ListingPlacementCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ListingPlacements.
+     */
+    data: ListingPlacementCreateManyInput | ListingPlacementCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ListingPlacement createManyAndReturn
+   */
+  export type ListingPlacementCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingPlacement
+     */
+    select?: ListingPlacementSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingPlacement
+     */
+    omit?: ListingPlacementOmit<ExtArgs> | null
+    /**
+     * The data used to create many ListingPlacements.
+     */
+    data: ListingPlacementCreateManyInput | ListingPlacementCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingPlacementIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ListingPlacement update
+   */
+  export type ListingPlacementUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingPlacement
+     */
+    select?: ListingPlacementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingPlacement
+     */
+    omit?: ListingPlacementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingPlacementInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ListingPlacement.
+     */
+    data: XOR<ListingPlacementUpdateInput, ListingPlacementUncheckedUpdateInput>
+    /**
+     * Choose, which ListingPlacement to update.
+     */
+    where: ListingPlacementWhereUniqueInput
+  }
+
+  /**
+   * ListingPlacement updateMany
+   */
+  export type ListingPlacementUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ListingPlacements.
+     */
+    data: XOR<ListingPlacementUpdateManyMutationInput, ListingPlacementUncheckedUpdateManyInput>
+    /**
+     * Filter which ListingPlacements to update
+     */
+    where?: ListingPlacementWhereInput
+    /**
+     * Limit how many ListingPlacements to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ListingPlacement updateManyAndReturn
+   */
+  export type ListingPlacementUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingPlacement
+     */
+    select?: ListingPlacementSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingPlacement
+     */
+    omit?: ListingPlacementOmit<ExtArgs> | null
+    /**
+     * The data used to update ListingPlacements.
+     */
+    data: XOR<ListingPlacementUpdateManyMutationInput, ListingPlacementUncheckedUpdateManyInput>
+    /**
+     * Filter which ListingPlacements to update
+     */
+    where?: ListingPlacementWhereInput
+    /**
+     * Limit how many ListingPlacements to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingPlacementIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ListingPlacement upsert
+   */
+  export type ListingPlacementUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingPlacement
+     */
+    select?: ListingPlacementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingPlacement
+     */
+    omit?: ListingPlacementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingPlacementInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ListingPlacement to update in case it exists.
+     */
+    where: ListingPlacementWhereUniqueInput
+    /**
+     * In case the ListingPlacement found by the `where` argument doesn't exist, create a new ListingPlacement with this data.
+     */
+    create: XOR<ListingPlacementCreateInput, ListingPlacementUncheckedCreateInput>
+    /**
+     * In case the ListingPlacement was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ListingPlacementUpdateInput, ListingPlacementUncheckedUpdateInput>
+  }
+
+  /**
+   * ListingPlacement delete
+   */
+  export type ListingPlacementDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingPlacement
+     */
+    select?: ListingPlacementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingPlacement
+     */
+    omit?: ListingPlacementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingPlacementInclude<ExtArgs> | null
+    /**
+     * Filter which ListingPlacement to delete.
+     */
+    where: ListingPlacementWhereUniqueInput
+  }
+
+  /**
+   * ListingPlacement deleteMany
+   */
+  export type ListingPlacementDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ListingPlacements to delete
+     */
+    where?: ListingPlacementWhereInput
+    /**
+     * Limit how many ListingPlacements to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ListingPlacement without action
+   */
+  export type ListingPlacementDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingPlacement
+     */
+    select?: ListingPlacementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingPlacement
+     */
+    omit?: ListingPlacementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingPlacementInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AgentSocialChannel
+   */
+
+  export type AggregateAgentSocialChannel = {
+    _count: AgentSocialChannelCountAggregateOutputType | null
+    _min: AgentSocialChannelMinAggregateOutputType | null
+    _max: AgentSocialChannelMaxAggregateOutputType | null
+  }
+
+  export type AgentSocialChannelMinAggregateOutputType = {
+    id: string | null
+    stakeholderId: string | null
+    provider: string | null
+    displayName: string | null
+    externalTargetId: string | null
+    encryptedToken: string | null
+    tokenExpiresAt: Date | null
+    enabled: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type AgentSocialChannelMaxAggregateOutputType = {
+    id: string | null
+    stakeholderId: string | null
+    provider: string | null
+    displayName: string | null
+    externalTargetId: string | null
+    encryptedToken: string | null
+    tokenExpiresAt: Date | null
+    enabled: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type AgentSocialChannelCountAggregateOutputType = {
+    id: number
+    stakeholderId: number
+    provider: number
+    displayName: number
+    externalTargetId: number
+    encryptedToken: number
+    tokenExpiresAt: number
+    enabled: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type AgentSocialChannelMinAggregateInputType = {
+    id?: true
+    stakeholderId?: true
+    provider?: true
+    displayName?: true
+    externalTargetId?: true
+    encryptedToken?: true
+    tokenExpiresAt?: true
+    enabled?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type AgentSocialChannelMaxAggregateInputType = {
+    id?: true
+    stakeholderId?: true
+    provider?: true
+    displayName?: true
+    externalTargetId?: true
+    encryptedToken?: true
+    tokenExpiresAt?: true
+    enabled?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type AgentSocialChannelCountAggregateInputType = {
+    id?: true
+    stakeholderId?: true
+    provider?: true
+    displayName?: true
+    externalTargetId?: true
+    encryptedToken?: true
+    tokenExpiresAt?: true
+    enabled?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type AgentSocialChannelAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AgentSocialChannel to aggregate.
+     */
+    where?: AgentSocialChannelWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AgentSocialChannels to fetch.
+     */
+    orderBy?: AgentSocialChannelOrderByWithRelationInput | AgentSocialChannelOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AgentSocialChannelWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AgentSocialChannels from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AgentSocialChannels.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AgentSocialChannels
+    **/
+    _count?: true | AgentSocialChannelCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AgentSocialChannelMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AgentSocialChannelMaxAggregateInputType
+  }
+
+  export type GetAgentSocialChannelAggregateType<T extends AgentSocialChannelAggregateArgs> = {
+        [P in keyof T & keyof AggregateAgentSocialChannel]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAgentSocialChannel[P]>
+      : GetScalarType<T[P], AggregateAgentSocialChannel[P]>
+  }
+
+
+
+
+  export type AgentSocialChannelGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AgentSocialChannelWhereInput
+    orderBy?: AgentSocialChannelOrderByWithAggregationInput | AgentSocialChannelOrderByWithAggregationInput[]
+    by: AgentSocialChannelScalarFieldEnum[] | AgentSocialChannelScalarFieldEnum
+    having?: AgentSocialChannelScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AgentSocialChannelCountAggregateInputType | true
+    _min?: AgentSocialChannelMinAggregateInputType
+    _max?: AgentSocialChannelMaxAggregateInputType
+  }
+
+  export type AgentSocialChannelGroupByOutputType = {
+    id: string
+    stakeholderId: string
+    provider: string
+    displayName: string
+    externalTargetId: string
+    encryptedToken: string
+    tokenExpiresAt: Date | null
+    enabled: boolean
+    createdAt: Date
+    updatedAt: Date
+    _count: AgentSocialChannelCountAggregateOutputType | null
+    _min: AgentSocialChannelMinAggregateOutputType | null
+    _max: AgentSocialChannelMaxAggregateOutputType | null
+  }
+
+  type GetAgentSocialChannelGroupByPayload<T extends AgentSocialChannelGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AgentSocialChannelGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AgentSocialChannelGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AgentSocialChannelGroupByOutputType[P]>
+            : GetScalarType<T[P], AgentSocialChannelGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AgentSocialChannelSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    stakeholderId?: boolean
+    provider?: boolean
+    displayName?: boolean
+    externalTargetId?: boolean
+    encryptedToken?: boolean
+    tokenExpiresAt?: boolean
+    enabled?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["agentSocialChannel"]>
+
+  export type AgentSocialChannelSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    stakeholderId?: boolean
+    provider?: boolean
+    displayName?: boolean
+    externalTargetId?: boolean
+    encryptedToken?: boolean
+    tokenExpiresAt?: boolean
+    enabled?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["agentSocialChannel"]>
+
+  export type AgentSocialChannelSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    stakeholderId?: boolean
+    provider?: boolean
+    displayName?: boolean
+    externalTargetId?: boolean
+    encryptedToken?: boolean
+    tokenExpiresAt?: boolean
+    enabled?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["agentSocialChannel"]>
+
+  export type AgentSocialChannelSelectScalar = {
+    id?: boolean
+    stakeholderId?: boolean
+    provider?: boolean
+    displayName?: boolean
+    externalTargetId?: boolean
+    encryptedToken?: boolean
+    tokenExpiresAt?: boolean
+    enabled?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type AgentSocialChannelOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "stakeholderId" | "provider" | "displayName" | "externalTargetId" | "encryptedToken" | "tokenExpiresAt" | "enabled" | "createdAt" | "updatedAt", ExtArgs["result"]["agentSocialChannel"]>
+  export type AgentSocialChannelInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+  export type AgentSocialChannelIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+  export type AgentSocialChannelIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    stakeholder?: boolean | StakeholderDefaultArgs<ExtArgs>
+  }
+
+  export type $AgentSocialChannelPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AgentSocialChannel"
+    objects: {
+      stakeholder: Prisma.$StakeholderPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      stakeholderId: string
+      provider: string
+      displayName: string
+      externalTargetId: string
+      encryptedToken: string
+      tokenExpiresAt: Date | null
+      enabled: boolean
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["agentSocialChannel"]>
+    composites: {}
+  }
+
+  type AgentSocialChannelGetPayload<S extends boolean | null | undefined | AgentSocialChannelDefaultArgs> = $Result.GetResult<Prisma.$AgentSocialChannelPayload, S>
+
+  type AgentSocialChannelCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AgentSocialChannelFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AgentSocialChannelCountAggregateInputType | true
+    }
+
+  export interface AgentSocialChannelDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AgentSocialChannel'], meta: { name: 'AgentSocialChannel' } }
+    /**
+     * Find zero or one AgentSocialChannel that matches the filter.
+     * @param {AgentSocialChannelFindUniqueArgs} args - Arguments to find a AgentSocialChannel
+     * @example
+     * // Get one AgentSocialChannel
+     * const agentSocialChannel = await prisma.agentSocialChannel.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AgentSocialChannelFindUniqueArgs>(args: SelectSubset<T, AgentSocialChannelFindUniqueArgs<ExtArgs>>): Prisma__AgentSocialChannelClient<$Result.GetResult<Prisma.$AgentSocialChannelPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AgentSocialChannel that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AgentSocialChannelFindUniqueOrThrowArgs} args - Arguments to find a AgentSocialChannel
+     * @example
+     * // Get one AgentSocialChannel
+     * const agentSocialChannel = await prisma.agentSocialChannel.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AgentSocialChannelFindUniqueOrThrowArgs>(args: SelectSubset<T, AgentSocialChannelFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AgentSocialChannelClient<$Result.GetResult<Prisma.$AgentSocialChannelPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AgentSocialChannel that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AgentSocialChannelFindFirstArgs} args - Arguments to find a AgentSocialChannel
+     * @example
+     * // Get one AgentSocialChannel
+     * const agentSocialChannel = await prisma.agentSocialChannel.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AgentSocialChannelFindFirstArgs>(args?: SelectSubset<T, AgentSocialChannelFindFirstArgs<ExtArgs>>): Prisma__AgentSocialChannelClient<$Result.GetResult<Prisma.$AgentSocialChannelPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AgentSocialChannel that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AgentSocialChannelFindFirstOrThrowArgs} args - Arguments to find a AgentSocialChannel
+     * @example
+     * // Get one AgentSocialChannel
+     * const agentSocialChannel = await prisma.agentSocialChannel.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AgentSocialChannelFindFirstOrThrowArgs>(args?: SelectSubset<T, AgentSocialChannelFindFirstOrThrowArgs<ExtArgs>>): Prisma__AgentSocialChannelClient<$Result.GetResult<Prisma.$AgentSocialChannelPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AgentSocialChannels that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AgentSocialChannelFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AgentSocialChannels
+     * const agentSocialChannels = await prisma.agentSocialChannel.findMany()
+     * 
+     * // Get first 10 AgentSocialChannels
+     * const agentSocialChannels = await prisma.agentSocialChannel.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const agentSocialChannelWithIdOnly = await prisma.agentSocialChannel.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AgentSocialChannelFindManyArgs>(args?: SelectSubset<T, AgentSocialChannelFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgentSocialChannelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AgentSocialChannel.
+     * @param {AgentSocialChannelCreateArgs} args - Arguments to create a AgentSocialChannel.
+     * @example
+     * // Create one AgentSocialChannel
+     * const AgentSocialChannel = await prisma.agentSocialChannel.create({
+     *   data: {
+     *     // ... data to create a AgentSocialChannel
+     *   }
+     * })
+     * 
+     */
+    create<T extends AgentSocialChannelCreateArgs>(args: SelectSubset<T, AgentSocialChannelCreateArgs<ExtArgs>>): Prisma__AgentSocialChannelClient<$Result.GetResult<Prisma.$AgentSocialChannelPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AgentSocialChannels.
+     * @param {AgentSocialChannelCreateManyArgs} args - Arguments to create many AgentSocialChannels.
+     * @example
+     * // Create many AgentSocialChannels
+     * const agentSocialChannel = await prisma.agentSocialChannel.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AgentSocialChannelCreateManyArgs>(args?: SelectSubset<T, AgentSocialChannelCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AgentSocialChannels and returns the data saved in the database.
+     * @param {AgentSocialChannelCreateManyAndReturnArgs} args - Arguments to create many AgentSocialChannels.
+     * @example
+     * // Create many AgentSocialChannels
+     * const agentSocialChannel = await prisma.agentSocialChannel.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AgentSocialChannels and only return the `id`
+     * const agentSocialChannelWithIdOnly = await prisma.agentSocialChannel.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AgentSocialChannelCreateManyAndReturnArgs>(args?: SelectSubset<T, AgentSocialChannelCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgentSocialChannelPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AgentSocialChannel.
+     * @param {AgentSocialChannelDeleteArgs} args - Arguments to delete one AgentSocialChannel.
+     * @example
+     * // Delete one AgentSocialChannel
+     * const AgentSocialChannel = await prisma.agentSocialChannel.delete({
+     *   where: {
+     *     // ... filter to delete one AgentSocialChannel
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AgentSocialChannelDeleteArgs>(args: SelectSubset<T, AgentSocialChannelDeleteArgs<ExtArgs>>): Prisma__AgentSocialChannelClient<$Result.GetResult<Prisma.$AgentSocialChannelPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AgentSocialChannel.
+     * @param {AgentSocialChannelUpdateArgs} args - Arguments to update one AgentSocialChannel.
+     * @example
+     * // Update one AgentSocialChannel
+     * const agentSocialChannel = await prisma.agentSocialChannel.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AgentSocialChannelUpdateArgs>(args: SelectSubset<T, AgentSocialChannelUpdateArgs<ExtArgs>>): Prisma__AgentSocialChannelClient<$Result.GetResult<Prisma.$AgentSocialChannelPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AgentSocialChannels.
+     * @param {AgentSocialChannelDeleteManyArgs} args - Arguments to filter AgentSocialChannels to delete.
+     * @example
+     * // Delete a few AgentSocialChannels
+     * const { count } = await prisma.agentSocialChannel.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AgentSocialChannelDeleteManyArgs>(args?: SelectSubset<T, AgentSocialChannelDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AgentSocialChannels.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AgentSocialChannelUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AgentSocialChannels
+     * const agentSocialChannel = await prisma.agentSocialChannel.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AgentSocialChannelUpdateManyArgs>(args: SelectSubset<T, AgentSocialChannelUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AgentSocialChannels and returns the data updated in the database.
+     * @param {AgentSocialChannelUpdateManyAndReturnArgs} args - Arguments to update many AgentSocialChannels.
+     * @example
+     * // Update many AgentSocialChannels
+     * const agentSocialChannel = await prisma.agentSocialChannel.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AgentSocialChannels and only return the `id`
+     * const agentSocialChannelWithIdOnly = await prisma.agentSocialChannel.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AgentSocialChannelUpdateManyAndReturnArgs>(args: SelectSubset<T, AgentSocialChannelUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgentSocialChannelPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AgentSocialChannel.
+     * @param {AgentSocialChannelUpsertArgs} args - Arguments to update or create a AgentSocialChannel.
+     * @example
+     * // Update or create a AgentSocialChannel
+     * const agentSocialChannel = await prisma.agentSocialChannel.upsert({
+     *   create: {
+     *     // ... data to create a AgentSocialChannel
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AgentSocialChannel we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AgentSocialChannelUpsertArgs>(args: SelectSubset<T, AgentSocialChannelUpsertArgs<ExtArgs>>): Prisma__AgentSocialChannelClient<$Result.GetResult<Prisma.$AgentSocialChannelPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AgentSocialChannels.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AgentSocialChannelCountArgs} args - Arguments to filter AgentSocialChannels to count.
+     * @example
+     * // Count the number of AgentSocialChannels
+     * const count = await prisma.agentSocialChannel.count({
+     *   where: {
+     *     // ... the filter for the AgentSocialChannels we want to count
+     *   }
+     * })
+    **/
+    count<T extends AgentSocialChannelCountArgs>(
+      args?: Subset<T, AgentSocialChannelCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AgentSocialChannelCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AgentSocialChannel.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AgentSocialChannelAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AgentSocialChannelAggregateArgs>(args: Subset<T, AgentSocialChannelAggregateArgs>): Prisma.PrismaPromise<GetAgentSocialChannelAggregateType<T>>
+
+    /**
+     * Group by AgentSocialChannel.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AgentSocialChannelGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AgentSocialChannelGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AgentSocialChannelGroupByArgs['orderBy'] }
+        : { orderBy?: AgentSocialChannelGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AgentSocialChannelGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAgentSocialChannelGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AgentSocialChannel model
+   */
+  readonly fields: AgentSocialChannelFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AgentSocialChannel.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AgentSocialChannelClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    stakeholder<T extends StakeholderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StakeholderDefaultArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AgentSocialChannel model
+   */
+  interface AgentSocialChannelFieldRefs {
+    readonly id: FieldRef<"AgentSocialChannel", 'String'>
+    readonly stakeholderId: FieldRef<"AgentSocialChannel", 'String'>
+    readonly provider: FieldRef<"AgentSocialChannel", 'String'>
+    readonly displayName: FieldRef<"AgentSocialChannel", 'String'>
+    readonly externalTargetId: FieldRef<"AgentSocialChannel", 'String'>
+    readonly encryptedToken: FieldRef<"AgentSocialChannel", 'String'>
+    readonly tokenExpiresAt: FieldRef<"AgentSocialChannel", 'DateTime'>
+    readonly enabled: FieldRef<"AgentSocialChannel", 'Boolean'>
+    readonly createdAt: FieldRef<"AgentSocialChannel", 'DateTime'>
+    readonly updatedAt: FieldRef<"AgentSocialChannel", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AgentSocialChannel findUnique
+   */
+  export type AgentSocialChannelFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentSocialChannel
+     */
+    select?: AgentSocialChannelSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentSocialChannel
+     */
+    omit?: AgentSocialChannelOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentSocialChannelInclude<ExtArgs> | null
+    /**
+     * Filter, which AgentSocialChannel to fetch.
+     */
+    where: AgentSocialChannelWhereUniqueInput
+  }
+
+  /**
+   * AgentSocialChannel findUniqueOrThrow
+   */
+  export type AgentSocialChannelFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentSocialChannel
+     */
+    select?: AgentSocialChannelSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentSocialChannel
+     */
+    omit?: AgentSocialChannelOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentSocialChannelInclude<ExtArgs> | null
+    /**
+     * Filter, which AgentSocialChannel to fetch.
+     */
+    where: AgentSocialChannelWhereUniqueInput
+  }
+
+  /**
+   * AgentSocialChannel findFirst
+   */
+  export type AgentSocialChannelFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentSocialChannel
+     */
+    select?: AgentSocialChannelSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentSocialChannel
+     */
+    omit?: AgentSocialChannelOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentSocialChannelInclude<ExtArgs> | null
+    /**
+     * Filter, which AgentSocialChannel to fetch.
+     */
+    where?: AgentSocialChannelWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AgentSocialChannels to fetch.
+     */
+    orderBy?: AgentSocialChannelOrderByWithRelationInput | AgentSocialChannelOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AgentSocialChannels.
+     */
+    cursor?: AgentSocialChannelWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AgentSocialChannels from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AgentSocialChannels.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AgentSocialChannels.
+     */
+    distinct?: AgentSocialChannelScalarFieldEnum | AgentSocialChannelScalarFieldEnum[]
+  }
+
+  /**
+   * AgentSocialChannel findFirstOrThrow
+   */
+  export type AgentSocialChannelFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentSocialChannel
+     */
+    select?: AgentSocialChannelSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentSocialChannel
+     */
+    omit?: AgentSocialChannelOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentSocialChannelInclude<ExtArgs> | null
+    /**
+     * Filter, which AgentSocialChannel to fetch.
+     */
+    where?: AgentSocialChannelWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AgentSocialChannels to fetch.
+     */
+    orderBy?: AgentSocialChannelOrderByWithRelationInput | AgentSocialChannelOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AgentSocialChannels.
+     */
+    cursor?: AgentSocialChannelWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AgentSocialChannels from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AgentSocialChannels.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AgentSocialChannels.
+     */
+    distinct?: AgentSocialChannelScalarFieldEnum | AgentSocialChannelScalarFieldEnum[]
+  }
+
+  /**
+   * AgentSocialChannel findMany
+   */
+  export type AgentSocialChannelFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentSocialChannel
+     */
+    select?: AgentSocialChannelSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentSocialChannel
+     */
+    omit?: AgentSocialChannelOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentSocialChannelInclude<ExtArgs> | null
+    /**
+     * Filter, which AgentSocialChannels to fetch.
+     */
+    where?: AgentSocialChannelWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AgentSocialChannels to fetch.
+     */
+    orderBy?: AgentSocialChannelOrderByWithRelationInput | AgentSocialChannelOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AgentSocialChannels.
+     */
+    cursor?: AgentSocialChannelWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AgentSocialChannels from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AgentSocialChannels.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AgentSocialChannels.
+     */
+    distinct?: AgentSocialChannelScalarFieldEnum | AgentSocialChannelScalarFieldEnum[]
+  }
+
+  /**
+   * AgentSocialChannel create
+   */
+  export type AgentSocialChannelCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentSocialChannel
+     */
+    select?: AgentSocialChannelSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentSocialChannel
+     */
+    omit?: AgentSocialChannelOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentSocialChannelInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AgentSocialChannel.
+     */
+    data: XOR<AgentSocialChannelCreateInput, AgentSocialChannelUncheckedCreateInput>
+  }
+
+  /**
+   * AgentSocialChannel createMany
+   */
+  export type AgentSocialChannelCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AgentSocialChannels.
+     */
+    data: AgentSocialChannelCreateManyInput | AgentSocialChannelCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AgentSocialChannel createManyAndReturn
+   */
+  export type AgentSocialChannelCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentSocialChannel
+     */
+    select?: AgentSocialChannelSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentSocialChannel
+     */
+    omit?: AgentSocialChannelOmit<ExtArgs> | null
+    /**
+     * The data used to create many AgentSocialChannels.
+     */
+    data: AgentSocialChannelCreateManyInput | AgentSocialChannelCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentSocialChannelIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AgentSocialChannel update
+   */
+  export type AgentSocialChannelUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentSocialChannel
+     */
+    select?: AgentSocialChannelSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentSocialChannel
+     */
+    omit?: AgentSocialChannelOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentSocialChannelInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AgentSocialChannel.
+     */
+    data: XOR<AgentSocialChannelUpdateInput, AgentSocialChannelUncheckedUpdateInput>
+    /**
+     * Choose, which AgentSocialChannel to update.
+     */
+    where: AgentSocialChannelWhereUniqueInput
+  }
+
+  /**
+   * AgentSocialChannel updateMany
+   */
+  export type AgentSocialChannelUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AgentSocialChannels.
+     */
+    data: XOR<AgentSocialChannelUpdateManyMutationInput, AgentSocialChannelUncheckedUpdateManyInput>
+    /**
+     * Filter which AgentSocialChannels to update
+     */
+    where?: AgentSocialChannelWhereInput
+    /**
+     * Limit how many AgentSocialChannels to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AgentSocialChannel updateManyAndReturn
+   */
+  export type AgentSocialChannelUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentSocialChannel
+     */
+    select?: AgentSocialChannelSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentSocialChannel
+     */
+    omit?: AgentSocialChannelOmit<ExtArgs> | null
+    /**
+     * The data used to update AgentSocialChannels.
+     */
+    data: XOR<AgentSocialChannelUpdateManyMutationInput, AgentSocialChannelUncheckedUpdateManyInput>
+    /**
+     * Filter which AgentSocialChannels to update
+     */
+    where?: AgentSocialChannelWhereInput
+    /**
+     * Limit how many AgentSocialChannels to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentSocialChannelIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AgentSocialChannel upsert
+   */
+  export type AgentSocialChannelUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentSocialChannel
+     */
+    select?: AgentSocialChannelSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentSocialChannel
+     */
+    omit?: AgentSocialChannelOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentSocialChannelInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AgentSocialChannel to update in case it exists.
+     */
+    where: AgentSocialChannelWhereUniqueInput
+    /**
+     * In case the AgentSocialChannel found by the `where` argument doesn't exist, create a new AgentSocialChannel with this data.
+     */
+    create: XOR<AgentSocialChannelCreateInput, AgentSocialChannelUncheckedCreateInput>
+    /**
+     * In case the AgentSocialChannel was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AgentSocialChannelUpdateInput, AgentSocialChannelUncheckedUpdateInput>
+  }
+
+  /**
+   * AgentSocialChannel delete
+   */
+  export type AgentSocialChannelDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentSocialChannel
+     */
+    select?: AgentSocialChannelSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentSocialChannel
+     */
+    omit?: AgentSocialChannelOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentSocialChannelInclude<ExtArgs> | null
+    /**
+     * Filter which AgentSocialChannel to delete.
+     */
+    where: AgentSocialChannelWhereUniqueInput
+  }
+
+  /**
+   * AgentSocialChannel deleteMany
+   */
+  export type AgentSocialChannelDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AgentSocialChannels to delete
+     */
+    where?: AgentSocialChannelWhereInput
+    /**
+     * Limit how many AgentSocialChannels to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AgentSocialChannel without action
+   */
+  export type AgentSocialChannelDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgentSocialChannel
+     */
+    select?: AgentSocialChannelSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgentSocialChannel
+     */
+    omit?: AgentSocialChannelOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgentSocialChannelInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model CobrokeGrant
+   */
+
+  export type AggregateCobrokeGrant = {
+    _count: CobrokeGrantCountAggregateOutputType | null
+    _min: CobrokeGrantMinAggregateOutputType | null
+    _max: CobrokeGrantMaxAggregateOutputType | null
+  }
+
+  export type CobrokeGrantMinAggregateOutputType = {
+    id: string | null
+    listingId: string | null
+    token: string | null
+    cobrokeAgentId: string | null
+    cobrokeName: string | null
+    cobrokeCea: string | null
+    cobrokePhone: string | null
+    cobrokeAgencyName: string | null
+    cobrokeAgencyLicence: string | null
+    cobrokeAgencyPhone: string | null
+    status: string | null
+    approvedById: string | null
+    expiresAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type CobrokeGrantMaxAggregateOutputType = {
+    id: string | null
+    listingId: string | null
+    token: string | null
+    cobrokeAgentId: string | null
+    cobrokeName: string | null
+    cobrokeCea: string | null
+    cobrokePhone: string | null
+    cobrokeAgencyName: string | null
+    cobrokeAgencyLicence: string | null
+    cobrokeAgencyPhone: string | null
+    status: string | null
+    approvedById: string | null
+    expiresAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type CobrokeGrantCountAggregateOutputType = {
+    id: number
+    listingId: number
+    token: number
+    cobrokeAgentId: number
+    cobrokeName: number
+    cobrokeCea: number
+    cobrokePhone: number
+    cobrokeAgencyName: number
+    cobrokeAgencyLicence: number
+    cobrokeAgencyPhone: number
+    status: number
+    approvedById: number
+    expiresAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type CobrokeGrantMinAggregateInputType = {
+    id?: true
+    listingId?: true
+    token?: true
+    cobrokeAgentId?: true
+    cobrokeName?: true
+    cobrokeCea?: true
+    cobrokePhone?: true
+    cobrokeAgencyName?: true
+    cobrokeAgencyLicence?: true
+    cobrokeAgencyPhone?: true
+    status?: true
+    approvedById?: true
+    expiresAt?: true
+    createdAt?: true
+  }
+
+  export type CobrokeGrantMaxAggregateInputType = {
+    id?: true
+    listingId?: true
+    token?: true
+    cobrokeAgentId?: true
+    cobrokeName?: true
+    cobrokeCea?: true
+    cobrokePhone?: true
+    cobrokeAgencyName?: true
+    cobrokeAgencyLicence?: true
+    cobrokeAgencyPhone?: true
+    status?: true
+    approvedById?: true
+    expiresAt?: true
+    createdAt?: true
+  }
+
+  export type CobrokeGrantCountAggregateInputType = {
+    id?: true
+    listingId?: true
+    token?: true
+    cobrokeAgentId?: true
+    cobrokeName?: true
+    cobrokeCea?: true
+    cobrokePhone?: true
+    cobrokeAgencyName?: true
+    cobrokeAgencyLicence?: true
+    cobrokeAgencyPhone?: true
+    status?: true
+    approvedById?: true
+    expiresAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type CobrokeGrantAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CobrokeGrant to aggregate.
+     */
+    where?: CobrokeGrantWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CobrokeGrants to fetch.
+     */
+    orderBy?: CobrokeGrantOrderByWithRelationInput | CobrokeGrantOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CobrokeGrantWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CobrokeGrants from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CobrokeGrants.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CobrokeGrants
+    **/
+    _count?: true | CobrokeGrantCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CobrokeGrantMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CobrokeGrantMaxAggregateInputType
+  }
+
+  export type GetCobrokeGrantAggregateType<T extends CobrokeGrantAggregateArgs> = {
+        [P in keyof T & keyof AggregateCobrokeGrant]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCobrokeGrant[P]>
+      : GetScalarType<T[P], AggregateCobrokeGrant[P]>
+  }
+
+
+
+
+  export type CobrokeGrantGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CobrokeGrantWhereInput
+    orderBy?: CobrokeGrantOrderByWithAggregationInput | CobrokeGrantOrderByWithAggregationInput[]
+    by: CobrokeGrantScalarFieldEnum[] | CobrokeGrantScalarFieldEnum
+    having?: CobrokeGrantScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CobrokeGrantCountAggregateInputType | true
+    _min?: CobrokeGrantMinAggregateInputType
+    _max?: CobrokeGrantMaxAggregateInputType
+  }
+
+  export type CobrokeGrantGroupByOutputType = {
+    id: string
+    listingId: string
+    token: string
+    cobrokeAgentId: string | null
+    cobrokeName: string
+    cobrokeCea: string
+    cobrokePhone: string
+    cobrokeAgencyName: string
+    cobrokeAgencyLicence: string
+    cobrokeAgencyPhone: string | null
+    status: string
+    approvedById: string
+    expiresAt: Date | null
+    createdAt: Date
+    _count: CobrokeGrantCountAggregateOutputType | null
+    _min: CobrokeGrantMinAggregateOutputType | null
+    _max: CobrokeGrantMaxAggregateOutputType | null
+  }
+
+  type GetCobrokeGrantGroupByPayload<T extends CobrokeGrantGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CobrokeGrantGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CobrokeGrantGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CobrokeGrantGroupByOutputType[P]>
+            : GetScalarType<T[P], CobrokeGrantGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CobrokeGrantSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    listingId?: boolean
+    token?: boolean
+    cobrokeAgentId?: boolean
+    cobrokeName?: boolean
+    cobrokeCea?: boolean
+    cobrokePhone?: boolean
+    cobrokeAgencyName?: boolean
+    cobrokeAgencyLicence?: boolean
+    cobrokeAgencyPhone?: boolean
+    status?: boolean
+    approvedById?: boolean
+    expiresAt?: boolean
+    createdAt?: boolean
+    listing?: boolean | PropertyListingDefaultArgs<ExtArgs>
+    approvedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+    cobrokeAgent?: boolean | CobrokeGrant$cobrokeAgentArgs<ExtArgs>
+  }, ExtArgs["result"]["cobrokeGrant"]>
+
+  export type CobrokeGrantSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    listingId?: boolean
+    token?: boolean
+    cobrokeAgentId?: boolean
+    cobrokeName?: boolean
+    cobrokeCea?: boolean
+    cobrokePhone?: boolean
+    cobrokeAgencyName?: boolean
+    cobrokeAgencyLicence?: boolean
+    cobrokeAgencyPhone?: boolean
+    status?: boolean
+    approvedById?: boolean
+    expiresAt?: boolean
+    createdAt?: boolean
+    listing?: boolean | PropertyListingDefaultArgs<ExtArgs>
+    approvedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+    cobrokeAgent?: boolean | CobrokeGrant$cobrokeAgentArgs<ExtArgs>
+  }, ExtArgs["result"]["cobrokeGrant"]>
+
+  export type CobrokeGrantSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    listingId?: boolean
+    token?: boolean
+    cobrokeAgentId?: boolean
+    cobrokeName?: boolean
+    cobrokeCea?: boolean
+    cobrokePhone?: boolean
+    cobrokeAgencyName?: boolean
+    cobrokeAgencyLicence?: boolean
+    cobrokeAgencyPhone?: boolean
+    status?: boolean
+    approvedById?: boolean
+    expiresAt?: boolean
+    createdAt?: boolean
+    listing?: boolean | PropertyListingDefaultArgs<ExtArgs>
+    approvedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+    cobrokeAgent?: boolean | CobrokeGrant$cobrokeAgentArgs<ExtArgs>
+  }, ExtArgs["result"]["cobrokeGrant"]>
+
+  export type CobrokeGrantSelectScalar = {
+    id?: boolean
+    listingId?: boolean
+    token?: boolean
+    cobrokeAgentId?: boolean
+    cobrokeName?: boolean
+    cobrokeCea?: boolean
+    cobrokePhone?: boolean
+    cobrokeAgencyName?: boolean
+    cobrokeAgencyLicence?: boolean
+    cobrokeAgencyPhone?: boolean
+    status?: boolean
+    approvedById?: boolean
+    expiresAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type CobrokeGrantOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "listingId" | "token" | "cobrokeAgentId" | "cobrokeName" | "cobrokeCea" | "cobrokePhone" | "cobrokeAgencyName" | "cobrokeAgencyLicence" | "cobrokeAgencyPhone" | "status" | "approvedById" | "expiresAt" | "createdAt", ExtArgs["result"]["cobrokeGrant"]>
+  export type CobrokeGrantInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    listing?: boolean | PropertyListingDefaultArgs<ExtArgs>
+    approvedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+    cobrokeAgent?: boolean | CobrokeGrant$cobrokeAgentArgs<ExtArgs>
+  }
+  export type CobrokeGrantIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    listing?: boolean | PropertyListingDefaultArgs<ExtArgs>
+    approvedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+    cobrokeAgent?: boolean | CobrokeGrant$cobrokeAgentArgs<ExtArgs>
+  }
+  export type CobrokeGrantIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    listing?: boolean | PropertyListingDefaultArgs<ExtArgs>
+    approvedBy?: boolean | StakeholderDefaultArgs<ExtArgs>
+    cobrokeAgent?: boolean | CobrokeGrant$cobrokeAgentArgs<ExtArgs>
+  }
+
+  export type $CobrokeGrantPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CobrokeGrant"
+    objects: {
+      listing: Prisma.$PropertyListingPayload<ExtArgs>
+      approvedBy: Prisma.$StakeholderPayload<ExtArgs>
+      cobrokeAgent: Prisma.$StakeholderPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      listingId: string
+      token: string
+      cobrokeAgentId: string | null
+      cobrokeName: string
+      cobrokeCea: string
+      cobrokePhone: string
+      cobrokeAgencyName: string
+      cobrokeAgencyLicence: string
+      cobrokeAgencyPhone: string | null
+      status: string
+      approvedById: string
+      expiresAt: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["cobrokeGrant"]>
+    composites: {}
+  }
+
+  type CobrokeGrantGetPayload<S extends boolean | null | undefined | CobrokeGrantDefaultArgs> = $Result.GetResult<Prisma.$CobrokeGrantPayload, S>
+
+  type CobrokeGrantCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CobrokeGrantFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CobrokeGrantCountAggregateInputType | true
+    }
+
+  export interface CobrokeGrantDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CobrokeGrant'], meta: { name: 'CobrokeGrant' } }
+    /**
+     * Find zero or one CobrokeGrant that matches the filter.
+     * @param {CobrokeGrantFindUniqueArgs} args - Arguments to find a CobrokeGrant
+     * @example
+     * // Get one CobrokeGrant
+     * const cobrokeGrant = await prisma.cobrokeGrant.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CobrokeGrantFindUniqueArgs>(args: SelectSubset<T, CobrokeGrantFindUniqueArgs<ExtArgs>>): Prisma__CobrokeGrantClient<$Result.GetResult<Prisma.$CobrokeGrantPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CobrokeGrant that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CobrokeGrantFindUniqueOrThrowArgs} args - Arguments to find a CobrokeGrant
+     * @example
+     * // Get one CobrokeGrant
+     * const cobrokeGrant = await prisma.cobrokeGrant.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CobrokeGrantFindUniqueOrThrowArgs>(args: SelectSubset<T, CobrokeGrantFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CobrokeGrantClient<$Result.GetResult<Prisma.$CobrokeGrantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CobrokeGrant that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CobrokeGrantFindFirstArgs} args - Arguments to find a CobrokeGrant
+     * @example
+     * // Get one CobrokeGrant
+     * const cobrokeGrant = await prisma.cobrokeGrant.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CobrokeGrantFindFirstArgs>(args?: SelectSubset<T, CobrokeGrantFindFirstArgs<ExtArgs>>): Prisma__CobrokeGrantClient<$Result.GetResult<Prisma.$CobrokeGrantPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CobrokeGrant that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CobrokeGrantFindFirstOrThrowArgs} args - Arguments to find a CobrokeGrant
+     * @example
+     * // Get one CobrokeGrant
+     * const cobrokeGrant = await prisma.cobrokeGrant.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CobrokeGrantFindFirstOrThrowArgs>(args?: SelectSubset<T, CobrokeGrantFindFirstOrThrowArgs<ExtArgs>>): Prisma__CobrokeGrantClient<$Result.GetResult<Prisma.$CobrokeGrantPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CobrokeGrants that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CobrokeGrantFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CobrokeGrants
+     * const cobrokeGrants = await prisma.cobrokeGrant.findMany()
+     * 
+     * // Get first 10 CobrokeGrants
+     * const cobrokeGrants = await prisma.cobrokeGrant.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const cobrokeGrantWithIdOnly = await prisma.cobrokeGrant.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CobrokeGrantFindManyArgs>(args?: SelectSubset<T, CobrokeGrantFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CobrokeGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CobrokeGrant.
+     * @param {CobrokeGrantCreateArgs} args - Arguments to create a CobrokeGrant.
+     * @example
+     * // Create one CobrokeGrant
+     * const CobrokeGrant = await prisma.cobrokeGrant.create({
+     *   data: {
+     *     // ... data to create a CobrokeGrant
+     *   }
+     * })
+     * 
+     */
+    create<T extends CobrokeGrantCreateArgs>(args: SelectSubset<T, CobrokeGrantCreateArgs<ExtArgs>>): Prisma__CobrokeGrantClient<$Result.GetResult<Prisma.$CobrokeGrantPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CobrokeGrants.
+     * @param {CobrokeGrantCreateManyArgs} args - Arguments to create many CobrokeGrants.
+     * @example
+     * // Create many CobrokeGrants
+     * const cobrokeGrant = await prisma.cobrokeGrant.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CobrokeGrantCreateManyArgs>(args?: SelectSubset<T, CobrokeGrantCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CobrokeGrants and returns the data saved in the database.
+     * @param {CobrokeGrantCreateManyAndReturnArgs} args - Arguments to create many CobrokeGrants.
+     * @example
+     * // Create many CobrokeGrants
+     * const cobrokeGrant = await prisma.cobrokeGrant.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CobrokeGrants and only return the `id`
+     * const cobrokeGrantWithIdOnly = await prisma.cobrokeGrant.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CobrokeGrantCreateManyAndReturnArgs>(args?: SelectSubset<T, CobrokeGrantCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CobrokeGrantPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CobrokeGrant.
+     * @param {CobrokeGrantDeleteArgs} args - Arguments to delete one CobrokeGrant.
+     * @example
+     * // Delete one CobrokeGrant
+     * const CobrokeGrant = await prisma.cobrokeGrant.delete({
+     *   where: {
+     *     // ... filter to delete one CobrokeGrant
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CobrokeGrantDeleteArgs>(args: SelectSubset<T, CobrokeGrantDeleteArgs<ExtArgs>>): Prisma__CobrokeGrantClient<$Result.GetResult<Prisma.$CobrokeGrantPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CobrokeGrant.
+     * @param {CobrokeGrantUpdateArgs} args - Arguments to update one CobrokeGrant.
+     * @example
+     * // Update one CobrokeGrant
+     * const cobrokeGrant = await prisma.cobrokeGrant.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CobrokeGrantUpdateArgs>(args: SelectSubset<T, CobrokeGrantUpdateArgs<ExtArgs>>): Prisma__CobrokeGrantClient<$Result.GetResult<Prisma.$CobrokeGrantPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CobrokeGrants.
+     * @param {CobrokeGrantDeleteManyArgs} args - Arguments to filter CobrokeGrants to delete.
+     * @example
+     * // Delete a few CobrokeGrants
+     * const { count } = await prisma.cobrokeGrant.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CobrokeGrantDeleteManyArgs>(args?: SelectSubset<T, CobrokeGrantDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CobrokeGrants.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CobrokeGrantUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CobrokeGrants
+     * const cobrokeGrant = await prisma.cobrokeGrant.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CobrokeGrantUpdateManyArgs>(args: SelectSubset<T, CobrokeGrantUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CobrokeGrants and returns the data updated in the database.
+     * @param {CobrokeGrantUpdateManyAndReturnArgs} args - Arguments to update many CobrokeGrants.
+     * @example
+     * // Update many CobrokeGrants
+     * const cobrokeGrant = await prisma.cobrokeGrant.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more CobrokeGrants and only return the `id`
+     * const cobrokeGrantWithIdOnly = await prisma.cobrokeGrant.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends CobrokeGrantUpdateManyAndReturnArgs>(args: SelectSubset<T, CobrokeGrantUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CobrokeGrantPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one CobrokeGrant.
+     * @param {CobrokeGrantUpsertArgs} args - Arguments to update or create a CobrokeGrant.
+     * @example
+     * // Update or create a CobrokeGrant
+     * const cobrokeGrant = await prisma.cobrokeGrant.upsert({
+     *   create: {
+     *     // ... data to create a CobrokeGrant
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CobrokeGrant we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CobrokeGrantUpsertArgs>(args: SelectSubset<T, CobrokeGrantUpsertArgs<ExtArgs>>): Prisma__CobrokeGrantClient<$Result.GetResult<Prisma.$CobrokeGrantPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CobrokeGrants.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CobrokeGrantCountArgs} args - Arguments to filter CobrokeGrants to count.
+     * @example
+     * // Count the number of CobrokeGrants
+     * const count = await prisma.cobrokeGrant.count({
+     *   where: {
+     *     // ... the filter for the CobrokeGrants we want to count
+     *   }
+     * })
+    **/
+    count<T extends CobrokeGrantCountArgs>(
+      args?: Subset<T, CobrokeGrantCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CobrokeGrantCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CobrokeGrant.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CobrokeGrantAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CobrokeGrantAggregateArgs>(args: Subset<T, CobrokeGrantAggregateArgs>): Prisma.PrismaPromise<GetCobrokeGrantAggregateType<T>>
+
+    /**
+     * Group by CobrokeGrant.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CobrokeGrantGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CobrokeGrantGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CobrokeGrantGroupByArgs['orderBy'] }
+        : { orderBy?: CobrokeGrantGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CobrokeGrantGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCobrokeGrantGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CobrokeGrant model
+   */
+  readonly fields: CobrokeGrantFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CobrokeGrant.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CobrokeGrantClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    listing<T extends PropertyListingDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PropertyListingDefaultArgs<ExtArgs>>): Prisma__PropertyListingClient<$Result.GetResult<Prisma.$PropertyListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    approvedBy<T extends StakeholderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StakeholderDefaultArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    cobrokeAgent<T extends CobrokeGrant$cobrokeAgentArgs<ExtArgs> = {}>(args?: Subset<T, CobrokeGrant$cobrokeAgentArgs<ExtArgs>>): Prisma__StakeholderClient<$Result.GetResult<Prisma.$StakeholderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CobrokeGrant model
+   */
+  interface CobrokeGrantFieldRefs {
+    readonly id: FieldRef<"CobrokeGrant", 'String'>
+    readonly listingId: FieldRef<"CobrokeGrant", 'String'>
+    readonly token: FieldRef<"CobrokeGrant", 'String'>
+    readonly cobrokeAgentId: FieldRef<"CobrokeGrant", 'String'>
+    readonly cobrokeName: FieldRef<"CobrokeGrant", 'String'>
+    readonly cobrokeCea: FieldRef<"CobrokeGrant", 'String'>
+    readonly cobrokePhone: FieldRef<"CobrokeGrant", 'String'>
+    readonly cobrokeAgencyName: FieldRef<"CobrokeGrant", 'String'>
+    readonly cobrokeAgencyLicence: FieldRef<"CobrokeGrant", 'String'>
+    readonly cobrokeAgencyPhone: FieldRef<"CobrokeGrant", 'String'>
+    readonly status: FieldRef<"CobrokeGrant", 'String'>
+    readonly approvedById: FieldRef<"CobrokeGrant", 'String'>
+    readonly expiresAt: FieldRef<"CobrokeGrant", 'DateTime'>
+    readonly createdAt: FieldRef<"CobrokeGrant", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CobrokeGrant findUnique
+   */
+  export type CobrokeGrantFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CobrokeGrant
+     */
+    select?: CobrokeGrantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CobrokeGrant
+     */
+    omit?: CobrokeGrantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CobrokeGrantInclude<ExtArgs> | null
+    /**
+     * Filter, which CobrokeGrant to fetch.
+     */
+    where: CobrokeGrantWhereUniqueInput
+  }
+
+  /**
+   * CobrokeGrant findUniqueOrThrow
+   */
+  export type CobrokeGrantFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CobrokeGrant
+     */
+    select?: CobrokeGrantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CobrokeGrant
+     */
+    omit?: CobrokeGrantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CobrokeGrantInclude<ExtArgs> | null
+    /**
+     * Filter, which CobrokeGrant to fetch.
+     */
+    where: CobrokeGrantWhereUniqueInput
+  }
+
+  /**
+   * CobrokeGrant findFirst
+   */
+  export type CobrokeGrantFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CobrokeGrant
+     */
+    select?: CobrokeGrantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CobrokeGrant
+     */
+    omit?: CobrokeGrantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CobrokeGrantInclude<ExtArgs> | null
+    /**
+     * Filter, which CobrokeGrant to fetch.
+     */
+    where?: CobrokeGrantWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CobrokeGrants to fetch.
+     */
+    orderBy?: CobrokeGrantOrderByWithRelationInput | CobrokeGrantOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CobrokeGrants.
+     */
+    cursor?: CobrokeGrantWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CobrokeGrants from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CobrokeGrants.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CobrokeGrants.
+     */
+    distinct?: CobrokeGrantScalarFieldEnum | CobrokeGrantScalarFieldEnum[]
+  }
+
+  /**
+   * CobrokeGrant findFirstOrThrow
+   */
+  export type CobrokeGrantFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CobrokeGrant
+     */
+    select?: CobrokeGrantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CobrokeGrant
+     */
+    omit?: CobrokeGrantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CobrokeGrantInclude<ExtArgs> | null
+    /**
+     * Filter, which CobrokeGrant to fetch.
+     */
+    where?: CobrokeGrantWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CobrokeGrants to fetch.
+     */
+    orderBy?: CobrokeGrantOrderByWithRelationInput | CobrokeGrantOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CobrokeGrants.
+     */
+    cursor?: CobrokeGrantWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CobrokeGrants from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CobrokeGrants.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CobrokeGrants.
+     */
+    distinct?: CobrokeGrantScalarFieldEnum | CobrokeGrantScalarFieldEnum[]
+  }
+
+  /**
+   * CobrokeGrant findMany
+   */
+  export type CobrokeGrantFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CobrokeGrant
+     */
+    select?: CobrokeGrantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CobrokeGrant
+     */
+    omit?: CobrokeGrantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CobrokeGrantInclude<ExtArgs> | null
+    /**
+     * Filter, which CobrokeGrants to fetch.
+     */
+    where?: CobrokeGrantWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CobrokeGrants to fetch.
+     */
+    orderBy?: CobrokeGrantOrderByWithRelationInput | CobrokeGrantOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CobrokeGrants.
+     */
+    cursor?: CobrokeGrantWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CobrokeGrants from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CobrokeGrants.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CobrokeGrants.
+     */
+    distinct?: CobrokeGrantScalarFieldEnum | CobrokeGrantScalarFieldEnum[]
+  }
+
+  /**
+   * CobrokeGrant create
+   */
+  export type CobrokeGrantCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CobrokeGrant
+     */
+    select?: CobrokeGrantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CobrokeGrant
+     */
+    omit?: CobrokeGrantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CobrokeGrantInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CobrokeGrant.
+     */
+    data: XOR<CobrokeGrantCreateInput, CobrokeGrantUncheckedCreateInput>
+  }
+
+  /**
+   * CobrokeGrant createMany
+   */
+  export type CobrokeGrantCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CobrokeGrants.
+     */
+    data: CobrokeGrantCreateManyInput | CobrokeGrantCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CobrokeGrant createManyAndReturn
+   */
+  export type CobrokeGrantCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CobrokeGrant
+     */
+    select?: CobrokeGrantSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CobrokeGrant
+     */
+    omit?: CobrokeGrantOmit<ExtArgs> | null
+    /**
+     * The data used to create many CobrokeGrants.
+     */
+    data: CobrokeGrantCreateManyInput | CobrokeGrantCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CobrokeGrantIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CobrokeGrant update
+   */
+  export type CobrokeGrantUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CobrokeGrant
+     */
+    select?: CobrokeGrantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CobrokeGrant
+     */
+    omit?: CobrokeGrantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CobrokeGrantInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CobrokeGrant.
+     */
+    data: XOR<CobrokeGrantUpdateInput, CobrokeGrantUncheckedUpdateInput>
+    /**
+     * Choose, which CobrokeGrant to update.
+     */
+    where: CobrokeGrantWhereUniqueInput
+  }
+
+  /**
+   * CobrokeGrant updateMany
+   */
+  export type CobrokeGrantUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CobrokeGrants.
+     */
+    data: XOR<CobrokeGrantUpdateManyMutationInput, CobrokeGrantUncheckedUpdateManyInput>
+    /**
+     * Filter which CobrokeGrants to update
+     */
+    where?: CobrokeGrantWhereInput
+    /**
+     * Limit how many CobrokeGrants to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CobrokeGrant updateManyAndReturn
+   */
+  export type CobrokeGrantUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CobrokeGrant
+     */
+    select?: CobrokeGrantSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CobrokeGrant
+     */
+    omit?: CobrokeGrantOmit<ExtArgs> | null
+    /**
+     * The data used to update CobrokeGrants.
+     */
+    data: XOR<CobrokeGrantUpdateManyMutationInput, CobrokeGrantUncheckedUpdateManyInput>
+    /**
+     * Filter which CobrokeGrants to update
+     */
+    where?: CobrokeGrantWhereInput
+    /**
+     * Limit how many CobrokeGrants to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CobrokeGrantIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CobrokeGrant upsert
+   */
+  export type CobrokeGrantUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CobrokeGrant
+     */
+    select?: CobrokeGrantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CobrokeGrant
+     */
+    omit?: CobrokeGrantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CobrokeGrantInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CobrokeGrant to update in case it exists.
+     */
+    where: CobrokeGrantWhereUniqueInput
+    /**
+     * In case the CobrokeGrant found by the `where` argument doesn't exist, create a new CobrokeGrant with this data.
+     */
+    create: XOR<CobrokeGrantCreateInput, CobrokeGrantUncheckedCreateInput>
+    /**
+     * In case the CobrokeGrant was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CobrokeGrantUpdateInput, CobrokeGrantUncheckedUpdateInput>
+  }
+
+  /**
+   * CobrokeGrant delete
+   */
+  export type CobrokeGrantDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CobrokeGrant
+     */
+    select?: CobrokeGrantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CobrokeGrant
+     */
+    omit?: CobrokeGrantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CobrokeGrantInclude<ExtArgs> | null
+    /**
+     * Filter which CobrokeGrant to delete.
+     */
+    where: CobrokeGrantWhereUniqueInput
+  }
+
+  /**
+   * CobrokeGrant deleteMany
+   */
+  export type CobrokeGrantDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CobrokeGrants to delete
+     */
+    where?: CobrokeGrantWhereInput
+    /**
+     * Limit how many CobrokeGrants to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CobrokeGrant.cobrokeAgent
+   */
+  export type CobrokeGrant$cobrokeAgentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Stakeholder
+     */
+    select?: StakeholderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Stakeholder
+     */
+    omit?: StakeholderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StakeholderInclude<ExtArgs> | null
+    where?: StakeholderWhereInput
+  }
+
+  /**
+   * CobrokeGrant without action
+   */
+  export type CobrokeGrantDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CobrokeGrant
+     */
+    select?: CobrokeGrantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CobrokeGrant
+     */
+    omit?: CobrokeGrantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CobrokeGrantInclude<ExtArgs> | null
   }
 
 
@@ -115404,7 +119523,20 @@ export namespace Prisma {
     agentName: 'agentName',
     agentCea: 'agentCea',
     agencyName: 'agencyName',
+    agencyLicence: 'agencyLicence',
+    agencyPhone: 'agencyPhone',
+    agencyAddress: 'agencyAddress',
+    floorLevel: 'floorLevel',
+    hideUnitNumber: 'hideUnitNumber',
+    authorityConfirmedAt: 'authorityConfirmedAt',
+    authorityFormCode: 'authorityFormCode',
     featuredAssetIds: 'featuredAssetIds',
+    portalPhotoAssetIds: 'portalPhotoAssetIds',
+    allowStagedOnPortals: 'allowStagedOnPortals',
+    closedReason: 'closedReason',
+    closedAt: 'closedAt',
+    lastPublishedRevisionAt: 'lastPublishedRevisionAt',
+    preferredBlastChannels: 'preferredBlastChannels',
     createdById: 'createdById',
     publishedAt: 'publishedAt',
     createdAt: 'createdAt',
@@ -115412,6 +119544,60 @@ export namespace Prisma {
   };
 
   export type PropertyListingScalarFieldEnum = (typeof PropertyListingScalarFieldEnum)[keyof typeof PropertyListingScalarFieldEnum]
+
+
+  export const ListingPlacementScalarFieldEnum: {
+    id: 'id',
+    listingId: 'listingId',
+    channelKey: 'channelKey',
+    status: 'status',
+    externalUrl: 'externalUrl',
+    externalId: 'externalId',
+    blastedAt: 'blastedAt',
+    lastRefreshedAt: 'lastRefreshedAt',
+    removedAt: 'removedAt',
+    note: 'note',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ListingPlacementScalarFieldEnum = (typeof ListingPlacementScalarFieldEnum)[keyof typeof ListingPlacementScalarFieldEnum]
+
+
+  export const AgentSocialChannelScalarFieldEnum: {
+    id: 'id',
+    stakeholderId: 'stakeholderId',
+    provider: 'provider',
+    displayName: 'displayName',
+    externalTargetId: 'externalTargetId',
+    encryptedToken: 'encryptedToken',
+    tokenExpiresAt: 'tokenExpiresAt',
+    enabled: 'enabled',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type AgentSocialChannelScalarFieldEnum = (typeof AgentSocialChannelScalarFieldEnum)[keyof typeof AgentSocialChannelScalarFieldEnum]
+
+
+  export const CobrokeGrantScalarFieldEnum: {
+    id: 'id',
+    listingId: 'listingId',
+    token: 'token',
+    cobrokeAgentId: 'cobrokeAgentId',
+    cobrokeName: 'cobrokeName',
+    cobrokeCea: 'cobrokeCea',
+    cobrokePhone: 'cobrokePhone',
+    cobrokeAgencyName: 'cobrokeAgencyName',
+    cobrokeAgencyLicence: 'cobrokeAgencyLicence',
+    cobrokeAgencyPhone: 'cobrokeAgencyPhone',
+    status: 'status',
+    approvedById: 'approvedById',
+    expiresAt: 'expiresAt',
+    createdAt: 'createdAt'
+  };
+
+  export type CobrokeGrantScalarFieldEnum = (typeof CobrokeGrantScalarFieldEnum)[keyof typeof CobrokeGrantScalarFieldEnum]
 
 
   export const ListingEventScalarFieldEnum: {
@@ -116589,6 +120775,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyListRelationFilter
     ownedProperties?: PropertyListRelationFilter
     listingsCreated?: PropertyListingListRelationFilter
+    socialChannels?: AgentSocialChannelListRelationFilter
+    cobrokeGrantsApproved?: CobrokeGrantListRelationFilter
+    cobrokeGrantsReceived?: CobrokeGrantListRelationFilter
     supportCases?: SupportCaseListRelationFilter
     supportMessages?: SupportMessageListRelationFilter
     referralsSent?: AgentReferralListRelationFilter
@@ -116660,6 +120849,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyOrderByRelationAggregateInput
     ownedProperties?: PropertyOrderByRelationAggregateInput
     listingsCreated?: PropertyListingOrderByRelationAggregateInput
+    socialChannels?: AgentSocialChannelOrderByRelationAggregateInput
+    cobrokeGrantsApproved?: CobrokeGrantOrderByRelationAggregateInput
+    cobrokeGrantsReceived?: CobrokeGrantOrderByRelationAggregateInput
     supportCases?: SupportCaseOrderByRelationAggregateInput
     supportMessages?: SupportMessageOrderByRelationAggregateInput
     referralsSent?: AgentReferralOrderByRelationAggregateInput
@@ -116734,6 +120926,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyListRelationFilter
     ownedProperties?: PropertyListRelationFilter
     listingsCreated?: PropertyListingListRelationFilter
+    socialChannels?: AgentSocialChannelListRelationFilter
+    cobrokeGrantsApproved?: CobrokeGrantListRelationFilter
+    cobrokeGrantsReceived?: CobrokeGrantListRelationFilter
     supportCases?: SupportCaseListRelationFilter
     supportMessages?: SupportMessageListRelationFilter
     referralsSent?: AgentReferralListRelationFilter
@@ -123205,7 +127400,20 @@ export namespace Prisma {
     agentName?: StringNullableFilter<"PropertyListing"> | string | null
     agentCea?: StringNullableFilter<"PropertyListing"> | string | null
     agencyName?: StringNullableFilter<"PropertyListing"> | string | null
+    agencyLicence?: StringNullableFilter<"PropertyListing"> | string | null
+    agencyPhone?: StringNullableFilter<"PropertyListing"> | string | null
+    agencyAddress?: StringNullableFilter<"PropertyListing"> | string | null
+    floorLevel?: StringNullableFilter<"PropertyListing"> | string | null
+    hideUnitNumber?: BoolFilter<"PropertyListing"> | boolean
+    authorityConfirmedAt?: DateTimeNullableFilter<"PropertyListing"> | Date | string | null
+    authorityFormCode?: StringNullableFilter<"PropertyListing"> | string | null
     featuredAssetIds?: StringNullableListFilter<"PropertyListing">
+    portalPhotoAssetIds?: StringNullableListFilter<"PropertyListing">
+    allowStagedOnPortals?: BoolFilter<"PropertyListing"> | boolean
+    closedReason?: StringNullableFilter<"PropertyListing"> | string | null
+    closedAt?: DateTimeNullableFilter<"PropertyListing"> | Date | string | null
+    lastPublishedRevisionAt?: DateTimeNullableFilter<"PropertyListing"> | Date | string | null
+    preferredBlastChannels?: StringNullableListFilter<"PropertyListing">
     createdById?: StringNullableFilter<"PropertyListing"> | string | null
     publishedAt?: DateTimeNullableFilter<"PropertyListing"> | Date | string | null
     createdAt?: DateTimeFilter<"PropertyListing"> | Date | string
@@ -123214,6 +127422,8 @@ export namespace Prisma {
     createdBy?: XOR<StakeholderNullableScalarRelationFilter, StakeholderWhereInput> | null
     events?: ListingEventListRelationFilter
     enquiries?: ListingEnquiryListRelationFilter
+    placements?: ListingPlacementListRelationFilter
+    cobrokeGrants?: CobrokeGrantListRelationFilter
   }
 
   export type PropertyListingOrderByWithRelationInput = {
@@ -123234,7 +127444,20 @@ export namespace Prisma {
     agentName?: SortOrderInput | SortOrder
     agentCea?: SortOrderInput | SortOrder
     agencyName?: SortOrderInput | SortOrder
+    agencyLicence?: SortOrderInput | SortOrder
+    agencyPhone?: SortOrderInput | SortOrder
+    agencyAddress?: SortOrderInput | SortOrder
+    floorLevel?: SortOrderInput | SortOrder
+    hideUnitNumber?: SortOrder
+    authorityConfirmedAt?: SortOrderInput | SortOrder
+    authorityFormCode?: SortOrderInput | SortOrder
     featuredAssetIds?: SortOrder
+    portalPhotoAssetIds?: SortOrder
+    allowStagedOnPortals?: SortOrder
+    closedReason?: SortOrderInput | SortOrder
+    closedAt?: SortOrderInput | SortOrder
+    lastPublishedRevisionAt?: SortOrderInput | SortOrder
+    preferredBlastChannels?: SortOrder
     createdById?: SortOrderInput | SortOrder
     publishedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -123243,6 +127466,8 @@ export namespace Prisma {
     createdBy?: StakeholderOrderByWithRelationInput
     events?: ListingEventOrderByRelationAggregateInput
     enquiries?: ListingEnquiryOrderByRelationAggregateInput
+    placements?: ListingPlacementOrderByRelationAggregateInput
+    cobrokeGrants?: CobrokeGrantOrderByRelationAggregateInput
   }
 
   export type PropertyListingWhereUniqueInput = Prisma.AtLeast<{
@@ -123266,7 +127491,20 @@ export namespace Prisma {
     agentName?: StringNullableFilter<"PropertyListing"> | string | null
     agentCea?: StringNullableFilter<"PropertyListing"> | string | null
     agencyName?: StringNullableFilter<"PropertyListing"> | string | null
+    agencyLicence?: StringNullableFilter<"PropertyListing"> | string | null
+    agencyPhone?: StringNullableFilter<"PropertyListing"> | string | null
+    agencyAddress?: StringNullableFilter<"PropertyListing"> | string | null
+    floorLevel?: StringNullableFilter<"PropertyListing"> | string | null
+    hideUnitNumber?: BoolFilter<"PropertyListing"> | boolean
+    authorityConfirmedAt?: DateTimeNullableFilter<"PropertyListing"> | Date | string | null
+    authorityFormCode?: StringNullableFilter<"PropertyListing"> | string | null
     featuredAssetIds?: StringNullableListFilter<"PropertyListing">
+    portalPhotoAssetIds?: StringNullableListFilter<"PropertyListing">
+    allowStagedOnPortals?: BoolFilter<"PropertyListing"> | boolean
+    closedReason?: StringNullableFilter<"PropertyListing"> | string | null
+    closedAt?: DateTimeNullableFilter<"PropertyListing"> | Date | string | null
+    lastPublishedRevisionAt?: DateTimeNullableFilter<"PropertyListing"> | Date | string | null
+    preferredBlastChannels?: StringNullableListFilter<"PropertyListing">
     createdById?: StringNullableFilter<"PropertyListing"> | string | null
     publishedAt?: DateTimeNullableFilter<"PropertyListing"> | Date | string | null
     createdAt?: DateTimeFilter<"PropertyListing"> | Date | string
@@ -123275,6 +127513,8 @@ export namespace Prisma {
     createdBy?: XOR<StakeholderNullableScalarRelationFilter, StakeholderWhereInput> | null
     events?: ListingEventListRelationFilter
     enquiries?: ListingEnquiryListRelationFilter
+    placements?: ListingPlacementListRelationFilter
+    cobrokeGrants?: CobrokeGrantListRelationFilter
   }, "id" | "propertyId" | "slug">
 
   export type PropertyListingOrderByWithAggregationInput = {
@@ -123295,7 +127535,20 @@ export namespace Prisma {
     agentName?: SortOrderInput | SortOrder
     agentCea?: SortOrderInput | SortOrder
     agencyName?: SortOrderInput | SortOrder
+    agencyLicence?: SortOrderInput | SortOrder
+    agencyPhone?: SortOrderInput | SortOrder
+    agencyAddress?: SortOrderInput | SortOrder
+    floorLevel?: SortOrderInput | SortOrder
+    hideUnitNumber?: SortOrder
+    authorityConfirmedAt?: SortOrderInput | SortOrder
+    authorityFormCode?: SortOrderInput | SortOrder
     featuredAssetIds?: SortOrder
+    portalPhotoAssetIds?: SortOrder
+    allowStagedOnPortals?: SortOrder
+    closedReason?: SortOrderInput | SortOrder
+    closedAt?: SortOrderInput | SortOrder
+    lastPublishedRevisionAt?: SortOrderInput | SortOrder
+    preferredBlastChannels?: SortOrder
     createdById?: SortOrderInput | SortOrder
     publishedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -123328,11 +127581,302 @@ export namespace Prisma {
     agentName?: StringNullableWithAggregatesFilter<"PropertyListing"> | string | null
     agentCea?: StringNullableWithAggregatesFilter<"PropertyListing"> | string | null
     agencyName?: StringNullableWithAggregatesFilter<"PropertyListing"> | string | null
+    agencyLicence?: StringNullableWithAggregatesFilter<"PropertyListing"> | string | null
+    agencyPhone?: StringNullableWithAggregatesFilter<"PropertyListing"> | string | null
+    agencyAddress?: StringNullableWithAggregatesFilter<"PropertyListing"> | string | null
+    floorLevel?: StringNullableWithAggregatesFilter<"PropertyListing"> | string | null
+    hideUnitNumber?: BoolWithAggregatesFilter<"PropertyListing"> | boolean
+    authorityConfirmedAt?: DateTimeNullableWithAggregatesFilter<"PropertyListing"> | Date | string | null
+    authorityFormCode?: StringNullableWithAggregatesFilter<"PropertyListing"> | string | null
     featuredAssetIds?: StringNullableListFilter<"PropertyListing">
+    portalPhotoAssetIds?: StringNullableListFilter<"PropertyListing">
+    allowStagedOnPortals?: BoolWithAggregatesFilter<"PropertyListing"> | boolean
+    closedReason?: StringNullableWithAggregatesFilter<"PropertyListing"> | string | null
+    closedAt?: DateTimeNullableWithAggregatesFilter<"PropertyListing"> | Date | string | null
+    lastPublishedRevisionAt?: DateTimeNullableWithAggregatesFilter<"PropertyListing"> | Date | string | null
+    preferredBlastChannels?: StringNullableListFilter<"PropertyListing">
     createdById?: StringNullableWithAggregatesFilter<"PropertyListing"> | string | null
     publishedAt?: DateTimeNullableWithAggregatesFilter<"PropertyListing"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"PropertyListing"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"PropertyListing"> | Date | string
+  }
+
+  export type ListingPlacementWhereInput = {
+    AND?: ListingPlacementWhereInput | ListingPlacementWhereInput[]
+    OR?: ListingPlacementWhereInput[]
+    NOT?: ListingPlacementWhereInput | ListingPlacementWhereInput[]
+    id?: StringFilter<"ListingPlacement"> | string
+    listingId?: StringFilter<"ListingPlacement"> | string
+    channelKey?: StringFilter<"ListingPlacement"> | string
+    status?: StringFilter<"ListingPlacement"> | string
+    externalUrl?: StringNullableFilter<"ListingPlacement"> | string | null
+    externalId?: StringNullableFilter<"ListingPlacement"> | string | null
+    blastedAt?: DateTimeNullableFilter<"ListingPlacement"> | Date | string | null
+    lastRefreshedAt?: DateTimeNullableFilter<"ListingPlacement"> | Date | string | null
+    removedAt?: DateTimeNullableFilter<"ListingPlacement"> | Date | string | null
+    note?: StringNullableFilter<"ListingPlacement"> | string | null
+    createdAt?: DateTimeFilter<"ListingPlacement"> | Date | string
+    updatedAt?: DateTimeFilter<"ListingPlacement"> | Date | string
+    listing?: XOR<PropertyListingScalarRelationFilter, PropertyListingWhereInput>
+  }
+
+  export type ListingPlacementOrderByWithRelationInput = {
+    id?: SortOrder
+    listingId?: SortOrder
+    channelKey?: SortOrder
+    status?: SortOrder
+    externalUrl?: SortOrderInput | SortOrder
+    externalId?: SortOrderInput | SortOrder
+    blastedAt?: SortOrderInput | SortOrder
+    lastRefreshedAt?: SortOrderInput | SortOrder
+    removedAt?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    listing?: PropertyListingOrderByWithRelationInput
+  }
+
+  export type ListingPlacementWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    listingId_channelKey?: ListingPlacementListingIdChannelKeyCompoundUniqueInput
+    AND?: ListingPlacementWhereInput | ListingPlacementWhereInput[]
+    OR?: ListingPlacementWhereInput[]
+    NOT?: ListingPlacementWhereInput | ListingPlacementWhereInput[]
+    listingId?: StringFilter<"ListingPlacement"> | string
+    channelKey?: StringFilter<"ListingPlacement"> | string
+    status?: StringFilter<"ListingPlacement"> | string
+    externalUrl?: StringNullableFilter<"ListingPlacement"> | string | null
+    externalId?: StringNullableFilter<"ListingPlacement"> | string | null
+    blastedAt?: DateTimeNullableFilter<"ListingPlacement"> | Date | string | null
+    lastRefreshedAt?: DateTimeNullableFilter<"ListingPlacement"> | Date | string | null
+    removedAt?: DateTimeNullableFilter<"ListingPlacement"> | Date | string | null
+    note?: StringNullableFilter<"ListingPlacement"> | string | null
+    createdAt?: DateTimeFilter<"ListingPlacement"> | Date | string
+    updatedAt?: DateTimeFilter<"ListingPlacement"> | Date | string
+    listing?: XOR<PropertyListingScalarRelationFilter, PropertyListingWhereInput>
+  }, "id" | "listingId_channelKey">
+
+  export type ListingPlacementOrderByWithAggregationInput = {
+    id?: SortOrder
+    listingId?: SortOrder
+    channelKey?: SortOrder
+    status?: SortOrder
+    externalUrl?: SortOrderInput | SortOrder
+    externalId?: SortOrderInput | SortOrder
+    blastedAt?: SortOrderInput | SortOrder
+    lastRefreshedAt?: SortOrderInput | SortOrder
+    removedAt?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ListingPlacementCountOrderByAggregateInput
+    _max?: ListingPlacementMaxOrderByAggregateInput
+    _min?: ListingPlacementMinOrderByAggregateInput
+  }
+
+  export type ListingPlacementScalarWhereWithAggregatesInput = {
+    AND?: ListingPlacementScalarWhereWithAggregatesInput | ListingPlacementScalarWhereWithAggregatesInput[]
+    OR?: ListingPlacementScalarWhereWithAggregatesInput[]
+    NOT?: ListingPlacementScalarWhereWithAggregatesInput | ListingPlacementScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ListingPlacement"> | string
+    listingId?: StringWithAggregatesFilter<"ListingPlacement"> | string
+    channelKey?: StringWithAggregatesFilter<"ListingPlacement"> | string
+    status?: StringWithAggregatesFilter<"ListingPlacement"> | string
+    externalUrl?: StringNullableWithAggregatesFilter<"ListingPlacement"> | string | null
+    externalId?: StringNullableWithAggregatesFilter<"ListingPlacement"> | string | null
+    blastedAt?: DateTimeNullableWithAggregatesFilter<"ListingPlacement"> | Date | string | null
+    lastRefreshedAt?: DateTimeNullableWithAggregatesFilter<"ListingPlacement"> | Date | string | null
+    removedAt?: DateTimeNullableWithAggregatesFilter<"ListingPlacement"> | Date | string | null
+    note?: StringNullableWithAggregatesFilter<"ListingPlacement"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"ListingPlacement"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"ListingPlacement"> | Date | string
+  }
+
+  export type AgentSocialChannelWhereInput = {
+    AND?: AgentSocialChannelWhereInput | AgentSocialChannelWhereInput[]
+    OR?: AgentSocialChannelWhereInput[]
+    NOT?: AgentSocialChannelWhereInput | AgentSocialChannelWhereInput[]
+    id?: StringFilter<"AgentSocialChannel"> | string
+    stakeholderId?: StringFilter<"AgentSocialChannel"> | string
+    provider?: StringFilter<"AgentSocialChannel"> | string
+    displayName?: StringFilter<"AgentSocialChannel"> | string
+    externalTargetId?: StringFilter<"AgentSocialChannel"> | string
+    encryptedToken?: StringFilter<"AgentSocialChannel"> | string
+    tokenExpiresAt?: DateTimeNullableFilter<"AgentSocialChannel"> | Date | string | null
+    enabled?: BoolFilter<"AgentSocialChannel"> | boolean
+    createdAt?: DateTimeFilter<"AgentSocialChannel"> | Date | string
+    updatedAt?: DateTimeFilter<"AgentSocialChannel"> | Date | string
+    stakeholder?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+  }
+
+  export type AgentSocialChannelOrderByWithRelationInput = {
+    id?: SortOrder
+    stakeholderId?: SortOrder
+    provider?: SortOrder
+    displayName?: SortOrder
+    externalTargetId?: SortOrder
+    encryptedToken?: SortOrder
+    tokenExpiresAt?: SortOrderInput | SortOrder
+    enabled?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    stakeholder?: StakeholderOrderByWithRelationInput
+  }
+
+  export type AgentSocialChannelWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    stakeholderId_provider_externalTargetId?: AgentSocialChannelStakeholderIdProviderExternalTargetIdCompoundUniqueInput
+    AND?: AgentSocialChannelWhereInput | AgentSocialChannelWhereInput[]
+    OR?: AgentSocialChannelWhereInput[]
+    NOT?: AgentSocialChannelWhereInput | AgentSocialChannelWhereInput[]
+    stakeholderId?: StringFilter<"AgentSocialChannel"> | string
+    provider?: StringFilter<"AgentSocialChannel"> | string
+    displayName?: StringFilter<"AgentSocialChannel"> | string
+    externalTargetId?: StringFilter<"AgentSocialChannel"> | string
+    encryptedToken?: StringFilter<"AgentSocialChannel"> | string
+    tokenExpiresAt?: DateTimeNullableFilter<"AgentSocialChannel"> | Date | string | null
+    enabled?: BoolFilter<"AgentSocialChannel"> | boolean
+    createdAt?: DateTimeFilter<"AgentSocialChannel"> | Date | string
+    updatedAt?: DateTimeFilter<"AgentSocialChannel"> | Date | string
+    stakeholder?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+  }, "id" | "stakeholderId_provider_externalTargetId">
+
+  export type AgentSocialChannelOrderByWithAggregationInput = {
+    id?: SortOrder
+    stakeholderId?: SortOrder
+    provider?: SortOrder
+    displayName?: SortOrder
+    externalTargetId?: SortOrder
+    encryptedToken?: SortOrder
+    tokenExpiresAt?: SortOrderInput | SortOrder
+    enabled?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: AgentSocialChannelCountOrderByAggregateInput
+    _max?: AgentSocialChannelMaxOrderByAggregateInput
+    _min?: AgentSocialChannelMinOrderByAggregateInput
+  }
+
+  export type AgentSocialChannelScalarWhereWithAggregatesInput = {
+    AND?: AgentSocialChannelScalarWhereWithAggregatesInput | AgentSocialChannelScalarWhereWithAggregatesInput[]
+    OR?: AgentSocialChannelScalarWhereWithAggregatesInput[]
+    NOT?: AgentSocialChannelScalarWhereWithAggregatesInput | AgentSocialChannelScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AgentSocialChannel"> | string
+    stakeholderId?: StringWithAggregatesFilter<"AgentSocialChannel"> | string
+    provider?: StringWithAggregatesFilter<"AgentSocialChannel"> | string
+    displayName?: StringWithAggregatesFilter<"AgentSocialChannel"> | string
+    externalTargetId?: StringWithAggregatesFilter<"AgentSocialChannel"> | string
+    encryptedToken?: StringWithAggregatesFilter<"AgentSocialChannel"> | string
+    tokenExpiresAt?: DateTimeNullableWithAggregatesFilter<"AgentSocialChannel"> | Date | string | null
+    enabled?: BoolWithAggregatesFilter<"AgentSocialChannel"> | boolean
+    createdAt?: DateTimeWithAggregatesFilter<"AgentSocialChannel"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"AgentSocialChannel"> | Date | string
+  }
+
+  export type CobrokeGrantWhereInput = {
+    AND?: CobrokeGrantWhereInput | CobrokeGrantWhereInput[]
+    OR?: CobrokeGrantWhereInput[]
+    NOT?: CobrokeGrantWhereInput | CobrokeGrantWhereInput[]
+    id?: StringFilter<"CobrokeGrant"> | string
+    listingId?: StringFilter<"CobrokeGrant"> | string
+    token?: StringFilter<"CobrokeGrant"> | string
+    cobrokeAgentId?: StringNullableFilter<"CobrokeGrant"> | string | null
+    cobrokeName?: StringFilter<"CobrokeGrant"> | string
+    cobrokeCea?: StringFilter<"CobrokeGrant"> | string
+    cobrokePhone?: StringFilter<"CobrokeGrant"> | string
+    cobrokeAgencyName?: StringFilter<"CobrokeGrant"> | string
+    cobrokeAgencyLicence?: StringFilter<"CobrokeGrant"> | string
+    cobrokeAgencyPhone?: StringNullableFilter<"CobrokeGrant"> | string | null
+    status?: StringFilter<"CobrokeGrant"> | string
+    approvedById?: StringFilter<"CobrokeGrant"> | string
+    expiresAt?: DateTimeNullableFilter<"CobrokeGrant"> | Date | string | null
+    createdAt?: DateTimeFilter<"CobrokeGrant"> | Date | string
+    listing?: XOR<PropertyListingScalarRelationFilter, PropertyListingWhereInput>
+    approvedBy?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    cobrokeAgent?: XOR<StakeholderNullableScalarRelationFilter, StakeholderWhereInput> | null
+  }
+
+  export type CobrokeGrantOrderByWithRelationInput = {
+    id?: SortOrder
+    listingId?: SortOrder
+    token?: SortOrder
+    cobrokeAgentId?: SortOrderInput | SortOrder
+    cobrokeName?: SortOrder
+    cobrokeCea?: SortOrder
+    cobrokePhone?: SortOrder
+    cobrokeAgencyName?: SortOrder
+    cobrokeAgencyLicence?: SortOrder
+    cobrokeAgencyPhone?: SortOrderInput | SortOrder
+    status?: SortOrder
+    approvedById?: SortOrder
+    expiresAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    listing?: PropertyListingOrderByWithRelationInput
+    approvedBy?: StakeholderOrderByWithRelationInput
+    cobrokeAgent?: StakeholderOrderByWithRelationInput
+  }
+
+  export type CobrokeGrantWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    token?: string
+    AND?: CobrokeGrantWhereInput | CobrokeGrantWhereInput[]
+    OR?: CobrokeGrantWhereInput[]
+    NOT?: CobrokeGrantWhereInput | CobrokeGrantWhereInput[]
+    listingId?: StringFilter<"CobrokeGrant"> | string
+    cobrokeAgentId?: StringNullableFilter<"CobrokeGrant"> | string | null
+    cobrokeName?: StringFilter<"CobrokeGrant"> | string
+    cobrokeCea?: StringFilter<"CobrokeGrant"> | string
+    cobrokePhone?: StringFilter<"CobrokeGrant"> | string
+    cobrokeAgencyName?: StringFilter<"CobrokeGrant"> | string
+    cobrokeAgencyLicence?: StringFilter<"CobrokeGrant"> | string
+    cobrokeAgencyPhone?: StringNullableFilter<"CobrokeGrant"> | string | null
+    status?: StringFilter<"CobrokeGrant"> | string
+    approvedById?: StringFilter<"CobrokeGrant"> | string
+    expiresAt?: DateTimeNullableFilter<"CobrokeGrant"> | Date | string | null
+    createdAt?: DateTimeFilter<"CobrokeGrant"> | Date | string
+    listing?: XOR<PropertyListingScalarRelationFilter, PropertyListingWhereInput>
+    approvedBy?: XOR<StakeholderScalarRelationFilter, StakeholderWhereInput>
+    cobrokeAgent?: XOR<StakeholderNullableScalarRelationFilter, StakeholderWhereInput> | null
+  }, "id" | "token">
+
+  export type CobrokeGrantOrderByWithAggregationInput = {
+    id?: SortOrder
+    listingId?: SortOrder
+    token?: SortOrder
+    cobrokeAgentId?: SortOrderInput | SortOrder
+    cobrokeName?: SortOrder
+    cobrokeCea?: SortOrder
+    cobrokePhone?: SortOrder
+    cobrokeAgencyName?: SortOrder
+    cobrokeAgencyLicence?: SortOrder
+    cobrokeAgencyPhone?: SortOrderInput | SortOrder
+    status?: SortOrder
+    approvedById?: SortOrder
+    expiresAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: CobrokeGrantCountOrderByAggregateInput
+    _max?: CobrokeGrantMaxOrderByAggregateInput
+    _min?: CobrokeGrantMinOrderByAggregateInput
+  }
+
+  export type CobrokeGrantScalarWhereWithAggregatesInput = {
+    AND?: CobrokeGrantScalarWhereWithAggregatesInput | CobrokeGrantScalarWhereWithAggregatesInput[]
+    OR?: CobrokeGrantScalarWhereWithAggregatesInput[]
+    NOT?: CobrokeGrantScalarWhereWithAggregatesInput | CobrokeGrantScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CobrokeGrant"> | string
+    listingId?: StringWithAggregatesFilter<"CobrokeGrant"> | string
+    token?: StringWithAggregatesFilter<"CobrokeGrant"> | string
+    cobrokeAgentId?: StringNullableWithAggregatesFilter<"CobrokeGrant"> | string | null
+    cobrokeName?: StringWithAggregatesFilter<"CobrokeGrant"> | string
+    cobrokeCea?: StringWithAggregatesFilter<"CobrokeGrant"> | string
+    cobrokePhone?: StringWithAggregatesFilter<"CobrokeGrant"> | string
+    cobrokeAgencyName?: StringWithAggregatesFilter<"CobrokeGrant"> | string
+    cobrokeAgencyLicence?: StringWithAggregatesFilter<"CobrokeGrant"> | string
+    cobrokeAgencyPhone?: StringNullableWithAggregatesFilter<"CobrokeGrant"> | string | null
+    status?: StringWithAggregatesFilter<"CobrokeGrant"> | string
+    approvedById?: StringWithAggregatesFilter<"CobrokeGrant"> | string
+    expiresAt?: DateTimeNullableWithAggregatesFilter<"CobrokeGrant"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"CobrokeGrant"> | Date | string
   }
 
   export type ListingEventWhereInput = {
@@ -124513,6 +129057,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -124583,6 +129130,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -124653,6 +129203,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -124723,6 +129276,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -131805,7 +136361,20 @@ export namespace Prisma {
     agentName?: string | null
     agentCea?: string | null
     agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
     featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
     publishedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -131813,6 +136382,8 @@ export namespace Prisma {
     createdBy?: StakeholderCreateNestedOneWithoutListingsCreatedInput
     events?: ListingEventCreateNestedManyWithoutListingInput
     enquiries?: ListingEnquiryCreateNestedManyWithoutListingInput
+    placements?: ListingPlacementCreateNestedManyWithoutListingInput
+    cobrokeGrants?: CobrokeGrantCreateNestedManyWithoutListingInput
   }
 
   export type PropertyListingUncheckedCreateInput = {
@@ -131833,13 +136404,28 @@ export namespace Prisma {
     agentName?: string | null
     agentCea?: string | null
     agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
     featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
     createdById?: string | null
     publishedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     events?: ListingEventUncheckedCreateNestedManyWithoutListingInput
     enquiries?: ListingEnquiryUncheckedCreateNestedManyWithoutListingInput
+    placements?: ListingPlacementUncheckedCreateNestedManyWithoutListingInput
+    cobrokeGrants?: CobrokeGrantUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type PropertyListingUpdateInput = {
@@ -131859,7 +136445,20 @@ export namespace Prisma {
     agentName?: NullableStringFieldUpdateOperationsInput | string | null
     agentCea?: NullableStringFieldUpdateOperationsInput | string | null
     agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
     featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -131867,6 +136466,8 @@ export namespace Prisma {
     createdBy?: StakeholderUpdateOneWithoutListingsCreatedNestedInput
     events?: ListingEventUpdateManyWithoutListingNestedInput
     enquiries?: ListingEnquiryUpdateManyWithoutListingNestedInput
+    placements?: ListingPlacementUpdateManyWithoutListingNestedInput
+    cobrokeGrants?: CobrokeGrantUpdateManyWithoutListingNestedInput
   }
 
   export type PropertyListingUncheckedUpdateInput = {
@@ -131887,13 +136488,28 @@ export namespace Prisma {
     agentName?: NullableStringFieldUpdateOperationsInput | string | null
     agentCea?: NullableStringFieldUpdateOperationsInput | string | null
     agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
     featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     events?: ListingEventUncheckedUpdateManyWithoutListingNestedInput
     enquiries?: ListingEnquiryUncheckedUpdateManyWithoutListingNestedInput
+    placements?: ListingPlacementUncheckedUpdateManyWithoutListingNestedInput
+    cobrokeGrants?: CobrokeGrantUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type PropertyListingCreateManyInput = {
@@ -131914,7 +136530,20 @@ export namespace Prisma {
     agentName?: string | null
     agentCea?: string | null
     agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
     featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
     createdById?: string | null
     publishedAt?: Date | string | null
     createdAt?: Date | string
@@ -131938,7 +136567,20 @@ export namespace Prisma {
     agentName?: NullableStringFieldUpdateOperationsInput | string | null
     agentCea?: NullableStringFieldUpdateOperationsInput | string | null
     agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
     featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -131962,11 +136604,334 @@ export namespace Prisma {
     agentName?: NullableStringFieldUpdateOperationsInput | string | null
     agentCea?: NullableStringFieldUpdateOperationsInput | string | null
     agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
     featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ListingPlacementCreateInput = {
+    id?: string
+    channelKey: string
+    status?: string
+    externalUrl?: string | null
+    externalId?: string | null
+    blastedAt?: Date | string | null
+    lastRefreshedAt?: Date | string | null
+    removedAt?: Date | string | null
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    listing: PropertyListingCreateNestedOneWithoutPlacementsInput
+  }
+
+  export type ListingPlacementUncheckedCreateInput = {
+    id?: string
+    listingId: string
+    channelKey: string
+    status?: string
+    externalUrl?: string | null
+    externalId?: string | null
+    blastedAt?: Date | string | null
+    lastRefreshedAt?: Date | string | null
+    removedAt?: Date | string | null
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ListingPlacementUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channelKey?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    externalUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    blastedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastRefreshedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    listing?: PropertyListingUpdateOneRequiredWithoutPlacementsNestedInput
+  }
+
+  export type ListingPlacementUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    listingId?: StringFieldUpdateOperationsInput | string
+    channelKey?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    externalUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    blastedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastRefreshedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ListingPlacementCreateManyInput = {
+    id?: string
+    listingId: string
+    channelKey: string
+    status?: string
+    externalUrl?: string | null
+    externalId?: string | null
+    blastedAt?: Date | string | null
+    lastRefreshedAt?: Date | string | null
+    removedAt?: Date | string | null
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ListingPlacementUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channelKey?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    externalUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    blastedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastRefreshedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ListingPlacementUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    listingId?: StringFieldUpdateOperationsInput | string
+    channelKey?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    externalUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    blastedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastRefreshedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AgentSocialChannelCreateInput = {
+    id?: string
+    provider: string
+    displayName: string
+    externalTargetId: string
+    encryptedToken: string
+    tokenExpiresAt?: Date | string | null
+    enabled?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    stakeholder: StakeholderCreateNestedOneWithoutSocialChannelsInput
+  }
+
+  export type AgentSocialChannelUncheckedCreateInput = {
+    id?: string
+    stakeholderId: string
+    provider: string
+    displayName: string
+    externalTargetId: string
+    encryptedToken: string
+    tokenExpiresAt?: Date | string | null
+    enabled?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AgentSocialChannelUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    externalTargetId?: StringFieldUpdateOperationsInput | string
+    encryptedToken?: StringFieldUpdateOperationsInput | string
+    tokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    stakeholder?: StakeholderUpdateOneRequiredWithoutSocialChannelsNestedInput
+  }
+
+  export type AgentSocialChannelUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    stakeholderId?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    externalTargetId?: StringFieldUpdateOperationsInput | string
+    encryptedToken?: StringFieldUpdateOperationsInput | string
+    tokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AgentSocialChannelCreateManyInput = {
+    id?: string
+    stakeholderId: string
+    provider: string
+    displayName: string
+    externalTargetId: string
+    encryptedToken: string
+    tokenExpiresAt?: Date | string | null
+    enabled?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AgentSocialChannelUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    externalTargetId?: StringFieldUpdateOperationsInput | string
+    encryptedToken?: StringFieldUpdateOperationsInput | string
+    tokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AgentSocialChannelUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    stakeholderId?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    externalTargetId?: StringFieldUpdateOperationsInput | string
+    encryptedToken?: StringFieldUpdateOperationsInput | string
+    tokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CobrokeGrantCreateInput = {
+    id?: string
+    token: string
+    cobrokeName: string
+    cobrokeCea: string
+    cobrokePhone: string
+    cobrokeAgencyName: string
+    cobrokeAgencyLicence: string
+    cobrokeAgencyPhone?: string | null
+    status?: string
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+    listing: PropertyListingCreateNestedOneWithoutCobrokeGrantsInput
+    approvedBy: StakeholderCreateNestedOneWithoutCobrokeGrantsApprovedInput
+    cobrokeAgent?: StakeholderCreateNestedOneWithoutCobrokeGrantsReceivedInput
+  }
+
+  export type CobrokeGrantUncheckedCreateInput = {
+    id?: string
+    listingId: string
+    token: string
+    cobrokeAgentId?: string | null
+    cobrokeName: string
+    cobrokeCea: string
+    cobrokePhone: string
+    cobrokeAgencyName: string
+    cobrokeAgencyLicence: string
+    cobrokeAgencyPhone?: string | null
+    status?: string
+    approvedById: string
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type CobrokeGrantUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    cobrokeName?: StringFieldUpdateOperationsInput | string
+    cobrokeCea?: StringFieldUpdateOperationsInput | string
+    cobrokePhone?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyName?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyLicence?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    listing?: PropertyListingUpdateOneRequiredWithoutCobrokeGrantsNestedInput
+    approvedBy?: StakeholderUpdateOneRequiredWithoutCobrokeGrantsApprovedNestedInput
+    cobrokeAgent?: StakeholderUpdateOneWithoutCobrokeGrantsReceivedNestedInput
+  }
+
+  export type CobrokeGrantUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    listingId?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    cobrokeAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    cobrokeName?: StringFieldUpdateOperationsInput | string
+    cobrokeCea?: StringFieldUpdateOperationsInput | string
+    cobrokePhone?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyName?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyLicence?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    approvedById?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CobrokeGrantCreateManyInput = {
+    id?: string
+    listingId: string
+    token: string
+    cobrokeAgentId?: string | null
+    cobrokeName: string
+    cobrokeCea: string
+    cobrokePhone: string
+    cobrokeAgencyName: string
+    cobrokeAgencyLicence: string
+    cobrokeAgencyPhone?: string | null
+    status?: string
+    approvedById: string
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type CobrokeGrantUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    cobrokeName?: StringFieldUpdateOperationsInput | string
+    cobrokeCea?: StringFieldUpdateOperationsInput | string
+    cobrokePhone?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyName?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyLicence?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CobrokeGrantUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    listingId?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    cobrokeAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    cobrokeName?: StringFieldUpdateOperationsInput | string
+    cobrokeCea?: StringFieldUpdateOperationsInput | string
+    cobrokePhone?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyName?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyLicence?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    approvedById?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ListingEventCreateInput = {
@@ -133500,6 +138465,18 @@ export namespace Prisma {
     none?: PropertyListingWhereInput
   }
 
+  export type AgentSocialChannelListRelationFilter = {
+    every?: AgentSocialChannelWhereInput
+    some?: AgentSocialChannelWhereInput
+    none?: AgentSocialChannelWhereInput
+  }
+
+  export type CobrokeGrantListRelationFilter = {
+    every?: CobrokeGrantWhereInput
+    some?: CobrokeGrantWhereInput
+    none?: CobrokeGrantWhereInput
+  }
+
   export type SupportCaseListRelationFilter = {
     every?: SupportCaseWhereInput
     some?: SupportCaseWhereInput
@@ -133669,6 +138646,14 @@ export namespace Prisma {
   }
 
   export type PropertyListingOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AgentSocialChannelOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type CobrokeGrantOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -138752,11 +143737,21 @@ export namespace Prisma {
     none?: ListingEnquiryWhereInput
   }
 
+  export type ListingPlacementListRelationFilter = {
+    every?: ListingPlacementWhereInput
+    some?: ListingPlacementWhereInput
+    none?: ListingPlacementWhereInput
+  }
+
   export type ListingEventOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
   export type ListingEnquiryOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ListingPlacementOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -138778,7 +143773,20 @@ export namespace Prisma {
     agentName?: SortOrder
     agentCea?: SortOrder
     agencyName?: SortOrder
+    agencyLicence?: SortOrder
+    agencyPhone?: SortOrder
+    agencyAddress?: SortOrder
+    floorLevel?: SortOrder
+    hideUnitNumber?: SortOrder
+    authorityConfirmedAt?: SortOrder
+    authorityFormCode?: SortOrder
     featuredAssetIds?: SortOrder
+    portalPhotoAssetIds?: SortOrder
+    allowStagedOnPortals?: SortOrder
+    closedReason?: SortOrder
+    closedAt?: SortOrder
+    lastPublishedRevisionAt?: SortOrder
+    preferredBlastChannels?: SortOrder
     createdById?: SortOrder
     publishedAt?: SortOrder
     createdAt?: SortOrder
@@ -138810,6 +143818,17 @@ export namespace Prisma {
     agentName?: SortOrder
     agentCea?: SortOrder
     agencyName?: SortOrder
+    agencyLicence?: SortOrder
+    agencyPhone?: SortOrder
+    agencyAddress?: SortOrder
+    floorLevel?: SortOrder
+    hideUnitNumber?: SortOrder
+    authorityConfirmedAt?: SortOrder
+    authorityFormCode?: SortOrder
+    allowStagedOnPortals?: SortOrder
+    closedReason?: SortOrder
+    closedAt?: SortOrder
+    lastPublishedRevisionAt?: SortOrder
     createdById?: SortOrder
     publishedAt?: SortOrder
     createdAt?: SortOrder
@@ -138834,6 +143853,17 @@ export namespace Prisma {
     agentName?: SortOrder
     agentCea?: SortOrder
     agencyName?: SortOrder
+    agencyLicence?: SortOrder
+    agencyPhone?: SortOrder
+    agencyAddress?: SortOrder
+    floorLevel?: SortOrder
+    hideUnitNumber?: SortOrder
+    authorityConfirmedAt?: SortOrder
+    authorityFormCode?: SortOrder
+    allowStagedOnPortals?: SortOrder
+    closedReason?: SortOrder
+    closedAt?: SortOrder
+    lastPublishedRevisionAt?: SortOrder
     createdById?: SortOrder
     publishedAt?: SortOrder
     createdAt?: SortOrder
@@ -138850,6 +143880,152 @@ export namespace Prisma {
   export type PropertyListingScalarRelationFilter = {
     is?: PropertyListingWhereInput
     isNot?: PropertyListingWhereInput
+  }
+
+  export type ListingPlacementListingIdChannelKeyCompoundUniqueInput = {
+    listingId: string
+    channelKey: string
+  }
+
+  export type ListingPlacementCountOrderByAggregateInput = {
+    id?: SortOrder
+    listingId?: SortOrder
+    channelKey?: SortOrder
+    status?: SortOrder
+    externalUrl?: SortOrder
+    externalId?: SortOrder
+    blastedAt?: SortOrder
+    lastRefreshedAt?: SortOrder
+    removedAt?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ListingPlacementMaxOrderByAggregateInput = {
+    id?: SortOrder
+    listingId?: SortOrder
+    channelKey?: SortOrder
+    status?: SortOrder
+    externalUrl?: SortOrder
+    externalId?: SortOrder
+    blastedAt?: SortOrder
+    lastRefreshedAt?: SortOrder
+    removedAt?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ListingPlacementMinOrderByAggregateInput = {
+    id?: SortOrder
+    listingId?: SortOrder
+    channelKey?: SortOrder
+    status?: SortOrder
+    externalUrl?: SortOrder
+    externalId?: SortOrder
+    blastedAt?: SortOrder
+    lastRefreshedAt?: SortOrder
+    removedAt?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AgentSocialChannelStakeholderIdProviderExternalTargetIdCompoundUniqueInput = {
+    stakeholderId: string
+    provider: string
+    externalTargetId: string
+  }
+
+  export type AgentSocialChannelCountOrderByAggregateInput = {
+    id?: SortOrder
+    stakeholderId?: SortOrder
+    provider?: SortOrder
+    displayName?: SortOrder
+    externalTargetId?: SortOrder
+    encryptedToken?: SortOrder
+    tokenExpiresAt?: SortOrder
+    enabled?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AgentSocialChannelMaxOrderByAggregateInput = {
+    id?: SortOrder
+    stakeholderId?: SortOrder
+    provider?: SortOrder
+    displayName?: SortOrder
+    externalTargetId?: SortOrder
+    encryptedToken?: SortOrder
+    tokenExpiresAt?: SortOrder
+    enabled?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AgentSocialChannelMinOrderByAggregateInput = {
+    id?: SortOrder
+    stakeholderId?: SortOrder
+    provider?: SortOrder
+    displayName?: SortOrder
+    externalTargetId?: SortOrder
+    encryptedToken?: SortOrder
+    tokenExpiresAt?: SortOrder
+    enabled?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CobrokeGrantCountOrderByAggregateInput = {
+    id?: SortOrder
+    listingId?: SortOrder
+    token?: SortOrder
+    cobrokeAgentId?: SortOrder
+    cobrokeName?: SortOrder
+    cobrokeCea?: SortOrder
+    cobrokePhone?: SortOrder
+    cobrokeAgencyName?: SortOrder
+    cobrokeAgencyLicence?: SortOrder
+    cobrokeAgencyPhone?: SortOrder
+    status?: SortOrder
+    approvedById?: SortOrder
+    expiresAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CobrokeGrantMaxOrderByAggregateInput = {
+    id?: SortOrder
+    listingId?: SortOrder
+    token?: SortOrder
+    cobrokeAgentId?: SortOrder
+    cobrokeName?: SortOrder
+    cobrokeCea?: SortOrder
+    cobrokePhone?: SortOrder
+    cobrokeAgencyName?: SortOrder
+    cobrokeAgencyLicence?: SortOrder
+    cobrokeAgencyPhone?: SortOrder
+    status?: SortOrder
+    approvedById?: SortOrder
+    expiresAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CobrokeGrantMinOrderByAggregateInput = {
+    id?: SortOrder
+    listingId?: SortOrder
+    token?: SortOrder
+    cobrokeAgentId?: SortOrder
+    cobrokeName?: SortOrder
+    cobrokeCea?: SortOrder
+    cobrokePhone?: SortOrder
+    cobrokeAgencyName?: SortOrder
+    cobrokeAgencyLicence?: SortOrder
+    cobrokeAgencyPhone?: SortOrder
+    status?: SortOrder
+    approvedById?: SortOrder
+    expiresAt?: SortOrder
+    createdAt?: SortOrder
   }
 
   export type ListingEventCountOrderByAggregateInput = {
@@ -139845,6 +145021,27 @@ export namespace Prisma {
     connect?: PropertyListingWhereUniqueInput | PropertyListingWhereUniqueInput[]
   }
 
+  export type AgentSocialChannelCreateNestedManyWithoutStakeholderInput = {
+    create?: XOR<AgentSocialChannelCreateWithoutStakeholderInput, AgentSocialChannelUncheckedCreateWithoutStakeholderInput> | AgentSocialChannelCreateWithoutStakeholderInput[] | AgentSocialChannelUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: AgentSocialChannelCreateOrConnectWithoutStakeholderInput | AgentSocialChannelCreateOrConnectWithoutStakeholderInput[]
+    createMany?: AgentSocialChannelCreateManyStakeholderInputEnvelope
+    connect?: AgentSocialChannelWhereUniqueInput | AgentSocialChannelWhereUniqueInput[]
+  }
+
+  export type CobrokeGrantCreateNestedManyWithoutApprovedByInput = {
+    create?: XOR<CobrokeGrantCreateWithoutApprovedByInput, CobrokeGrantUncheckedCreateWithoutApprovedByInput> | CobrokeGrantCreateWithoutApprovedByInput[] | CobrokeGrantUncheckedCreateWithoutApprovedByInput[]
+    connectOrCreate?: CobrokeGrantCreateOrConnectWithoutApprovedByInput | CobrokeGrantCreateOrConnectWithoutApprovedByInput[]
+    createMany?: CobrokeGrantCreateManyApprovedByInputEnvelope
+    connect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+  }
+
+  export type CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput = {
+    create?: XOR<CobrokeGrantCreateWithoutCobrokeAgentInput, CobrokeGrantUncheckedCreateWithoutCobrokeAgentInput> | CobrokeGrantCreateWithoutCobrokeAgentInput[] | CobrokeGrantUncheckedCreateWithoutCobrokeAgentInput[]
+    connectOrCreate?: CobrokeGrantCreateOrConnectWithoutCobrokeAgentInput | CobrokeGrantCreateOrConnectWithoutCobrokeAgentInput[]
+    createMany?: CobrokeGrantCreateManyCobrokeAgentInputEnvelope
+    connect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+  }
+
   export type SupportCaseCreateNestedManyWithoutStakeholderInput = {
     create?: XOR<SupportCaseCreateWithoutStakeholderInput, SupportCaseUncheckedCreateWithoutStakeholderInput> | SupportCaseCreateWithoutStakeholderInput[] | SupportCaseUncheckedCreateWithoutStakeholderInput[]
     connectOrCreate?: SupportCaseCreateOrConnectWithoutStakeholderInput | SupportCaseCreateOrConnectWithoutStakeholderInput[]
@@ -140203,6 +145400,27 @@ export namespace Prisma {
     connectOrCreate?: PropertyListingCreateOrConnectWithoutCreatedByInput | PropertyListingCreateOrConnectWithoutCreatedByInput[]
     createMany?: PropertyListingCreateManyCreatedByInputEnvelope
     connect?: PropertyListingWhereUniqueInput | PropertyListingWhereUniqueInput[]
+  }
+
+  export type AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput = {
+    create?: XOR<AgentSocialChannelCreateWithoutStakeholderInput, AgentSocialChannelUncheckedCreateWithoutStakeholderInput> | AgentSocialChannelCreateWithoutStakeholderInput[] | AgentSocialChannelUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: AgentSocialChannelCreateOrConnectWithoutStakeholderInput | AgentSocialChannelCreateOrConnectWithoutStakeholderInput[]
+    createMany?: AgentSocialChannelCreateManyStakeholderInputEnvelope
+    connect?: AgentSocialChannelWhereUniqueInput | AgentSocialChannelWhereUniqueInput[]
+  }
+
+  export type CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput = {
+    create?: XOR<CobrokeGrantCreateWithoutApprovedByInput, CobrokeGrantUncheckedCreateWithoutApprovedByInput> | CobrokeGrantCreateWithoutApprovedByInput[] | CobrokeGrantUncheckedCreateWithoutApprovedByInput[]
+    connectOrCreate?: CobrokeGrantCreateOrConnectWithoutApprovedByInput | CobrokeGrantCreateOrConnectWithoutApprovedByInput[]
+    createMany?: CobrokeGrantCreateManyApprovedByInputEnvelope
+    connect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+  }
+
+  export type CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput = {
+    create?: XOR<CobrokeGrantCreateWithoutCobrokeAgentInput, CobrokeGrantUncheckedCreateWithoutCobrokeAgentInput> | CobrokeGrantCreateWithoutCobrokeAgentInput[] | CobrokeGrantUncheckedCreateWithoutCobrokeAgentInput[]
+    connectOrCreate?: CobrokeGrantCreateOrConnectWithoutCobrokeAgentInput | CobrokeGrantCreateOrConnectWithoutCobrokeAgentInput[]
+    createMany?: CobrokeGrantCreateManyCobrokeAgentInputEnvelope
+    connect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
   }
 
   export type SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput = {
@@ -140930,6 +146148,48 @@ export namespace Prisma {
     deleteMany?: PropertyListingScalarWhereInput | PropertyListingScalarWhereInput[]
   }
 
+  export type AgentSocialChannelUpdateManyWithoutStakeholderNestedInput = {
+    create?: XOR<AgentSocialChannelCreateWithoutStakeholderInput, AgentSocialChannelUncheckedCreateWithoutStakeholderInput> | AgentSocialChannelCreateWithoutStakeholderInput[] | AgentSocialChannelUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: AgentSocialChannelCreateOrConnectWithoutStakeholderInput | AgentSocialChannelCreateOrConnectWithoutStakeholderInput[]
+    upsert?: AgentSocialChannelUpsertWithWhereUniqueWithoutStakeholderInput | AgentSocialChannelUpsertWithWhereUniqueWithoutStakeholderInput[]
+    createMany?: AgentSocialChannelCreateManyStakeholderInputEnvelope
+    set?: AgentSocialChannelWhereUniqueInput | AgentSocialChannelWhereUniqueInput[]
+    disconnect?: AgentSocialChannelWhereUniqueInput | AgentSocialChannelWhereUniqueInput[]
+    delete?: AgentSocialChannelWhereUniqueInput | AgentSocialChannelWhereUniqueInput[]
+    connect?: AgentSocialChannelWhereUniqueInput | AgentSocialChannelWhereUniqueInput[]
+    update?: AgentSocialChannelUpdateWithWhereUniqueWithoutStakeholderInput | AgentSocialChannelUpdateWithWhereUniqueWithoutStakeholderInput[]
+    updateMany?: AgentSocialChannelUpdateManyWithWhereWithoutStakeholderInput | AgentSocialChannelUpdateManyWithWhereWithoutStakeholderInput[]
+    deleteMany?: AgentSocialChannelScalarWhereInput | AgentSocialChannelScalarWhereInput[]
+  }
+
+  export type CobrokeGrantUpdateManyWithoutApprovedByNestedInput = {
+    create?: XOR<CobrokeGrantCreateWithoutApprovedByInput, CobrokeGrantUncheckedCreateWithoutApprovedByInput> | CobrokeGrantCreateWithoutApprovedByInput[] | CobrokeGrantUncheckedCreateWithoutApprovedByInput[]
+    connectOrCreate?: CobrokeGrantCreateOrConnectWithoutApprovedByInput | CobrokeGrantCreateOrConnectWithoutApprovedByInput[]
+    upsert?: CobrokeGrantUpsertWithWhereUniqueWithoutApprovedByInput | CobrokeGrantUpsertWithWhereUniqueWithoutApprovedByInput[]
+    createMany?: CobrokeGrantCreateManyApprovedByInputEnvelope
+    set?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    disconnect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    delete?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    connect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    update?: CobrokeGrantUpdateWithWhereUniqueWithoutApprovedByInput | CobrokeGrantUpdateWithWhereUniqueWithoutApprovedByInput[]
+    updateMany?: CobrokeGrantUpdateManyWithWhereWithoutApprovedByInput | CobrokeGrantUpdateManyWithWhereWithoutApprovedByInput[]
+    deleteMany?: CobrokeGrantScalarWhereInput | CobrokeGrantScalarWhereInput[]
+  }
+
+  export type CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput = {
+    create?: XOR<CobrokeGrantCreateWithoutCobrokeAgentInput, CobrokeGrantUncheckedCreateWithoutCobrokeAgentInput> | CobrokeGrantCreateWithoutCobrokeAgentInput[] | CobrokeGrantUncheckedCreateWithoutCobrokeAgentInput[]
+    connectOrCreate?: CobrokeGrantCreateOrConnectWithoutCobrokeAgentInput | CobrokeGrantCreateOrConnectWithoutCobrokeAgentInput[]
+    upsert?: CobrokeGrantUpsertWithWhereUniqueWithoutCobrokeAgentInput | CobrokeGrantUpsertWithWhereUniqueWithoutCobrokeAgentInput[]
+    createMany?: CobrokeGrantCreateManyCobrokeAgentInputEnvelope
+    set?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    disconnect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    delete?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    connect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    update?: CobrokeGrantUpdateWithWhereUniqueWithoutCobrokeAgentInput | CobrokeGrantUpdateWithWhereUniqueWithoutCobrokeAgentInput[]
+    updateMany?: CobrokeGrantUpdateManyWithWhereWithoutCobrokeAgentInput | CobrokeGrantUpdateManyWithWhereWithoutCobrokeAgentInput[]
+    deleteMany?: CobrokeGrantScalarWhereInput | CobrokeGrantScalarWhereInput[]
+  }
+
   export type SupportCaseUpdateManyWithoutStakeholderNestedInput = {
     create?: XOR<SupportCaseCreateWithoutStakeholderInput, SupportCaseUncheckedCreateWithoutStakeholderInput> | SupportCaseCreateWithoutStakeholderInput[] | SupportCaseUncheckedCreateWithoutStakeholderInput[]
     connectOrCreate?: SupportCaseCreateOrConnectWithoutStakeholderInput | SupportCaseCreateOrConnectWithoutStakeholderInput[]
@@ -141640,6 +146900,48 @@ export namespace Prisma {
     update?: PropertyListingUpdateWithWhereUniqueWithoutCreatedByInput | PropertyListingUpdateWithWhereUniqueWithoutCreatedByInput[]
     updateMany?: PropertyListingUpdateManyWithWhereWithoutCreatedByInput | PropertyListingUpdateManyWithWhereWithoutCreatedByInput[]
     deleteMany?: PropertyListingScalarWhereInput | PropertyListingScalarWhereInput[]
+  }
+
+  export type AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput = {
+    create?: XOR<AgentSocialChannelCreateWithoutStakeholderInput, AgentSocialChannelUncheckedCreateWithoutStakeholderInput> | AgentSocialChannelCreateWithoutStakeholderInput[] | AgentSocialChannelUncheckedCreateWithoutStakeholderInput[]
+    connectOrCreate?: AgentSocialChannelCreateOrConnectWithoutStakeholderInput | AgentSocialChannelCreateOrConnectWithoutStakeholderInput[]
+    upsert?: AgentSocialChannelUpsertWithWhereUniqueWithoutStakeholderInput | AgentSocialChannelUpsertWithWhereUniqueWithoutStakeholderInput[]
+    createMany?: AgentSocialChannelCreateManyStakeholderInputEnvelope
+    set?: AgentSocialChannelWhereUniqueInput | AgentSocialChannelWhereUniqueInput[]
+    disconnect?: AgentSocialChannelWhereUniqueInput | AgentSocialChannelWhereUniqueInput[]
+    delete?: AgentSocialChannelWhereUniqueInput | AgentSocialChannelWhereUniqueInput[]
+    connect?: AgentSocialChannelWhereUniqueInput | AgentSocialChannelWhereUniqueInput[]
+    update?: AgentSocialChannelUpdateWithWhereUniqueWithoutStakeholderInput | AgentSocialChannelUpdateWithWhereUniqueWithoutStakeholderInput[]
+    updateMany?: AgentSocialChannelUpdateManyWithWhereWithoutStakeholderInput | AgentSocialChannelUpdateManyWithWhereWithoutStakeholderInput[]
+    deleteMany?: AgentSocialChannelScalarWhereInput | AgentSocialChannelScalarWhereInput[]
+  }
+
+  export type CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput = {
+    create?: XOR<CobrokeGrantCreateWithoutApprovedByInput, CobrokeGrantUncheckedCreateWithoutApprovedByInput> | CobrokeGrantCreateWithoutApprovedByInput[] | CobrokeGrantUncheckedCreateWithoutApprovedByInput[]
+    connectOrCreate?: CobrokeGrantCreateOrConnectWithoutApprovedByInput | CobrokeGrantCreateOrConnectWithoutApprovedByInput[]
+    upsert?: CobrokeGrantUpsertWithWhereUniqueWithoutApprovedByInput | CobrokeGrantUpsertWithWhereUniqueWithoutApprovedByInput[]
+    createMany?: CobrokeGrantCreateManyApprovedByInputEnvelope
+    set?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    disconnect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    delete?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    connect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    update?: CobrokeGrantUpdateWithWhereUniqueWithoutApprovedByInput | CobrokeGrantUpdateWithWhereUniqueWithoutApprovedByInput[]
+    updateMany?: CobrokeGrantUpdateManyWithWhereWithoutApprovedByInput | CobrokeGrantUpdateManyWithWhereWithoutApprovedByInput[]
+    deleteMany?: CobrokeGrantScalarWhereInput | CobrokeGrantScalarWhereInput[]
+  }
+
+  export type CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput = {
+    create?: XOR<CobrokeGrantCreateWithoutCobrokeAgentInput, CobrokeGrantUncheckedCreateWithoutCobrokeAgentInput> | CobrokeGrantCreateWithoutCobrokeAgentInput[] | CobrokeGrantUncheckedCreateWithoutCobrokeAgentInput[]
+    connectOrCreate?: CobrokeGrantCreateOrConnectWithoutCobrokeAgentInput | CobrokeGrantCreateOrConnectWithoutCobrokeAgentInput[]
+    upsert?: CobrokeGrantUpsertWithWhereUniqueWithoutCobrokeAgentInput | CobrokeGrantUpsertWithWhereUniqueWithoutCobrokeAgentInput[]
+    createMany?: CobrokeGrantCreateManyCobrokeAgentInputEnvelope
+    set?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    disconnect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    delete?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    connect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    update?: CobrokeGrantUpdateWithWhereUniqueWithoutCobrokeAgentInput | CobrokeGrantUpdateWithWhereUniqueWithoutCobrokeAgentInput[]
+    updateMany?: CobrokeGrantUpdateManyWithWhereWithoutCobrokeAgentInput | CobrokeGrantUpdateManyWithWhereWithoutCobrokeAgentInput[]
+    deleteMany?: CobrokeGrantScalarWhereInput | CobrokeGrantScalarWhereInput[]
   }
 
   export type SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput = {
@@ -147653,6 +152955,14 @@ export namespace Prisma {
     set: string[]
   }
 
+  export type PropertyListingCreateportalPhotoAssetIdsInput = {
+    set: string[]
+  }
+
+  export type PropertyListingCreatepreferredBlastChannelsInput = {
+    set: string[]
+  }
+
   export type PropertyCreateNestedOneWithoutListingInput = {
     create?: XOR<PropertyCreateWithoutListingInput, PropertyUncheckedCreateWithoutListingInput>
     connectOrCreate?: PropertyCreateOrConnectWithoutListingInput
@@ -147679,6 +152989,20 @@ export namespace Prisma {
     connect?: ListingEnquiryWhereUniqueInput | ListingEnquiryWhereUniqueInput[]
   }
 
+  export type ListingPlacementCreateNestedManyWithoutListingInput = {
+    create?: XOR<ListingPlacementCreateWithoutListingInput, ListingPlacementUncheckedCreateWithoutListingInput> | ListingPlacementCreateWithoutListingInput[] | ListingPlacementUncheckedCreateWithoutListingInput[]
+    connectOrCreate?: ListingPlacementCreateOrConnectWithoutListingInput | ListingPlacementCreateOrConnectWithoutListingInput[]
+    createMany?: ListingPlacementCreateManyListingInputEnvelope
+    connect?: ListingPlacementWhereUniqueInput | ListingPlacementWhereUniqueInput[]
+  }
+
+  export type CobrokeGrantCreateNestedManyWithoutListingInput = {
+    create?: XOR<CobrokeGrantCreateWithoutListingInput, CobrokeGrantUncheckedCreateWithoutListingInput> | CobrokeGrantCreateWithoutListingInput[] | CobrokeGrantUncheckedCreateWithoutListingInput[]
+    connectOrCreate?: CobrokeGrantCreateOrConnectWithoutListingInput | CobrokeGrantCreateOrConnectWithoutListingInput[]
+    createMany?: CobrokeGrantCreateManyListingInputEnvelope
+    connect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+  }
+
   export type ListingEventUncheckedCreateNestedManyWithoutListingInput = {
     create?: XOR<ListingEventCreateWithoutListingInput, ListingEventUncheckedCreateWithoutListingInput> | ListingEventCreateWithoutListingInput[] | ListingEventUncheckedCreateWithoutListingInput[]
     connectOrCreate?: ListingEventCreateOrConnectWithoutListingInput | ListingEventCreateOrConnectWithoutListingInput[]
@@ -147693,7 +153017,31 @@ export namespace Prisma {
     connect?: ListingEnquiryWhereUniqueInput | ListingEnquiryWhereUniqueInput[]
   }
 
+  export type ListingPlacementUncheckedCreateNestedManyWithoutListingInput = {
+    create?: XOR<ListingPlacementCreateWithoutListingInput, ListingPlacementUncheckedCreateWithoutListingInput> | ListingPlacementCreateWithoutListingInput[] | ListingPlacementUncheckedCreateWithoutListingInput[]
+    connectOrCreate?: ListingPlacementCreateOrConnectWithoutListingInput | ListingPlacementCreateOrConnectWithoutListingInput[]
+    createMany?: ListingPlacementCreateManyListingInputEnvelope
+    connect?: ListingPlacementWhereUniqueInput | ListingPlacementWhereUniqueInput[]
+  }
+
+  export type CobrokeGrantUncheckedCreateNestedManyWithoutListingInput = {
+    create?: XOR<CobrokeGrantCreateWithoutListingInput, CobrokeGrantUncheckedCreateWithoutListingInput> | CobrokeGrantCreateWithoutListingInput[] | CobrokeGrantUncheckedCreateWithoutListingInput[]
+    connectOrCreate?: CobrokeGrantCreateOrConnectWithoutListingInput | CobrokeGrantCreateOrConnectWithoutListingInput[]
+    createMany?: CobrokeGrantCreateManyListingInputEnvelope
+    connect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+  }
+
   export type PropertyListingUpdatefeaturedAssetIdsInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type PropertyListingUpdateportalPhotoAssetIdsInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type PropertyListingUpdatepreferredBlastChannelsInput = {
     set?: string[]
     push?: string | string[]
   }
@@ -147744,6 +153092,34 @@ export namespace Prisma {
     deleteMany?: ListingEnquiryScalarWhereInput | ListingEnquiryScalarWhereInput[]
   }
 
+  export type ListingPlacementUpdateManyWithoutListingNestedInput = {
+    create?: XOR<ListingPlacementCreateWithoutListingInput, ListingPlacementUncheckedCreateWithoutListingInput> | ListingPlacementCreateWithoutListingInput[] | ListingPlacementUncheckedCreateWithoutListingInput[]
+    connectOrCreate?: ListingPlacementCreateOrConnectWithoutListingInput | ListingPlacementCreateOrConnectWithoutListingInput[]
+    upsert?: ListingPlacementUpsertWithWhereUniqueWithoutListingInput | ListingPlacementUpsertWithWhereUniqueWithoutListingInput[]
+    createMany?: ListingPlacementCreateManyListingInputEnvelope
+    set?: ListingPlacementWhereUniqueInput | ListingPlacementWhereUniqueInput[]
+    disconnect?: ListingPlacementWhereUniqueInput | ListingPlacementWhereUniqueInput[]
+    delete?: ListingPlacementWhereUniqueInput | ListingPlacementWhereUniqueInput[]
+    connect?: ListingPlacementWhereUniqueInput | ListingPlacementWhereUniqueInput[]
+    update?: ListingPlacementUpdateWithWhereUniqueWithoutListingInput | ListingPlacementUpdateWithWhereUniqueWithoutListingInput[]
+    updateMany?: ListingPlacementUpdateManyWithWhereWithoutListingInput | ListingPlacementUpdateManyWithWhereWithoutListingInput[]
+    deleteMany?: ListingPlacementScalarWhereInput | ListingPlacementScalarWhereInput[]
+  }
+
+  export type CobrokeGrantUpdateManyWithoutListingNestedInput = {
+    create?: XOR<CobrokeGrantCreateWithoutListingInput, CobrokeGrantUncheckedCreateWithoutListingInput> | CobrokeGrantCreateWithoutListingInput[] | CobrokeGrantUncheckedCreateWithoutListingInput[]
+    connectOrCreate?: CobrokeGrantCreateOrConnectWithoutListingInput | CobrokeGrantCreateOrConnectWithoutListingInput[]
+    upsert?: CobrokeGrantUpsertWithWhereUniqueWithoutListingInput | CobrokeGrantUpsertWithWhereUniqueWithoutListingInput[]
+    createMany?: CobrokeGrantCreateManyListingInputEnvelope
+    set?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    disconnect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    delete?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    connect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    update?: CobrokeGrantUpdateWithWhereUniqueWithoutListingInput | CobrokeGrantUpdateWithWhereUniqueWithoutListingInput[]
+    updateMany?: CobrokeGrantUpdateManyWithWhereWithoutListingInput | CobrokeGrantUpdateManyWithWhereWithoutListingInput[]
+    deleteMany?: CobrokeGrantScalarWhereInput | CobrokeGrantScalarWhereInput[]
+  }
+
   export type ListingEventUncheckedUpdateManyWithoutListingNestedInput = {
     create?: XOR<ListingEventCreateWithoutListingInput, ListingEventUncheckedCreateWithoutListingInput> | ListingEventCreateWithoutListingInput[] | ListingEventUncheckedCreateWithoutListingInput[]
     connectOrCreate?: ListingEventCreateOrConnectWithoutListingInput | ListingEventCreateOrConnectWithoutListingInput[]
@@ -147770,6 +153146,106 @@ export namespace Prisma {
     update?: ListingEnquiryUpdateWithWhereUniqueWithoutListingInput | ListingEnquiryUpdateWithWhereUniqueWithoutListingInput[]
     updateMany?: ListingEnquiryUpdateManyWithWhereWithoutListingInput | ListingEnquiryUpdateManyWithWhereWithoutListingInput[]
     deleteMany?: ListingEnquiryScalarWhereInput | ListingEnquiryScalarWhereInput[]
+  }
+
+  export type ListingPlacementUncheckedUpdateManyWithoutListingNestedInput = {
+    create?: XOR<ListingPlacementCreateWithoutListingInput, ListingPlacementUncheckedCreateWithoutListingInput> | ListingPlacementCreateWithoutListingInput[] | ListingPlacementUncheckedCreateWithoutListingInput[]
+    connectOrCreate?: ListingPlacementCreateOrConnectWithoutListingInput | ListingPlacementCreateOrConnectWithoutListingInput[]
+    upsert?: ListingPlacementUpsertWithWhereUniqueWithoutListingInput | ListingPlacementUpsertWithWhereUniqueWithoutListingInput[]
+    createMany?: ListingPlacementCreateManyListingInputEnvelope
+    set?: ListingPlacementWhereUniqueInput | ListingPlacementWhereUniqueInput[]
+    disconnect?: ListingPlacementWhereUniqueInput | ListingPlacementWhereUniqueInput[]
+    delete?: ListingPlacementWhereUniqueInput | ListingPlacementWhereUniqueInput[]
+    connect?: ListingPlacementWhereUniqueInput | ListingPlacementWhereUniqueInput[]
+    update?: ListingPlacementUpdateWithWhereUniqueWithoutListingInput | ListingPlacementUpdateWithWhereUniqueWithoutListingInput[]
+    updateMany?: ListingPlacementUpdateManyWithWhereWithoutListingInput | ListingPlacementUpdateManyWithWhereWithoutListingInput[]
+    deleteMany?: ListingPlacementScalarWhereInput | ListingPlacementScalarWhereInput[]
+  }
+
+  export type CobrokeGrantUncheckedUpdateManyWithoutListingNestedInput = {
+    create?: XOR<CobrokeGrantCreateWithoutListingInput, CobrokeGrantUncheckedCreateWithoutListingInput> | CobrokeGrantCreateWithoutListingInput[] | CobrokeGrantUncheckedCreateWithoutListingInput[]
+    connectOrCreate?: CobrokeGrantCreateOrConnectWithoutListingInput | CobrokeGrantCreateOrConnectWithoutListingInput[]
+    upsert?: CobrokeGrantUpsertWithWhereUniqueWithoutListingInput | CobrokeGrantUpsertWithWhereUniqueWithoutListingInput[]
+    createMany?: CobrokeGrantCreateManyListingInputEnvelope
+    set?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    disconnect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    delete?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    connect?: CobrokeGrantWhereUniqueInput | CobrokeGrantWhereUniqueInput[]
+    update?: CobrokeGrantUpdateWithWhereUniqueWithoutListingInput | CobrokeGrantUpdateWithWhereUniqueWithoutListingInput[]
+    updateMany?: CobrokeGrantUpdateManyWithWhereWithoutListingInput | CobrokeGrantUpdateManyWithWhereWithoutListingInput[]
+    deleteMany?: CobrokeGrantScalarWhereInput | CobrokeGrantScalarWhereInput[]
+  }
+
+  export type PropertyListingCreateNestedOneWithoutPlacementsInput = {
+    create?: XOR<PropertyListingCreateWithoutPlacementsInput, PropertyListingUncheckedCreateWithoutPlacementsInput>
+    connectOrCreate?: PropertyListingCreateOrConnectWithoutPlacementsInput
+    connect?: PropertyListingWhereUniqueInput
+  }
+
+  export type PropertyListingUpdateOneRequiredWithoutPlacementsNestedInput = {
+    create?: XOR<PropertyListingCreateWithoutPlacementsInput, PropertyListingUncheckedCreateWithoutPlacementsInput>
+    connectOrCreate?: PropertyListingCreateOrConnectWithoutPlacementsInput
+    upsert?: PropertyListingUpsertWithoutPlacementsInput
+    connect?: PropertyListingWhereUniqueInput
+    update?: XOR<XOR<PropertyListingUpdateToOneWithWhereWithoutPlacementsInput, PropertyListingUpdateWithoutPlacementsInput>, PropertyListingUncheckedUpdateWithoutPlacementsInput>
+  }
+
+  export type StakeholderCreateNestedOneWithoutSocialChannelsInput = {
+    create?: XOR<StakeholderCreateWithoutSocialChannelsInput, StakeholderUncheckedCreateWithoutSocialChannelsInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutSocialChannelsInput
+    connect?: StakeholderWhereUniqueInput
+  }
+
+  export type StakeholderUpdateOneRequiredWithoutSocialChannelsNestedInput = {
+    create?: XOR<StakeholderCreateWithoutSocialChannelsInput, StakeholderUncheckedCreateWithoutSocialChannelsInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutSocialChannelsInput
+    upsert?: StakeholderUpsertWithoutSocialChannelsInput
+    connect?: StakeholderWhereUniqueInput
+    update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutSocialChannelsInput, StakeholderUpdateWithoutSocialChannelsInput>, StakeholderUncheckedUpdateWithoutSocialChannelsInput>
+  }
+
+  export type PropertyListingCreateNestedOneWithoutCobrokeGrantsInput = {
+    create?: XOR<PropertyListingCreateWithoutCobrokeGrantsInput, PropertyListingUncheckedCreateWithoutCobrokeGrantsInput>
+    connectOrCreate?: PropertyListingCreateOrConnectWithoutCobrokeGrantsInput
+    connect?: PropertyListingWhereUniqueInput
+  }
+
+  export type StakeholderCreateNestedOneWithoutCobrokeGrantsApprovedInput = {
+    create?: XOR<StakeholderCreateWithoutCobrokeGrantsApprovedInput, StakeholderUncheckedCreateWithoutCobrokeGrantsApprovedInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutCobrokeGrantsApprovedInput
+    connect?: StakeholderWhereUniqueInput
+  }
+
+  export type StakeholderCreateNestedOneWithoutCobrokeGrantsReceivedInput = {
+    create?: XOR<StakeholderCreateWithoutCobrokeGrantsReceivedInput, StakeholderUncheckedCreateWithoutCobrokeGrantsReceivedInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutCobrokeGrantsReceivedInput
+    connect?: StakeholderWhereUniqueInput
+  }
+
+  export type PropertyListingUpdateOneRequiredWithoutCobrokeGrantsNestedInput = {
+    create?: XOR<PropertyListingCreateWithoutCobrokeGrantsInput, PropertyListingUncheckedCreateWithoutCobrokeGrantsInput>
+    connectOrCreate?: PropertyListingCreateOrConnectWithoutCobrokeGrantsInput
+    upsert?: PropertyListingUpsertWithoutCobrokeGrantsInput
+    connect?: PropertyListingWhereUniqueInput
+    update?: XOR<XOR<PropertyListingUpdateToOneWithWhereWithoutCobrokeGrantsInput, PropertyListingUpdateWithoutCobrokeGrantsInput>, PropertyListingUncheckedUpdateWithoutCobrokeGrantsInput>
+  }
+
+  export type StakeholderUpdateOneRequiredWithoutCobrokeGrantsApprovedNestedInput = {
+    create?: XOR<StakeholderCreateWithoutCobrokeGrantsApprovedInput, StakeholderUncheckedCreateWithoutCobrokeGrantsApprovedInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutCobrokeGrantsApprovedInput
+    upsert?: StakeholderUpsertWithoutCobrokeGrantsApprovedInput
+    connect?: StakeholderWhereUniqueInput
+    update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutCobrokeGrantsApprovedInput, StakeholderUpdateWithoutCobrokeGrantsApprovedInput>, StakeholderUncheckedUpdateWithoutCobrokeGrantsApprovedInput>
+  }
+
+  export type StakeholderUpdateOneWithoutCobrokeGrantsReceivedNestedInput = {
+    create?: XOR<StakeholderCreateWithoutCobrokeGrantsReceivedInput, StakeholderUncheckedCreateWithoutCobrokeGrantsReceivedInput>
+    connectOrCreate?: StakeholderCreateOrConnectWithoutCobrokeGrantsReceivedInput
+    upsert?: StakeholderUpsertWithoutCobrokeGrantsReceivedInput
+    disconnect?: StakeholderWhereInput | boolean
+    delete?: StakeholderWhereInput | boolean
+    connect?: StakeholderWhereUniqueInput
+    update?: XOR<XOR<StakeholderUpdateToOneWithWhereWithoutCobrokeGrantsReceivedInput, StakeholderUpdateWithoutCobrokeGrantsReceivedInput>, StakeholderUncheckedUpdateWithoutCobrokeGrantsReceivedInput>
   }
 
   export type PropertyListingCreateNestedOneWithoutEventsInput = {
@@ -151682,13 +157158,28 @@ export namespace Prisma {
     agentName?: string | null
     agentCea?: string | null
     agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
     featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
     publishedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutListingInput
     events?: ListingEventCreateNestedManyWithoutListingInput
     enquiries?: ListingEnquiryCreateNestedManyWithoutListingInput
+    placements?: ListingPlacementCreateNestedManyWithoutListingInput
+    cobrokeGrants?: CobrokeGrantCreateNestedManyWithoutListingInput
   }
 
   export type PropertyListingUncheckedCreateWithoutCreatedByInput = {
@@ -151709,12 +157200,27 @@ export namespace Prisma {
     agentName?: string | null
     agentCea?: string | null
     agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
     featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
     publishedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     events?: ListingEventUncheckedCreateNestedManyWithoutListingInput
     enquiries?: ListingEnquiryUncheckedCreateNestedManyWithoutListingInput
+    placements?: ListingPlacementUncheckedCreateNestedManyWithoutListingInput
+    cobrokeGrants?: CobrokeGrantUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type PropertyListingCreateOrConnectWithoutCreatedByInput = {
@@ -151724,6 +157230,124 @@ export namespace Prisma {
 
   export type PropertyListingCreateManyCreatedByInputEnvelope = {
     data: PropertyListingCreateManyCreatedByInput | PropertyListingCreateManyCreatedByInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AgentSocialChannelCreateWithoutStakeholderInput = {
+    id?: string
+    provider: string
+    displayName: string
+    externalTargetId: string
+    encryptedToken: string
+    tokenExpiresAt?: Date | string | null
+    enabled?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AgentSocialChannelUncheckedCreateWithoutStakeholderInput = {
+    id?: string
+    provider: string
+    displayName: string
+    externalTargetId: string
+    encryptedToken: string
+    tokenExpiresAt?: Date | string | null
+    enabled?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AgentSocialChannelCreateOrConnectWithoutStakeholderInput = {
+    where: AgentSocialChannelWhereUniqueInput
+    create: XOR<AgentSocialChannelCreateWithoutStakeholderInput, AgentSocialChannelUncheckedCreateWithoutStakeholderInput>
+  }
+
+  export type AgentSocialChannelCreateManyStakeholderInputEnvelope = {
+    data: AgentSocialChannelCreateManyStakeholderInput | AgentSocialChannelCreateManyStakeholderInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CobrokeGrantCreateWithoutApprovedByInput = {
+    id?: string
+    token: string
+    cobrokeName: string
+    cobrokeCea: string
+    cobrokePhone: string
+    cobrokeAgencyName: string
+    cobrokeAgencyLicence: string
+    cobrokeAgencyPhone?: string | null
+    status?: string
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+    listing: PropertyListingCreateNestedOneWithoutCobrokeGrantsInput
+    cobrokeAgent?: StakeholderCreateNestedOneWithoutCobrokeGrantsReceivedInput
+  }
+
+  export type CobrokeGrantUncheckedCreateWithoutApprovedByInput = {
+    id?: string
+    listingId: string
+    token: string
+    cobrokeAgentId?: string | null
+    cobrokeName: string
+    cobrokeCea: string
+    cobrokePhone: string
+    cobrokeAgencyName: string
+    cobrokeAgencyLicence: string
+    cobrokeAgencyPhone?: string | null
+    status?: string
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type CobrokeGrantCreateOrConnectWithoutApprovedByInput = {
+    where: CobrokeGrantWhereUniqueInput
+    create: XOR<CobrokeGrantCreateWithoutApprovedByInput, CobrokeGrantUncheckedCreateWithoutApprovedByInput>
+  }
+
+  export type CobrokeGrantCreateManyApprovedByInputEnvelope = {
+    data: CobrokeGrantCreateManyApprovedByInput | CobrokeGrantCreateManyApprovedByInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CobrokeGrantCreateWithoutCobrokeAgentInput = {
+    id?: string
+    token: string
+    cobrokeName: string
+    cobrokeCea: string
+    cobrokePhone: string
+    cobrokeAgencyName: string
+    cobrokeAgencyLicence: string
+    cobrokeAgencyPhone?: string | null
+    status?: string
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+    listing: PropertyListingCreateNestedOneWithoutCobrokeGrantsInput
+    approvedBy: StakeholderCreateNestedOneWithoutCobrokeGrantsApprovedInput
+  }
+
+  export type CobrokeGrantUncheckedCreateWithoutCobrokeAgentInput = {
+    id?: string
+    listingId: string
+    token: string
+    cobrokeName: string
+    cobrokeCea: string
+    cobrokePhone: string
+    cobrokeAgencyName: string
+    cobrokeAgencyLicence: string
+    cobrokeAgencyPhone?: string | null
+    status?: string
+    approvedById: string
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type CobrokeGrantCreateOrConnectWithoutCobrokeAgentInput = {
+    where: CobrokeGrantWhereUniqueInput
+    create: XOR<CobrokeGrantCreateWithoutCobrokeAgentInput, CobrokeGrantUncheckedCreateWithoutCobrokeAgentInput>
+  }
+
+  export type CobrokeGrantCreateManyCobrokeAgentInputEnvelope = {
+    data: CobrokeGrantCreateManyCobrokeAgentInput | CobrokeGrantCreateManyCobrokeAgentInput[]
     skipDuplicates?: boolean
   }
 
@@ -153422,11 +159046,108 @@ export namespace Prisma {
     agentName?: StringNullableFilter<"PropertyListing"> | string | null
     agentCea?: StringNullableFilter<"PropertyListing"> | string | null
     agencyName?: StringNullableFilter<"PropertyListing"> | string | null
+    agencyLicence?: StringNullableFilter<"PropertyListing"> | string | null
+    agencyPhone?: StringNullableFilter<"PropertyListing"> | string | null
+    agencyAddress?: StringNullableFilter<"PropertyListing"> | string | null
+    floorLevel?: StringNullableFilter<"PropertyListing"> | string | null
+    hideUnitNumber?: BoolFilter<"PropertyListing"> | boolean
+    authorityConfirmedAt?: DateTimeNullableFilter<"PropertyListing"> | Date | string | null
+    authorityFormCode?: StringNullableFilter<"PropertyListing"> | string | null
     featuredAssetIds?: StringNullableListFilter<"PropertyListing">
+    portalPhotoAssetIds?: StringNullableListFilter<"PropertyListing">
+    allowStagedOnPortals?: BoolFilter<"PropertyListing"> | boolean
+    closedReason?: StringNullableFilter<"PropertyListing"> | string | null
+    closedAt?: DateTimeNullableFilter<"PropertyListing"> | Date | string | null
+    lastPublishedRevisionAt?: DateTimeNullableFilter<"PropertyListing"> | Date | string | null
+    preferredBlastChannels?: StringNullableListFilter<"PropertyListing">
     createdById?: StringNullableFilter<"PropertyListing"> | string | null
     publishedAt?: DateTimeNullableFilter<"PropertyListing"> | Date | string | null
     createdAt?: DateTimeFilter<"PropertyListing"> | Date | string
     updatedAt?: DateTimeFilter<"PropertyListing"> | Date | string
+  }
+
+  export type AgentSocialChannelUpsertWithWhereUniqueWithoutStakeholderInput = {
+    where: AgentSocialChannelWhereUniqueInput
+    update: XOR<AgentSocialChannelUpdateWithoutStakeholderInput, AgentSocialChannelUncheckedUpdateWithoutStakeholderInput>
+    create: XOR<AgentSocialChannelCreateWithoutStakeholderInput, AgentSocialChannelUncheckedCreateWithoutStakeholderInput>
+  }
+
+  export type AgentSocialChannelUpdateWithWhereUniqueWithoutStakeholderInput = {
+    where: AgentSocialChannelWhereUniqueInput
+    data: XOR<AgentSocialChannelUpdateWithoutStakeholderInput, AgentSocialChannelUncheckedUpdateWithoutStakeholderInput>
+  }
+
+  export type AgentSocialChannelUpdateManyWithWhereWithoutStakeholderInput = {
+    where: AgentSocialChannelScalarWhereInput
+    data: XOR<AgentSocialChannelUpdateManyMutationInput, AgentSocialChannelUncheckedUpdateManyWithoutStakeholderInput>
+  }
+
+  export type AgentSocialChannelScalarWhereInput = {
+    AND?: AgentSocialChannelScalarWhereInput | AgentSocialChannelScalarWhereInput[]
+    OR?: AgentSocialChannelScalarWhereInput[]
+    NOT?: AgentSocialChannelScalarWhereInput | AgentSocialChannelScalarWhereInput[]
+    id?: StringFilter<"AgentSocialChannel"> | string
+    stakeholderId?: StringFilter<"AgentSocialChannel"> | string
+    provider?: StringFilter<"AgentSocialChannel"> | string
+    displayName?: StringFilter<"AgentSocialChannel"> | string
+    externalTargetId?: StringFilter<"AgentSocialChannel"> | string
+    encryptedToken?: StringFilter<"AgentSocialChannel"> | string
+    tokenExpiresAt?: DateTimeNullableFilter<"AgentSocialChannel"> | Date | string | null
+    enabled?: BoolFilter<"AgentSocialChannel"> | boolean
+    createdAt?: DateTimeFilter<"AgentSocialChannel"> | Date | string
+    updatedAt?: DateTimeFilter<"AgentSocialChannel"> | Date | string
+  }
+
+  export type CobrokeGrantUpsertWithWhereUniqueWithoutApprovedByInput = {
+    where: CobrokeGrantWhereUniqueInput
+    update: XOR<CobrokeGrantUpdateWithoutApprovedByInput, CobrokeGrantUncheckedUpdateWithoutApprovedByInput>
+    create: XOR<CobrokeGrantCreateWithoutApprovedByInput, CobrokeGrantUncheckedCreateWithoutApprovedByInput>
+  }
+
+  export type CobrokeGrantUpdateWithWhereUniqueWithoutApprovedByInput = {
+    where: CobrokeGrantWhereUniqueInput
+    data: XOR<CobrokeGrantUpdateWithoutApprovedByInput, CobrokeGrantUncheckedUpdateWithoutApprovedByInput>
+  }
+
+  export type CobrokeGrantUpdateManyWithWhereWithoutApprovedByInput = {
+    where: CobrokeGrantScalarWhereInput
+    data: XOR<CobrokeGrantUpdateManyMutationInput, CobrokeGrantUncheckedUpdateManyWithoutApprovedByInput>
+  }
+
+  export type CobrokeGrantScalarWhereInput = {
+    AND?: CobrokeGrantScalarWhereInput | CobrokeGrantScalarWhereInput[]
+    OR?: CobrokeGrantScalarWhereInput[]
+    NOT?: CobrokeGrantScalarWhereInput | CobrokeGrantScalarWhereInput[]
+    id?: StringFilter<"CobrokeGrant"> | string
+    listingId?: StringFilter<"CobrokeGrant"> | string
+    token?: StringFilter<"CobrokeGrant"> | string
+    cobrokeAgentId?: StringNullableFilter<"CobrokeGrant"> | string | null
+    cobrokeName?: StringFilter<"CobrokeGrant"> | string
+    cobrokeCea?: StringFilter<"CobrokeGrant"> | string
+    cobrokePhone?: StringFilter<"CobrokeGrant"> | string
+    cobrokeAgencyName?: StringFilter<"CobrokeGrant"> | string
+    cobrokeAgencyLicence?: StringFilter<"CobrokeGrant"> | string
+    cobrokeAgencyPhone?: StringNullableFilter<"CobrokeGrant"> | string | null
+    status?: StringFilter<"CobrokeGrant"> | string
+    approvedById?: StringFilter<"CobrokeGrant"> | string
+    expiresAt?: DateTimeNullableFilter<"CobrokeGrant"> | Date | string | null
+    createdAt?: DateTimeFilter<"CobrokeGrant"> | Date | string
+  }
+
+  export type CobrokeGrantUpsertWithWhereUniqueWithoutCobrokeAgentInput = {
+    where: CobrokeGrantWhereUniqueInput
+    update: XOR<CobrokeGrantUpdateWithoutCobrokeAgentInput, CobrokeGrantUncheckedUpdateWithoutCobrokeAgentInput>
+    create: XOR<CobrokeGrantCreateWithoutCobrokeAgentInput, CobrokeGrantUncheckedCreateWithoutCobrokeAgentInput>
+  }
+
+  export type CobrokeGrantUpdateWithWhereUniqueWithoutCobrokeAgentInput = {
+    where: CobrokeGrantWhereUniqueInput
+    data: XOR<CobrokeGrantUpdateWithoutCobrokeAgentInput, CobrokeGrantUncheckedUpdateWithoutCobrokeAgentInput>
+  }
+
+  export type CobrokeGrantUpdateManyWithWhereWithoutCobrokeAgentInput = {
+    where: CobrokeGrantScalarWhereInput
+    data: XOR<CobrokeGrantUpdateManyMutationInput, CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentInput>
   }
 
   export type SupportCaseUpsertWithWhereUniqueWithoutStakeholderInput = {
@@ -153628,6 +159349,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -153697,6 +159421,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -153782,6 +159509,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -153851,6 +159581,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -153920,6 +159653,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -153989,6 +159725,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -155094,6 +160833,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -155163,6 +160905,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -155339,6 +161084,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -155408,6 +161156,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -155631,6 +161382,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -155700,6 +161454,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -155774,6 +161531,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -155843,6 +161603,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -156080,6 +161843,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -156149,6 +161915,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -156229,6 +161998,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -156298,6 +162070,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -156461,6 +162236,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -156530,6 +162308,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -156657,6 +162438,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -156726,6 +162510,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -156978,6 +162765,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -157047,6 +162837,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -157182,6 +162975,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -157251,6 +163047,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -157507,6 +163306,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -157576,6 +163378,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -157661,6 +163466,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -157730,6 +163538,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -157799,6 +163610,9 @@ export namespace Prisma {
     airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -157868,6 +163682,9 @@ export namespace Prisma {
     airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -157942,6 +163759,9 @@ export namespace Prisma {
     airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -158011,6 +163831,9 @@ export namespace Prisma {
     airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -158604,13 +164427,28 @@ export namespace Prisma {
     agentName?: string | null
     agentCea?: string | null
     agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
     featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
     publishedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy?: StakeholderCreateNestedOneWithoutListingsCreatedInput
     events?: ListingEventCreateNestedManyWithoutListingInput
     enquiries?: ListingEnquiryCreateNestedManyWithoutListingInput
+    placements?: ListingPlacementCreateNestedManyWithoutListingInput
+    cobrokeGrants?: CobrokeGrantCreateNestedManyWithoutListingInput
   }
 
   export type PropertyListingUncheckedCreateWithoutPropertyInput = {
@@ -158630,13 +164468,28 @@ export namespace Prisma {
     agentName?: string | null
     agentCea?: string | null
     agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
     featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
     createdById?: string | null
     publishedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     events?: ListingEventUncheckedCreateNestedManyWithoutListingInput
     enquiries?: ListingEnquiryUncheckedCreateNestedManyWithoutListingInput
+    placements?: ListingPlacementUncheckedCreateNestedManyWithoutListingInput
+    cobrokeGrants?: CobrokeGrantUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type PropertyListingCreateOrConnectWithoutPropertyInput = {
@@ -158718,6 +164571,9 @@ export namespace Prisma {
     airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -158787,6 +164643,9 @@ export namespace Prisma {
     airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -158867,6 +164726,9 @@ export namespace Prisma {
     airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -158936,6 +164798,9 @@ export namespace Prisma {
     airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -159225,13 +165090,28 @@ export namespace Prisma {
     agentName?: NullableStringFieldUpdateOperationsInput | string | null
     agentCea?: NullableStringFieldUpdateOperationsInput | string | null
     agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
     featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: StakeholderUpdateOneWithoutListingsCreatedNestedInput
     events?: ListingEventUpdateManyWithoutListingNestedInput
     enquiries?: ListingEnquiryUpdateManyWithoutListingNestedInput
+    placements?: ListingPlacementUpdateManyWithoutListingNestedInput
+    cobrokeGrants?: CobrokeGrantUpdateManyWithoutListingNestedInput
   }
 
   export type PropertyListingUncheckedUpdateWithoutPropertyInput = {
@@ -159251,13 +165131,28 @@ export namespace Prisma {
     agentName?: NullableStringFieldUpdateOperationsInput | string | null
     agentCea?: NullableStringFieldUpdateOperationsInput | string | null
     agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
     featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     events?: ListingEventUncheckedUpdateManyWithoutListingNestedInput
     enquiries?: ListingEnquiryUncheckedUpdateManyWithoutListingNestedInput
+    placements?: ListingPlacementUncheckedUpdateManyWithoutListingNestedInput
+    cobrokeGrants?: CobrokeGrantUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type PropertyCreateWithoutEventsInput = {
@@ -159802,6 +165697,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -159871,6 +165769,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -159945,6 +165846,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -160014,6 +165918,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -160088,6 +165995,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -160157,6 +166067,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -160925,6 +166838,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -160994,6 +166910,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -161074,6 +166993,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -161143,6 +167065,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -161223,6 +167148,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -161292,6 +167220,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -161800,6 +167731,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -161869,6 +167803,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -161943,6 +167880,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -162012,6 +167952,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -162174,6 +168117,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -162243,6 +168189,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -162323,6 +168272,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -162392,6 +168344,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -162532,6 +168487,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -162601,6 +168559,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -162675,6 +168636,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -162744,6 +168708,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -163674,6 +169641,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -163743,6 +169713,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -163823,6 +169796,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -163892,6 +169868,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -164608,6 +170587,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -164677,6 +170659,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -164855,6 +170840,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -164924,6 +170912,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -166631,6 +172622,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -166700,6 +172694,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -167273,6 +173270,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -167342,6 +173342,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -167729,6 +173732,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -167798,6 +173804,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -167948,6 +173957,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -168017,6 +174029,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -168474,6 +174489,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -168543,6 +174561,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -168730,6 +174751,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -168799,6 +174823,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -168899,6 +174926,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -168968,6 +174998,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -169090,6 +175123,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -169159,6 +175195,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -169287,6 +175326,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -169356,6 +175398,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -169430,6 +175475,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -169499,6 +175547,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -169649,6 +175700,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -169718,6 +175772,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -169798,6 +175855,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -169867,6 +175927,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -170055,6 +176118,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -170124,6 +176190,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -170312,6 +176381,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -170381,6 +176453,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -170647,6 +176722,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -170716,6 +176794,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -170912,6 +176993,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -170981,6 +177065,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -171091,6 +177178,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -171160,6 +177250,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -171276,6 +177369,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -171345,6 +177441,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -171414,6 +177513,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -171483,6 +177585,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -171600,6 +177705,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -171669,6 +177777,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -171769,6 +177880,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -171838,6 +177952,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -172059,6 +178176,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -172128,6 +178248,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -173203,6 +179326,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -173272,6 +179398,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -173531,6 +179660,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -173600,6 +179732,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -173967,6 +180102,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -174036,6 +180174,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -174214,6 +180355,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -174283,6 +180427,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -174439,6 +180586,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -174508,6 +180658,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -174686,6 +180839,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -174755,6 +180911,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -175139,6 +181298,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -175208,6 +181370,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -175282,6 +181447,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -175351,6 +181519,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -175558,6 +181729,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -175627,6 +181801,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -175805,6 +181982,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -175874,6 +182054,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -175954,6 +182137,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -176023,6 +182209,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -176200,6 +182389,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -176269,6 +182461,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -176841,6 +183036,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -176910,6 +183108,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -177050,6 +183251,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -177119,6 +183323,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -177188,6 +183395,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -177257,6 +183467,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -177366,6 +183579,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -177435,6 +183651,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -177599,6 +183818,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -177668,6 +183890,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -177753,6 +183978,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -177822,6 +184050,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -177891,6 +184122,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -177960,6 +184194,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -178045,6 +184282,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -178114,6 +184354,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -178388,6 +184631,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -178457,6 +184703,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -178573,6 +184822,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -178642,6 +184894,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -178711,6 +184966,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -178780,6 +185038,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -178854,6 +185115,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -178923,6 +185187,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -179377,6 +185644,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -179446,6 +185716,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -179526,6 +185799,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -179595,6 +185871,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -181060,6 +187339,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -181129,6 +187411,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -181401,6 +187686,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -181470,6 +187758,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -181720,6 +188011,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -181789,6 +188083,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -182061,6 +188358,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -182130,6 +188430,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -182309,6 +188612,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -182378,6 +188684,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -182738,6 +189047,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -182807,6 +189119,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -183083,6 +189398,9 @@ export namespace Prisma {
     airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -183152,6 +189470,9 @@ export namespace Prisma {
     airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -183218,6 +189539,86 @@ export namespace Prisma {
 
   export type ListingEnquiryCreateManyListingInputEnvelope = {
     data: ListingEnquiryCreateManyListingInput | ListingEnquiryCreateManyListingInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ListingPlacementCreateWithoutListingInput = {
+    id?: string
+    channelKey: string
+    status?: string
+    externalUrl?: string | null
+    externalId?: string | null
+    blastedAt?: Date | string | null
+    lastRefreshedAt?: Date | string | null
+    removedAt?: Date | string | null
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ListingPlacementUncheckedCreateWithoutListingInput = {
+    id?: string
+    channelKey: string
+    status?: string
+    externalUrl?: string | null
+    externalId?: string | null
+    blastedAt?: Date | string | null
+    lastRefreshedAt?: Date | string | null
+    removedAt?: Date | string | null
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ListingPlacementCreateOrConnectWithoutListingInput = {
+    where: ListingPlacementWhereUniqueInput
+    create: XOR<ListingPlacementCreateWithoutListingInput, ListingPlacementUncheckedCreateWithoutListingInput>
+  }
+
+  export type ListingPlacementCreateManyListingInputEnvelope = {
+    data: ListingPlacementCreateManyListingInput | ListingPlacementCreateManyListingInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CobrokeGrantCreateWithoutListingInput = {
+    id?: string
+    token: string
+    cobrokeName: string
+    cobrokeCea: string
+    cobrokePhone: string
+    cobrokeAgencyName: string
+    cobrokeAgencyLicence: string
+    cobrokeAgencyPhone?: string | null
+    status?: string
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+    approvedBy: StakeholderCreateNestedOneWithoutCobrokeGrantsApprovedInput
+    cobrokeAgent?: StakeholderCreateNestedOneWithoutCobrokeGrantsReceivedInput
+  }
+
+  export type CobrokeGrantUncheckedCreateWithoutListingInput = {
+    id?: string
+    token: string
+    cobrokeAgentId?: string | null
+    cobrokeName: string
+    cobrokeCea: string
+    cobrokePhone: string
+    cobrokeAgencyName: string
+    cobrokeAgencyLicence: string
+    cobrokeAgencyPhone?: string | null
+    status?: string
+    approvedById: string
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type CobrokeGrantCreateOrConnectWithoutListingInput = {
+    where: CobrokeGrantWhereUniqueInput
+    create: XOR<CobrokeGrantCreateWithoutListingInput, CobrokeGrantUncheckedCreateWithoutListingInput>
+  }
+
+  export type CobrokeGrantCreateManyListingInputEnvelope = {
+    data: CobrokeGrantCreateManyListingInput | CobrokeGrantCreateManyListingInput[]
     skipDuplicates?: boolean
   }
 
@@ -183368,6 +189769,9 @@ export namespace Prisma {
     airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -183437,6 +189841,9 @@ export namespace Prisma {
     airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -183502,6 +189909,1328 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"ListingEnquiry"> | Date | string
   }
 
+  export type ListingPlacementUpsertWithWhereUniqueWithoutListingInput = {
+    where: ListingPlacementWhereUniqueInput
+    update: XOR<ListingPlacementUpdateWithoutListingInput, ListingPlacementUncheckedUpdateWithoutListingInput>
+    create: XOR<ListingPlacementCreateWithoutListingInput, ListingPlacementUncheckedCreateWithoutListingInput>
+  }
+
+  export type ListingPlacementUpdateWithWhereUniqueWithoutListingInput = {
+    where: ListingPlacementWhereUniqueInput
+    data: XOR<ListingPlacementUpdateWithoutListingInput, ListingPlacementUncheckedUpdateWithoutListingInput>
+  }
+
+  export type ListingPlacementUpdateManyWithWhereWithoutListingInput = {
+    where: ListingPlacementScalarWhereInput
+    data: XOR<ListingPlacementUpdateManyMutationInput, ListingPlacementUncheckedUpdateManyWithoutListingInput>
+  }
+
+  export type ListingPlacementScalarWhereInput = {
+    AND?: ListingPlacementScalarWhereInput | ListingPlacementScalarWhereInput[]
+    OR?: ListingPlacementScalarWhereInput[]
+    NOT?: ListingPlacementScalarWhereInput | ListingPlacementScalarWhereInput[]
+    id?: StringFilter<"ListingPlacement"> | string
+    listingId?: StringFilter<"ListingPlacement"> | string
+    channelKey?: StringFilter<"ListingPlacement"> | string
+    status?: StringFilter<"ListingPlacement"> | string
+    externalUrl?: StringNullableFilter<"ListingPlacement"> | string | null
+    externalId?: StringNullableFilter<"ListingPlacement"> | string | null
+    blastedAt?: DateTimeNullableFilter<"ListingPlacement"> | Date | string | null
+    lastRefreshedAt?: DateTimeNullableFilter<"ListingPlacement"> | Date | string | null
+    removedAt?: DateTimeNullableFilter<"ListingPlacement"> | Date | string | null
+    note?: StringNullableFilter<"ListingPlacement"> | string | null
+    createdAt?: DateTimeFilter<"ListingPlacement"> | Date | string
+    updatedAt?: DateTimeFilter<"ListingPlacement"> | Date | string
+  }
+
+  export type CobrokeGrantUpsertWithWhereUniqueWithoutListingInput = {
+    where: CobrokeGrantWhereUniqueInput
+    update: XOR<CobrokeGrantUpdateWithoutListingInput, CobrokeGrantUncheckedUpdateWithoutListingInput>
+    create: XOR<CobrokeGrantCreateWithoutListingInput, CobrokeGrantUncheckedCreateWithoutListingInput>
+  }
+
+  export type CobrokeGrantUpdateWithWhereUniqueWithoutListingInput = {
+    where: CobrokeGrantWhereUniqueInput
+    data: XOR<CobrokeGrantUpdateWithoutListingInput, CobrokeGrantUncheckedUpdateWithoutListingInput>
+  }
+
+  export type CobrokeGrantUpdateManyWithWhereWithoutListingInput = {
+    where: CobrokeGrantScalarWhereInput
+    data: XOR<CobrokeGrantUpdateManyMutationInput, CobrokeGrantUncheckedUpdateManyWithoutListingInput>
+  }
+
+  export type PropertyListingCreateWithoutPlacementsInput = {
+    id?: string
+    slug: string
+    published?: boolean
+    listingType?: string
+    title: string
+    askingPrice?: number | null
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    furnishing?: string | null
+    availableFrom?: Date | string | null
+    description?: string | null
+    whatsappNumber?: string | null
+    agentName?: string | null
+    agentCea?: string | null
+    agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
+    featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
+    publishedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    property: PropertyCreateNestedOneWithoutListingInput
+    createdBy?: StakeholderCreateNestedOneWithoutListingsCreatedInput
+    events?: ListingEventCreateNestedManyWithoutListingInput
+    enquiries?: ListingEnquiryCreateNestedManyWithoutListingInput
+    cobrokeGrants?: CobrokeGrantCreateNestedManyWithoutListingInput
+  }
+
+  export type PropertyListingUncheckedCreateWithoutPlacementsInput = {
+    id?: string
+    propertyId: string
+    slug: string
+    published?: boolean
+    listingType?: string
+    title: string
+    askingPrice?: number | null
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    furnishing?: string | null
+    availableFrom?: Date | string | null
+    description?: string | null
+    whatsappNumber?: string | null
+    agentName?: string | null
+    agentCea?: string | null
+    agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
+    featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
+    createdById?: string | null
+    publishedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    events?: ListingEventUncheckedCreateNestedManyWithoutListingInput
+    enquiries?: ListingEnquiryUncheckedCreateNestedManyWithoutListingInput
+    cobrokeGrants?: CobrokeGrantUncheckedCreateNestedManyWithoutListingInput
+  }
+
+  export type PropertyListingCreateOrConnectWithoutPlacementsInput = {
+    where: PropertyListingWhereUniqueInput
+    create: XOR<PropertyListingCreateWithoutPlacementsInput, PropertyListingUncheckedCreateWithoutPlacementsInput>
+  }
+
+  export type PropertyListingUpsertWithoutPlacementsInput = {
+    update: XOR<PropertyListingUpdateWithoutPlacementsInput, PropertyListingUncheckedUpdateWithoutPlacementsInput>
+    create: XOR<PropertyListingCreateWithoutPlacementsInput, PropertyListingUncheckedCreateWithoutPlacementsInput>
+    where?: PropertyListingWhereInput
+  }
+
+  export type PropertyListingUpdateToOneWithWhereWithoutPlacementsInput = {
+    where?: PropertyListingWhereInput
+    data: XOR<PropertyListingUpdateWithoutPlacementsInput, PropertyListingUncheckedUpdateWithoutPlacementsInput>
+  }
+
+  export type PropertyListingUpdateWithoutPlacementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    published?: BoolFieldUpdateOperationsInput | boolean
+    listingType?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    askingPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    furnishing?: NullableStringFieldUpdateOperationsInput | string | null
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    agentName?: NullableStringFieldUpdateOperationsInput | string | null
+    agentCea?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
+    featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutListingNestedInput
+    createdBy?: StakeholderUpdateOneWithoutListingsCreatedNestedInput
+    events?: ListingEventUpdateManyWithoutListingNestedInput
+    enquiries?: ListingEnquiryUpdateManyWithoutListingNestedInput
+    cobrokeGrants?: CobrokeGrantUpdateManyWithoutListingNestedInput
+  }
+
+  export type PropertyListingUncheckedUpdateWithoutPlacementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    published?: BoolFieldUpdateOperationsInput | boolean
+    listingType?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    askingPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    furnishing?: NullableStringFieldUpdateOperationsInput | string | null
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    agentName?: NullableStringFieldUpdateOperationsInput | string | null
+    agentCea?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
+    featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    events?: ListingEventUncheckedUpdateManyWithoutListingNestedInput
+    enquiries?: ListingEnquiryUncheckedUpdateManyWithoutListingNestedInput
+    cobrokeGrants?: CobrokeGrantUncheckedUpdateManyWithoutListingNestedInput
+  }
+
+  export type StakeholderCreateWithoutSocialChannelsInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    referralCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    team?: TeamCreateNestedOneWithoutMembersInput
+    agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
+  }
+
+  export type StakeholderUncheckedCreateWithoutSocialChannelsInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    teamId?: string | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    referralCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyUncheckedCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyUncheckedCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionUncheckedCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestUncheckedCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventUncheckedCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationUncheckedCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingUncheckedCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventUncheckedCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventUncheckedCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionUncheckedCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumUncheckedCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumUncheckedCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumUncheckedCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
+  }
+
+  export type StakeholderCreateOrConnectWithoutSocialChannelsInput = {
+    where: StakeholderWhereUniqueInput
+    create: XOR<StakeholderCreateWithoutSocialChannelsInput, StakeholderUncheckedCreateWithoutSocialChannelsInput>
+  }
+
+  export type StakeholderUpsertWithoutSocialChannelsInput = {
+    update: XOR<StakeholderUpdateWithoutSocialChannelsInput, StakeholderUncheckedUpdateWithoutSocialChannelsInput>
+    create: XOR<StakeholderCreateWithoutSocialChannelsInput, StakeholderUncheckedCreateWithoutSocialChannelsInput>
+    where?: StakeholderWhereInput
+  }
+
+  export type StakeholderUpdateToOneWithWhereWithoutSocialChannelsInput = {
+    where?: StakeholderWhereInput
+    data: XOR<StakeholderUpdateWithoutSocialChannelsInput, StakeholderUncheckedUpdateWithoutSocialChannelsInput>
+  }
+
+  export type StakeholderUpdateWithoutSocialChannelsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneWithoutMembersNestedInput
+    agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
+  }
+
+  export type StakeholderUncheckedUpdateWithoutSocialChannelsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUncheckedUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUncheckedUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUncheckedUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUncheckedUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUncheckedUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUncheckedUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUncheckedUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUncheckedUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUncheckedUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUncheckedUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUncheckedUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
+  }
+
+  export type PropertyListingCreateWithoutCobrokeGrantsInput = {
+    id?: string
+    slug: string
+    published?: boolean
+    listingType?: string
+    title: string
+    askingPrice?: number | null
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    furnishing?: string | null
+    availableFrom?: Date | string | null
+    description?: string | null
+    whatsappNumber?: string | null
+    agentName?: string | null
+    agentCea?: string | null
+    agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
+    featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
+    publishedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    property: PropertyCreateNestedOneWithoutListingInput
+    createdBy?: StakeholderCreateNestedOneWithoutListingsCreatedInput
+    events?: ListingEventCreateNestedManyWithoutListingInput
+    enquiries?: ListingEnquiryCreateNestedManyWithoutListingInput
+    placements?: ListingPlacementCreateNestedManyWithoutListingInput
+  }
+
+  export type PropertyListingUncheckedCreateWithoutCobrokeGrantsInput = {
+    id?: string
+    propertyId: string
+    slug: string
+    published?: boolean
+    listingType?: string
+    title: string
+    askingPrice?: number | null
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    furnishing?: string | null
+    availableFrom?: Date | string | null
+    description?: string | null
+    whatsappNumber?: string | null
+    agentName?: string | null
+    agentCea?: string | null
+    agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
+    featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
+    createdById?: string | null
+    publishedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    events?: ListingEventUncheckedCreateNestedManyWithoutListingInput
+    enquiries?: ListingEnquiryUncheckedCreateNestedManyWithoutListingInput
+    placements?: ListingPlacementUncheckedCreateNestedManyWithoutListingInput
+  }
+
+  export type PropertyListingCreateOrConnectWithoutCobrokeGrantsInput = {
+    where: PropertyListingWhereUniqueInput
+    create: XOR<PropertyListingCreateWithoutCobrokeGrantsInput, PropertyListingUncheckedCreateWithoutCobrokeGrantsInput>
+  }
+
+  export type StakeholderCreateWithoutCobrokeGrantsApprovedInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    referralCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    team?: TeamCreateNestedOneWithoutMembersInput
+    agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
+  }
+
+  export type StakeholderUncheckedCreateWithoutCobrokeGrantsApprovedInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    teamId?: string | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    referralCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyUncheckedCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyUncheckedCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionUncheckedCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestUncheckedCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventUncheckedCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationUncheckedCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingUncheckedCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventUncheckedCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventUncheckedCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionUncheckedCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumUncheckedCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumUncheckedCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumUncheckedCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
+  }
+
+  export type StakeholderCreateOrConnectWithoutCobrokeGrantsApprovedInput = {
+    where: StakeholderWhereUniqueInput
+    create: XOR<StakeholderCreateWithoutCobrokeGrantsApprovedInput, StakeholderUncheckedCreateWithoutCobrokeGrantsApprovedInput>
+  }
+
+  export type StakeholderCreateWithoutCobrokeGrantsReceivedInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    referralCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    team?: TeamCreateNestedOneWithoutMembersInput
+    agencyMemberships?: AgencyMembershipCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistCreateNestedManyWithoutAgentInput
+    marketingAssets?: MarketingAssetCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
+  }
+
+  export type StakeholderUncheckedCreateWithoutCobrokeGrantsReceivedInput = {
+    id?: string
+    kind?: $Enums.StakeholderKind
+    name: string
+    idNumber?: string | null
+    email?: string | null
+    phone?: string | null
+    authUserId?: string | null
+    country?: $Enums.Country | null
+    teamId?: string | null
+    locale?: string | null
+    listingCopyDay?: string | null
+    listingCopyDayCount?: number
+    referralCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agencyMemberships?: AgencyMembershipUncheckedCreateNestedManyWithoutStakeholderInput
+    tenanciesAsLandlord?: TenancyUncheckedCreateNestedManyWithoutLandlordInput
+    tenanciesAsTenant?: TenancyUncheckedCreateNestedManyWithoutTenantInput
+    tenanciesAsAgent?: TenancyUncheckedCreateNestedManyWithoutAgentInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedCreateNestedManyWithoutStakeholderInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedCreateNestedManyWithoutGrantedByInput
+    inspectionsRun?: InspectionUncheckedCreateNestedManyWithoutConductedByInput
+    reportInspections?: InspectionUncheckedCreateNestedManyWithoutReportAgentInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedCreateNestedManyWithoutStakeholderInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutStakeholderInput
+    deletionRequests?: AccountDeletionRequestUncheckedCreateNestedManyWithoutStakeholderInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedCreateNestedManyWithoutReportedByInput
+    maintenanceEvents?: MaintenanceEventUncheckedCreateNestedManyWithoutActorInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedCreateNestedManyWithoutUploadedByInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedCreateNestedManyWithoutProposedByInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedCreateNestedManyWithoutRespondedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    deviceInstallations?: DeviceInstallationUncheckedCreateNestedManyWithoutStakeholderInput
+    branding?: AgentBrandingUncheckedCreateNestedOneWithoutStakeholderInput
+    errorEvents?: ErrorEventUncheckedCreateNestedManyWithoutStakeholderInput
+    productEvents?: ProductEventUncheckedCreateNestedManyWithoutStakeholderInput
+    acquisition?: AccountAcquisitionUncheckedCreateNestedOneWithoutStakeholderInput
+    reportEmails?: ReportEmailUncheckedCreateNestedManyWithoutRecipientInput
+    addendaCreated?: ReportAddendumUncheckedCreateNestedManyWithoutCreatedByInput
+    addendaPublished?: ReportAddendumUncheckedCreateNestedManyWithoutPublishedByInput
+    addendaDisputed?: ReportAddendumUncheckedCreateNestedManyWithoutDisputedByInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedCreateNestedManyWithoutStakeholderInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedCreateNestedManyWithoutCreatedByInput
+    assessmentResponses?: AssessmentResponseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedCreateNestedManyWithoutSubmittedByInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedCreateNestedManyWithoutUploadedByInput
+    subscription?: SubscriptionUncheckedCreateNestedOneWithoutStakeholderInput
+    subscriptionsManaged?: SubscriptionUncheckedCreateNestedManyWithoutManagedByInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedCreateNestedManyWithoutStakeholderInput
+    cddCasesAsAgent?: CddCaseUncheckedCreateNestedManyWithoutAgentInput
+    cddCasesAsClient?: CddCaseUncheckedCreateNestedManyWithoutClientInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedCreateNestedManyWithoutAgentInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedCreateNestedManyWithoutAgentInput
+    marketingAssets?: MarketingAssetUncheckedCreateNestedManyWithoutUploadedByInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedCreateNestedManyWithoutRequestedByInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedCreateNestedManyWithoutStakeholderInput
+    airwallexOrders?: AirwallexOrderUncheckedCreateNestedManyWithoutStakeholderInput
+    propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
+    ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
+    listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
+    supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
+    referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
+    referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
+  }
+
+  export type StakeholderCreateOrConnectWithoutCobrokeGrantsReceivedInput = {
+    where: StakeholderWhereUniqueInput
+    create: XOR<StakeholderCreateWithoutCobrokeGrantsReceivedInput, StakeholderUncheckedCreateWithoutCobrokeGrantsReceivedInput>
+  }
+
+  export type PropertyListingUpsertWithoutCobrokeGrantsInput = {
+    update: XOR<PropertyListingUpdateWithoutCobrokeGrantsInput, PropertyListingUncheckedUpdateWithoutCobrokeGrantsInput>
+    create: XOR<PropertyListingCreateWithoutCobrokeGrantsInput, PropertyListingUncheckedCreateWithoutCobrokeGrantsInput>
+    where?: PropertyListingWhereInput
+  }
+
+  export type PropertyListingUpdateToOneWithWhereWithoutCobrokeGrantsInput = {
+    where?: PropertyListingWhereInput
+    data: XOR<PropertyListingUpdateWithoutCobrokeGrantsInput, PropertyListingUncheckedUpdateWithoutCobrokeGrantsInput>
+  }
+
+  export type PropertyListingUpdateWithoutCobrokeGrantsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    published?: BoolFieldUpdateOperationsInput | boolean
+    listingType?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    askingPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    furnishing?: NullableStringFieldUpdateOperationsInput | string | null
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    agentName?: NullableStringFieldUpdateOperationsInput | string | null
+    agentCea?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
+    featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    property?: PropertyUpdateOneRequiredWithoutListingNestedInput
+    createdBy?: StakeholderUpdateOneWithoutListingsCreatedNestedInput
+    events?: ListingEventUpdateManyWithoutListingNestedInput
+    enquiries?: ListingEnquiryUpdateManyWithoutListingNestedInput
+    placements?: ListingPlacementUpdateManyWithoutListingNestedInput
+  }
+
+  export type PropertyListingUncheckedUpdateWithoutCobrokeGrantsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    propertyId?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    published?: BoolFieldUpdateOperationsInput | boolean
+    listingType?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    askingPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    furnishing?: NullableStringFieldUpdateOperationsInput | string | null
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    agentName?: NullableStringFieldUpdateOperationsInput | string | null
+    agentCea?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
+    featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    events?: ListingEventUncheckedUpdateManyWithoutListingNestedInput
+    enquiries?: ListingEnquiryUncheckedUpdateManyWithoutListingNestedInput
+    placements?: ListingPlacementUncheckedUpdateManyWithoutListingNestedInput
+  }
+
+  export type StakeholderUpsertWithoutCobrokeGrantsApprovedInput = {
+    update: XOR<StakeholderUpdateWithoutCobrokeGrantsApprovedInput, StakeholderUncheckedUpdateWithoutCobrokeGrantsApprovedInput>
+    create: XOR<StakeholderCreateWithoutCobrokeGrantsApprovedInput, StakeholderUncheckedCreateWithoutCobrokeGrantsApprovedInput>
+    where?: StakeholderWhereInput
+  }
+
+  export type StakeholderUpdateToOneWithWhereWithoutCobrokeGrantsApprovedInput = {
+    where?: StakeholderWhereInput
+    data: XOR<StakeholderUpdateWithoutCobrokeGrantsApprovedInput, StakeholderUncheckedUpdateWithoutCobrokeGrantsApprovedInput>
+  }
+
+  export type StakeholderUpdateWithoutCobrokeGrantsApprovedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneWithoutMembersNestedInput
+    agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
+  }
+
+  export type StakeholderUncheckedUpdateWithoutCobrokeGrantsApprovedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUncheckedUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUncheckedUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUncheckedUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUncheckedUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUncheckedUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUncheckedUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUncheckedUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUncheckedUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUncheckedUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUncheckedUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUncheckedUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
+  }
+
+  export type StakeholderUpsertWithoutCobrokeGrantsReceivedInput = {
+    update: XOR<StakeholderUpdateWithoutCobrokeGrantsReceivedInput, StakeholderUncheckedUpdateWithoutCobrokeGrantsReceivedInput>
+    create: XOR<StakeholderCreateWithoutCobrokeGrantsReceivedInput, StakeholderUncheckedCreateWithoutCobrokeGrantsReceivedInput>
+    where?: StakeholderWhereInput
+  }
+
+  export type StakeholderUpdateToOneWithWhereWithoutCobrokeGrantsReceivedInput = {
+    where?: StakeholderWhereInput
+    data: XOR<StakeholderUpdateWithoutCobrokeGrantsReceivedInput, StakeholderUncheckedUpdateWithoutCobrokeGrantsReceivedInput>
+  }
+
+  export type StakeholderUpdateWithoutCobrokeGrantsReceivedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneWithoutMembersNestedInput
+    agencyMemberships?: AgencyMembershipUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUpdateManyWithoutAgentNestedInput
+    marketingAssets?: MarketingAssetUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
+  }
+
+  export type StakeholderUncheckedUpdateWithoutCobrokeGrantsReceivedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumStakeholderKindFieldUpdateOperationsInput | $Enums.StakeholderKind
+    name?: StringFieldUpdateOperationsInput | string
+    idNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableEnumCountryFieldUpdateOperationsInput | $Enums.Country | null
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDay?: NullableStringFieldUpdateOperationsInput | string | null
+    listingCopyDayCount?: IntFieldUpdateOperationsInput | number
+    referralCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agencyMemberships?: AgencyMembershipUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenanciesAsLandlord?: TenancyUncheckedUpdateManyWithoutLandlordNestedInput
+    tenanciesAsTenant?: TenancyUncheckedUpdateManyWithoutTenantNestedInput
+    tenanciesAsAgent?: TenancyUncheckedUpdateManyWithoutAgentNestedInput
+    tenancyCollaborations?: TenancyCollaboratorUncheckedUpdateManyWithoutStakeholderNestedInput
+    tenancyAccessGranted?: TenancyCollaboratorUncheckedUpdateManyWithoutGrantedByNestedInput
+    inspectionsRun?: InspectionUncheckedUpdateManyWithoutConductedByNestedInput
+    reportInspections?: InspectionUncheckedUpdateManyWithoutReportAgentNestedInput
+    inspectionAccessGrants?: InspectionAccessGrantUncheckedUpdateManyWithoutStakeholderNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutStakeholderNestedInput
+    deletionRequests?: AccountDeletionRequestUncheckedUpdateManyWithoutStakeholderNestedInput
+    maintenanceCasesReported?: MaintenanceCaseUncheckedUpdateManyWithoutReportedByNestedInput
+    maintenanceEvents?: MaintenanceEventUncheckedUpdateManyWithoutActorNestedInput
+    maintenanceVerifications?: MaintenanceVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    maintenanceEvidenceUploaded?: MaintenanceEvidenceUncheckedUpdateManyWithoutUploadedByNestedInput
+    responsibilityProposed?: ResponsibilityProposalUncheckedUpdateManyWithoutProposedByNestedInput
+    responsibilityResponded?: ResponsibilityProposalUncheckedUpdateManyWithoutRespondedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    deviceInstallations?: DeviceInstallationUncheckedUpdateManyWithoutStakeholderNestedInput
+    branding?: AgentBrandingUncheckedUpdateOneWithoutStakeholderNestedInput
+    errorEvents?: ErrorEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    productEvents?: ProductEventUncheckedUpdateManyWithoutStakeholderNestedInput
+    acquisition?: AccountAcquisitionUncheckedUpdateOneWithoutStakeholderNestedInput
+    reportEmails?: ReportEmailUncheckedUpdateManyWithoutRecipientNestedInput
+    addendaCreated?: ReportAddendumUncheckedUpdateManyWithoutCreatedByNestedInput
+    addendaPublished?: ReportAddendumUncheckedUpdateManyWithoutPublishedByNestedInput
+    addendaDisputed?: ReportAddendumUncheckedUpdateManyWithoutDisputedByNestedInput
+    addendumAcknowledgements?: AddendumAcknowledgementUncheckedUpdateManyWithoutStakeholderNestedInput
+    findingPhotoDrafts?: FindingPhotoDraftUncheckedUpdateManyWithoutCreatedByNestedInput
+    assessmentResponses?: AssessmentResponseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportingDocumentRequests?: SupportingDocumentRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    supportingDocumentFiles?: SupportingDocumentFileUncheckedUpdateManyWithoutSubmittedByNestedInput
+    floorPlansUploaded?: PropertyFloorPlanUncheckedUpdateManyWithoutUploadedByNestedInput
+    subscription?: SubscriptionUncheckedUpdateOneWithoutStakeholderNestedInput
+    subscriptionsManaged?: SubscriptionUncheckedUpdateManyWithoutManagedByNestedInput
+    googlePlayBillingAccounts?: GooglePlayBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    appleBillingAccounts?: AppleBillingAccountUncheckedUpdateManyWithoutStakeholderNestedInput
+    cddCasesAsAgent?: CddCaseUncheckedUpdateManyWithoutAgentNestedInput
+    cddCasesAsClient?: CddCaseUncheckedUpdateManyWithoutClientNestedInput
+    ceaAgencyAgreements?: CeaAgencyAgreementUncheckedUpdateManyWithoutAgentNestedInput
+    ceaRentalChecklists?: CeaRentalChecklistUncheckedUpdateManyWithoutAgentNestedInput
+    marketingAssets?: MarketingAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+    stagingJobsRequested?: MarketingStagingJobUncheckedUpdateManyWithoutRequestedByNestedInput
+    stagingCreditLedger?: StagingCreditLedgerUncheckedUpdateManyWithoutStakeholderNestedInput
+    airwallexOrders?: AirwallexOrderUncheckedUpdateManyWithoutStakeholderNestedInput
+    propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
+    ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
+    listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
+    supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
+    referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
+    referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
+  }
+
   export type PropertyListingCreateWithoutEventsInput = {
     id?: string
     slug: string
@@ -183519,13 +191248,28 @@ export namespace Prisma {
     agentName?: string | null
     agentCea?: string | null
     agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
     featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
     publishedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutListingInput
     createdBy?: StakeholderCreateNestedOneWithoutListingsCreatedInput
     enquiries?: ListingEnquiryCreateNestedManyWithoutListingInput
+    placements?: ListingPlacementCreateNestedManyWithoutListingInput
+    cobrokeGrants?: CobrokeGrantCreateNestedManyWithoutListingInput
   }
 
   export type PropertyListingUncheckedCreateWithoutEventsInput = {
@@ -183546,12 +191290,27 @@ export namespace Prisma {
     agentName?: string | null
     agentCea?: string | null
     agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
     featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
     createdById?: string | null
     publishedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     enquiries?: ListingEnquiryUncheckedCreateNestedManyWithoutListingInput
+    placements?: ListingPlacementUncheckedCreateNestedManyWithoutListingInput
+    cobrokeGrants?: CobrokeGrantUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type PropertyListingCreateOrConnectWithoutEventsInput = {
@@ -183587,13 +191346,28 @@ export namespace Prisma {
     agentName?: NullableStringFieldUpdateOperationsInput | string | null
     agentCea?: NullableStringFieldUpdateOperationsInput | string | null
     agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
     featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutListingNestedInput
     createdBy?: StakeholderUpdateOneWithoutListingsCreatedNestedInput
     enquiries?: ListingEnquiryUpdateManyWithoutListingNestedInput
+    placements?: ListingPlacementUpdateManyWithoutListingNestedInput
+    cobrokeGrants?: CobrokeGrantUpdateManyWithoutListingNestedInput
   }
 
   export type PropertyListingUncheckedUpdateWithoutEventsInput = {
@@ -183614,12 +191388,27 @@ export namespace Prisma {
     agentName?: NullableStringFieldUpdateOperationsInput | string | null
     agentCea?: NullableStringFieldUpdateOperationsInput | string | null
     agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
     featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     enquiries?: ListingEnquiryUncheckedUpdateManyWithoutListingNestedInput
+    placements?: ListingPlacementUncheckedUpdateManyWithoutListingNestedInput
+    cobrokeGrants?: CobrokeGrantUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type PropertyListingCreateWithoutEnquiriesInput = {
@@ -183639,13 +191428,28 @@ export namespace Prisma {
     agentName?: string | null
     agentCea?: string | null
     agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
     featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
     publishedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     property: PropertyCreateNestedOneWithoutListingInput
     createdBy?: StakeholderCreateNestedOneWithoutListingsCreatedInput
     events?: ListingEventCreateNestedManyWithoutListingInput
+    placements?: ListingPlacementCreateNestedManyWithoutListingInput
+    cobrokeGrants?: CobrokeGrantCreateNestedManyWithoutListingInput
   }
 
   export type PropertyListingUncheckedCreateWithoutEnquiriesInput = {
@@ -183666,12 +191470,27 @@ export namespace Prisma {
     agentName?: string | null
     agentCea?: string | null
     agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
     featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
     createdById?: string | null
     publishedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     events?: ListingEventUncheckedCreateNestedManyWithoutListingInput
+    placements?: ListingPlacementUncheckedCreateNestedManyWithoutListingInput
+    cobrokeGrants?: CobrokeGrantUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type PropertyListingCreateOrConnectWithoutEnquiriesInput = {
@@ -183707,13 +191526,28 @@ export namespace Prisma {
     agentName?: NullableStringFieldUpdateOperationsInput | string | null
     agentCea?: NullableStringFieldUpdateOperationsInput | string | null
     agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
     featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutListingNestedInput
     createdBy?: StakeholderUpdateOneWithoutListingsCreatedNestedInput
     events?: ListingEventUpdateManyWithoutListingNestedInput
+    placements?: ListingPlacementUpdateManyWithoutListingNestedInput
+    cobrokeGrants?: CobrokeGrantUpdateManyWithoutListingNestedInput
   }
 
   export type PropertyListingUncheckedUpdateWithoutEnquiriesInput = {
@@ -183734,12 +191568,27 @@ export namespace Prisma {
     agentName?: NullableStringFieldUpdateOperationsInput | string | null
     agentCea?: NullableStringFieldUpdateOperationsInput | string | null
     agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
     featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     events?: ListingEventUncheckedUpdateManyWithoutListingNestedInput
+    placements?: ListingPlacementUncheckedUpdateManyWithoutListingNestedInput
+    cobrokeGrants?: CobrokeGrantUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type StakeholderCreateWithoutSupportCasesInput = {
@@ -183806,6 +191655,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
     referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
@@ -183875,6 +191727,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
     referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
@@ -183990,6 +191845,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
     referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
@@ -184059,6 +191917,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
     referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
@@ -184183,6 +192044,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
     referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
@@ -184252,6 +192116,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
     referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
@@ -184382,6 +192249,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
     referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
@@ -184451,6 +192321,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
     referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
@@ -184800,6 +192673,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -184869,6 +192745,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -185173,6 +193052,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -185242,6 +193124,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -185327,6 +193212,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -185396,6 +193284,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -185528,6 +193419,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -185597,6 +193491,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -185719,6 +193616,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -185788,6 +193688,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -185873,6 +193776,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -185942,6 +193848,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -186012,6 +193921,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralReceived?: AgentReferralCreateNestedOneWithoutRefereeInput
@@ -186081,6 +193993,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralReceived?: AgentReferralUncheckedCreateNestedOneWithoutRefereeInput
@@ -186155,6 +194070,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralCreateNestedManyWithoutReferrerInput
@@ -186224,6 +194142,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedCreateNestedManyWithoutCreatedByInput
     ownedProperties?: PropertyUncheckedCreateNestedManyWithoutLandlordInput
     listingsCreated?: PropertyListingUncheckedCreateNestedManyWithoutCreatedByInput
+    socialChannels?: AgentSocialChannelUncheckedCreateNestedManyWithoutStakeholderInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedCreateNestedManyWithoutApprovedByInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedCreateNestedManyWithoutCobrokeAgentInput
     supportCases?: SupportCaseUncheckedCreateNestedManyWithoutStakeholderInput
     supportMessages?: SupportMessageUncheckedCreateNestedManyWithoutAuthorUserInput
     referralsSent?: AgentReferralUncheckedCreateNestedManyWithoutReferrerInput
@@ -186309,6 +194230,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralReceived?: AgentReferralUpdateOneWithoutRefereeNestedInput
@@ -186378,6 +194302,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralReceived?: AgentReferralUncheckedUpdateOneWithoutRefereeNestedInput
@@ -186458,6 +194385,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -186527,6 +194457,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -187252,10 +195185,67 @@ export namespace Prisma {
     agentName?: string | null
     agentCea?: string | null
     agencyName?: string | null
+    agencyLicence?: string | null
+    agencyPhone?: string | null
+    agencyAddress?: string | null
+    floorLevel?: string | null
+    hideUnitNumber?: boolean
+    authorityConfirmedAt?: Date | string | null
+    authorityFormCode?: string | null
     featuredAssetIds?: PropertyListingCreatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingCreateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: boolean
+    closedReason?: string | null
+    closedAt?: Date | string | null
+    lastPublishedRevisionAt?: Date | string | null
+    preferredBlastChannels?: PropertyListingCreatepreferredBlastChannelsInput | string[]
     publishedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type AgentSocialChannelCreateManyStakeholderInput = {
+    id?: string
+    provider: string
+    displayName: string
+    externalTargetId: string
+    encryptedToken: string
+    tokenExpiresAt?: Date | string | null
+    enabled?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CobrokeGrantCreateManyApprovedByInput = {
+    id?: string
+    listingId: string
+    token: string
+    cobrokeAgentId?: string | null
+    cobrokeName: string
+    cobrokeCea: string
+    cobrokePhone: string
+    cobrokeAgencyName: string
+    cobrokeAgencyLicence: string
+    cobrokeAgencyPhone?: string | null
+    status?: string
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type CobrokeGrantCreateManyCobrokeAgentInput = {
+    id?: string
+    listingId: string
+    token: string
+    cobrokeName: string
+    cobrokeCea: string
+    cobrokePhone: string
+    cobrokeAgencyName: string
+    cobrokeAgencyLicence: string
+    cobrokeAgencyPhone?: string | null
+    status?: string
+    approvedById: string
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
   }
 
   export type SupportCaseCreateManyStakeholderInput = {
@@ -189638,13 +197628,28 @@ export namespace Prisma {
     agentName?: NullableStringFieldUpdateOperationsInput | string | null
     agentCea?: NullableStringFieldUpdateOperationsInput | string | null
     agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
     featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     property?: PropertyUpdateOneRequiredWithoutListingNestedInput
     events?: ListingEventUpdateManyWithoutListingNestedInput
     enquiries?: ListingEnquiryUpdateManyWithoutListingNestedInput
+    placements?: ListingPlacementUpdateManyWithoutListingNestedInput
+    cobrokeGrants?: CobrokeGrantUpdateManyWithoutListingNestedInput
   }
 
   export type PropertyListingUncheckedUpdateWithoutCreatedByInput = {
@@ -189665,12 +197670,27 @@ export namespace Prisma {
     agentName?: NullableStringFieldUpdateOperationsInput | string | null
     agentCea?: NullableStringFieldUpdateOperationsInput | string | null
     agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
     featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     events?: ListingEventUncheckedUpdateManyWithoutListingNestedInput
     enquiries?: ListingEnquiryUncheckedUpdateManyWithoutListingNestedInput
+    placements?: ListingPlacementUncheckedUpdateManyWithoutListingNestedInput
+    cobrokeGrants?: CobrokeGrantUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type PropertyListingUncheckedUpdateManyWithoutCreatedByInput = {
@@ -189691,10 +197711,155 @@ export namespace Prisma {
     agentName?: NullableStringFieldUpdateOperationsInput | string | null
     agentCea?: NullableStringFieldUpdateOperationsInput | string | null
     agencyName?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyLicence?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    agencyAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    floorLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    hideUnitNumber?: BoolFieldUpdateOperationsInput | boolean
+    authorityConfirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    authorityFormCode?: NullableStringFieldUpdateOperationsInput | string | null
     featuredAssetIds?: PropertyListingUpdatefeaturedAssetIdsInput | string[]
+    portalPhotoAssetIds?: PropertyListingUpdateportalPhotoAssetIdsInput | string[]
+    allowStagedOnPortals?: BoolFieldUpdateOperationsInput | boolean
+    closedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastPublishedRevisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    preferredBlastChannels?: PropertyListingUpdatepreferredBlastChannelsInput | string[]
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AgentSocialChannelUpdateWithoutStakeholderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    externalTargetId?: StringFieldUpdateOperationsInput | string
+    encryptedToken?: StringFieldUpdateOperationsInput | string
+    tokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AgentSocialChannelUncheckedUpdateWithoutStakeholderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    externalTargetId?: StringFieldUpdateOperationsInput | string
+    encryptedToken?: StringFieldUpdateOperationsInput | string
+    tokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AgentSocialChannelUncheckedUpdateManyWithoutStakeholderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    provider?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    externalTargetId?: StringFieldUpdateOperationsInput | string
+    encryptedToken?: StringFieldUpdateOperationsInput | string
+    tokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CobrokeGrantUpdateWithoutApprovedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    cobrokeName?: StringFieldUpdateOperationsInput | string
+    cobrokeCea?: StringFieldUpdateOperationsInput | string
+    cobrokePhone?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyName?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyLicence?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    listing?: PropertyListingUpdateOneRequiredWithoutCobrokeGrantsNestedInput
+    cobrokeAgent?: StakeholderUpdateOneWithoutCobrokeGrantsReceivedNestedInput
+  }
+
+  export type CobrokeGrantUncheckedUpdateWithoutApprovedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    listingId?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    cobrokeAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    cobrokeName?: StringFieldUpdateOperationsInput | string
+    cobrokeCea?: StringFieldUpdateOperationsInput | string
+    cobrokePhone?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyName?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyLicence?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CobrokeGrantUncheckedUpdateManyWithoutApprovedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    listingId?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    cobrokeAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    cobrokeName?: StringFieldUpdateOperationsInput | string
+    cobrokeCea?: StringFieldUpdateOperationsInput | string
+    cobrokePhone?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyName?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyLicence?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CobrokeGrantUpdateWithoutCobrokeAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    cobrokeName?: StringFieldUpdateOperationsInput | string
+    cobrokeCea?: StringFieldUpdateOperationsInput | string
+    cobrokePhone?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyName?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyLicence?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    listing?: PropertyListingUpdateOneRequiredWithoutCobrokeGrantsNestedInput
+    approvedBy?: StakeholderUpdateOneRequiredWithoutCobrokeGrantsApprovedNestedInput
+  }
+
+  export type CobrokeGrantUncheckedUpdateWithoutCobrokeAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    listingId?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    cobrokeName?: StringFieldUpdateOperationsInput | string
+    cobrokeCea?: StringFieldUpdateOperationsInput | string
+    cobrokePhone?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyName?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyLicence?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    approvedById?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    listingId?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    cobrokeName?: StringFieldUpdateOperationsInput | string
+    cobrokeCea?: StringFieldUpdateOperationsInput | string
+    cobrokePhone?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyName?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyLicence?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    approvedById?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type SupportCaseUpdateWithoutStakeholderInput = {
@@ -189896,6 +198061,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUpdateManyWithoutReferrerNestedInput
@@ -189965,6 +198133,9 @@ export namespace Prisma {
     propertiesCreated?: PropertyUncheckedUpdateManyWithoutCreatedByNestedInput
     ownedProperties?: PropertyUncheckedUpdateManyWithoutLandlordNestedInput
     listingsCreated?: PropertyListingUncheckedUpdateManyWithoutCreatedByNestedInput
+    socialChannels?: AgentSocialChannelUncheckedUpdateManyWithoutStakeholderNestedInput
+    cobrokeGrantsApproved?: CobrokeGrantUncheckedUpdateManyWithoutApprovedByNestedInput
+    cobrokeGrantsReceived?: CobrokeGrantUncheckedUpdateManyWithoutCobrokeAgentNestedInput
     supportCases?: SupportCaseUncheckedUpdateManyWithoutStakeholderNestedInput
     supportMessages?: SupportMessageUncheckedUpdateManyWithoutAuthorUserNestedInput
     referralsSent?: AgentReferralUncheckedUpdateManyWithoutReferrerNestedInput
@@ -195131,6 +203302,36 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type ListingPlacementCreateManyListingInput = {
+    id?: string
+    channelKey: string
+    status?: string
+    externalUrl?: string | null
+    externalId?: string | null
+    blastedAt?: Date | string | null
+    lastRefreshedAt?: Date | string | null
+    removedAt?: Date | string | null
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CobrokeGrantCreateManyListingInput = {
+    id?: string
+    token: string
+    cobrokeAgentId?: string | null
+    cobrokeName: string
+    cobrokeCea: string
+    cobrokePhone: string
+    cobrokeAgencyName: string
+    cobrokeAgencyLicence: string
+    cobrokeAgencyPhone?: string | null
+    status?: string
+    approvedById: string
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
   export type ListingEventUpdateWithoutListingInput = {
     id?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
@@ -195185,6 +203386,96 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     contact?: StringFieldUpdateOperationsInput | string
     message?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ListingPlacementUpdateWithoutListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channelKey?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    externalUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    blastedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastRefreshedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ListingPlacementUncheckedUpdateWithoutListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channelKey?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    externalUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    blastedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastRefreshedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ListingPlacementUncheckedUpdateManyWithoutListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channelKey?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    externalUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    blastedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastRefreshedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CobrokeGrantUpdateWithoutListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    cobrokeName?: StringFieldUpdateOperationsInput | string
+    cobrokeCea?: StringFieldUpdateOperationsInput | string
+    cobrokePhone?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyName?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyLicence?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    approvedBy?: StakeholderUpdateOneRequiredWithoutCobrokeGrantsApprovedNestedInput
+    cobrokeAgent?: StakeholderUpdateOneWithoutCobrokeGrantsReceivedNestedInput
+  }
+
+  export type CobrokeGrantUncheckedUpdateWithoutListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    cobrokeAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    cobrokeName?: StringFieldUpdateOperationsInput | string
+    cobrokeCea?: StringFieldUpdateOperationsInput | string
+    cobrokePhone?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyName?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyLicence?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    approvedById?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CobrokeGrantUncheckedUpdateManyWithoutListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    cobrokeAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    cobrokeName?: StringFieldUpdateOperationsInput | string
+    cobrokeCea?: StringFieldUpdateOperationsInput | string
+    cobrokePhone?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyName?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyLicence?: StringFieldUpdateOperationsInput | string
+    cobrokeAgencyPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    approvedById?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
