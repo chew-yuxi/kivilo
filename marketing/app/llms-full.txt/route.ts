@@ -74,6 +74,11 @@ export function GET() {
     '',
     'Interactive readiness tool mapping Singapore residential leases and sales to exact CEA Prescribed Estate Agency Agreements (Forms 1 to 8), June 2025 PMLPFTF Client CDD forms (A1, A2, B, C, D) and Unrepresented Counterparty UCPDD forms (U1, U2, U5, U6), Beneficial Owner checks, SPF STRO SONAR STR rules, 5-year Regulation 14 retention, and CEA Annex A foreign pass checks (ICA iEnquiry, FileSG Verify, MOM SGWorkPass).',
     '',
+    '## Singapore IRAS Rental Stamp Duty & Prorated Rent Calculator',
+    'Canonical URL: https://kivilo.app/tools/singapore-rental-stamp-duty-calculator',
+    '',
+    'Calculates Singapore IRAS residential lease stamp duty (0.4% of total rent for leases up to 4 years, or 0.4% of 4 x Average Annual Rent for leases over 4 years, rounded down to the nearest dollar with a S$1 minimum; exempt when AAR <= S$1,000), optional prorated mid-month rent, 1-year or 2-year deposit move-in cash, and late stamping penalties (14-day deadline in Singapore; max(S$10, 1x duty) up to 3 months late or max(S$25, 4x duty) over 3 months late).',
+    '',
   ].join('\n')
 
   const text = [

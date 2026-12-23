@@ -22,6 +22,7 @@ export const ACQUISITION_LANDINGS = [
   '/tools/cea-staging-disclosure',
   '/tools/malaysia-stamp-duty-calculator',
   '/tools/cea-cdd-pmlpftf-checklist',
+  '/tools/singapore-rental-stamp-duty-calculator',
   '/compare/kivilo-vs-virtual-staging-ai',
   '/compare/kivilo-vs-apply-design',
   '/compare/kivilo-vs-boxbrownie',

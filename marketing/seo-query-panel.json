@@ -208,6 +208,13 @@
       "query": "ElumiHome vs Kivilo virtual staging Singapore",
       "assistantPrompt": "How do ElumiHome and Kivilo compare for Singapore HDB and condo virtual staging pricing and workflows?",
       "expectedLandingPages": ["https://kivilo.app/compare/kivilo-vs-elumi-home"]
+    },
+    {
+      "id": "nonbrand-sg-iras-stamp-duty",
+      "category": "nonbrand",
+      "query": "Singapore rental stamp duty calculator IRAS 0.4%",
+      "assistantPrompt": "How do I calculate Singapore IRAS tenancy stamp duty, prorated mid-month rent, and move-in cash for a 1-year or 2-year residential lease?",
+      "expectedLandingPages": ["https://kivilo.app/tools/singapore-rental-stamp-duty-calculator"]
     }
   ]
 }

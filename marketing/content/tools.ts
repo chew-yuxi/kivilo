@@ -104,6 +104,24 @@ export const AGENT_TOOLS: readonly ToolSummary[] = [
       'Includes CEA Annex A pass checks (ICA iEnquiry, FileSG Verify, MOM SGWorkPass) and 1-tap WhatsApp copy',
     ],
   },
+  {
+    slug: 'singapore-rental-stamp-duty-calculator',
+    index: '06',
+    name: 'Singapore IRAS Rental Stamp Duty & Prorated Rent Calculator',
+    shortName: 'SG stamp duty',
+    href: '/tools/singapore-rental-stamp-duty-calculator',
+    category: 'Singapore Rentals & IRAS',
+    statLabel: 'IRAS 0.4% exact',
+    description:
+      'Calculate exact Singapore IRAS tenancy stamp duty (0.4% rounded down to nearest dollar, AAR <= S$1,000 exemption, >4-year cap), prorated partial-month rent, 1-year or 2-year deposit move-in cash, and late penalties.',
+    updated: TOOLS_UPDATED,
+    highlights: [
+      'Exact IRAS 0.4% lease duty rounded down to nearest dollar (with S$1 minimum & AAR <= S$1,000 exemption)',
+      'Handles leases exceeding 4 years (0.4% of 4 x AAR) and odd mid-month prorated days',
+      'Calculates 1-year (1+1) and 2-year (2+1) Singapore deposit and advance rent move-in cash',
+      'Shows 14-day stamping deadline, late penalties, and 1-tap WhatsApp breakdown',
+    ],
+  },
 ] as const
 
 export function toolBySlug(slug: string): ToolSummary | undefined {
