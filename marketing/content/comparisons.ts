@@ -24,6 +24,22 @@ const reportAndRunProduct = {
   label: "Report and Run: photo reporting",
   url: "https://www.reportandrun.com/",
 }
+const propWizHome = {
+  label: "PropWiz Singapore: property AI and agent platform",
+  url: "https://www.propwiz.sg/",
+}
+const propWizPricing = {
+  label: "PropWiz: pricing and subscription tiers",
+  url: "https://www.propwiz.sg/pricing",
+}
+const elumiHomeMain = {
+  label: "ElumiHome: AI interior design and virtual staging for Singapore homes",
+  url: "https://www.elumihome.com/",
+}
+const elumiHomePricing = {
+  label: "ElumiHome: Singapore pricing plans",
+  url: "https://www.elumihome.com/pricing",
+}
 const reportAndRunManual = {
   label: "Report and Run: report structure",
   url: "https://docs.reportandrun.com/manual/report-and-run/content/reports",
@@ -1309,6 +1325,189 @@ export const comparisons: ResourceArticle[] = [
       { label: "Kivilo vs Chapps Rental Inspector", href: "/compare/kivilo-vs-chapps-rental-inspector" },
       { label: "Choosing a rental inspection app in Singapore", href: "/guides/rental-inspection-app-singapore" },
       { label: "Singapore rental handover checklist", href: "/guides/rental-handover-checklist-singapore" },
+    ],
+  },
+  {
+    slug: "kivilo-vs-elumi-home",
+    category: "staging",
+    title: "Kivilo vs ElumiHome: Singapore virtual staging pricing, styles and workflows",
+    description: `Compare Kivilo (Free 5 trial credits, pay-as-you-go Credit Packs from S$${starterPack.priceSgd}, S$${PRO_PRICE_SGD_PER_SEAT}/mo Pro with ${PRO_MONTHLY_STAGINGS} monthly credits, 30-photo Drop & Go batches and handover reports) with ElumiHome (18 SG styles, S$29 Agent Starter, S$79 Agent Pro and renovation packs).`,
+    published: "2026-12-23",
+    updated: "2026-12-23",
+    summary: `Both Kivilo and ElumiHome are built for Singapore HDB and condominium rooms and price cleanly in SGD. ElumiHome focuses deeply on interior design visualization, offering 18 localized styles, selective inpainting, and Renovation Design Packs with contractor handoff notes starting at S$29/mo (Agent Starter) and S$79/mo (Agent Pro). Kivilo pairs Drop & Go 30-photo batch staging, automated window verification with automatic credit refunds, unlimited free HDR, CEA labeling, and pay-as-you-go non-expiring packs from S$${starterPack.priceSgd} with full CEA rental forms, CDD screening, and signed check-in/check-out handover reports.`,
+    summarySources: [elumiHomeMain, elumiHomePricing],
+    introduction: [
+      "Singapore property agents looking for local HDB and condo virtual staging often shortlist Kivilo and ElumiHome because both publish transparent SGD pricing and understand compact Singapore layouts better than US suburban staging tools.",
+      "This comparison cites ElumiHome’s live public documentation as of December 2026 to clarify where each tool fits best, and how to test both on one real Singapore unit before choosing.",
+    ],
+    comparison: {
+      competitor: "ElumiHome",
+      rows: [
+        {
+          topic: "Free trial & pay-as-you-go option",
+          kivilo: `Free plan includes ${FREE_MONTHLY_STAGINGS} trial staging credits, unlimited free HDR, and ${FREE_ACTIVE_PROPERTIES} active properties. Non-expiring Credit Packs start at S$${starterPack.priceSgd} (${starterPack.credits} credits) with no subscription.`,
+          competitor: "Free account includes 1 watermarked redesign credit with no credit card required; top-up credits valid up to 12 months.",
+          source: elumiHomePricing,
+        },
+        {
+          topic: "Agent subscription pricing (SGD)",
+          kivilo: `Pro is S$${PRO_PRICE_SGD_PER_SEAT}/mo per seat (or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo billed yearly at S$${PRO_ANNUAL_PRICE_SGD_PER_SEAT}/yr) with ${PRO_MONTHLY_STAGINGS} monthly credits (S$${proRatePerCredit}/Standard render) plus unlimited HDR, listings, CEA forms, CDD checks, and handover reports.`,
+          competitor: "Agent Starter is S$29/mo (50 credits, ~25 room stagings, 20 generations/day); Agent Pro is S$79/mo (300 credits, ~150 stagings, 50 generations/day). Unused monthly credits do not roll over.",
+          source: elumiHomePricing,
+        },
+        {
+          topic: "Styles, batching & renovation tools",
+          kivilo: "6 Singapore-calibrated styles (Modern Condo, Japandi, Luxury Landed, Minimalist, Declutter Only, Blue Sky & Twilight), 30-photo Drop & Go batching, automated window verification with automatic credit refund, and optional CEA photo badges.",
+          competitor: "18 localized Singapore interior styles with geometry-aware placement, selective inpainting, floor-plan analysis, and printable Renovation Design Packs with SGD renovation cost estimates on higher tiers.",
+          source: elumiHomeMain,
+        },
+        {
+          topic: "End-to-end agency workflow",
+          kivilo: "Covers the full property lifecycle after staging: MRT/1 km school listing copy, tracked PropertyGuru/99.co/WhatsApp links, CEA Forms 3/4/7/8, PMLPFTF CDD/UCPDD screening, and signed check-in to check-out condition reports.",
+          competitor: "Focused on interior design visualization, virtual staging, and renovation planning packs for homeowners, interior designers, and property agents.",
+          source: elumiHomeMain,
+        },
+      ],
+    },
+    sections: [
+      {
+        id: "where-elumi-fits",
+        title: "Where ElumiHome is the stronger fit",
+        paragraphs: [
+          "If your primary pitch to resale buyers or BTO/HDB homeowners is exploring many interior design concepts (18 localized styles), generating printable Renovation Design Packs with SGD cost estimates and contractor checklists, or using selective inpainting to iterate on renovation ideas, ElumiHome is purpose-built for that design-heavy workflow.",
+          "At S$29/month on Agent Starter (~25 stagings) or S$79/month on Agent Pro (~150 stagings), high-volume staging-only teams who already run separate software for CEA forms and rental handovers can produce many design variants quickly.",
+        ],
+        sources: [elumiHomeMain, elumiHomePricing],
+      },
+      {
+        id: "where-kivilo-fits",
+        title: "Where Kivilo is the stronger fit",
+        paragraphs: [
+          `If you are a working Singapore rental or resale agent who wants fast, honest listing prep without paying for three separate apps, Kivilo combines Marketing Studio with compliance and handovers in one workspace. Drop & Go lets you queue up to 30 mixed rooms at once, runs an automated architectural verifier that protects every HDB or condo window (retrying once and refunding credits automatically if a window shifts), and exports CEA-labeled portal bundles.`,
+          `Agents who stage occasionally can buy non-expiring Credit Packs from S$${starterPack.priceSgd} without any monthly subscription, while Pro (S$${PRO_PRICE_SGD_PER_SEAT}/mo or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly) unlocks ${PRO_MONTHLY_STAGINGS} monthly credits, unlimited free HDR, verified MRT and 1 km school copy, CEA Forms 3/4/7/8, June 2025 PMLPFTF CDD/UCPDD screening, and signed check-in/check-out condition reports on iOS, Android, and web.`,
+        ],
+      },
+      {
+        id: "practical-test",
+        title: "How to test both on one Singapore flat",
+        paragraphs: [
+          "Take 3 real smartphone photos from a cluttered HDB or condo unit (living room with sliding balcony glass, compact common bedroom with wall aircon, and an occupied kitchen) and run both apps side by side:",
+        ],
+        bullets: [
+          "Check whether sliding windows, window grilles, aircon trunking, and built-in wardrobes remain in their exact physical positions.",
+          "Check whether room furniture scale leaves realistic Singapore walking clearance (80 to 90 cm around beds and dining tables).",
+          "Compare total monthly cost once you include listing copy, CEA compliance forms, CDD screening, and handover inspection reporting.",
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: "Which tool offers more interior design styles for renovation pitches?",
+        answer: "ElumiHome lists 18 localized Singapore interior design styles plus printable Renovation Design Packs with SGD estimates and contractor checklists. Kivilo focuses on 6 high-conversion residential listing styles (Modern Condo, Japandi, Luxury Landed, Minimalist, Declutter Only, and Blue Sky & Twilight) tuned for realistic PropertyGuru and 99.co ads.",
+      },
+      {
+        question: "Can I buy virtual staging credits without a monthly subscription?",
+        answer: `Yes. Kivilo offers pay-as-you-go Credit Packs on web starting at S$${starterPack.priceSgd} for ${starterPack.credits} credits that never expire, alongside a Free plan with ${FREE_MONTHLY_STAGINGS} trial credits and unlimited free HDR lighting polish.`,
+      },
+      {
+        question: "Does ElumiHome include rental check-in reports or CEA PMLPFTF CDD screening?",
+        answer: "Based on ElumiHome’s public documentation, it focuses on AI virtual staging, interior design visualization, and renovation design packs rather than rental condition reports or CEA PMLPFTF compliance workflows. Kivilo covers both staging and post-deal rental handovers and CEA forms in one app.",
+      },
+    ],
+    related: [
+      { label: "Explore Kivilo Virtual Staging", href: "/virtual-staging" },
+      { label: "Kivilo vs Virtual Staging AI", href: "/compare/kivilo-vs-virtual-staging-ai" },
+      { label: "CEA ethical advertising rules for virtual staging", href: "/guides/cea-virtual-staging-rules-singapore" },
+      { label: "Kivilo vs PropWiz", href: "/compare/kivilo-vs-propwiz" },
+    ],
+  },
+  {
+    slug: "kivilo-vs-propwiz",
+    category: "inspection",
+    title: "Kivilo vs PropWiz: CEA forms, AI market data and rental handovers in Singapore",
+    description: `Compare Kivilo (native offline check-in/check-out photo reports, CEA rental forms 3/4/7/8, PMLPFTF CDD/UCPDD PDFs, virtual staging and S$${PRO_PRICE_SGD_PER_SEAT}/mo Pro) with PropWiz (URA/HDB market intelligence, WhatsApp property AI, calculators and CEA templates).`,
+    published: "2026-12-23",
+    updated: "2026-12-23",
+    summary: `PropWiz and Kivilo solve complementary parts of a Singapore property agent’s week. PropWiz focuses on market intelligence, URA/HDB/data.gov.sg transaction research, ABSD/LTV/TDSR/CPF calculators, a WhatsApp property AI assistant, and CEA/transaction document support (paid plans starting around S$41.67 to S$50/mo). Kivilo focuses on execution from marketing through tenancy close: Drop & Go virtual staging, digital CEA Forms 3/4/7/8, Annex A and June 2025 PMLPFTF CDD/UCPDD PDFs, native offline check-in/check-out photo condition reports, and SHA-256 verified signed PDFs.`,
+    summarySources: [propWizHome, propWizPricing],
+    introduction: [
+      "Singapore real estate salespersons often compare PropWiz and Kivilo when building a modern digital stack for CEA paperwork and client presentations. Although both serve Singapore agents and address CEA compliance workflows, they are built around different core jobs.",
+      "This comparison uses PropWiz’s live public website as of December 2026 to help you decide whether you need one or both in your agency toolkit.",
+    ],
+    comparison: {
+      competitor: "PropWiz",
+      rows: [
+        {
+          topic: "Primary focus",
+          kivilo: "Visual listing marketing (Drop & Go virtual staging, free HDR, tracked links), digital CEA rental forms & PMLPFTF CDD/UCPDD screening, and full rental check-in, maintenance, and check-out condition reports.",
+          competitor: "Singapore property market intelligence (URA, HDB, data.gov.sg transaction data), WhatsApp AI assistant, affordability calculators (ABSD, LTV, TDSR, CPF), and CEA/transaction document workflow support.",
+          source: propWizHome,
+        },
+        {
+          topic: "Check-in & check-out photo condition reports",
+          kivilo: "Native iOS, Android, and web offline photo capture queue, multi-level floor plan pinning, non-destructive photo markup, dual landlord/tenant digital signatures, side-by-side check-out baseline comparison, deposit statements, and SHA-256 PDF verifier.",
+          competitor: "Public product pages focus on market directories, research, AI assistant, and transaction paperwork templates rather than room-by-room offline photo handover inspections and check-out deposit statements.",
+          source: propWizHome,
+        },
+        {
+          topic: "CEA forms & PMLPFTF compliance",
+          kivilo: "Digital CEA rental Forms 3, 4, 7 and 8 (with pink continuation sheet and full encrypted NRIC printing), CEA Annex A foreign pass checklists, and June 2025 PMLPFTF CDD/UCPDD Forms A1 to D and U1 to U6 with automated sanctions screening.",
+          competitor: "Provides CEA guidance and digital document support covering prescribed estate agency agreements, CDD/ECDD compliance checks, OTPs, and tenancy agreement templates.",
+          source: propWizHome,
+        },
+        {
+          topic: "Published pricing (SGD)",
+          kivilo: `Free for up to ${FREE_ACTIVE_PROPERTIES} active properties (${FREE_MONTHLY_STAGINGS} trial stagings, 2 CEA client checks, unlimited free HDR). Pro is S$${PRO_PRICE_SGD_PER_SEAT}/mo (or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly) with unlimited properties, ${PRO_MONTHLY_STAGINGS} monthly staging credits, and unlimited CEA client checks.`,
+          competitor: "Free basic tier available; paid credit-based subscriptions start from S$41.67 to S$50/month on Basic plans, scaling to Pro and Max tiers for full-time agents and teams.",
+          source: propWizPricing,
+        },
+      ],
+    },
+    sections: [
+      {
+        id: "where-propwiz-fits",
+        title: "Where PropWiz fits best",
+        paragraphs: [
+          "PropWiz is built as a Singapore property research and advisory co-pilot. If you spend a large part of your week pulling URA/HDB historical PSF trends, calculating ABSD, LTV, TDSR, or CPF scenarios for buyers, or answering quick market questions inside WhatsApp, PropWiz’s data integrations and calculators are directly tailored to those pre-transaction conversations.",
+        ],
+        sources: [propWizHome, propWizPricing],
+      },
+      {
+        id: "where-kivilo-fits",
+        title: "Where Kivilo fits best",
+        paragraphs: [
+          "Kivilo is built for everything that happens once a landlord or tenant instructs you on a real unit: shooting and staging listing rooms without distorting windows, capturing Share-to-Kivilo PDFs from OneDrive or WhatsApp for renewals, completing digital CEA Forms 3/4/7/8, Annex A foreign pass checks, and June 2025 PMLPFTF CDD/UCPDD records, and walking the unit room by room for signed check-in and check-out condition reports that work even in basement or poor-signal condos.",
+          "Every issued Kivilo report carries a SHA-256 fingerprint verifiable locally in any browser at my.kivilo.app/verify, and Kivilo strictly keeps AI out of condition inventories so the human inspector stays in full control of every recorded fact.",
+        ],
+      },
+      {
+        id: "can-agents-use-both",
+        title: "Choosing one or pairing both",
+        paragraphs: [
+          "Resale-heavy buyer agents who rarely manage rental handovers often prioritize a research and calculator platform like PropWiz alongside a pay-as-you-go Kivilo staging pack when they need crisp listing visuals.",
+          "Rental, leasing, and full-lifecycle residential agents who handle handovers, renewals, virtual staging, and CEA compliance forms every month get an all-in-one operational workspace inside Kivilo without juggling separate photo, PDF, signing, and staging subscriptions.",
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: "Does Kivilo replace URA/HDB PSF transaction portals?",
+        answer: "No. Kivilo focuses on property marketing visuals (virtual staging, HDR, MRT/1 km school listing copy, tracked links), CEA rental compliance (Forms 3/4/7/8, Annex A, PMLPFTF CDD/UCPDD), and signed check-in/check-out handover reports rather than historical URA transaction charting.",
+      },
+      {
+        question: "Can I use Kivilo on both iPhone and Android during condo handovers with weak signal?",
+        answer: "Yes. Kivilo runs natively on iOS and Android as well as web. Inspection photos queue locally the instant you shoot them and retry automatically until storage confirms receipt, so poor condo signal never loses evidence.",
+      },
+      {
+        question: "How does Kivilo handle lease renewals when my Tenancy Agreement is in OneDrive or WhatsApp?",
+        answer: "Share the TA PDF directly to Kivilo from OneDrive, Files, or WhatsApp on iPhone or Android. Kivilo reads key lease dates and party details into a new renewal workspace so you can generate your CEA forms, Annex A, and CDD records without retyping everything.",
+      },
+    ],
+    related: [
+      { label: "Singapore CEA Forms & PMLPFTF CDD Readiness Checker", href: "/tools/cea-cdd-pmlpftf-checklist" },
+      { label: "CEA PMLPFTF 2025 CDD & UCPDD guide", href: "/guides/cea-pmlpftf-2025-cdd-ucpdd-guide-singapore" },
+      { label: "CEA Forms 3, 4, 7 and 8 digital signing guide", href: "/guides/cea-forms-3-4-7-8-digital-signing-singapore" },
+      { label: "Kivilo vs ElumiHome", href: "/compare/kivilo-vs-elumi-home" },
     ],
   },
 ]

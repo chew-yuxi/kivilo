@@ -20,11 +20,11 @@ const proRatePerCredit = (PRO_PRICE_SGD_PER_SEAT / PRO_MONTHLY_STAGINGS).toFixed
 
 export const product: ResourceArticle = {
   slug: 'product',
-  title: 'Kivilo product facts: virtual staging, listings and rental handovers',
-  description: `What Kivilo does, platforms, pricing (Free, Pay-as-you-go Credit Packs from S$${starterPack.priceSgd}, and S$${PRO_PRICE_SGD_PER_SEAT}/mo or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly Pro with ${PRO_MONTHLY_STAGINGS} AI staging credits), Drop & Go virtual staging, tracked listing links, offline capture and signed check-in to check-out handovers.`,
+  title: 'Kivilo product facts: virtual staging, CEA compliance and rental handovers',
+  description: `What Kivilo does, platforms, pricing (Free, Pay-as-you-go Credit Packs from S$${starterPack.priceSgd}, and S$${PRO_PRICE_SGD_PER_SEAT}/mo or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly Pro with ${PRO_MONTHLY_STAGINGS} AI staging credits), Drop & Go virtual staging, CEA Forms 3/4/7/8, PMLPFTF CDD/UCPDD, Annex A, Share to Kivilo, offline capture and signed check-in to check-out handovers.`,
   published: '2026-10-25',
-  updated: '2026-12-12',
-  summary: `Kivilo is a real estate virtual staging and rental handover platform built in Singapore by NotTooSweetLabs Pte. Ltd. It unites Marketing Studio (Drop & Go batch virtual staging, free HDR, AI MRT/school listing copy, and tracked listing links) with human-written check-in and check-out condition reports, floor plans, tenancy maintenance logs, and signed deposit statements.`,
+  updated: '2026-12-23',
+  summary: `Kivilo is a real estate virtual staging, Singapore CEA compliance, and rental handover platform built in Singapore by NotTooSweetLabs Pte. Ltd. It unites Marketing Studio (Drop & Go batch virtual staging, free HDR, AI MRT/school listing copy, and tracked listing links), Singapore CEA workflows (Prescribed Forms 3/4/7/8, Annex A foreign pass checklists, June 2025 PMLPFTF CDD/UCPDD screening, and Share to Kivilo PDF intake), and human-written check-in and check-out condition reports with signed deposit statements.`,
   introduction: [
     'This is Kivilo’s first-party product reference, maintained by NotTooSweetLabs Pte. Ltd. in Singapore. It documents live capabilities, pricing, plan allowances, and explicit boundaries across web (my.kivilo.app), iOS, and Android.',
   ],
@@ -53,6 +53,19 @@ export const product: ResourceArticle = {
         'Staged exports support optional CEA "Virtually staged" labels and custom agent branding watermarks, plus ZIP download. Agents can also generate Singapore/Malaysia listing copy (headlines, summary, nearby MRT stations, and 1 km primary schools) and publish tracked listing links with enquiry capture and PropertyGuru, 99.co, EdgeProp, SRX, WhatsApp, Instagram, and Facebook blast tracking.',
       ],
       sources: [{ label: 'Kivilo Virtual Staging', url: 'https://kivilo.app/virtual-staging' }],
+    },
+    {
+      id: 'cea-compliance',
+      title: 'Singapore CEA Forms 3/4/7/8, Annex A, PMLPFTF CDD/UCPDD and renewals',
+      paragraphs: [
+        'For Singapore residential leases and renewals, Kivilo supports CEA Prescribed Estate Agency Agreements (Forms 3, 4, 7, and 8) with 3-calendar-month exclusive caps, continuation / pink overflow sheets, immediate client signed copies, and CEA Annex A foreign tenant and occupier pass verification checklists (linking ICA iEnquiry, FileSG Verify for Digital LTPs, and MOM SGWorkPass).',
+        'Kivilo’s Customer Due Diligence suite follows CEA’s 30 June 2025 PMLPFTF Regulations across Client CDD (Forms A1, A2, B, C, D) and Unrepresented Counterparty Due Diligence (Forms U1, U2, U5, U6), including Beneficial Owner records, acting-on-behalf checks, automated PEP and sanctions screening, and 5-year Regulation 14 PDF archiving. Sensitive NRIC, FIN, passport, and UEN values are encrypted at rest, masked across UI, API, and email previews, and decrypted strictly onto official CEA submission PDFs.',
+        'On iOS and Android (version 1.0.4+), agents can use Share to Kivilo directly from OneDrive, Files, or WhatsApp to send a Tenancy Agreement PDF into Kivilo, auto-scan key renewal dates and party details, and launch CEA forms and handover records with minimal retyping.',
+      ],
+      sources: [
+        { label: 'Singapore CEA Forms & PMLPFTF CDD Readiness Checker', url: 'https://kivilo.app/tools/cea-cdd-pmlpftf-checklist' },
+        { label: 'CEA PMLPFTF 2025 CDD & UCPDD guide', url: 'https://kivilo.app/guides/cea-pmlpftf-2025-cdd-ucpdd-guide-singapore' },
+      ],
     },
     {
       id: 'check-in',
@@ -115,10 +128,11 @@ export const product: ResourceArticle = {
     },
   ],
   related: [
+    { label: 'Singapore CEA Forms & PMLPFTF CDD Readiness Checker', href: '/tools/cea-cdd-pmlpftf-checklist' },
+    { label: 'CEA PMLPFTF 2025 CDD & UCPDD guide', href: '/guides/cea-pmlpftf-2025-cdd-ucpdd-guide-singapore' },
     { label: 'Explore Kivilo Virtual Staging', href: '/virtual-staging' },
-    { label: 'Kivilo vs Virtual Staging AI', href: '/compare/kivilo-vs-virtual-staging-ai' },
+    { label: 'Kivilo vs PropWiz', href: '/compare/kivilo-vs-propwiz' },
+    { label: 'Kivilo vs ElumiHome', href: '/compare/kivilo-vs-elumi-home' },
     { label: 'Compare Kivilo with other platforms', href: '/compare' },
-    { label: 'Virtual staging for Singapore HDB, condo and landed listings', href: '/guides/virtual-staging-singapore-guide' },
-    { label: 'Rental handover checklist for Singapore agents', href: '/guides/rental-handover-checklist-singapore' },
   ],
 }

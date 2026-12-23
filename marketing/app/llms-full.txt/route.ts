@@ -69,6 +69,11 @@ export function GET() {
     ),
     '- Late stamping penalties (over 30 days): RM 50 or 10% (whichever is higher) within 3 months late; RM 100 or 20% after 3 months.',
     '',
+    '## Singapore CEA Forms, PMLPFTF 2025 CDD/UCPDD & Annex A Readiness Checker',
+    'Canonical URL: https://kivilo.app/tools/cea-cdd-pmlpftf-checklist',
+    '',
+    'Interactive readiness tool mapping Singapore residential leases and sales to exact CEA Prescribed Estate Agency Agreements (Forms 1 to 8), June 2025 PMLPFTF Client CDD forms (A1, A2, B, C, D) and Unrepresented Counterparty UCPDD forms (U1, U2, U5, U6), Beneficial Owner checks, SPF STRO SONAR STR rules, 5-year Regulation 14 retention, and CEA Annex A foreign pass checks (ICA iEnquiry, FileSG Verify, MOM SGWorkPass).',
+    '',
   ].join('\n')
 
   const text = [

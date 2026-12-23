@@ -10,8 +10,8 @@ import {
 } from '../../../../src/lib/plan-limits'
 import styles from '../resources.module.css'
 
-const title = 'Compare virtual staging & rental inspection apps | Kivilo'
-const description = 'Compare Kivilo with Virtual Staging AI, Apply Design, BoxBrownie, Styldod, Report and Run, InventoryBase, Inventory Hive, Chapps, SnapInspect, RentCheck, zInspector, and Property Inspect.'
+const title = 'Compare virtual staging, CEA & rental inspection apps | Kivilo'
+const description = 'Compare Kivilo with PropWiz, ElumiHome, Virtual Staging AI, Apply Design, BoxBrownie, Styldod, Report and Run, InventoryBase, Inventory Hive, Chapps, SnapInspect, RentCheck, zInspector, and Property Inspect.'
 const socialImage = '/opengraph-image.png?v=20261212-pricing'
 
 export const metadata: Metadata = {

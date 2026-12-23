@@ -7,9 +7,9 @@ import {
 } from '../../../../src/lib/plan-limits'
 import styles from './tools.module.css'
 
-const title = 'Free Property Agent Tools for Singapore & Malaysia | Handover & Stamp Duty | Kivilo'
+const title = 'Free Property Agent Tools for Singapore & Malaysia | CEA, Handover & Stamp Duty | Kivilo'
 const description =
-  'Free browser tools for Singapore and Malaysia property agents with no login required: HDB and condo inventory checklist builder, 20-case fair wear checker, CEA staging copy helper, and 2025/2026 Malaysia LHDN tenancy stamp duty calculator.'
+  'Free browser tools for Singapore and Malaysia property agents with no login required: CEA Forms & June 2025 PMLPFTF CDD checker, HDB and condo inventory checklist builder, 20-case fair wear checker, CEA staging copy helper, and Malaysia LHDN stamp duty calculator.'
 const socialImage = '/opengraph-image.png?v=20261212-pricing'
 
 export const metadata: Metadata = {

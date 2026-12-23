@@ -20,8 +20,9 @@ export const dynamic = 'force-static'
 export function GET() {
   const stagingComparisons = comparisons.filter(article => article.category === 'staging')
   const inspectionComparisons = comparisons.filter(article => article.category !== 'staging')
+  const ceaGuides = guides.filter(article => article.category === 'cea')
   const stagingGuides = guides.filter(article => article.category === 'staging')
-  const handoverGuides = guides.filter(article => article.category !== 'staging')
+  const handoverGuides = guides.filter(article => article.category !== 'staging' && article.category !== 'cea')
   const starterPack = STAGING_CREDIT_PACKS.CREDITS_10
   const unitPack = STAGING_CREDIT_PACKS.CREDITS_25
 
@@ -42,6 +43,8 @@ export function GET() {
     ...stagingComparisons.map(article => `- [${article.title}](https://kivilo.app/compare/${article.slug}/index.md): ${article.description} Checked ${article.updated}.`), '',
     '## Rental inspection comparisons', '',
     ...inspectionComparisons.map(article => `- [${article.title}](https://kivilo.app/compare/${article.slug}/index.md): ${article.description} Checked ${article.updated}.`), '',
+    '## Singapore CEA compliance, forms & CDD guides', '',
+    ...ceaGuides.map(article => `- [${article.title}](https://kivilo.app/guides/${article.slug}/index.md): ${article.description}`), '',
     '## Virtual staging guides for Singapore agents', '',
     ...stagingGuides.map(article => `- [${article.title}](https://kivilo.app/guides/${article.slug}/index.md): ${article.description}`), '',
     '## Handover and inspection guides for Singapore & Malaysia agents', '',

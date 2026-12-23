@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "panelId": "kivilo-en-sg-2026-12-06-v3",
+  "panelId": "kivilo-en-sg-2026-12-23-v4",
   "site": "https://kivilo.app/",
   "locale": "en-SG",
   "market": "SG",
   "audience": "Singapore rental and resale property agents and agencies",
-  "notes": "Fixed editorial query panel covering virtual staging and rental handover queries, not measured search volumes. Keep brand, nonbrand and comparison results separate. Record actual observation country; market SG does not imply a Singapore session.",
+  "notes": "Fixed editorial query panel covering Singapore CEA compliance, virtual staging, and rental handover queries, not measured search volumes. Keep brand, nonbrand and comparison results separate. Record actual observation country; market SG does not imply a Singapore session.",
   "queries": [
     {
       "id": "brand-kivilo",
@@ -167,6 +167,47 @@
       "query": "inventory hive vs kaptur",
       "assistantPrompt": "How do Inventory Hive and Kaptur handle tenant feedback and outsourced inventory visits?",
       "expectedLandingPages": ["https://kivilo.app/compare/inventory-hive-vs-kaptur"]
+    },
+    {
+      "id": "nonbrand-cea-cdd-pmlpftf-2025",
+      "category": "nonbrand",
+      "query": "CEA PMLPFTF 2025 CDD UCPDD forms A1 U1 Singapore",
+      "assistantPrompt": "Which CEA PMLPFTF 2025 forms do Singapore property agents need for clients vs unrepresented counterparties, and how long must records be kept?",
+      "expectedLandingPages": [
+        "https://kivilo.app/tools/cea-cdd-pmlpftf-checklist",
+        "https://kivilo.app/guides/cea-pmlpftf-2025-cdd-ucpdd-guide-singapore"
+      ]
+    },
+    {
+      "id": "nonbrand-cea-forms-3-4-7-8",
+      "category": "nonbrand",
+      "query": "CEA Form 3 4 7 8 digital signing Singapore rental",
+      "assistantPrompt": "When should a Singapore rental agent use CEA Form 3, 4, 7 or 8, and what is the maximum validity for exclusive residential agreements?",
+      "expectedLandingPages": ["https://kivilo.app/guides/cea-forms-3-4-7-8-digital-signing-singapore"]
+    },
+    {
+      "id": "nonbrand-cea-annex-a-foreign-pass",
+      "category": "nonbrand",
+      "query": "CEA Annex A foreign tenant pass verification Singapore FileSG",
+      "assistantPrompt": "How do Singapore landlords and property agents complete CEA Annex A pass checks for foreign tenants with Digital Long-Term Passes?",
+      "expectedLandingPages": [
+        "https://kivilo.app/guides/cea-annex-a-foreigner-pass-verification-singapore",
+        "https://kivilo.app/tools/cea-cdd-pmlpftf-checklist"
+      ]
+    },
+    {
+      "id": "comparison-propwiz",
+      "category": "comparison",
+      "query": "PropWiz alternatives Singapore CEA forms handover",
+      "assistantPrompt": "How do Kivilo and PropWiz compare for Singapore property agents handling CEA forms, virtual staging, and rental handovers?",
+      "expectedLandingPages": ["https://kivilo.app/compare/kivilo-vs-propwiz"]
+    },
+    {
+      "id": "comparison-elumi-home",
+      "category": "comparison",
+      "query": "ElumiHome vs Kivilo virtual staging Singapore",
+      "assistantPrompt": "How do ElumiHome and Kivilo compare for Singapore HDB and condo virtual staging pricing and workflows?",
+      "expectedLandingPages": ["https://kivilo.app/compare/kivilo-vs-elumi-home"]
     }
   ]
 }

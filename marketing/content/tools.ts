@@ -11,7 +11,7 @@ export type ToolSummary = {
   highlights: readonly string[]
 }
 
-export const TOOLS_UPDATED = '2026-12-15'
+export const TOOLS_UPDATED = '2026-12-23'
 
 export const AGENT_TOOLS: readonly ToolSummary[] = [
   {
@@ -84,6 +84,24 @@ export const AGENT_TOOLS: readonly ToolSummary[] = [
       'Accounts for removal of the old RM 2,400 annual rent exemption and RM 10 minimum duty',
       'Calculates 2 + 1 + 0.5 security, advance rent, and utility deposits plus admin fees',
       'One-tap copy or WhatsApp breakdown showing 30-day STAMPS deadline and late penalties',
+    ],
+  },
+  {
+    slug: 'cea-cdd-pmlpftf-checklist',
+    index: '05',
+    name: 'Singapore CEA Forms, PMLPFTF CDD & Annex A Readiness Checker',
+    shortName: 'CEA & CDD checker',
+    href: '/tools/cea-cdd-pmlpftf-checklist',
+    category: 'CEA Compliance & CDD',
+    statLabel: 'June 2025 PMLPFTF',
+    description:
+      'Identify the exact Singapore CEA Prescribed Estate Agency Agreement (Forms 1 to 8), June 2025 PMLPFTF CDD or UCPDD forms (A1 to D, U1 to U6), and Annex A foreign pass verification steps for your deal, then copy the checklist to WhatsApp.',
+    updated: TOOLS_UPDATED,
+    highlights: [
+      'Maps residential leases and sales to exact CEA Prescribed Forms (1 to 8)',
+      'Separates Client CDD (Forms A1, A2, B, C, D) from Unrepresented Counterparty UCPDD (U1, U2, U5, U6)',
+      'Flags Enhanced Due Diligence triggers, Beneficial Owner rules, and 5-year Regulation 14 retention',
+      'Includes CEA Annex A pass checks (ICA iEnquiry, FileSG Verify, MOM SGWorkPass) and 1-tap WhatsApp copy',
     ],
   },
 ] as const

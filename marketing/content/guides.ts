@@ -549,4 +549,256 @@ export const guides: ResourceArticle[] = [
       { label: 'All free property agent tools', href: '/tools' },
     ],
   },
+  {
+    slug: 'cea-forms-3-4-7-8-digital-signing-singapore',
+    category: 'cea',
+    title: 'CEA Forms 3, 4, 7 and 8: digital signing guide for Singapore rental agents',
+    description: 'When to use Singapore CEA Prescribed Estate Agency Agreements Forms 3, 4, 7 and 8 for residential leases, 3-month exclusivity caps, pink continuation sheets, full NRIC rules, and digital signing.',
+    published: '2026-12-23',
+    updated: '2026-12-23',
+    summary: 'Singapore residential rental agents use CEA Prescribed Estate Agency Agreements Form 3 (Non-Exclusive Landlord), Form 4 (Non-Exclusive Tenant), Form 7 (Exclusive Landlord), and Form 8 (Exclusive Tenant). Exclusive agreements cap validity at 3 calendar months, extra clauses go on the continuation sheet without altering prescribed text, clients must receive a signed copy immediately, and full NRIC collection is permitted for statutory CEA records.',
+    summarySources: [
+      { label: 'Council for Estate Agencies (CEA) Singapore', url: 'https://www.cea.gov.sg/' },
+      { label: 'Personal Data Protection Commission (PDPC) Singapore', url: 'https://www.pdpc.gov.sg/' },
+    ],
+    introduction: [
+      'Every residential lease handled by a CEA-registered salesperson in Singapore starts with a clear, binding appointment. Yet in fast-moving renewals and urgent tenant viewings, paperwork gaps often happen when agents copy old PDF templates, miss the 3-month cap on exclusive agreements, or forget to hand the client a signed copy on the spot.',
+      'This practical guide summarizes how CEA Prescribed Forms 3, 4, 7, and 8 work in day-to-day rental and renewal transactions, and how digital workflows prevent costly clerical mistakes. It is operational guidance, not legal advice; confirm agency-specific templates with your Key Executive Officer (KEO) and CEA.',
+    ],
+    sections: [
+      {
+        id: 'choosing-form-3-4-7-8',
+        title: '1. Match the right CEA Prescribed Form to your client and appointment',
+        paragraphs: [
+          'Prescribed Estate Agency Agreements under the Estate Agents (Estate Agency Work) Regulations are mandatory templates for residential property transactions in Singapore. Pick the exact form before marketing the flat or negotiating lease terms:',
+        ],
+        bullets: [
+          'CEA Form 3: Non-Exclusive Estate Agency Agreement for the Lease of Residential Property by a Landlord.',
+          'CEA Form 4: Non-Exclusive Estate Agency Agreement for the Lease of Residential Property by a Tenant.',
+          'CEA Form 7: Exclusive Estate Agency Agreement for the Lease of Residential Property by a Landlord.',
+          'CEA Form 8: Exclusive Estate Agency Agreement for the Lease of Residential Property by a Tenant.',
+        ],
+        sources: [{ label: 'CEA Singapore', url: 'https://www.cea.gov.sg/' }],
+      },
+      {
+        id: 'statutory-guardrails',
+        title: '2. Four statutory rules agents must not break',
+        paragraphs: [
+          'Even seasoned agents occasionally get tripped up during lease renewals or custom landlord requests. Keep these four rules front and centre on every digital or paper execution:',
+        ],
+        bullets: [
+          'Maximum 3-calendar-month exclusive validity: Forms 7 and 8 cannot run longer than 3 calendar months per signing. If an exclusive runs out, sign a fresh agreement rather than backdating or auto-renewing.',
+          'Never amend or delete prescribed clauses: Additional agreed terms that do not conflict with statutory wording belong on the prescribed continuation / pink overflow sheet, initialled by the parties.',
+          'Immediate signed copy to the client: CEA rules require giving the client a copy of the signed agreement immediately upon execution, not weeks later at key collection.',
+          'Conflict of interest and commission clarity: State clearly whether GST applies, whether you represent only one side (never collect commission from both landlord and tenant in the same lease), and disclose any personal or family interest in writing.',
+        ],
+      },
+      {
+        id: 'nric-and-pdpa',
+        title: '3. Collecting full NRIC or FIN numbers under PDPC and CEA rules',
+        paragraphs: [
+          'Singapore’s Personal Data Protection Commission (PDPC) restricts casual NRIC collection, but explicitly allows full NRIC, FIN, or passport numbers where required by law or to accurately establish and verify identity to a high degree of fidelity for property transactions and CEA statutory records.',
+          'Best practice is to encrypt full NRIC/FIN values at rest, mask them inside day-to-day mobile screens, email previews, and activity logs (for example, showing only the last 4 characters), and decrypt the full statutory identifier strictly onto the official signed CEA agreement PDF and estate agent archive.',
+        ],
+        sources: [{ label: 'PDPC Singapore', url: 'https://www.pdpc.gov.sg/' }],
+      },
+      {
+        id: 'renewals-and-digital-flow',
+        title: '4. Speeding up renewals and digital signing with Kivilo',
+        paragraphs: [
+          'For lease renewals, agents often receive the draft or signed Tenancy Agreement inside OneDrive, WhatsApp, or email. On iOS and Android, Kivilo supports Share to Kivilo so you can share a PDF directly into the app, scan key tenancy dates, rent, and party particulars into a new renewal record, and pre-fill CEA Forms 3, 4, 7, or 8 automatically.',
+          'Landlords and tenants can review and sign digitally with emailed 6-digit verification codes or in person on your phone, immediately receiving their signed copy while your PDF stays archived beside the tenancy’s CDD, Annex A, and check-in condition report.',
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: 'Can a Singapore exclusive rental agreement (CEA Form 7 or Form 8) last 6 months?',
+        answer: 'No. Under CEA rules, exclusive residential estate agency agreements (Forms 5, 6, 7, and 8) have a maximum validity period of 3 calendar months. If both parties wish to extend after expiry, a new agreement must be signed.',
+      },
+      {
+        question: 'Are digital signatures accepted on CEA Prescribed Estate Agency Agreements?',
+        answer: 'Yes, electronic execution is valid under Singapore’s Electronic Transactions Act provided the prescribed text is preserved intact, party identity and consent are properly recorded, and the client receives a copy of the signed agreement immediately.',
+      },
+      {
+        question: 'Do I still need CEA Form 3 or Form 4 for a residential lease renewal?',
+        answer: 'Yes. Whenever you act for a landlord or tenant to negotiate and close a renewal for commission, document the appointment clearly with the appropriate CEA Prescribed Estate Agency Agreement and update your CDD records as required by your estate agent.',
+      },
+    ],
+    related: [
+      { label: 'Singapore CEA Forms & PMLPFTF CDD Readiness Checker', href: '/tools/cea-cdd-pmlpftf-checklist' },
+      { label: 'CEA PMLPFTF 2025 CDD & UCPDD guide', href: '/guides/cea-pmlpftf-2025-cdd-ucpdd-guide-singapore' },
+      { label: 'CEA Annex A foreign tenant pass verification guide', href: '/guides/cea-annex-a-foreigner-pass-verification-singapore' },
+      { label: 'Kivilo vs PropWiz comparison', href: '/compare/kivilo-vs-propwiz' },
+    ],
+  },
+  {
+    slug: 'cea-pmlpftf-2025-cdd-ucpdd-guide-singapore',
+    category: 'cea',
+    title: 'CEA PMLPFTF 2025 guide: CDD, UCPDD forms (A1 to U6) and screening in Singapore',
+    description: 'Complete practical guide to Singapore CEA’s 30 June 2025 PMLPFTF Regulations: Client CDD Forms A1/A2/B/C/D, Unrepresented Counterparty U1/U2/U5/U6, Beneficial Owners, SONAR STR, and 5-year retention.',
+    published: '2026-12-23',
+    updated: '2026-12-23',
+    summary: 'Under Singapore’s Estate Agents (Prevention of Money Laundering, Proliferation Financing and Terrorism Financing) Regulations 2021 (updated 30 June 2025), agents must complete Customer Due Diligence (Forms A1, A2, B, C, D) for clients and Unrepresented Counterparty Due Diligence (Forms U1, U2, U5, U6) for unrepresented counterparties before transaction agreements are signed, screen against UN, TSOFA, FATF and PEP lists, file STRs via SPF STRO SONAR where required, and retain records for 5 years under Regulation 14.',
+    summarySources: [
+      { label: 'CEA Singapore', url: 'https://www.cea.gov.sg/' },
+      { label: 'FATF High-Risk & Monitored Jurisdictions', url: 'https://www.fatf-gafi.org/en/countries/black-and-grey-lists.html' },
+      { label: 'SPF STRO SONAR', url: 'https://www.police.gov.sg/sonar' },
+    ],
+    introduction: [
+      'From 30 June 2025, Singapore tightened anti-money laundering, proliferation financing, and counter-terrorism financing duties for estate agents and salespersons under the amended PMLPFTF framework. The changes expanded proliferation financing coverage, introduced stricter per-breach penalties, and formalized Unrepresented Counterparty Due Diligence (UCPDD) alongside client CDD.',
+      'This guide maps every CEA form code (A1 to D and U1 to U6), screening question, Beneficial Owner rule, and retention deadline into one clear workflow. It is practical workflow documentation, not legal advice; follow your estate agent’s written AML/PMLPFTF compliance manual and KEO directives.',
+    ],
+    sections: [
+      {
+        id: 'client-vs-ucp-forms',
+        title: '1. Client CDD (Forms A1 to D) vs Unrepresented Counterparty UCPDD (Forms U1 to U6)',
+        paragraphs: [
+          'Always verify first whether the other side in a lease or sale has their own CEA-registered salesperson. If they do not, your obligations extend beyond your own client to Unrepresented Counterparty Due Diligence (UCPDD):',
+        ],
+        bullets: [
+          'Client Individual: Form A1 (Customer Particulars Form for Individual) + Form B (CDD Screening & Risk Assessment Checklist).',
+          'Client Entity / Legal Arrangement: Form A2 (Customer Particulars Form for Entity, including Beneficial Owners holding 25% or more ownership/control or senior managing official) + Form B.',
+          'Enhanced Client Due Diligence: Form C (source of wealth, source of funds, and senior management / KEO approval when triggered). Form D covers reliance on third-party CDD where applicable under agency policy.',
+          'Unrepresented Counterparty Individual: Form U1 (UCP Particulars Form for Individual) + Form U5 (UCPDD Screening & Risk Assessment Checklist).',
+          'Unrepresented Counterparty Entity: Form U2 (UCP Particulars Form for Entity & Beneficial Owners) + Form U5.',
+          'Enhanced UCP Due Diligence: Form U6 (when the UCP or Beneficial Owner triggers Foreign PEP, FATF high-risk jurisdiction, or Annex A red flags).',
+        ],
+      },
+      {
+        id: 'six-screening-questions',
+        title: '2. The six mandatory screening questions before signing',
+        paragraphs: [
+          'Screening must be completed before your client enters into an agreement for the acquisition, disposal, or lease of a property (and before any transaction with an unrepresented counterparty). Both Form B (Client) and Form U5 (UCP) evaluate six statutory checks:',
+        ],
+        bullets: [
+          'Q1: Is the party or Beneficial Owner a foreign Politically Exposed Person (PEP), or a family member or close associate of a foreign PEP? (Positive triggers Enhanced DD: Form C or Form U6.)',
+          'Q2: Is the transaction high risk under CEA Annex A red flag indicators? (Positive triggers Form C or Form U6.)',
+          'Q3: Is the party or Beneficial Owner from a FATF High-Risk or Other Monitored Jurisdiction? (Positive triggers Form C or Form U6.)',
+          'Q4: Is the party or Beneficial Owner designated under Singapore’s Terrorism (Suppression of Financing) Act 2002 (TSOFA)?',
+          'Q5: Is the party or Beneficial Owner designated under United Nations Security Council sanctions lists or UN Act 2001 regulations?',
+          'Q6: If Q4 or Q5 is positive, has the party obtained a valid exemption order? Without an exemption order, you must NOT proceed, must terminate any transaction already entered into, and must file a Suspicious Transaction Report (STR) via SPF STRO SONAR.',
+        ],
+        sources: [
+          { label: 'FATF High-Risk & Monitored Jurisdictions', url: 'https://www.fatf-gafi.org/en/countries/black-and-grey-lists.html' },
+          { label: 'Terrorism (Suppression of Financing) Act 2002', url: 'https://sso.agc.gov.sg/Act/TSFA2002' },
+          { label: 'UN Security Council Consolidated List', url: 'https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list' },
+          { label: 'SPF STRO SONAR', url: 'https://www.police.gov.sg/sonar' },
+        ],
+      },
+      {
+        id: 'beneficial-owners-and-retention',
+        title: '3. Beneficial Owners, Acting-on-Behalf checks and 5-year Regulation 14 retention',
+        paragraphs: [
+          'When a corporate tenant, family office, or company landlord signs a deal, verifying only the director sitting across the table is not enough. You must inspect the ACRA BizFile or registry extract, record the UEN and authorised representative’s particulars and written authority, identify every natural person owning or controlling 25% or more (or the senior managing official if no individual meets the threshold), and screen each of them.',
+          'Under Regulation 14 of the PMLPFTF Regulations, estate agents must retain all completed particulars forms, signed client/UCP acknowledgements, screening logs, risk assessments, and enhanced due diligence records for at least 5 years.',
+        ],
+      },
+      {
+        id: 'running-cdd-in-kivilo',
+        title: '4. Running CEA CDD & UCPDD directly inside Kivilo',
+        paragraphs: [
+          `Kivilo includes ${FREE_ACTIVE_PROPERTIES} active properties and 2 free CEA client checks on Free (unlimited checks on Pro at S$${PRO_PRICE_SGD_PER_SEAT}/mo or S$${PRO_ANNUAL_MONTHLY_EQUIVALENT_SGD}/mo yearly). Agents capture Form A1/A2 or U1/U2 particulars, send clients or UCPs a direct acknowledgement link, run automated PEP and sanctions screening against global watchlists, encrypt all sensitive NRIC/FIN/passport and UEN fields at rest, and export official CEA-formatted submission PDFs with full statutory IDs ready for agency archiving.`,
+        ],
+      },
+    ],
+    questions: [
+      {
+        question: 'When must Singapore agents complete CDD and UCPDD checks?',
+        answer: 'CDD and UCPDD identification, verification, and screening must be completed before the client enters into a binding agreement for the acquisition, disposal, or lease of a property (such as signing an Option to Purchase or Tenancy Agreement).',
+      },
+      {
+        question: 'What is the difference between Form B and Form U5?',
+        answer: 'Form B is the CDD Screening and Risk Assessment Checklist for your own client (paired with Form A1 or Form A2). Form U5 is the equivalent UCPDD Screening and Risk Assessment Checklist for an unrepresented counterparty (paired with Form U1 or Form U2).',
+      },
+      {
+        question: 'How long must CEA PMLPFTF screening records be kept?',
+        answer: 'At least 5 years under Regulation 14 of the Estate Agents (PMLPFTF) Regulations 2021. Keep both the signed particulars forms and dated screening proof with your estate agent.',
+      },
+    ],
+    related: [
+      { label: 'Singapore CEA Forms & PMLPFTF CDD Readiness Checker', href: '/tools/cea-cdd-pmlpftf-checklist' },
+      { label: 'CEA Forms 3, 4, 7 and 8 digital signing guide', href: '/guides/cea-forms-3-4-7-8-digital-signing-singapore' },
+      { label: 'CEA Annex A foreign tenant pass verification guide', href: '/guides/cea-annex-a-foreigner-pass-verification-singapore' },
+      { label: 'Kivilo product facts', href: '/product' },
+    ],
+  },
+  {
+    slug: 'cea-annex-a-foreigner-pass-verification-singapore',
+    category: 'cea',
+    title: 'CEA Annex A checklist: verifying foreign tenant passes and occupiers in Singapore',
+    description: 'How Singapore landlords and agents complete CEA Annex A foreign tenant checks under the Immigration Act 1959 and Women’s Charter 1961 using ICA iEnquiry, FileSG Verify, and MOM SGWorkPass.',
+    published: '2026-12-23',
+    updated: '2026-12-23',
+    summary: 'When leasing residential property in Singapore to foreign tenants or occupiers, landlords and agents use CEA Annex A to satisfy statutory due diligence under the Immigration Act 1959 and Women’s Charter 1961. Inspect every occupier’s original passport and pass, verify validity on ICA iEnquiry, FileSG Verify (for Digital Long-Term Passes issued from 27 Feb 2023), and MOM SGWorkPass, and protect copies under PDPA Section 24.',
+    summarySources: [
+      { label: 'ICA iEnquiry', url: 'https://eservices.ica.gov.sg/ipienquiry/' },
+      { label: 'FileSG Verify', url: 'https://www.file.gov.sg/verify' },
+      { label: 'MOM SGWorkPass', url: 'https://www.mom.gov.sg/eservices/sgworkpass' },
+    ],
+    introduction: [
+      'Renting a condo or HDB flat to a foreign national carries strict legal responsibility in Singapore. Under Section 57 of the Immigration Act 1959, a landlord who fails to exercise statutory due diligence before letting premises to an immigration offender faces criminal penalties, including imprisonment and fines. Under the Women’s Charter 1961, landlords also carry obligations against permitting premises to be used for vice.',
+      'CEA’s Annex A (Checklist for Rental of Residential Property to Foreigners) lays out the three-step verification routine agents and landlords should document before keys are handed over. This guide explains the exact checks and official government portals to use.',
+    ],
+    sections: [
+      {
+        id: 'three-statutory-checks',
+        title: '1. The three statutory checks required for every foreign occupier',
+        paragraphs: [
+          'Do not check only the lead tenant who signs the Tenancy Agreement. Every non-Singapore Citizen and non-PR occupier who will live in the unit must be verified before move-in (and again if new occupiers join or passes renew mid-tenancy):',
+        ],
+        bullets: [
+          'Check 1 (Original passport): Inspect the original passport in person, confirm the photograph matches the occupier, and verify the passport has not expired.',
+          'Check 2 (Original immigration or work pass): Inspect the original physical pass card (Employment Pass, S Pass, Work Permit, Dependant’s Pass, Student’s Pass, Long-Term Visit Pass) OR retrieve the official Digital Long-Term Pass via FileSG.',
+          'Check 3 (Cross-check against official Singapore government portals): Never rely solely on a PDF or WhatsApp screenshot sent by the tenant. Independently cross-check pass validity online against ICA or MOM databases and save dated proof of the check.',
+        ],
+      },
+      {
+        id: 'official-verification-portals',
+        title: '2. Official portals for pass verification (including Digital LTPs)',
+        paragraphs: [
+          'Since 27 February 2023, ICA stopped issuing physical cards for new Long-Term Visit Passes (LTVPs) and Student’s Passes (STPs), replacing them with Digital Long-Term Passes stored in FileSG. Use the exact government portal matching each pass type:',
+        ],
+        bullets: [
+          'ICA iEnquiry (eservices.ica.gov.sg/ipienquiry/): Verify ICA-issued immigration passes (Long-Term Visit Pass, Student’s Pass, Immigration Exemption Order, Special Pass) using FIN/passport and date of issue.',
+          'FileSG Verify (file.gov.sg/verify): Verify Digital Long-Term Passes (LTPs) by scanning the QR code or uploading the tenant’s official OA (.oa) digital pass file directly on FileSG.',
+          'MOM SGWorkPass (mom.gov.sg/eservices/sgworkpass): Scan the QR code on MOM-issued work pass cards (Employment Pass, S Pass, Work Permit, Dependant’s Pass, Personalised Employment Pass) to verify live status, employer name, and expiry date.',
+        ],
+        sources: [
+          { label: 'ICA iEnquiry', url: 'https://eservices.ica.gov.sg/ipienquiry/' },
+          { label: 'FileSG Verify', url: 'https://www.file.gov.sg/verify' },
+          { label: 'MOM SGWorkPass', url: 'https://www.mom.gov.sg/eservices/sgworkpass' },
+        ],
+      },
+      {
+        id: 'validity-window-and-hdb',
+        title: '3. Pass validity rules, HDB Non-Citizen Quota and PDPA protection',
+        paragraphs: [
+          'For HDB flat rentals, foreign tenants must also meet HDB’s Non-Citizen (NC) Quota and minimum pass validity rules (generally at least 6 months remaining at the date of application), with formal HDB approval obtained before move-in. For private residential tenancies, confirm pass validity aligns with lease commencement and note any In-Principle Approval (IPA) letter follow-up deadline so the final issued pass is verified once collected.',
+          'Because Annex A involves sensitive passport and FIN records, Section 24 of Singapore’s Personal Data Protection Act (PDPA) requires reasonable security arrangements to prevent unauthorized access or leaks. Avoid leaving unencrypted passport photos sitting permanently in shared WhatsApp chats; store signed Annex A checklists and pass verification evidence inside an access-controlled workspace like Kivilo.',
+        ],
+        sources: [{ label: 'PDPC Singapore', url: 'https://www.pdpc.gov.sg/' }],
+      },
+    ],
+    questions: [
+      {
+        question: 'Do I need to complete CEA Annex A if the tenant is a foreign Employment Pass holder living with a foreign spouse on a Dependant’s Pass?',
+        answer: 'Yes, and you must verify BOTH the Employment Pass holder and the spouse on the Dependant’s Pass (plus any other foreign adult or child occupiers living in the unit), not only the named tenant on the Tenancy Agreement.',
+      },
+      {
+        question: 'How do I verify a tenant who has a Digital Long-Term Pass instead of a physical green card?',
+        answer: 'From 27 February 2023, ICA issues Digital Long-Term Passes through FileSG. Ask the tenant to show their official pass in the FileSG app or share the official digital pass file, then verify it live on file.gov.sg/verify and cross-check on ICA iEnquiry rather than trusting a static screenshot.',
+      },
+      {
+        question: 'What if a tenant only has an MOM In-Principle Approval (IPA) letter at tenancy signing?',
+        answer: 'Check the IPA letter and original passport at signing, note the IPA expiry and pass-issuance date on your Annex A record, and complete live SGWorkPass verification as soon as the physical work pass card is issued upon arrival in Singapore.',
+      },
+    ],
+    related: [
+      { label: 'Singapore CEA Forms & PMLPFTF CDD Readiness Checker', href: '/tools/cea-cdd-pmlpftf-checklist' },
+      { label: 'CEA PMLPFTF 2025 CDD & UCPDD guide', href: '/guides/cea-pmlpftf-2025-cdd-ucpdd-guide-singapore' },
+      { label: 'CEA Forms 3, 4, 7 and 8 digital signing guide', href: '/guides/cea-forms-3-4-7-8-digital-signing-singapore' },
+      { label: 'Singapore rental handover checklist', href: '/guides/rental-handover-checklist-singapore' },
+    ],
+  },
 ]

@@ -21,10 +21,13 @@ export const ACQUISITION_LANDINGS = [
   '/tools/fair-wear-vs-damage',
   '/tools/cea-staging-disclosure',
   '/tools/malaysia-stamp-duty-calculator',
+  '/tools/cea-cdd-pmlpftf-checklist',
   '/compare/kivilo-vs-virtual-staging-ai',
   '/compare/kivilo-vs-apply-design',
   '/compare/kivilo-vs-boxbrownie',
   '/compare/kivilo-vs-styldod',
+  '/compare/kivilo-vs-elumi-home',
+  '/compare/kivilo-vs-propwiz',
   '/compare/kivilo-vs-report-and-run',
   '/compare/kivilo-vs-inventorybase',
   '/compare/kivilo-vs-inventory-hive',
@@ -40,6 +43,9 @@ export const ACQUISITION_LANDINGS = [
   '/guides/rental-handover-checklist-singapore',
   '/guides/malaysia-rental-handover-checklist-guide',
   '/guides/rental-inspection-app-singapore',
+  '/guides/cea-forms-3-4-7-8-digital-signing-singapore',
+  '/guides/cea-pmlpftf-2025-cdd-ucpdd-guide-singapore',
+  '/guides/cea-annex-a-foreigner-pass-verification-singapore',
 ] as const
 
 // Register campaign codes here before using them in published links. There are
